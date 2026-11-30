@@ -1,7 +1,7 @@
 # SB-T02 Research: local art fallback, portal size, iPhone facts, audio, itch.io, CC0 prints
 
 **Model:** Opus, high effort. **Size:** 1 chat.
-**Depends on:** SB-T01. **Settles:** the facts SB-T03 (art check), SB-T04 (library check) and the later juice,
+**Status:** done (2026-11-30). **Depends on:** SB-T01. **Settles:** the facts SB-T03 (art check), SB-T04 (library check) and the later juice,
 iframe and page tickets rest on, each with its source and label, in `docs/research/`.
 
 ## Goal
@@ -47,7 +47,29 @@ Follow the shared research rules: every claim carries its source and a label ([V
 
 | Id | Decision |
 |---|---|
+| SB-T02-Q1 | **Local fallback shortlist approved for SB-T03:** (1) Z-Image (train on Base, generate with Turbo or De-Turbo; Apache 2.0), after a short training test on the 8 GB card, since its 8 GB fit is undocumented; (2) SDXL base 1.0 (on disk; 8 GB LoRA training documented by kohya). FLUX.3 Image Klein stays out (SB-Q11). Not taken: SDXL first (documented fit, but OpenRAIL use rules pass to any shared LoRA and no quantize in ai-toolkit). |
+| SB-T02-Q2 | **Museum prints: The Met only, 20 prints.** The 12 AIC prints (flag checked) could not be fetched: the AIC image server shows a Cloudflare bot check to scripts, and the user could not open the site past its main page; Wikimedia Commons has no copies (8 searched). 8 Met food still lifes replace them. Recommended was (a), the user downloading the AIC files by hand; the user's answer ruled it out, leaving (b). |
+| SB-T02-Q3 | **Download size target for SB-T04 and SB-T11:** under 3 MB on the wire to the first level, under 5 MB in total (sharpens criterion 14). Measured basis: Bird Sort Puzzle 1.96 MB, Pixel Jam Bus Puzzle 7.18 MB (`docs/research/portal-size.md`). |
 
 ## Run log
 
+**Chat 1, 2026-11-30** (Opus 5.5, high effort; model and effort matched the header).
+- Results, one file per item: `docs/research/local-image-tools.md` (1), `portal-size.md` (2), `iphone-web.md` (3),
+  `audio-sources.md` (4), `itchio-html5.md` (5); museum prints in `art/references/SOURCES.md` (6). New tools:
+  `tools/capture_requests.mjs` (headless Chrome request capture over DevTools), `tools/measure_download.py` (wire and
+  uncompressed size per file).
+- Helpers (Opus, medium effort), each wrote its file, then spot-checked here from raw sources: local image tools
+  146,145 tokens; iPhone 134,714; itch.io 127,532; audio 95,389. Corrections made here: FLUX.3 removed from the
+  shortlist (SB-Q11); OpenGameArt licences re-read in the browser and upgraded from [S] to [V].
+- Blocked and not bypassed: AIC image server (Cloudflare bot check); The Met's API and policy page rate-limited
+  scripted requests part way (Imperva 403, 429), worked when slowed down.
+- Item 2 measured 2 games, not 3: Unity builds are not comparable and two JavaScript games needed a click on the
+  portal to start; the gap is in `portal-size.md`.
+- Peak context of this chat: not read here (SB-T05's usage tool reads it from the transcript).
+
 ## Handoff
+
+Nothing open. For later tickets: SB-T03 starts from SB-T02-Q1 (fallback order) and the 20 Met prints; SB-T04 runs the
+phone list in `docs/research/iphone-web.md` and the SB-T02-Q3 size target; SB-T09 (juice and audio) reads
+`audio-sources.md` and the iPhone audio rules (ringer switch mutes Web Audio by default; resume after interruption);
+SB-T11 and SB-T12 read `itchio-html5.md` (saves may vanish on Safari; click to play; no SharedArrayBuffer).

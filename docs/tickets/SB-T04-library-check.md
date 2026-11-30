@@ -20,7 +20,10 @@ measure both on the user's iPhone 13 in Safari and Chrome (SB-T01-Q30). The brie
    production build: cold load time to first frame and to first tap accepted, frame rate in portrait over 30 s
    (an on-screen counter that only the spike shows), gzipped and raw download size of the production build, pause
    and mute when the tab is switched and when the page sits in an iframe that is scrolled out or hidden, and whether
-   vibration works (per SB-T02's iPhone facts). Each number in a table with how it was taken.
+   vibration works (per SB-T02's iPhone facts). Each number in a table with how it was taken. Also run the list
+   "To measure on the phone in SB-T04" in `docs/research/iphone-web.md` (iOS and browser versions first: the phone
+   may be on iOS 27; audio unlock gesture, ringer switch, events after lock and app switch). Size target: under 3 MB
+   on the wire to the first level, under 5 MB in total (SB-T02-Q3, `docs/research/portal-size.md`).
 3. **The PC browser** gets the same table for reference.
 4. **Pick to the user** with the numbers and a recommendation; the user picks. Logged as `SB-T04-Qn`, and as an
    `SB-Qnn` line, since the library holds project-wide.

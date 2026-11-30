@@ -31,6 +31,12 @@ Read by SB-T01 from the PC on 2026-11-30 (re-check any that the work depends on 
   to use `run_windows.bat`, which auto-updates first).
 - FLUX.3 Image Klein is on disk but **not used**: its licence allows a LoRA only for non-commercial purposes
   (`docs/research/model-licences.md`).
+- **Fallback, in order (SB-T02-Q1, `docs/research/local-image-tools.md`):** (1) Z-Image: train on Z-Image Base, generate
+  with Turbo or De-Turbo; Apache 2.0; ai-toolkit has low_vram, quantize and layer offloading for it; not on disk;
+  its 8 GB training fit is undocumented, so a short training test comes first. (2) SDXL base 1.0, on disk; kohya
+  documents SDXL LoRA training on 8 GB (10 GB recommended); ai-toolkit disables quantize for SDXL.
+- References: 20 CC0 Met prints (restaurants, kitchens, food still lifes) in `art/references/SOURCES.md`, originals in
+  `E:\GameDev Assets\2D\References\Japanese Art\museum` (SB-T02-Q2).
 
 ## Done when
 
@@ -40,7 +46,7 @@ Read by SB-T01 from the PC on 2026-11-30 (re-check any that the work depends on 
    texture, white cut edge). Captions written. Downscaled CC0 and generated seeds committed under
    `art/references/seed/`; the training config and the ComfyUI workflow JSON committed under `art/pipeline/`.
 2. **Time:** a 6-hour hard stop from the chat's start. **Gate at 3 hours:** the LoRA is trained, or its samples
-   already show the style; otherwise switch to SB-T02's top local tool the same day (SB-T01-Q28, Q29). Training
+   already show the style; otherwise switch to SB-T02's top local tool (Z-Image) the same day (SB-T01-Q28, Q29). Training
    speed and peak VRAM are measured and logged.
 3. **The 10 sprites** (SB-T01-Q27, Q26): California roll, Salmon nigiri, Salmon avocado maki, Philadelphia roll,
    Shrimp tempura roll, Dragon roll, 1 plain plate, 1 customer, 1 lantern, 1 deluxe dish (Crispy California). Each
