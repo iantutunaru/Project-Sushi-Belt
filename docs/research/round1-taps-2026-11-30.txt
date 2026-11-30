@@ -1,0 +1,202 @@
+10 tap files in docs/sessions/taps for round r1
+
+2026-11-30T21-14-51_r1_built_p1_iOS-Chrome-158.0.8127.35.json
+  built play 1, touch, look peek, iOS-Chrome-158.0.8127.35: won after 24.4 s, paused 0.0 s
+  first tap after 1.44 s; taps: 33 serve, 0 dig, 6 door-wanted to reserve, 0 other to reserve, 0 refused, 0 missed
+  serve taps: n=32 median 0.50 s, quarter 0.42, three quarters 0.62, nine in ten under 0.88, longest 1.32
+  reserve taps with no wanted plate to tap: n=5 median 0.63 s, quarter 0.58, three quarters 0.73, nine in ten under 1.15, longest 1.15
+    of them digs: none
+    on a crowded belt: 0 of 6; while a wanted plate was there: 1
+  countdowns: none
+
+2026-11-30T21-15-19_r1_built_p2_iOS-Chrome-158.0.8127.35.json
+  built play 2, touch, look peek, iOS-Chrome-158.0.8127.35: won after 23.6 s, paused 0.0 s
+  first tap after 0.80 s; taps: 32 serve, 0 dig, 6 door-wanted to reserve, 2 other to reserve, 0 refused, 29 missed
+  serve taps: n=31 median 0.42 s, quarter 0.17, three quarters 0.62, nine in ten under 0.83, longest 1.05
+  reserve taps with no wanted plate to tap: n=8 median 0.57 s, quarter 0.20, three quarters 0.73, nine in ten under 1.03, longest 1.03
+    of them digs: none
+    on a crowded belt: 0 of 8; while a wanted plate was there: 0
+  countdowns: none
+
+2026-11-30T21-15-46_r1_built_p3_iOS-Chrome-158.0.8127.35.json
+  built play 3, touch, look peek, iOS-Chrome-158.0.8127.35: won after 23.8 s, paused 0.0 s
+  first tap after 0.84 s; taps: 31 serve, 0 dig, 6 door-wanted to reserve, 2 other to reserve, 0 refused, 17 missed
+  serve taps: n=30 median 0.33 s, quarter 0.23, three quarters 0.55, nine in ten under 0.85, longest 1.75
+  reserve taps with no wanted plate to tap: n=5 median 0.65 s, quarter 0.48, three quarters 0.85, nine in ten under 0.87, longest 0.87
+    of them digs: none
+    on a crowded belt: 0 of 8; while a wanted plate was there: 3
+  countdowns: none
+
+2026-11-30T21-16-22_r1_six_p1_iOS-Chrome-158.0.8127.35.json
+  six play 1, touch, look peek, iOS-Chrome-158.0.8127.35: won after 23.6 s, paused 0.0 s
+  first tap after 2.66 s; taps: 29 serve, 0 dig, 4 door-wanted to reserve, 7 other to reserve, 0 refused, 39 missed
+  serve taps: n=29 median 0.32 s, quarter 0.07, three quarters 0.57, nine in ten under 0.68, longest 1.47
+  reserve taps with no wanted plate to tap: n=11 median 0.58 s, quarter 0.40, three quarters 0.60, nine in ten under 0.65, longest 0.70
+    of them digs: none
+    on a crowded belt: 0 of 11; while a wanted plate was there: 0
+  countdowns: none
+
+2026-11-30T21-16-46_r1_six_p2_iOS-Chrome-158.0.8127.35.json
+  six play 2, touch, look peek, iOS-Chrome-158.0.8127.35: won after 22.5 s, paused 0.0 s
+  first tap after 0.58 s; taps: 27 serve, 0 dig, 6 door-wanted to reserve, 7 other to reserve, 0 refused, 35 missed
+  serve taps: n=26 median 0.23 s, quarter 0.12, three quarters 0.53, nine in ten under 0.62, longest 0.67
+  reserve taps with no wanted plate to tap: n=11 median 0.57 s, quarter 0.33, three quarters 0.93, nine in ten under 0.98, longest 1.17
+    of them digs: none
+    on a crowded belt: 0 of 13; while a wanted plate was there: 2
+  countdowns: none
+
+2026-11-30T21-17-13_r1_dig4_p1_iOS-Chrome-158.0.8127.35.json
+  dig4 play 1, touch, look peek, iOS-Chrome-158.0.8127.35: won after 14.4 s, paused 0.0 s
+  first tap after 2.41 s; taps: 24 serve, 2 dig, 5 door-wanted to reserve, 6 other to reserve, 26 refused, 5 missed
+  serve taps: n=23 median 0.20 s, quarter 0.13, three quarters 0.50, nine in ten under 0.78, longest 1.03
+  reserve taps with no wanted plate to tap: n=5 median 0.23 s, quarter 0.18, three quarters 0.42, nine in ten under 0.75, longest 0.75
+    of them digs: none
+    on a crowded belt: 0 of 13; while a wanted plate was there: 8
+  countdowns: none
+
+2026-11-30T21-17-35_r1_dig4_p2_iOS-Chrome-158.0.8127.35.json
+  dig4 play 2, touch, look peek, iOS-Chrome-158.0.8127.35: won after 17.3 s, paused 0.0 s
+  first tap after 0.96 s; taps: 24 serve, 3 dig, 2 door-wanted to reserve, 8 other to reserve, 42 refused, 10 missed
+  serve taps: n=23 median 0.22 s, quarter 0.17, three quarters 0.48, nine in ten under 0.70, longest 1.33
+  reserve taps with no wanted plate to tap: n=7 median 0.17 s, quarter 0.15, three quarters 0.67, nine in ten under 1.58, longest 1.58
+    of them digs: n=1 median 0.15 s, quarter 0.15, three quarters 0.15, nine in ten under 0.15, longest 0.15
+    on a crowded belt: 0 of 13; while a wanted plate was there: 6
+  countdowns: none
+
+2026-11-30T21-18-15_r1_dig6_p1_iOS-Chrome-158.0.8127.35.json
+  dig6 play 1, touch, look peek, iOS-Chrome-158.0.8127.35: failed after 30.9 s, paused 0.0 s
+  first tap after 1.56 s; taps: 17 serve, 5 dig, 4 door-wanted to reserve, 3 other to reserve, 63 refused, 8 missed
+  serve taps: n=16 median 0.25 s, quarter 0.13, three quarters 0.35, nine in ten under 0.55, longest 0.93
+  reserve taps with no wanted plate to tap: n=10 median 0.25 s, quarter 0.18, three quarters 0.77, nine in ten under 1.55, longest 1.55
+    of them digs: n=5 median 0.23 s, quarter 0.22, three quarters 0.25, nine in ten under 0.80, longest 0.80
+    on a crowded belt: 0 of 12; while a wanted plate was there: 2
+  countdowns: 8.0 s
+
+2026-11-30T21-19-12_r1_dig6_p2_iOS-Chrome-158.0.8127.35.json
+  dig6 play 2, touch, look peek, iOS-Chrome-158.0.8127.35: won after 52.0 s, paused 0.0 s
+  first tap after 3.34 s; taps: 30 serve, 6 dig, 1 door-wanted to reserve, 0 other to reserve, 0 refused, 0 missed
+  serve taps: n=29 median 1.00 s, quarter 0.47, three quarters 1.72, nine in ten under 3.02, longest 4.58
+  reserve taps with no wanted plate to tap: n=2 median 2.12 s, quarter 2.00, three quarters 2.12, nine in ten under 2.12, longest 2.12
+    of them digs: n=1 median 2.00 s, quarter 2.00, three quarters 2.00, nine in ten under 2.00, longest 2.00
+    on a crowded belt: 1 of 7; while a wanted plate was there: 5
+  countdowns: none
+
+2026-11-30T21-20-05_r1_built_p1_Chrome-158.0.0.0.json
+  built play 1, mouse, look peek, Chrome-158.0.0.0: won after 21.9 s, paused 0.0 s
+  first tap after 6.08 s; taps: 34 serve, 0 dig, 4 door-wanted to reserve, 1 other to reserve, 0 refused, 77 missed
+  serve taps: n=33 median 0.08 s, quarter 0.07, three quarters 0.17, nine in ten under 0.32, longest 1.07
+  reserve taps with no wanted plate to tap: n=4 median 0.57 s, quarter 0.52, three quarters 0.68, nine in ten under 0.68, longest 0.68
+    of them digs: none
+    on a crowded belt: 0 of 5; while a wanted plate was there: 1
+  countdowns: none
+
+POOLED built, touch (3 plays)
+  first tap: 1.44 s, 0.80 s, 0.84 s
+  serve taps: n=93 median 0.43 s, quarter 0.28, three quarters 0.62, nine in ten under 0.85, longest 1.75
+  reserve taps with no wanted plate to tap: n=18 median 0.62 s, quarter 0.30, three quarters 0.73, nine in ten under 1.03, longest 1.15
+  digs: none
+
+POOLED six, touch (2 plays)
+  first tap: 2.66 s, 0.58 s
+  serve taps: n=55 median 0.23 s, quarter 0.08, three quarters 0.53, nine in ten under 0.65, longest 1.47
+  reserve taps with no wanted plate to tap: n=22 median 0.58 s, quarter 0.40, three quarters 0.65, nine in ten under 0.93, longest 1.17
+  digs: none
+
+POOLED dig4, touch (2 plays)
+  first tap: 2.41 s, 0.96 s
+  serve taps: n=46 median 0.22 s, quarter 0.15, three quarters 0.50, nine in ten under 0.78, longest 1.33
+  reserve taps with no wanted plate to tap: n=12 median 0.23 s, quarter 0.15, three quarters 0.67, nine in ten under 0.75, longest 1.58
+  digs: n=5 median 0.25 s, quarter 0.18, three quarters 0.32, nine in ten under 0.60, longest 0.60
+
+POOLED dig6, touch (2 plays)
+  first tap: 1.56 s, 3.34 s
+  serve taps: n=45 median 0.50 s, quarter 0.25, three quarters 1.13, nine in ten under 2.35, longest 4.58
+  reserve taps with no wanted plate to tap: n=12 median 0.38 s, quarter 0.22, three quarters 1.55, nine in ten under 2.00, longest 2.12
+  digs: n=11 median 0.63 s, quarter 0.22, three quarters 1.87, nine in ten under 2.00, longest 2.02
+
+POOLED built, mouse (1 plays)
+  first tap: 6.08 s
+  serve taps: n=33 median 0.08 s, quarter 0.07, three quarters 0.17, nine in ten under 0.32, longest 1.07
+  reserve taps with no wanted plate to tap: n=4 median 0.57 s, quarter 0.52, three quarters 0.68, nine in ten under 0.68, longest 0.68
+  digs: none
+
+stdout | tools/tap_detail.probe.ts > tap files: detail and the bots on the same levels
+
+
+built play 1 (touch): won after 24.4 s
+  taps: 39 in all (1.6 a second), 39 moved a plate (1.6 a second)
+  between any two taps: n=38 median 0.63 s, quarter 0.50, three quarters 0.75, nine in ten under 0.97, longest 1.32
+  between two taps that moved a plate: n=38 median 0.58 s, quarter 0.48, three quarters 0.75, nine in ten under 0.97, longest 1.33
+  reserve: peak 1 of 4, full for 0.0 s
+  moves to the reserve (6): 1.1s A door (1 wanted on top); 2.0s N door; 7.8s C door; 18.2s N door; 19.8s N door; 22.8s C door
+
+built play 2 (touch): won after 23.6 s
+  taps: 69 in all (2.9 a second), 40 moved a plate (1.7 a second)
+  between any two taps: n=68 median 0.24 s, quarter 0.20, three quarters 0.44, nine in ten under 0.60, longest 1.17
+  between two taps that moved a plate: n=39 median 0.58 s, quarter 0.40, three quarters 0.83, nine in ten under 1.07, longest 1.37
+  reserve: peak 2 of 4, full for 0.0 s
+  moves to the reserve (8): 2.9s N door; 7.5s C door; 13.2s N door; 17.8s N door; 18.7s N; 22.2s C door; 22.4s N door; 23.4s C
+
+built play 3 (touch): won after 23.8 s
+  taps: 56 in all (2.4 a second), 39 moved a plate (1.6 a second)
+  between any two taps: n=55 median 0.33 s, quarter 0.21, three quarters 0.57, nine in ten under 0.81, longest 1.24
+  between two taps that moved a plate: n=38 median 0.55 s, quarter 0.38, three quarters 0.85, nine in ten under 0.92, longest 1.75
+  reserve: peak 2 of 4, full for 0.0 s
+  moves to the reserve (8): 3.9s C door (3 wanted on top); 6.3s C door (1 wanted on top); 8.0s C (2 wanted on top); 11.5s A door; 17.9s N door; 19.1s N; 22.2s C door; 22.4s N door
+
+six play 1 (touch): won after 23.6 s
+  taps: 79 in all (3.3 a second), 40 moved a plate (1.7 a second)
+  between any two taps: n=78 median 0.21 s, quarter 0.18, three quarters 0.40, nine in ten under 0.59, longest 1.46
+  between two taps that moved a plate: n=39 median 0.58 s, quarter 0.45, three quarters 0.62, nine in ten under 1.02, longest 1.47
+  reserve: peak 3 of 4, full for 0.0 s
+  moves to the reserve (11): 4.4s T; 5.6s C door; 7.2s P door; 9.2s A door; 11.3s T; 13.6s T door; 14.2s C NOBODY-ORDERS-IT; 17.4s C; 21.1s T; 21.7s A NOBODY-ORDERS-IT; 22.7s C
+
+six play 2 (touch): won after 22.5 s
+  taps: 75 in all (3.3 a second), 40 moved a plate (1.8 a second)
+  between any two taps: n=74 median 0.20 s, quarter 0.17, three quarters 0.40, nine in ten under 0.56, longest 1.02
+  between two taps that moved a plate: n=39 median 0.57 s, quarter 0.32, three quarters 0.80, nine in ten under 1.05, longest 1.17
+  reserve: peak 3 of 4, full for 0.0 s
+  moves to the reserve (13): 1.0s T door (2 wanted on top); 1.3s T door (2 wanted on top); 2.4s N door; 3.6s A door; 3.8s C NOBODY-ORDERS-IT; 6.0s P door; 8.6s C door; 10.3s T; 13.2s C NOBODY-ORDERS-IT; 16.4s C; 19.8s T NOBODY-ORDERS-IT; 20.4s A NOBODY-ORDERS-IT; 21.6s C
+
+dig4 play 1 (touch): won after 14.4 s
+  taps: 68 in all (4.7 a second), 37 moved a plate (2.6 a second)
+  between any two taps: n=67 median 0.20 s, quarter 0.17, three quarters 0.23, nine in ten under 0.37, longest 0.55
+  between two taps that moved a plate: n=36 median 0.25 s, quarter 0.15, three quarters 0.50, nine in ten under 0.80, longest 1.47
+  reserve: peak 4 of 4, full for 10.5 s
+  moves to the reserve (13): 0.7s A/P dig (1 wanted on top); 1.2s A/P (1 wanted on top); 1.3s P door (1 wanted on top); 2.3s A/P door (1 wanted on top); 2.4s P door (1 wanted on top); 3.3s N/N; 3.5s N; 7.4s A/P NOBODY-ORDERS-IT; 7.8s P door; 8.7s A door (1 wanted on top); 8.9s N/C dig (2 wanted on top); 9.8s A; 11.2s A/N (2 wanted on top)
+
+dig4 play 2 (touch): won after 17.3 s
+  taps: 89 in all (5.2 a second), 37 moved a plate (2.1 a second)
+  between any two taps: n=88 median 0.18 s, quarter 0.15, three quarters 0.23, nine in ten under 0.28, longest 0.58
+  between two taps that moved a plate: n=36 median 0.23 s, quarter 0.17, three quarters 0.58, nine in ten under 1.33, longest 2.87
+  reserve: peak 4 of 4, full for 12.3 s
+  moves to the reserve (13): 1.1s N door; 1.2s A/P dig; 1.6s A/P dig (1 wanted on top); 1.9s A/P; 2.6s P door; 3.3s N/N; 3.5s N; 6.6s N/C dig (1 wanted on top); 7.3s A/P NOBODY-ORDERS-IT (1 wanted on top); 9.5s C (1 wanted on top); 10.3s A/N (1 wanted on top); 15.1s N; 15.3s A NOBODY-ORDERS-IT (1 wanted on top)
+
+dig6 play 1 (touch): failed after 30.9 s
+  taps: 100 in all (3.2 a second), 29 moved a plate (0.9 a second)
+  between any two taps: n=99 median 0.20 s, quarter 0.17, three quarters 0.25, nine in ten under 0.45, longest 2.26
+  between two taps that moved a plate: n=28 median 0.25 s, quarter 0.17, three quarters 0.55, nine in ten under 0.80, longest 1.55
+  reserve: peak 4 of 4, full for 25.3 s
+  moves to the reserve (12): 0.3s A/P door (3 wanted on top); 0.5s P (3 wanted on top); 1.1s N/D dig door; 1.4s N/D door; 1.8s D; 2.0s D/A dig; 3.7s D/A dig door; 4.2s D/T dig door; 5.2s D/N dig; 6.5s A door; 7.3s T/A NOBODY-ORDERS-IT; 10.0s T door
+  the board one tick before the fail: belt top/under [A/N T/C A A/N P/C P/A] reserve [T T D D] seats [aN | dNa | C] door [ACT] chef holds PT
+
+dig6 play 2 (touch): won after 52.0 s
+  taps: 37 in all (0.7 a second), 37 moved a plate (0.7 a second)
+  between any two taps: n=36 median 1.14 s, quarter 0.55, three quarters 2.00, nine in ten under 3.10, longest 4.57
+  between two taps that moved a plate: n=36 median 1.13 s, quarter 0.53, three quarters 2.00, nine in ten under 3.10, longest 4.58
+  reserve: peak 3 of 4, full for 0.0 s
+  moves to the reserve (7): 16.1s D door; 18.1s D/T dig door; 19.9s D/A dig door (2 wanted on top); 22.1s D/A dig (2 wanted on top); 24.6s D/N dig (3 wanted on top); 36.4s T/C dig door (1 wanted on top); 49.0s A/N dig (1 wanted on top)
+
+built play 1 (mouse): won after 21.9 s
+  taps: 116 in all (5.3 a second), 39 moved a plate (1.8 a second)
+  between any two taps: n=115 median 0.17 s, quarter 0.16, three quarters 0.18, nine in ten under 0.21, longest 1.06
+  between two taps that moved a plate: n=38 median 0.58 s, quarter 0.50, three quarters 0.67, nine in ten under 0.72, longest 1.07
+  reserve: peak 1 of 4, full for 0.0 s
+  moves to the reserve (5): 1.9s N door (2 wanted on top); 3.6s A door; 16.2s N door; 17.3s N; 20.3s C door
+
+BOTS on the round levels (wins of 20; seconds are the median of the wins)
+built: planner 0.33 s 20/20 (21 s); planner 1 s 20/20 (37 s); planner 2 s 20/20 (74 s); never digs 0.33 s 20/20 (21 s); random move 0.67 s 20/20 (27 s); worst move 0.67 s 20/20 (27 s); bot masher 0.67 s 20/20 (25 s); bot masher 0.2 s 20/20 (20 s); human masher 0.20 s 20/20 (20 s); human masher 0.30 s 20/20 (20 s); human masher 0.50 s 20/20 (21 s)
+six: planner 0.33 s 20/20 (26 s); planner 1 s 20/20 (37 s); planner 2 s 20/20 (70 s); never digs 0.33 s 20/20 (26 s); random move 0.67 s 20/20 (32 s); worst move 0.67 s 20/20 (32 s); bot masher 0.67 s 20/20 (26 s); bot masher 0.2 s 20/20 (21 s); human masher 0.20 s 20/20 (21 s); human masher 0.30 s 20/20 (21 s); human masher 0.50 s 20/20 (22 s)
+dig4: planner 0.33 s 20/20 (25 s); planner 1 s 20/20 (39 s); planner 2 s 20/20 (66 s); never digs 0.33 s 0/20 (-); random move 0.67 s 17/20 (54 s); worst move 0.67 s 0/20 (-); bot masher 0.67 s 18/20 (25 s); bot masher 0.2 s 19/20 (15 s); human masher 0.20 s 20/20 (18 s); human masher 0.30 s 20/20 (20 s); human masher 0.50 s 20/20 (27 s)
+dig6: planner 0.33 s 20/20 (24 s); planner 1 s 20/20 (38 s); planner 2 s 20/20 (68 s); never digs 0.33 s 0/20 (-); random move 0.67 s 13/20 (52 s); worst move 0.67 s 0/20 (-); bot masher 0.67 s 0/20 (-); bot masher 0.2 s 1/20 (17 s); human masher 0.20 s 0/20 (-); human masher 0.30 s 2/20 (23 s); human masher 0.50 s 0/20 (-)
+
