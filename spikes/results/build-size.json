@@ -1,21 +1,21 @@
 {
   "pixi": {
     "static": {
-      "raw": 377874,
-      "gzip": 110122,
-      "brotli": 93599,
+      "raw": 378016,
+      "gzip": 110185,
+      "brotli": 93673,
       "files": [
         {
           "file": "spikes/pixi/index.html",
           "raw": 704,
-          "gzip": 353,
-          "brotli": 255
+          "gzip": 360,
+          "brotli": 252
         },
         {
-          "file": "assets/pixi-DPP4nmu1.js",
-          "raw": 275135,
-          "gzip": 83264,
-          "brotli": 71479
+          "file": "assets/pixi-D_llcMeR.js",
+          "raw": 275156,
+          "gzip": 83276,
+          "brotli": 71515
         },
         {
           "file": "assets/modulepreload-polyfill-P2Xu9kJm.js",
@@ -24,10 +24,10 @@
           "brotli": 325
         },
         {
-          "file": "assets/hud-IkI1mc1J.js",
-          "raw": 7877,
-          "gzip": 3061,
-          "brotli": 2719
+          "file": "assets/hud-DAN6TRZP.js",
+          "raw": 7998,
+          "gzip": 3105,
+          "brotli": 2760
         },
         {
           "file": "assets/hud-BJtc87xr.css",
@@ -51,89 +51,89 @@
     },
     "dynamic": {
       "raw": 287533,
-      "gzip": 80467,
-      "brotli": 71930,
+      "gzip": 80458,
+      "brotli": 71892,
       "files": [
         {
-          "file": "assets/browserAll-DjgRaF-r.js",
+          "file": "assets/browserAll-CDr7k25D.js",
           "raw": 43515,
-          "gzip": 11177,
-          "brotli": 9901
+          "gzip": 11176,
+          "brotli": 9893
         },
         {
-          "file": "assets/init-C9J2s1VX.js",
+          "file": "assets/init-Bbrkxf7X.js",
           "raw": 15777,
-          "gzip": 4846,
-          "brotli": 4432
+          "gzip": 4845,
+          "brotli": 4431
         },
         {
-          "file": "assets/canvasUtils-C6FO6-M_.js",
+          "file": "assets/canvasUtils-B9BNZayB.js",
           "raw": 5861,
-          "gzip": 1937,
-          "brotli": 1743
+          "gzip": 1936,
+          "brotli": 1742
         },
         {
-          "file": "assets/CanvasPool-C82MhUiL.js",
+          "file": "assets/CanvasPool-hlxfpETD.js",
           "raw": 2686,
-          "gzip": 1169,
-          "brotli": 1062
+          "gzip": 1168,
+          "brotli": 1061
         },
         {
-          "file": "assets/webworkerAll-DsWOqAXq.js",
+          "file": "assets/webworkerAll-Cwlq3mNZ.js",
           "raw": 54,
           "gzip": 64,
-          "brotli": 58
+          "brotli": 51
         },
         {
-          "file": "assets/WebGPURenderer-hEHEKt-g.js",
+          "file": "assets/WebGPURenderer-BgMjLboE.js",
           "raw": 60647,
           "gzip": 17135,
-          "brotli": 15341
+          "brotli": 15346
         },
         {
-          "file": "assets/getTexelRangeRects-CRjc1ehu.js",
+          "file": "assets/getTexelRangeRects-BKgv1MKI.js",
           "raw": 11358,
-          "gzip": 2960,
-          "brotli": 2667
+          "gzip": 2959,
+          "brotli": 2664
         },
         {
-          "file": "assets/RenderTargetSystem-DyLMgP9B.js",
+          "file": "assets/RenderTargetSystem-CI0-deJY.js",
           "raw": 54225,
-          "gzip": 14846,
-          "brotli": 13435
+          "gzip": 14845,
+          "brotli": 13436
         },
         {
-          "file": "assets/WebGLRenderer-9VDDxwnL.js",
+          "file": "assets/WebGLRenderer-MVirqiMZ.js",
           "raw": 75910,
           "gzip": 20623,
-          "brotli": 18129
+          "brotli": 18114
         },
         {
-          "file": "assets/CanvasRenderer-CbK6RAc-.js",
+          "file": "assets/CanvasRenderer-BWUKTxAQ.js",
           "raw": 17500,
-          "gzip": 5710,
-          "brotli": 5162
+          "gzip": 5707,
+          "brotli": 5154
         }
       ]
     }
   },
   "phaser": {
     "static": {
-      "raw": 1473133,
-      "gzip": 381548,
-      "brotli": 305983,
+      "raw": 1473278,
+      "gzip": 381605,
+      "brotli": 305936,
       "files": [
         {
           "file": "spikes/phaser/index.html",
           "raw": 706,
-          "gzip": 353,
-          "brotli": 260
+          "gzip": 354,
+          "brotli": 249
         },
         {
-          "file": "assets/phaser-DmP27BNp.js",
-          "raw": 1370392,
-          "gzip": 354690,
-          "brotli": 283858
+          "file": "assets/phaser-BkaYA05P.js",
+          "raw": 1370416,
+          "gzip": 354702,
+          "brotli": 283781
         },
         {
           "file": "assets/modulepreload-polyfill-P2Xu9kJm.js",
@@ -142,10 +142,10 @@
           "brotli": 325
         },
         {
-          "file": "assets/hud-IkI1mc1J.js",
-          "raw": 7877,
-          "gzip": 3061,
-          "brotli": 2719
+          "file": "assets/hud-DAN6TRZP.js",
+          "raw": 7998,
+          "gzip": 3105,
+          "brotli": 2760
         },
         {
           "file": "assets/hud-BJtc87xr.css",
@@ -176,21 +176,21 @@
   },
   "probe": {
     "static": {
-      "raw": 12571,
-      "gzip": 5439,
-      "brotli": 4603,
+      "raw": 12692,
+      "gzip": 5486,
+      "brotli": 4634,
       "files": [
         {
           "file": "spikes/probe/index.html",
           "raw": 745,
           "gzip": 372,
-          "brotli": 268
+          "brotli": 257
         },
         {
-          "file": "assets/probe-CCE0NjBa.js",
+          "file": "assets/probe-AZ9LsuWt.js",
           "raw": 1862,
-          "gzip": 815,
-          "brotli": 674
+          "gzip": 818,
+          "brotli": 675
         },
         {
           "file": "assets/probe-Dp0YIHZA.css",
@@ -205,10 +205,10 @@
           "brotli": 325
         },
         {
-          "file": "assets/hud-IkI1mc1J.js",
-          "raw": 7877,
-          "gzip": 3061,
-          "brotli": 2719
+          "file": "assets/hud-DAN6TRZP.js",
+          "raw": 7998,
+          "gzip": 3105,
+          "brotli": 2760
         },
         {
           "file": "assets/hud-BJtc87xr.css",

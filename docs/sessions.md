@@ -6,15 +6,21 @@ learns it; until then the skill's default holds.
 
 ## Tools between rounds
 
-none yet
+- `node tools/spike_timing.mjs <url>`: loads a page in headless Chrome and reads its measurement panel (PC reference).
+- `node tools/build_size.mjs`: raw, gzip and brotli size of the production build (after `npm run build`).
+- Results the phone sends land in `spikes/results/` as JSON (SB-T04); read them there, not from screenshots.
 
 ## Before a round
 
-none yet
+- The test servers run on the PC (`.claude/launch.json`: dev 5173, dev-host 5174, preview 4173, preview-host 4174;
+  `npm run build` before the preview ones). The phone reaches them at the PC's Wi-Fi address (192.168.10.18 on
+  2026-11-30; check with `ipconfig`), and the Wi-Fi network profile is Private.
+- The servers send `Cache-Control: no-store`, so every phone load is a cold load.
 
 ## Checklists and results
 
-none yet
+`docs/sessions/<ticket>-r<N>.md` (the skill's default), results under the checklist; the raw numbers in
+`spikes/results/`.
 
 ## Writes and undo
 

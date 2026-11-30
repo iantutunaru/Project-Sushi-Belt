@@ -43,6 +43,64 @@ measure both on the user's iPhone 13 in Safari and Chrome (SB-T01-Q30). The brie
 | SB-T04-Q3 | **How the pick is judged, in order:** (1) hard bars on the iPhone, pass or fail: playable within about 3 s on Wi-Fi (production build), under 3 MB to the first level, pauses and mutes when hidden; (2) steady portrait frame rate: average at least 58 fps over 30 s on the 60 Hz screen, no single second under 50; (3) build speed for the one-week game (what is built in: scenes, tweens, particles, sound, scaling, input); (4) download size past the bar. |
 | SB-T04-Q4 | **Build setup: Vite 8.4 (bundler and dev server), TypeScript 7.0 for type checks, npm, one root `package.json`** with each spike as its own page. Not taken: esbuild by hand, Parcel, webpack (more setup or slower, no gain for a small 2D game). |
 
+## Results
+
+Versions read from npm on 2026-11-30: pixi.js 8.23.0, @pixi/sound 6.0.3, phaser 4.2.1, vite 8.4.0, typescript 7.0.2.
+What is built: `spikes/shared/scene.ts` holds the scene's state (12 plates on a 1685 px stadium belt at 120 px/s,
+30 particles, 450 ms arc flight), so both libraries draw exactly the same thing; each library does the drawing,
+input, loop and its own sound (SB-T04-Q1). Both render at the device pixel ratio (3 on the iPhone 13), the worst
+case for fill rate; `?dpr=2` lowers it. `spikes/shared/hud.ts` is the measurement panel; `spikes/shared/pause.ts`
+pauses on `visibilitychange` hidden, `pagehide`, `blur`, and an IntersectionObserver ratio under 0.5, and resumes
+only on a tap. `spikes/probe/` tests the audio unlock gesture with plain Web Audio; `spikes/host/` embeds a page in
+a cross-origin iframe (other port). Sound: a 2 s placeholder WAV (88 KB, `tools/make_test_loop.py`; no ffmpeg on
+the PC for mp3), the same file in both.
+
+### Download size (production build, `node tools/build_size.mjs`, MB = 10^6 bytes)
+
+| Page | What | Raw | Gzip -9 | Brotli 11 |
+|---|---|---|---|---|
+| PixiJS | static: HTML, entry chunk (PixiJS + @pixi/sound + spike), shared HUD, CSS, WAV | 0.378 | 0.110 | 0.094 |
+| PixiJS | dynamic chunks it loaded on the PC (browserAll, init, canvasUtils, CanvasPool, getTexelRangeRects, RenderTargetSystem, WebGLRenderer) | 0.209 | 0.057 | 0.051 |
+| PixiJS | **to first frame** (static + loaded dynamic) | **0.587** | **0.168** | **0.146** |
+| PixiJS | not loaded (WebGPURenderer, CanvasRenderer, webworkerAll) | 0.078 | 0.023 | 0.021 |
+| Phaser | **to first frame**: HTML, one chunk (Phaser + spike), shared HUD, CSS, WAV | **1.473** | **0.382** | **0.306** |
+
+- Which PixiJS chunks load: the resource list the page sent from the built-in browser (Chromium 156) on the
+  production build. [V] Phaser is one 1.37 MB chunk (0.355 MB gzip): its npm ESM build is pre-bundled, so unused
+  parts are not shaken out. [V] `node_modules/phaser/package.json` exports `dist/phaser.esm.js`
+- The WAV is counted gzipped above (20.6 KB); `vite preview` sent it uncompressed (88.5 KB on the wire), so on the
+  wire each page is about 0.07 MB more. [V] resource list, `transferSize`
+- Both pages are far under SB-Q13's 3 MB to the first level; the scene's own code is about 2 KB of it. [V]
+
+### PC reference: load timings in headless Chrome (`tools/spike_timing.mjs`, 390x844 at dpr 3, cache off, localhost)
+
+| Page | Build | First frame, ms from navigation (runs) | Sound loaded (ms) |
+|---|---|---|---|
+| PixiJS | production | 400, 403, 457 | 404, 408, 462 |
+| Phaser | production | 357, 352, 392 | 300, 308, 332 |
+| PixiJS | dev server | 328, 326 | 332, 329 |
+| Phaser | dev server | 360, 350 | 364, 354 |
+| PixiJS | production, unzipped itch.io zip in a nested folder | 351 | 356 |
+| Phaser | production, unzipped itch.io zip in a nested folder | 293 | 296 |
+
+- PixiJS's production page is slower than its dev page: after the entry chunk it fetches its renderer chunks in a
+  second step (a waterfall); on a phone network each step adds a round trip. [V] timings above; [I] the cause,
+  from the resource list
+- The built-in browser pane, while hidden, showed Phaser's first frame at 3300 ms against PixiJS's 164 ms; headless
+  Chrome does not repeat it, so it is the hidden pane throttling Phaser's start, not Phaser. [V] both runs above
+- The built-in browser shows 170 fps when visible: the PC's screen refreshes at about 170 Hz, so the 58 fps bar
+  (SB-T04-Q3) is a phone measure only. [V] panel reading
+
+### Phone and PC browser rounds
+
+Checklists: `docs/sessions/SB-T04-r1.md` (frame rate, load, sound, vibration; the PC browser row), `SB-T04-r2.md`
+(iframe, interruptions, audio unlock, ringer switch). A third round, the draft itch.io upload (SB-T04-Q2), follows:
+`python tools/itch_zip.py` writes `dist-itch/sb-t04-spikes.zip` (0.55 MB, checked from a nested folder).
+
 ## Run log
+
+- Chat 1 (2026-11-30, Opus, high): question round Q1 to Q4; spikes, probe, host page, size and timing tools built
+  and checked on the PC; npm install failed once on a network reset during Phaser's 112 MB unpacked download and
+  went through from the npm cache on the retry. Phone rounds handed to the user.
 
 ## Handoff
