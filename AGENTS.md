@@ -62,7 +62,7 @@ This repo and its files are public. Never, without the user's OK:
   - Builds: `npm run build` to `dist/` (the game only); played through the dev server (5173) or `npm run preview` (4173)
   - Levers: none yet
   - Batch: none yet
-  - Probe: `npm run probe` (`tools/*.probe.ts`, levels from `tools/probe_gen.ts`; results `docs/research/difficulty-probe.md` and `docs/research/reserve-choice-probes.md`); SB-T07 builds on it
+  - Probe: `npm run probe` (`tools/*.probe.ts`, levels from `tools/probe_gen.ts`; results `docs/research/difficulty-probe.md`, `docs/research/reserve-choice-probes.md` and `docs/research/lever-sweep.md`); SB-T07 builds on it
   - Tests: `npm test` (Vitest, `src/**/*.test.ts`), `npm run typecheck`, `node tools/play_check.mjs <url>` (headless play-through)
   - Fairness: none yet
   - Match length: none yet
