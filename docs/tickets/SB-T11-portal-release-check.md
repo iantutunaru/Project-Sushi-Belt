@@ -1,0 +1,76 @@
+# SB-T11 Portal fit and release check
+
+**Model:** Opus, high effort. **Size:** 1 to 2 chats (a second one if the first-play test brings fixes).
+**Depends on:** SB-T09 (the game complete: art, juice, audio). **Settles:** criteria 5, 6, 7 and 12 to 14 measured
+on the finished game; criterion 1 tested with two first-time players; all 15 criteria listed with their evidence
+before the page is made.
+
+## Goal
+
+Check the finished game the way a swipe-feed portal and a first-time player will meet it, fix what fails, and
+leave a table of the 15 acceptance criteria (`docs/brief.md`) with evidence for each.
+
+## Facts this ticket rests on
+
+- The logger and its events are built by the earlier tickets (SB-Q21); this ticket audits them and adds the A/B
+  difference.
+- Frame tests so far (SB-T04): the cross-origin host page (`spikes/host/`, the servers in `.claude/launch.json`),
+  a draft itch.io upload; pause on `visibilitychange`, `blur` and scroll-out under half, resume only on a tap.
+  Music did not exist then.
+- Targets (SB-Q13): under 3 MB on the wire to the first level, under 5 MB in total. Criterion 5: loads in about
+  15 s or less on a mid-range phone. Criterion 13: playable within about 3 s.
+- The user's phone is an iPhone 13, faster than mid-range. Whether an Android phone can be borrowed was not
+  answered (SB-Q22): ask at the start.
+- Unknown, found out here: whether a save survives in Safari inside itch.io's frame (SB-T04's Handoff;
+  `docs/research/itchio-html5.md`).
+- The first-play test: two people who have never seen the game (SB-Q22), run with the `usability-test` skill.
+
+## Done when
+
+1. **In a frame:** in the cross-origin host page and in a draft itch.io upload, on the iPhone in Safari and
+   Chrome: the game pauses and its sound and music stop when the frame is hidden or scrolled out; it resumes on a
+   tap; taps work after.
+2. **Size and load:** bytes on the wire to the first level and in total against SB-Q13 (`tools/build_size.mjs`
+   or its successor); time to the first tap accepted on the iPhone. A mid-range phone is stood in for by headless
+   Chrome with the processor and network slowed, the settings written down and the result labelled as a
+   stand-in; an Android phone is used as well if one is at hand.
+3. **Analytics audit:** a scripted play-through in which every event of `docs/design/rules.md` section 10 fires
+   with the right data; `session_end` on hide; the export command works; nothing shows on screen.
+4. **The A/B switch** (SB-Q21): one small difference picked in this ticket's round, set by a link parameter, the
+   version in every event; and the "what I would test next" text for the README: the idea, the metric it moves,
+   how the result would be read.
+5. **Save inside itch.io's frame** on iPhone Safari: does progress survive leaving and coming back. Recorded; if
+   it does not, the page text says so (SB-T12).
+6. **Haptics** on an Android phone if one is at hand; otherwise stated as untested on a device.
+7. **First-play test:** two first-time players, about 5 minutes each, no help given. Watched: is the first right
+   tap made within about 5 s with no text (criterion 1); where they stall; what they say the game is. The logger
+   gives the times. Each finding is fixed here, or goes to the user as a new ticket if it changes a rule.
+8. **Release check:** no debug UI; the test hook and the round-only link parameters show nothing in a normal
+   run; no placeholder art; no errors in the console over a full play-through.
+9. **The criteria table** in this file: all 15, each with its evidence (a file, a measurement, a round) or what
+   is still open.
+10. **Checks, close:** `npm test`, `npm run typecheck`, the play check on the production build; close by the
+    ticket rules.
+
+## The question round covers
+
+- Android phone: yes or no.
+- What the A/B versions differ in (candidates: the Continue offer against the backlog's paid mock offer; where
+  the x2 button appears), and the metric.
+- Who the two players are and when, so the test script fits them.
+
+## User steps
+
+- Bring two first-time players and watch them with the script.
+- The frame and load checks on the phone; the draft upload to itch.io.
+
+Rounds: at most two in a chat (ticket rule 8); the phone checks are one round, the first-play test the other.
+
+## Decisions
+
+| Id | Decision |
+|---|---|
+
+## Run log
+
+## Handoff

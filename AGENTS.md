@@ -42,7 +42,8 @@ This repo and its files are public. Never, without the user's OK:
   `touch_resume_check.mjs`, `results_table.py`, `itch_zip.py`, `make_test_loop.py`: build size, headless timing, a
   real-touch resume check, the phone results table, the itch.io zip, the test sound); SB-T06's `play_check.mjs`:
   plays the game headless with real touches (pause and tap, win, overflow fail, retry), screenshots with
-  `SB_SHOTS=<folder>`).
+  `SB_SHOTS=<folder>`; `difficulty_probe.probe.ts` (`npm run probe`): bots play generated levels on the rules
+  core, win rate per lever; results in `docs/research/difficulty-probe.md`).
 - **The game's code:** `index.html` and `src/`. **Read `src/README.md` first**: the module map (layers, the core's
   events, where to add a level, blocker, screen, effect or sprite). Rules core in `src/core/` (no Phaser).
 - `spikes/`: SB-T04's PixiJS and Phaser test scenes, probe and iframe host page, with the phone results in
@@ -58,7 +59,7 @@ This repo and its files are public. Never, without the user's OK:
   - Builds: `npm run build` to `dist/` (the game only); played through the dev server (5173) or `npm run preview` (4173)
   - Levers: none yet
   - Batch: none yet
-  - Probe: none yet
+  - Probe: `npm run probe` (`tools/*.probe.ts`; first results `docs/research/difficulty-probe.md`); SB-T07 builds on it
   - Tests: `npm test` (Vitest, `src/**/*.test.ts`), `npm run typecheck`, `node tools/play_check.mjs <url>` (headless play-through)
   - Fairness: none yet
   - Match length: none yet

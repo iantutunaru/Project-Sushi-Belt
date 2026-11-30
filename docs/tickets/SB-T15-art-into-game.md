@@ -1,0 +1,67 @@
+# SB-T15 Art into the game
+
+**Model:** Opus, high effort. **Size:** 1 to 2 chats.
+**Depends on:** SB-T10 (the sprites), SB-T08 (the screens and the shared button and panel kit), SB-T14 (the
+blockers and levels). **Settles:** no placeholder art left, the Woodblock Stickers style held on every screen
+(criteria 4 and 15), with the download size and the time to the first tap still inside their targets.
+
+## Goal
+
+Put SB-T10's sprites into the game, draw the code-drawn parts in the same style, and decide what loads before the
+first tap. Split out of the old SB-T10 row by SB-Q19.
+
+## Facts this ticket rests on
+
+- Where art goes in the code: `src/README.md` ("Art": the texture keys made in `src/view/textures.ts`; positions
+  stay in `src/view/layout.ts`), and SB-T08's shared kit for buttons, panels and text.
+- The masters are 1024 px; a plate is about 65 px wide on a 390 px wide phone screen (SB-T06-Q3), drawn at device
+  pixels (ratio 3 on the iPhone 13).
+- Today's download: 0.362 MB gzip, one page (SB-T06 results). Targets (SB-Q13): under 3 MB on the wire to the
+  first level, under 5 MB in total. Criterion 13: playable within about 3 s of loading.
+- Drawn in code in the style (rules section 8): the belt (washi cream, indigo frame: SB-T03-Q3), panels, buttons,
+  the fill meter, the tray, the order bubbles; ink outline, white cut edge, hard shadow.
+- SB-T10's Handoff lists the masters and what its round left to code drawing. Late sprites (a look SB-T07's fail
+  rule or a blocker needs) are made here with SB-T10's pipeline, reference photo first.
+
+## Done when
+
+1. **A build step** from masters to game-size sprites on one or more sprite sheets, run by one command, with the
+   bytes measured. The image format is picked from measured size and from what iPhone Safari and Chrome show.
+   Two groups: what level 1 needs (loads before the first tap) and the rest (loads behind play).
+2. **Every placeholder replaced:** dishes on plates, the deluxe swap, the chef, customers (more than one face in a
+   queue), decor in its slots on Home and behind the customers, blocker looks, the hint's hand, the new-dish
+   card, the logo. A check that fails the build if a placeholder texture is still drawn.
+3. **Code-drawn parts in the style**, changed in the shared kit and the board's views, not screen by screen.
+4. **Still readable** (pillar 1) at game size on the phone: the six dishes told apart, an order bubble matched to
+   its plate, the warning and the hint seen. Measured where it can be (dish against plate colour, sizes in
+   pixels), the rest in the user's round.
+5. **One sheet of every screen** (screenshots from `tools/play_check.mjs`, `SB_SHOTS`), judged one style by the
+   user, and the same screens looked at on the phone.
+6. **Load and frame rate measured again** on the production build: bytes to the first level and in total against
+   SB-Q13; time to the first tap accepted on the iPhone (the `first_tap` event); a 30 s frame rate run on the
+   iPhone against SB-T04's bar (average at least 58, no second under 50), its numbers sent by the page, nothing
+   on screen in a normal run.
+7. **Checks, docs, close:** `npm test`, `npm run typecheck`, the play check; `src/README.md`; where the sprite
+   sheets live and how they are rebuilt in `AGENTS.md`; close by the ticket rules.
+
+## The question round covers
+
+- Sprite sheets committed, or built from the masters on every build.
+- What the reviewer sees while the rest loads behind play, if a later level is reached before it has.
+- Any late sprite: its reference photo and the pick.
+
+## User steps
+
+- Judge the sheet of every screen, then the same screens on the phone.
+- Read out nothing: the page sends its load and frame rate numbers.
+
+Rounds: at most two in a chat (ticket rule 8).
+
+## Decisions
+
+| Id | Decision |
+|---|---|
+
+## Run log
+
+## Handoff

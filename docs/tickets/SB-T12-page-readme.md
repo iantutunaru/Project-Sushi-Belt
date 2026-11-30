@@ -1,0 +1,67 @@
+# SB-T12 itch.io page and README
+
+**Model:** Opus, high effort. **Size:** 1 chat.
+**Depends on:** SB-T11 (the release check passed), SB-T05 (the usage tool). **Settles:** criteria 8 and 9: a
+store-style itch.io page, published by the user, and the README of the public repo.
+
+## Goal
+
+Prepare everything the page and the repo show a hiring reviewer, so the user only uploads, records and
+publishes. The assistant publishes nothing (`AGENTS.md`, Safety).
+
+## Facts this ticket rests on
+
+- itch.io: the rules in `docs/research/itchio-html5.md`; the option names and what the draft upload showed in
+  `docs/sessions/SB-T04-r5.md` (on the iPhone the game fills the browser window; itch.io's fullscreen button does
+  nothing there).
+- `tools/itch_zip.py` (`npm run zip:itch`) zips the spikes today, not the game.
+- Hours and cost: `metrics.md`, written by `npm run usage -- --write`.
+- Credits: CC BY authors and the two food-icon packs in `art/references/SOURCES.md`; the audio credits from
+  SB-T09; the AI models and their licences (`docs/research/model-licences.md`, SB-Q11).
+- From earlier tickets: the path to about 100 levels (SB-T14), the "what I would test next" text and whether
+  saves survive on Safari (SB-T11), the app icon and the logo (SB-T10).
+- The README's parts (criterion 9 and the brief's "Repo"): pitch, play link, how AI was used, hours and cost, a
+  link to `iantutunaru/ai-agent-setup`, each AI model with its licence, the art pipeline beside the code
+  workflow, a note that bought assets are not in git.
+- Safety: the publisher is never named; the reason given is "a portfolio game for a hybrid-casual publisher
+  role".
+
+## Done when
+
+1. **The game's zip:** the production build zipped by one command, opened and played from a nested folder as
+   itch.io serves it, its size against SB-Q13.
+2. **The page kit** in one folder of the repo: the app icon, the cover image at itch.io's size, 3 to 5
+   screenshots at phone size taken from the build, the page text (what the game is, how to play, credits, how AI
+   was used), and the list of itch.io settings to choose, by their names on the edit page.
+3. **The video, 20 to 30 s:** a shot list (the first tap, a full order, a blocker, a near fail, a win, a
+   purchase); the user records the phone's screen with sound; cut to length with a tool the user has.
+4. **The README:** the parts listed above, "built in N hours, $X of AI" from `metrics.md`, the level-scaling
+   path, the A/B note, screenshots, the credits.
+5. **Every text checked** with the `writing-check` skill (no em or en dashes, plain words) and read once by the
+   user for the publisher's name and anything private.
+6. **The user uploads a draft**, checks it on the phone and the PC from a checklist (loads, plays, sound, a save
+   after a revisit, leaving the page), then publishes. The live address goes into the README; the user pushes.
+7. **The live page measured once:** time to the first tap on the iPhone from itch.io's own address.
+8. **Close** by the ticket rules; SB-T13 ready.
+
+## The question round covers
+
+- The game's final name (Sushi Belt is a working title) and the page's one-line description.
+- Which screenshots, and their order.
+- Page colours and layout options itch.io offers, from the user's own look at the edit page.
+
+## User steps
+
+- Record the video on the phone.
+- Upload the draft, check it, publish; push the repo.
+
+Rounds: at most two in a chat (ticket rule 8).
+
+## Decisions
+
+| Id | Decision |
+|---|---|
+
+## Run log
+
+## Handoff

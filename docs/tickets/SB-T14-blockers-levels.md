@@ -1,0 +1,77 @@
+# SB-T14 Blockers and the 20 levels
+
+**Model:** Opus, high effort. **Size:** 2 chats (blockers; the level table and the play rounds).
+**Depends on:** SB-T07 (the fail rule, generator, checker, the bot at the user's speed), SB-T08 (the level flow,
+coins, the screens the pacing check needs). **Settles:** the four blockers, the teaching levels, 20 or more levels
+that pass the checker, the difficulty curve shown in numbers, the 5-minute pacing check passed by the user.
+
+## Goal
+
+Build the blockers of `docs/design/rules.md` section 4 and the levels of section 5 with SB-T07's generator and
+checker. Split out of the old SB-T07 row by SB-Q16. Criteria 1, 2 and 11 are met here in placeholder art.
+
+## Facts this ticket rests on
+
+- SB-T07's hand-over: the picked fail rule, the levers that bite and their ranges, the checker's bar and its
+  difficulty score. Rules sections 4 and 5 are re-read against SB-T07's decisions first: a blocker written for
+  the old overflow rule may need a new number or no longer add anything.
+- Where a blocker goes in the code: `src/README.md`, "Where to add things".
+- The four blockers (SB-T01-Q16): Lid (an opaque cloche, not a clear dome: SB-T06 question round), Frozen plate,
+  Linked pair, Impatient customer. Backlog candidates if one falls out: Junk plate, VIP customer.
+- The first-move hint is built (`LevelDef.hint`); level 1 uses `'always'` (SB-T06-Q14).
+- The six dishes enter at about levels 1, 2, 5, 8, 11, 15 (rules section 8).
+
+## Done when
+
+Chat 1: blockers.
+
+1. **Each blocker measured before it is built in full:** its rule added to the core with tests and to the bot, then
+   a probe: does it raise the difficulty score, and are its fails fair (no dead end). The four are built in order
+   of measured effect. A blocker that adds nothing, or whose fails cannot be seen coming, goes to the user with
+   the numbers (keep, change, or swap for a backlog candidate).
+2. **Each kept blocker complete:** rule and tests in `src/core/`, its event if the view must react, a placeholder
+   look different from everything else on the board, the bot plays it, the checker accepts levels with it.
+
+Chat 2: levels.
+
+3. **The level table** in `src/data/levels.ts`, one row per level, 20 or more. Rows 1 to 10 are hand-tuned
+   (SB-T01-Q17): level 1 one dish, one seat, three customers, a belt that cannot fail, the hint always on; level 2
+   two dishes, two seats; level 3 the first tray use; level 4 the first warning of the picked fail rule, still
+   winnable; then one new mechanic per level with a rest level between. No text anywhere.
+4. **Every level passes the checker**, run as a test over the whole table.
+5. **The curve in numbers:** a table in this file of each level's difficulty score, bot time and what is new in
+   it; the score rises as a sawtooth, every 5th level Hard and the next one a breather; lengths inside the
+   targets (30 to 50 s for levels 1 to 10, 45 to 90 s after) at the user's speed.
+6. **The user plays** levels 1 to 10 and one Hard level on the phone (the logger gives the times and fails; the
+   round asks only what the page cannot see). Numbers the play contradicts are corrected in the bot first, then
+   the levels are re-checked (ticket rule 8).
+7. **The 5-minute pacing check**, the last round: from a fresh save, within about 5 minutes the user has met the
+   core loop, two or more mechanics, a coin reward, a shop or decor purchase and the rewarded-ad moment
+   (SB-T01-Q2). The logger's events give the minute each one happened.
+8. **The path to about 100 levels** written in two or three sentences for the README (criterion 11): which table
+   rules extend, what the generator and checker do, how long 80 more levels take by the measured time per level.
+9. **Checks, docs, close:** `npm test`, `npm run typecheck`, `tools/play_check.mjs` on the production build;
+   `src/README.md`, rules sections 4 and 5; close by the ticket rules.
+
+## The question round covers
+
+- For each blocker, after its probe: keep, change or swap.
+- The level at which each blocker and each dish enters, from the curve.
+- Whether a Hard level may be lost on the first try by a careful player (and how often, by the bot).
+
+## User steps
+
+- Decide on any blocker the probe flags.
+- Play levels 1 to 10 and a Hard level.
+- Run the 5-minute pacing check from a fresh save.
+
+Rounds: at most two in a chat (ticket rule 8); both play rounds are chat 2's.
+
+## Decisions
+
+| Id | Decision |
+|---|---|
+
+## Run log
+
+## Handoff

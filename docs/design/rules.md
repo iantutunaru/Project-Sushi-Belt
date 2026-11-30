@@ -6,6 +6,11 @@ changed in play; the rest are decided. A rule change is a decision: log it with 
 same commit. A measured result (playtest, bot batch) is recorded in the ticket that measured it, and the number
 changed here points to it.
 
+**Reopened (SB-Q16, 2026-11-30):** the overflow fail (section 3) and the lever list (section 5) are being
+re-measured in SB-T07, because under them a player who keeps tapping wanted plates cannot lose
+(`docs/research/difficulty-probe.md`). Until SB-T07 logs its pick, the text below is what the code does.
+Sections 4 and 6 (blockers, Continue) are re-read against that pick by SB-T14 and SB-T08.
+
 ## 1. The board
 
 - **Portrait.** From top to bottom: HUD, customer row and counter with the tray, the belt loop with the chef

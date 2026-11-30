@@ -37,15 +37,15 @@ Dependencies point down only. `core` imports nothing from the other folders.
 
 ## Where to add things
 
-- **A level, or the level table (SB-T07):** produce `LevelDef`s in `data/`; the generator and the checker bot
+- **A level, the generator and checker (SB-T07), the level table (SB-T14):** produce `LevelDef`s in `data/`; the generator and the checker bot
   live in `core/` (no Phaser), so they run in tests in milliseconds.
-- **A blocker (SB-T07):** its state on `Plate` or `Customer` in `core/types.ts`, its rule in the part it changes
+- **A blocker (SB-T14):** its state on `Plate` or `Customer` in `core/types.ts`, its rule in the part it changes
   (a tap rule in `Sim.tap`, a timer in `Sim.step`), a new event in `events.ts` if the view must react, its look in
   the matching `view/` class.
 - **A screen (SB-T08):** a class in `screens/`; a new Phaser scene in `scenes/` for Home, Shop, Collection.
-- **An effect, a sound, haptics (SB-T09) or an analytics event (SB-T11):** a listener on `sim.on(...)` in its
+- **An effect, a sound, haptics (SB-T09) or an analytics event (the logger comes in SB-T07, SB-Q21):** a listener on `sim.on(...)` in its
   own module, attached in `LevelScene`; the core does not change.
-- **Art (SB-T10):** replace the texture keys made in `view/textures.ts` (`plate:<dish>`, `face`, `chef`) with
+- **Art (SB-T15; SB-T10 makes the sprites):** replace the texture keys made in `view/textures.ts` (`plate:<dish>`, `face`, `chef`) with
   sprites; positions stay in `layout.ts`.
 - **The tap hint:** `view/hint.ts` (which plates, when; pure, tested) and `view/HintView.ts` (pulse and hand);
   switched per level by `LevelDef.hint` (`'firstMove'` or `'always'`). `HintView.onShown` is the hook for the
@@ -56,5 +56,7 @@ Dependencies point down only. `core` imports nothing from the other folders.
 
 - `npm test`: Vitest on `core/`, `view/beltPath.ts` and `view/hint.ts`.
 - `npm run typecheck`.
+- `npm run probe`: measurement sweeps on the core (`tools/*.probe.ts`, `vitest.probe.config.ts`); they print
+  numbers and are not part of `npm test`. First results: `docs/research/difficulty-probe.md`.
 - `node tools/play_check.mjs <url>`: headless Chrome with real touches on the built or dev page (pause and tap,
   win and Play again, overflow fail and Retry); `SB_SHOTS=<folder>` saves screenshots.

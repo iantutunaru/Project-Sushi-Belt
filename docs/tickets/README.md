@@ -29,6 +29,10 @@ Status: `open` (dependencies not met), `ready` (can start), `active`, `held` (pa
    next ticket.
 7. **Stage close.** When a stage's last ticket is merged, a fresh chat runs the `stage-close` skill. The next stage
    starts after the user approves its ticket list.
+8. **Rounds, looks and tuning (SB-Q23).** At most two play or judging rounds in a build chat; a third starts a new
+   chat from the hand-over, and the Size counts it. The user's reference photos are on the table before any
+   question about a look. A tuning number comes from a bot sweep set to the user's measured tap speed; a play
+   round only confirms it.
 
 ## A ticket file
 
@@ -51,9 +55,11 @@ because ... | Sonnet, medium effort>. **Size:** <n chats>.
 
 ## Stage 1: the game week
 
-Planned in SB-T01 (SB-Q08, SB-Q09; decisions in `closed/SB-T01-design-round.md`). Rows past SB-T04 stay one line
-until SB-T03 and SB-T04 report, since their files depend on the art source and the library. SB-T03 and SB-T04 run
-side by side, and so do SB-T07 and SB-T08; SB-T05 can run beside any of them.
+Planned in SB-T01 (SB-Q08, SB-Q09; decisions in `closed/SB-T01-design-round.md`). Revised on 2026-11-30 after
+SB-T06 (SB-Q16 to SB-Q24, `docs/decisions/process.md`): every open ticket now has its file; SB-T07 became the
+difficulty ticket, and SB-T14 and SB-T15 are new. The code tickets run one after another: SB-T07, SB-T08, SB-T14,
+SB-T15, SB-T09, SB-T11, SB-T12, SB-T13 (SB-Q18, SB-Q20). SB-T10 runs beside them in its own worktree, since it
+changes no game code (SB-Q19).
 
 | Ticket | What | Depends on | User steps | Model | Size | Status |
 |---|---|---|---|---|---|---|
@@ -63,14 +69,15 @@ side by side, and so do SB-T07 and SB-T08; SB-T05 can run beside any of them.
 | [SB-T04](closed/SB-T04-library-check.md) | Phone library check: one test scene in PixiJS and Phaser, measured on the iPhone 13; the user picks | SB-T02 | open the test pages on the phone, read out the numbers, pick | Opus, high | 1 chat; ran 1 | done (SB-T04-Q1 to Q7: Phaser 4.2.1, SB-Q15) |
 | [SB-T05](closed/SB-T05-usage-tool.md) | Usage tool and `metrics.md`, copied from Stalker RTS `tools/usage.mjs`, covering every chat from the first | none | check the table | Sonnet, medium | 1 chat | done |
 | [SB-T06](closed/SB-T06-core-loop.md) | Core loop in placeholder shapes on Phaser 4.2.1 (Vite 8.4, TypeScript 7.0 already set up): belt, tap, tray, customers, overflow, win, fail, retry, one hand-made level; tests; pause screen releases Phaser's held touch pointers (SB-T04 round 5) | SB-T04 | play on phone and PC | Opus, high | 1 to 2 chats; ran 1 | done (SB-T06-Q1 to Q16) |
-| SB-T07 | Levels: data table, generator, checker bot, four blockers, teaching levels, 20+ levels | SB-T06 | play levels 1 to 10 and a Hard level; time the levels | Opus, high | 2 chats | ready |
-| SB-T08 | Meta and screens: Home, Pause, Win, Fail, mock ad, Shop, Collection, decor, Settings, local save | SB-T06 | click through every screen on phone and PC | Opus, high | 1 to 2 chats | ready |
-| SB-T09 | Juice and audio: effects, haptics, audio option sheet, sounds and music | SB-T07, SB-T08 | pick the audio; play with sound on the phone | Opus, high | 1 chat | open |
-| SB-T10 | Art pass: sprites for every screen, style held everywhere; per SB-T03: a CC0/CC BY reference photo per object, FLUX.2 Klein 4B + `sb_woodblock_v1` LoRA + BiRefNet, about 5 min per sprite, about 26 to 31 sprites (the chef added by SB-T06-Q9; the plain plate now round, SB-T06-Q11) | SB-T03, SB-T08 | pick from option sheets; check every screen | Opus, high | 1 to 2 chats | open |
-| SB-T11 | Analytics events, iframe pause, mute and resume, load time and download size check (target SB-Q13) | SB-T09, SB-T10 | test in an iframe page on the phone; read the load time | Opus, high | 1 chat | open |
-| SB-T12 | itch.io page and README: icon, 3 to 5 screenshots, 20 to 30 s video, A/B note, hours and cost, AI models, packs and licences | SB-T11, SB-T05 | record or approve the video; publish the page | Opus, high | 1 chat | open |
-| SB-T13 | Stage close (`stage-close` skill) | SB-T12 | approve the retro | Opus, high | 1 chat | open |
+| [SB-T07](SB-T07-difficulty-model.md) | Difficulty model: event logger, the bot set to the user's tap speed, fail-rule variants measured, the user's pick, then the generator and a checker with a two-sided bar (SB-Q16; `docs/research/difficulty-probe.md`) | SB-T06 | play 3 times for tap timing; play the variants; pick | Fable, high (chat 1); Opus, high (chat 2) (SB-Q17) | 2 chats | ready |
+| [SB-T08](SB-T08-meta-screens.md) | Meta and screens: Home, Pause, Win, Fail, mock ad, Shop, Collection, decor, Settings, local save, prices worked out against the 5-minute check, one shared button and panel kit, font pick | SB-T07 | pick the font; approve the prices; click through every screen on phone and PC | Opus, high | 2 chats | open |
+| [SB-T14](SB-T14-blockers-levels.md) | Four blockers, built in order of measured effect; teaching levels; 20+ levels that pass the checker; the difficulty curve in numbers; the 5-minute pacing check | SB-T07, SB-T08 | play levels 1 to 10 and a Hard level; the pacing check | Opus, high | 2 chats | open |
+| [SB-T10](SB-T10-make-sprites.md) | Make every sprite (`art/` only, no game code): round plate, chef, deluxe dishes, customers, decor, logo, icon; per SB-T03: a reference photo per object, FLUX.2 Klein 4B + `sb_woodblock_v1` LoRA + BiRefNet, about 5 min per sprite | SB-T03 | reference photos first; pick from option sheets | Opus, high | 1 to 2 chats | ready |
+| [SB-T15](SB-T15-art-into-game.md) | Art into the game: sprite sheets, code-drawn parts in the style, what loads before the first tap, every screen judged on one sheet, size and load measured again | SB-T10, SB-T08, SB-T14 | judge the every-screen sheet, then on the phone | Opus, high | 1 to 2 chats | open |
+| [SB-T09](SB-T09-juice-audio.md) | Juice and audio on the final look: effects, audio option sheet, sounds and music, haptics, Settings switches | SB-T15 | pick the audio; play with sound on the phone | Opus, high | 1 to 2 chats | open |
+| [SB-T11](SB-T11-portal-release-check.md) | Portal fit and release check: frame pause and mute with music, load time and size (target SB-Q13), analytics audit, the A/B switch (SB-Q21), first-play test with two new people (SB-Q22), all 15 criteria with evidence | SB-T09 | bring two first-time players; phone checks; draft upload | Opus, high | 1 to 2 chats | open |
+| [SB-T12](SB-T12-page-readme.md) | itch.io page and README: zip, icon, 3 to 5 screenshots, 20 to 30 s video, A/B note, hours and cost, AI models, packs and licences | SB-T11, SB-T05 | record the video; upload, check and publish the page | Opus, high | 1 chat | open |
+| [SB-T13](SB-T13-stage-close.md) | Stage close (`stage-close` skill): retro, cleanup of `spikes/`, final hours and cost | SB-T12 | approve the retro | Opus, high | 1 chat | open |
 
-Next: SB-T07 (levels: table, generator, checker bot, blockers, built on SB-T06's `LevelDef` and bot) and SB-T08
-(screens and meta) are ready and may run side by side; SB-T07 first, since the level ramp drives the 5-minute
-pacing check. SB-T10 still waits on SB-T08.
+Next: SB-T07 (difficulty model, chat 1 on Fable at high effort) and, beside it in its own worktree, SB-T10 (make
+the sprites, Opus). SB-T07 first if only one runs: SB-T08 and SB-T14 wait on its fail rule.
