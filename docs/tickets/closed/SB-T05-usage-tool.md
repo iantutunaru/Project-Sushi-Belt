@@ -29,10 +29,12 @@ Copy and adapt the Stalker RTS `tools/usage.mjs` and start `metrics.md` (SB-Q08)
   call counted, forked message counted once, other projects skipped, no prompt text in `metrics.md`, second write
   replaces the table). **Not run on the real transcripts:** Claude Code's auto mode classifier denied the assistant's
   command that read them ("Undermining Oversight"), so the user runs it. Helpers: none. Peak context: in the table.
+- The user ran `npm run usage -- --write` the same day and passed the table: 7 chats, $59.77, wall 6.2 h (model 2.3,
+  tools 2.2, user 1.7), no warnings. The SB-T05 row covers this chat only up to that run.
 - Changed from the original: the cache, docs and start-context columns are dropped; a ticket column is added; chat
   titles stay out of the written table, since the repo is public.
 
 ## Handoff
 
-Left: the two user steps. Then, in a chat: fix any warning, mark the ticket `done`, move it to `closed/`.
+Done. The table is as old as its last write: SB-T12 runs `npm run usage -- --write` again before quoting it.
 For SB-T12: which figure is the README's "built in N hours" (wall time, or model and tools only) is not yet decided.
