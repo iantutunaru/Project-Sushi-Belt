@@ -24,6 +24,8 @@ This repo and its files are public. Never, without the user's OK:
 
 ## Where things are
 
+- `docs/brief.md`: the game brief this project started from (pitch, platform, art pipeline, the 15 acceptance
+  criteria); a copy of the hand-over, the decisions log wins where they differ.
 - `docs/tickets/`: the work, one ticket per chat (index and rules in its `README.md`); done and dropped
   tickets in `docs/tickets/closed/`.
 - `docs/decisions/`: decision logs, ids `SB-Qnn` (project-wide) and `SB-Txx-Qn` (a ticket's).

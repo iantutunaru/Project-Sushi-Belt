@@ -49,7 +49,10 @@ because ... | Sonnet, medium effort>. **Size:** <n chats>.
 ## Handoff
 ```
 
-## Stage 1: <name>
+## Stage 1: the game week
+
+SB-T01 writes the rest of this table (SB-Q08).
 
 | Ticket | What | Depends on | User steps | Model | Size | Status |
 |---|---|---|---|---|---|---|
+| [SB-T01](SB-T01-design-round.md) | Design round (rules, levels, meta, style), Vision and Rules docs, Stage 1 plan with SB-T02 and SB-T03 files | none | grilling answers, style pick, approve the table | Opus, high | 1 chat | ready |
