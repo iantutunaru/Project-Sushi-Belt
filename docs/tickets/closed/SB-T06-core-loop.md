@@ -1,6 +1,6 @@
 # SB-T06 Core loop in placeholder shapes
 
-**Model:** Opus, high effort. **Size:** 1 to 2 chats. **Status:** active.
+**Model:** Opus, high effort. **Size:** 1 to 2 chats; ran 1. **Status:** done.
 **Depends on:** SB-T04 (Phaser 4.2.1, SB-Q15; build setup SB-Q14). **Settles:** the core loop playable on the phone
 and the PC in placeholder shapes, on a code structure that later tickets extend without touching each other.
 
@@ -102,6 +102,19 @@ Round 1 findings (the first two were the input to SB-T06-Q13):
   backlog edits; Vitest installed; core, tests, views, panels, pause, headless check built; game build split from
   the spikes (`npm run build:spikes`). Two view bugs found on the first screenshot and fixed (order icons hidden
   under their bubble; meter segments the HUD's colour). Round 1 checklist written: `docs/sessions/SB-T06-r1.md`.
-  Peak context: read by `npm run usage` at the close. Helpers: none.
+  Round 1 (`r1`), fixes Q12 to Q15; round 2 (`r2`), fix Q16 after a waiting sweep with the bot; round 3 (`r3`)
+  all pass. Peak context 326k (average 218k, 106 calls, $9.79, 67 min wall, `npm run usage`): past the planned
+  320k, because three play rounds ran in one chat. Helpers: none.
 
 ## Handoff
+
+Done; all 6 "done when" items met (round 3 is the user's play). Open items, each with its place:
+- **SB-T07** (levels): the hand-made level is tutorial difficulty (user, round 3 R2: tapping every plate cannot
+  lose with 3 dishes). Levers now in code: `LevelDef` fields incl. `kitchenRush` (SB-T06-Q16) and `hint`
+  (SB-T06-Q14, set L1 to `'always'`); the bot in `src/core/bot.ts` is the checker bot's start. Backlog: a second
+  chef, the winding belt. Lid blocker: an opaque cloche, not a clear dome (question round note).
+- **SB-T08** (screens): coins, Continue with the mock ad, the Pause button and menu, Home, first-visit logo
+  (SB-T06-Q8); local save also covers a page iOS Chrome may reload.
+- **SB-T10** (art): the chef sprite and the round rimmed plate (SB-T06-Q9, Q11), the hint's hand; texture keys in
+  `src/view/textures.ts`.
+- Phone rounds run on the preview server (SB-T06-Q12, `docs/sessions.md`). Start a code chat at `src/README.md`.

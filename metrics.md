@@ -25,7 +25,8 @@ How to read it:
 | 2026-11-30 | 2b970476 | SB-T02 | opus-5-5 | 12.18 | 2 | 194 | 143 | 264 | 131 | 39 | 14/18/7 |
 | 2026-11-30 | 5bcc9144 | SB-T03 | opus-5-5 | 21.36 | 7 | 294 | 204 | 397 | 199 | 185 | 65/100/21 |
 | 2026-11-30 | 17e269e0 | SB-T04 | opus-5-5 | 14.70 | 11 | 152 | 238 | 406 | 169 | 98 | 33/14/52 |
-| 2026-11-30 | c16e336d | SB-T05 | sonnet-5-5 | 0.62 | 1 | 9 | 107 | 137 | 16 | 2 | 2/0/0 |
+| 2026-11-30 | c16e336d | SB-T05 | sonnet-5-5 | 0.70 | 2 | 11 | 113 | 144 | 19 | 3 | 2/0/1 |
+| 2026-11-30 | dd9cd60b | SB-T06 | opus-5-5 | 9.90 | 9 | 107 | 219 | 327 | 156 | 68 | 28/14/25 |
 
-7 chats, $59.77. Wall time 6.2 h: model 2.3 h, tools 2.2 h, user 1.7 h. 5 tickets: median 43 wall minutes, average $11.59 a ticket.
+8 chats, $69.76. Wall time 7.4 h: model 2.8 h, tools 2.5 h, user 2.1 h. 6 tickets: median 55 wall minutes, average $11.33 a ticket.
 <!-- usage:end -->

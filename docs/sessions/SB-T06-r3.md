@@ -28,4 +28,8 @@ Reply in one line, e.g. `R1 won ~35 s, no waiting · R2 right · R3 yes · R4 no
 
 ## Results
 
-(after the round)
+The user's replies (2026-11-30): R1 won, "quite fast, but felt natural" (pass, no waiting) · R2 kitchen right; "it's
+impossible to lose at the moment if you press every dish as they are all needed. However, it's probably the right
+fill for the tutorial level" (pass; with 3 dishes every plate is wanted sooner or later, so tapping everything
+cannot lose; a note for SB-T07, whose table, surplus and blockers make later levels losable) · R3 faces and "+N"
+read well (pass) · R4 nothing else.

@@ -62,13 +62,15 @@ side by side, and so do SB-T07 and SB-T08; SB-T05 can run beside any of them.
 | [SB-T03](closed/SB-T03-art-check.md) | Art timed check: style LoRA, 10 woodblock-sticker sprites, palette retune; go or switch for local AI art | SB-T02 | judge the contact sheet; call go or switch | Opus, high | 1 chat; ran 1 | done (SB-T03-Q1 to Q16: go, reference photos first) |
 | [SB-T04](closed/SB-T04-library-check.md) | Phone library check: one test scene in PixiJS and Phaser, measured on the iPhone 13; the user picks | SB-T02 | open the test pages on the phone, read out the numbers, pick | Opus, high | 1 chat; ran 1 | done (SB-T04-Q1 to Q7: Phaser 4.2.1, SB-Q15) |
 | [SB-T05](closed/SB-T05-usage-tool.md) | Usage tool and `metrics.md`, copied from Stalker RTS `tools/usage.mjs`, covering every chat from the first | none | check the table | Sonnet, medium | 1 chat | done |
-| [SB-T06](SB-T06-core-loop.md) | Core loop in placeholder shapes on Phaser 4.2.1 (Vite 8.4, TypeScript 7.0 already set up): belt, tap, tray, customers, overflow, win, fail, retry, one hand-made level; tests; pause screen releases Phaser's held touch pointers (SB-T04 round 5) | SB-T04 | play on phone and PC | Opus, high | 1 to 2 chats | active |
-| SB-T07 | Levels: data table, generator, checker bot, four blockers, teaching levels, 20+ levels | SB-T06 | play levels 1 to 10 and a Hard level; time the levels | Opus, high | 2 chats | open |
-| SB-T08 | Meta and screens: Home, Pause, Win, Fail, mock ad, Shop, Collection, decor, Settings, local save | SB-T06 | click through every screen on phone and PC | Opus, high | 1 to 2 chats | open |
+| [SB-T06](closed/SB-T06-core-loop.md) | Core loop in placeholder shapes on Phaser 4.2.1 (Vite 8.4, TypeScript 7.0 already set up): belt, tap, tray, customers, overflow, win, fail, retry, one hand-made level; tests; pause screen releases Phaser's held touch pointers (SB-T04 round 5) | SB-T04 | play on phone and PC | Opus, high | 1 to 2 chats; ran 1 | done (SB-T06-Q1 to Q16) |
+| SB-T07 | Levels: data table, generator, checker bot, four blockers, teaching levels, 20+ levels | SB-T06 | play levels 1 to 10 and a Hard level; time the levels | Opus, high | 2 chats | ready |
+| SB-T08 | Meta and screens: Home, Pause, Win, Fail, mock ad, Shop, Collection, decor, Settings, local save | SB-T06 | click through every screen on phone and PC | Opus, high | 1 to 2 chats | ready |
 | SB-T09 | Juice and audio: effects, haptics, audio option sheet, sounds and music | SB-T07, SB-T08 | pick the audio; play with sound on the phone | Opus, high | 1 chat | open |
 | SB-T10 | Art pass: sprites for every screen, style held everywhere; per SB-T03: a CC0/CC BY reference photo per object, FLUX.2 Klein 4B + `sb_woodblock_v1` LoRA + BiRefNet, about 5 min per sprite, about 26 to 31 sprites (the chef added by SB-T06-Q9; the plain plate now round, SB-T06-Q11) | SB-T03, SB-T08 | pick from option sheets; check every screen | Opus, high | 1 to 2 chats | open |
 | SB-T11 | Analytics events, iframe pause, mute and resume, load time and download size check (target SB-Q13) | SB-T09, SB-T10 | test in an iframe page on the phone; read the load time | Opus, high | 1 chat | open |
 | SB-T12 | itch.io page and README: icon, 3 to 5 screenshots, 20 to 30 s video, A/B note, hours and cost, AI models, packs and licences | SB-T11, SB-T05 | record or approve the video; publish the page | Opus, high | 1 chat | open |
 | SB-T13 | Stage close (`stage-close` skill) | SB-T12 | approve the retro | Opus, high | 1 chat | open |
 
-Next: SB-T06 (ready: the core loop on Phaser, picked in SB-T04). SB-T10 still waits on SB-T08.
+Next: SB-T07 (levels: table, generator, checker bot, blockers, built on SB-T06's `LevelDef` and bot) and SB-T08
+(screens and meta) are ready and may run side by side; SB-T07 first, since the level ramp drives the 5-minute
+pacing check. SB-T10 still waits on SB-T08.
