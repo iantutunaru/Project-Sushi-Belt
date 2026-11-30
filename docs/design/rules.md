@@ -1,0 +1,184 @@
+# Rules: Sushi Belt
+
+Every rule a build chat needs. Settled in SB-T01 (decisions `SB-T01-Qn` in
+`docs/tickets/closed/SB-T01-design-round.md`). Numbers marked **(tuning)** are start values to be measured and
+changed in play; the rest are decided. A rule change is a decision: log it with a new id and edit this file in the
+same commit. A measured result (playtest, bot batch) is recorded in the ticket that measured it, and the number
+changed here points to it.
+
+## 1. The board
+
+- **Portrait.** From top to bottom: HUD, customer row and counter with the tray, the belt loop, the kitchen hatch
+  on the belt. On a wide screen the game sits in a centred portrait column; orientation is never locked.
+- **Belt:** a loop with a fixed number of plate spots, **12 (tuning)**, and a fill meter. The belt moves at a
+  modest, steady speed; difficulty never comes from belt speed (Q6).
+- **Kitchen hatch:** adds the level's next plate to the belt every **few seconds (tuning, the "kitchen rate")**,
+  into a free spot.
+- **Tray:** on the counter, **4 slots (tuning)**.
+- **Seats:** **3** at most (fewer in teaching levels). The **door** shows the next customer with their order.
+- **Customer row (HUD):** small faces for every customer left in the level's queue.
+
+## 2. Dishes and plates
+
+- Each dish has **one fixed plate colour and one silhouette**; colour and shape always go together, and an order
+  bubble shows both (Q5). At most **6 dishes** in play (Q15).
+- The six silhouettes and colours are listed in section 8 (sprite list). The final colours come from SB-T03: no
+  pair may fall below CIEDE2000 **10** under normal, protan, deutan and tritan simulation
+  (`tools/palette_check.py`; Q28).
+- **Art style: Woodblock Stickers** (Q34): food-icon shapes drawn like a woodblock print (dark ink outline, flat
+  colour with a soft print gradient, washi paper, wave patterns), with a white cut edge and a hard drop shadow
+  around every piece. Option sheet: `docs/design/style-options-fusion.html`. Held on every screen (criterion 15).
+- **Deluxe version** of a dish: same colour and silhouette, richer detail. Once bought, it replaces the plain
+  version on the belt everywhere (Q20).
+
+## 3. The core loop
+
+- **Clock:** a level starts frozen. Nothing moves and no timer runs until the player's first tap (Q6).
+- **Tap a plate on the belt** (generous tap area):
+  - if a seated customer's order still needs that dish, the plate flies to them; with two such customers, the
+    **leftmost** gets it (Q7);
+  - otherwise, if the tray has a free slot, the plate goes to the tray (Q8);
+  - otherwise the tap is **refused**: the plate shakes and stays on the belt (Q8).
+- **Tray plates** go out by themselves as soon as a seated customer needs them (leftmost first).
+- **Customers:** each orders **1 to 3 dishes (tuning per level)**, ticked off in the bubble as they arrive. A
+  complete order: the customer eats, pays and leaves; the door customer sits; the next in the queue appears at the
+  door (Q10).
+- **Win:** the last customer in the queue is served (Q10).
+- **Fail, overflow:** when the belt is full and the kitchen has a plate ready, the hatch warns three ways (glow,
+  shake, a ticking countdown of **about 3 s (tuning)**). If no spot frees before it ends, plates spill and the level
+  fails (Q9).
+- **Fail, patience:** only with the Impatient customer blocker (section 4).
+- **Levels are fixed:** a level's plate sequence and customer queue come from its seed; a retry replays it exactly
+  (Q11).
+
+## 4. Blockers
+
+Introduced one at a time around levels **6, 9, 13, 17 (tuning)**, each followed by a rest level, then combined
+(Q13, Q16). Each looks different from everything else on the board.
+
+| Blocker | Looks | Rule |
+|---|---|---|
+| Lid | a cloche over the plate | The first tap lifts the lid and shows the dish; the second tap sends it. |
+| Frozen plate | frost over the plate, melting in two steps | Cannot be tapped until it has gone round the belt **twice (tuning)**; a tap before that is refused. |
+| Linked pair | two plates on one board | Travel and send together. A tap sends both: each to a customer who needs it, or to the tray; if both cannot be placed, the tap is refused. They take two tray slots. |
+| Impatient customer | a patience ring around the face | The ring empties over **a set time (tuning)**. It warns three times as it runs low (colour, shake, tick); if it empties, the level fails. |
+
+## 5. Levels and difficulty
+
+- **Teaching levels** (Q13), no text anywhere:
+  - L1: one dish, one seat, three customers, slow kitchen, a belt too big to overflow. Matching plates pulse; if
+    there is no tap within **2 s**, a hand icon taps a plate.
+  - L2: two dishes, two seats.
+  - L3: a door customer wants a dish no seated customer wants (the first tray use).
+  - L4: the first belt fill and hatch warning, in a level still winnable.
+  - Then one new mechanic per level with a rest level between.
+- **Length (tuning target, measured in the first playtest):** 30 to 50 s for levels 1 to 10, 45 to 90 s after;
+  set by the queue length (Q14).
+- **Levers:** kitchen rate, dishes in play (2 rising to 6 around level 15), seats, order size, belt spots, tray
+  slots, blockers (Q15).
+- **Curve:** a sawtooth. Every **5th** level is **Hard** (red badge on its Level button and intro), the next one a
+  breather (Q15).
+- **Pacing check:** within about 5 minutes of play a reviewer has met the core loop, two or more mechanics, a coin
+  reward, a shop or decor purchase and the rewarded-ad moment (Q2).
+- **Level making** (Q17): a data table, one row per level (seats, dishes in play, queue length, order sizes,
+  kitchen rate, belt spots, tray slots, blockers and their counts, Hard flag, seed). A seeded generator builds the
+  plate sequence and the queue from the row. A headless bot plays every level; a level the bot cannot win with a
+  margin is re-rolled with a new seed. Rows 1 to 10 are hand-tuned. At least **20 levels** this week; the README's
+  path to about 100 is to extend the table's rules, generate and check.
+
+## 6. Meta
+
+- **Coins:** **10** per win, **20** per Hard win, none on a fail **(tuning, against prices)** (Q19).
+- **Win screen:** coins counted up, then **x2 (watch ad)** or **Next** (Q18).
+- **Fail screen:** a big **Retry** (one tap, replays the same level) and **Continue (watch ad)** beside it. Continue
+  clears **4 plates (tuning)** from the belt and resets the hatch; **once per attempt** (Q18).
+- **Mock ad:** a full-screen panel saying an ad would play here, a **5 s** countdown, then a close button. No real
+  brand. Grants its reward on close (Q18).
+- **Dishes:** new dishes join play by level progress (each first appearance gets a "new dish" card). Coins buy each
+  dish's deluxe version (prices tuning) (Q20).
+- **Decor:** about **5 fixed slots** (wall art, lantern, plant, door curtain, sign), **2 or 3 options** each, bought
+  with coins; shown behind the customers in every level and on Home. No free placement. Final counts follow the
+  SB-T03 art budget (Q21).
+- **Mock shop:** coin packs and No ads at made-up prices. A tap opens a mock sheet ("Portfolio demo: no payment is
+  taken"), grants the coins, and logs an event (Q22).
+- **Not in the game:** boosters, lives (Q23).
+- **Save:** progress (level reached, coins, owned and placed items, settings) saves locally between visits.
+
+## 7. Screens
+
+(Q24, Q12)
+
+- **First visit:** straight into level 1, the logo over the live board, fading on the first tap.
+- **Home** (the title screen; later visits and from Pause): the restaurant with its decor, the logo, a big
+  **Level N** button, Shop, Collection, Settings.
+- **In level:** HUD (level number, coins, customer row, belt fill meter), the centre kept clear; **Pause** (resume,
+  restart, home).
+- **Win, Fail, mock ad, Shop.**
+- **Collection:** dishes tab (plain and deluxe) and decor tab (buy and place).
+- **Settings:** sound, music, haptics, reset progress.
+- No level map. No debug UI in a release build.
+
+## 8. Sprite list
+
+**Dishes** (Q26, from `docs/research/sushi-popularity.md`), in the order they enter play. Plate colours are set in
+SB-T03; the colour families below are placeholders.
+
+| Enters | Dish | Silhouette from above |
+|---|---|---|
+| L1 | California roll | a cluster of white inside-out slices with orange flecks |
+| L2 | Salmon nigiri | an oval rice pillow with a striped salmon slice (the only non-round shape) |
+| ~L5 | Salmon avocado maki | a row of small slices with black nori rings |
+| ~L8 | Philadelphia roll | slices under a draped salmon dome |
+| ~L11 | Shrimp tempura roll | slices with a golden shrimp tail sticking out |
+| ~L15 | Dragon roll | a long bar under green avocado scales |
+
+**AI sprites:** the six dishes and their six deluxe versions (Crispy California first), the plain plate,
+customers, decor items (about 5 slots, 2 or 3 options each), the "new dish" card art, the app icon. **SB-T03's
+check makes 10:** the 6 dishes, 1 plain plate, 1 customer, 1 lantern, 1 deluxe dish (Crispy California) (Q27).
+
+**Drawn in code** in the same style (ink outline, white cut edge, hard shadow): the belt, panels, buttons, the
+fill meter, the tray, the order bubbles (Q27).
+
+**Art sources** (Q35, Q36): the style LoRA's seed set mixes the two food-icon packs (used with the authors'
+permission, per the user; pack files never in git), CC0 Japanese references (`art/references/SOURCES.md`) and
+images generated by base FLUX.2 Klein 4B. Model: FLUX.2 Klein 4B only (Apache 2.0); if it fails, another local
+tool, never a hosted one (Q29).
+
+## 9. Juice
+
+(Q25) Feedback lands within 100 to 250 ms of its cause; strong effects only for full state changes.
+
+| Event | Feedback |
+|---|---|
+| Tap a plate | squash, arc flight to the customer or tray |
+| Dish arrives | customer bounces and smiles; bubble ticks |
+| Order complete | eat, coin burst flying to the coin counter |
+| Refused tap | plate shake, soft bonk |
+| Plate to tray | thunk |
+| Hatch warning | glow, shake, tick |
+| Spill (fail) | plates tumble, strong screen shake |
+| Win | paper confetti, jingle |
+| Haptics | short buzz on a served dish, double buzz on a warning (iOS Safari support checked in SB-T04) |
+
+Sound: about 10 effects and 2 music loops (Home, level), from CC0 packs (licence checked per pack) or, for music,
+an AI tool; picked from an audio option sheet in the juice ticket.
+
+## 10. Analytics
+
+(Q31) Logged to the console and a local store (localStorage), exported by a console command; nothing on screen
+(no debug UI).
+
+| Event | Data |
+|---|---|
+| `session_start` | none |
+| `session_end` | length in seconds (fires when the page is hidden or closed) |
+| `first_tap` | ms from load (measures criterion 13) |
+| `level_start` | level, attempt |
+| `level_complete` | level, seconds, attempts |
+| `level_fail` | level, cause (overflow or patience), seconds, customers served |
+| `retry` | level |
+| `hint_shown` | level (the hand icon) |
+| `ad_offer` | placement (continue or x2), shown, watched |
+| `shop_open` | none |
+| `mock_purchase` | pack |
+| `item_buy` | kind (deluxe or decor), id, price |

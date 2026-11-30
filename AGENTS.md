@@ -29,11 +29,15 @@ This repo and its files are public. Never, without the user's OK:
 - `docs/tickets/`: the work, one ticket per chat (index and rules in its `README.md`); done and dropped
   tickets in `docs/tickets/closed/`.
 - `docs/decisions/`: decision logs, ids `SB-Qnn` (project-wide) and `SB-Txx-Qn` (a ticket's).
+- `docs/research/`: research files, every claim with its source and label.
+- `docs/design/`: Vision, Rules, Backlog and the option sheets.
+- `art/`: art references and their licences (`art/references/SOURCES.md`), later the pipeline files.
+- `tools/`: project scripts (`palette_check.py`: plate colour separation under colour-blind simulation).
 - **Game design:**
-  - Vision: none yet
-  - Rules: none yet
+  - Vision: `docs/design/vision.md` (pillars; a feature that serves none is cut, the idea goes to the backlog)
+  - Rules: `docs/design/rules.md`; a rule change is a decision with a new id, edited in the same commit; a measured result is recorded in the ticket that measured it
   - Data: none yet
-  - Backlog: none yet
+  - Backlog: `docs/design/backlog.md`
   - Playtests: none yet
   - Builds: none yet
   - Levers: none yet

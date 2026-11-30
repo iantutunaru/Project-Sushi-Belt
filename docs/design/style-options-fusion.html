@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sushi Belt: fusion style option sheet (SB-T01, round 6)</title>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 16px; background: #fafafa; color: #222; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p.note { margin: 0 0 14px; color: #555; max-width: 900px; }
+  .sheet { display: flex; flex-wrap: wrap; gap: 16px; }
+  .card { width: 210px; }
+  .card svg { width: 200px; height: 356px; display: block; border-radius: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+  .card h2 { font-size: 15px; margin: 8px 0 2px; }
+  .card p { margin: 0; font-size: 12.5px; color: #444; }
+  .dishes svg { width: 420px; height: 70px; }
+</style>
+</head>
+<body>
+<h1>Fusion style options: food-icon shapes + traditional Japanese woodblock art</h1>
+<p class="note">Plain shapes, no AI art. All three use the six chosen dishes (row at the bottom, in the order they
+enter play) and a woodblock palette: indigo, vermilion, ochre, pine, plum, sakura. The colours are placeholders; SB-T03
+retunes them for colour blindness.</p>
+<div class="sheet" id="sheet"></div>
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const PAL = ["#2e4b8f", "#d9333f", "#e0a526", "#4f7a3a", "#7d3c78", "#e98aa6"]; // plate colours by dish order
+const STYLES = [
+  { id: "F1", name: "F1. Woodblock Icons",
+    text: "Icon-pack shapes drawn like a woodblock print: dark ink outline, flat colour with a soft print gradient, washi paper, wave pattern on the belt. No shadows.",
+    ink: "#2a2420", edge: null, shadow: "none", gloss: false, bokashi: true, bg: "#f2e8d5", scene: false },
+  { id: "F2", name: "F2. Woodblock Stickers",
+    text: "F1 plus the paper cut-out from Q4: a white cut edge and a hard shadow around every piece, so plates lift off the belt like stickers.",
+    ink: "#2a2420", edge: "#ffffff", shadow: "hard", gloss: false, bokashi: true, bg: "#efe3cc", scene: false },
+  { id: "F3", name: "F3. Cartoon on Ukiyo-e",
+    text: "Glossy cartoon dishes with thick black outlines (the icon packs as they are) over a woodblock scene background. Two styles side by side.",
+    ink: "#111111", edge: null, shadow: "soft", gloss: true, bokashi: false, bg: "#e9dcc0", scene: true },
+];
+
+function el(tag, a, p) { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+const line = (s, w) => ({ stroke: s.ink, "stroke-width": w, "stroke-linejoin": "round" });
+
+function defs(svg, s) {
+  const d = el("defs", {}, svg);
+  const f = el("filter", { id: `sh${s.id}`, x: "-40%", y: "-40%", width: "180%", height: "180%" }, d);
+  if (s.shadow === "hard") el("feDropShadow", { dx: 1.5, dy: 2, stdDeviation: 0, "flood-color": "#000", "flood-opacity": 0.32 }, f);
+  else if (s.shadow === "soft") el("feDropShadow", { dx: 0, dy: 1.5, stdDeviation: 1.3, "flood-color": "#000", "flood-opacity": 0.3 }, f);
+  else el("feOffset", { dx: 0, dy: 0 }, f);
+  const sp = el("pattern", { id: `sg${s.id}`, width: 16, height: 8, patternUnits: "userSpaceOnUse" }, d);
+  for (const cx of [0, 8, 16]) for (const r of [7, 5, 3])
+    el("circle", { cx, cy: cx === 8 ? 0 : 8, r, fill: "none", stroke: "#ffffff", "stroke-opacity": 0.28, "stroke-width": 0.8 }, sp);
+  PAL.forEach((c, i) => {
+    const g = el("linearGradient", { id: `bk${s.id}${i}`, x1: 0, y1: 0, x2: 0, y2: 1 }, d);
+    el("stop", { offset: 0, "stop-color": c, "stop-opacity": 1 }, g);
+    el("stop", { offset: 1, "stop-color": c, "stop-opacity": s.bokashi ? 0.72 : 1 }, g);
+  });
+}
+
+function dish(p, s, i, k) {
+  const L = line(s, 0.7 * k), rice = "#fbf7ee", salmon = "#f08a4b";
+  const slice = (x, y, r, core, ring) => {
+    el("circle", Object.assign({ cx: x, cy: y, r, fill: ring || rice }, L), p);
+    if (ring) el("circle", { cx: x, cy: y, r: r * 0.72, fill: rice }, p);
+    el("circle", { cx: x, cy: y, r: r * 0.38, fill: core }, p);
+  };
+  if (i === 0) { // California: cluster of white inside-out slices, orange flecks
+    [[-3.2, 2], [3.2, 2], [0, -3.2]].forEach(([x, y]) => {
+      slice(x * k, y * k, 3.4 * k, "#f2a0a0");
+      for (let j = 0; j < 4; j++) el("circle", { cx: x * k + Math.cos(j * 1.7) * 2.5 * k, cy: y * k + Math.sin(j * 1.7) * 2.5 * k, r: 0.45 * k, fill: "#f07b22" }, p);
+    });
+  } else if (i === 1) { // Salmon nigiri: oval pillow, striped salmon
+    el("ellipse", Object.assign({ cx: 0, cy: 1.2 * k, rx: 6.2 * k, ry: 3 * k, fill: rice }, L), p);
+    el("ellipse", Object.assign({ cx: 0, cy: -0.6 * k, rx: 6.8 * k, ry: 3 * k, fill: salmon }, L), p);
+    for (const x of [-3, 0, 3]) el("path", { d: `M${(x - 1) * k} ${-2.6 * k} Q${x * k} ${-0.6 * k} ${(x + 1) * k} ${1.4 * k}`, stroke: "#ffe2cc", "stroke-width": 0.8 * k, fill: "none" }, p);
+  } else if (i === 2) { // Salmon avocado maki: row of black-ringed slices
+    [-4.6, 0, 4.6].forEach(x => slice(x * k, 0, 2.6 * k, salmon, "#1f2420"));
+  } else if (i === 3) { // Philadelphia: slices under a salmon dome
+    slice(-2.8 * k, 1.5 * k, 3.4 * k, "#ffffff"); slice(2.8 * k, 1.5 * k, 3.4 * k, "#ffffff");
+    el("path", Object.assign({ d: `M${-6.6 * k} ${0.6 * k} Q0 ${-7.5 * k} ${6.6 * k} ${0.6 * k} Q0 ${-1.5 * k} ${-6.6 * k} ${0.6 * k} Z`, fill: salmon }, L), p);
+  } else if (i === 4) { // Shrimp tempura: slices with a golden tail sticking out
+    el("path", Object.assign({ d: `M${2 * k} ${-1 * k} L${8 * k} ${-6 * k} L${7 * k} ${-1.5 * k} L${8.5 * k} ${1 * k} Z`, fill: "#e9a23b" }, L), p);
+    slice(-2.6 * k, 0.5 * k, 3.4 * k, "#e9a23b"); slice(2.6 * k, 0.5 * k, 3.4 * k, "#e9a23b");
+    el("path", { d: `M${-5 * k} ${-1 * k} l2 ${1.6 * k} l2 ${-1.6 * k} l2 ${1.6 * k} l2 ${-1.6 * k}`, stroke: "#6b3b1c", "stroke-width": 0.8 * k, fill: "none" }, p);
+  } else { // Dragon: long bar with green avocado scales
+    el("rect", Object.assign({ x: -8 * k, y: -3 * k, width: 16 * k, height: 6 * k, rx: 3 * k, fill: rice }, L), p);
+    for (let x = -6; x <= 6; x += 3) el("path", Object.assign({ d: `M${(x - 2) * k} ${0.5 * k} Q${x * k} ${-3.8 * k} ${(x + 2) * k} ${0.5 * k} Z`, fill: "#7fae3c" }, line(s, 0.5 * k)), p);
+  }
+}
+
+function plate(svg, s, x, y, i, r) {
+  const p = el("g", { transform: `translate(${x},${y})`, filter: `url(#sh${s.id})` }, svg);
+  if (s.edge) el("circle", { r: r + 1.6, fill: s.edge }, p);
+  el("circle", Object.assign({ r, fill: `url(#bk${s.id}${i})` }, line(s, 1.1)), p);
+  el("circle", Object.assign({ r: r * 0.72, fill: "#fbf3e3" }, line(s, 0.6)), p);
+  dish(p, s, i, r / 13);
+  if (s.gloss) el("ellipse", { cx: -r * 0.4, cy: -r * 0.55, rx: r * 0.32, ry: r * 0.14, fill: "#fff", opacity: 0.75 }, p);
+}
+
+function beltPoints(x0, y0, x1, y1, n, phase) {
+  const r = (x1 - x0) / 2, cx = (x0 + x1) / 2, top = y0 + r, bot = y1 - r, st = bot - top, arc = Math.PI * r, L = 2 * st + 2 * arc, pts = [];
+  for (let i = 0; i < n; i++) {
+    let t = ((i / n + phase) % 1) * L;
+    if (t < st) { pts.push([x1, top + t]); continue; } t -= st;
+    if (t < arc) { const a = t / r; pts.push([cx + r * Math.cos(a), bot + r * Math.sin(a)]); continue; } t -= arc;
+    if (t < st) { pts.push([x0, bot - t]); continue; } t -= st;
+    const a = Math.PI + t / r; pts.push([cx + r * Math.cos(a), top + r * Math.sin(a)]);
+  }
+  return pts;
+}
+
+function mock(s) {
+  const svg = el("svg", { viewBox: "0 0 180 320" }); defs(svg, s);
+  el("rect", { width: 180, height: 320, fill: s.bg }, svg);
+  for (let i = 0; i < 70; i++) el("line", { x1: (i * 37) % 180, y1: (i * 71) % 320, x2: (i * 37) % 180 + 5, y2: (i * 71) % 320 + 1.5, stroke: "#b9a884", "stroke-width": 0.4, opacity: 0.6 }, svg);
+  if (s.scene) { // woodblock scene: sky band, mountain, wave
+    el("rect", { width: 180, height: 60, fill: "#9db8c9" }, svg);
+    el("path", { d: "M40 60 L95 18 L150 60 Z", fill: "#3f5f7a" }, svg);
+    el("path", { d: "M80 30 L95 18 L110 30 L102 27 L95 31 L88 27 Z", fill: "#ffffff" }, svg);
+  } else { // indigo band with a vermilion sun, like a print border
+    el("rect", { width: 180, height: 28, fill: "#2e4b8f" }, svg);
+    el("rect", { width: 180, height: 28, fill: `url(#sg${s.id})` }, svg);
+  }
+  const hud = el("g", { filter: `url(#sh${s.id})` }, svg);
+  for (const [x, w, t] of [[8, 34, "12"], [126, 46, "340"]]) {
+    if (s.edge) el("rect", { x: x - 1.5, y: 5.5, width: w + 3, height: 19, rx: 4, fill: s.edge }, hud);
+    el("rect", Object.assign({ x, y: 7, width: w, height: 16, rx: 3, fill: "#fbf3e3" }, line(s, 1)), hud);
+    el("text", { x: x + w / 2 + (t === "340" ? 5 : 0), y: 19, "text-anchor": "middle", "font-size": 10, "font-weight": 700, fill: s.ink, "font-family": "serif" }, hud).textContent = t;
+  }
+  el("circle", Object.assign({ cx: 134, cy: 15, r: 4.5, fill: "#e0a526" }, line(s, 0.8)), hud);
+  const kimono = ["#d9333f", "#4f7a3a", "#7d3c78"], orders = [0, 3, 1];
+  [35, 90, 145].forEach((x, i) => {
+    const c = el("g", { filter: `url(#sh${s.id})` }, svg);
+    if (s.edge) { el("rect", { x: x - 17, y: 80, width: 34, height: 32, rx: 6, fill: s.edge }, c); el("circle", { cx: x, cy: 72, r: 15, fill: s.edge }, c); }
+    el("path", Object.assign({ d: `M${x - 15} 110 L${x - 13} 84 Q${x} 78 ${x + 13} 84 L${x + 15} 110 Z`, fill: kimono[i] }, line(s, 1.1)), c);
+    el("path", { d: `M${x - 5} 82 L${x} 92 L${x + 5} 82`, stroke: "#fbf3e3", "stroke-width": 1.6, fill: "none" }, c);
+    el("circle", Object.assign({ cx: x, cy: 72, r: 12.5, fill: "#f6dcc0" }, line(s, 1.1)), c);
+    el("path", Object.assign({ d: `M${x - 12.5} 70 Q${x} 54 ${x + 12.5} 70 Q${x} 64 ${x - 12.5} 70 Z`, fill: "#1f2420" }, line(s, 0.8)), c);
+    el("path", { d: `M${x - 6} 73 q2 -1.5 4 0 M${x + 2} 73 q2 -1.5 4 0`, stroke: s.ink, "stroke-width": 1.1, fill: "none" }, c);
+    if (s.edge) el("rect", { x: x - 16.5, y: 28.5, width: 33, height: 27, rx: 5, fill: s.edge }, c);
+    el("rect", Object.assign({ x: x - 15, y: 30, width: 30, height: 24, rx: 4, fill: "#fbf3e3" }, line(s, 1)), c);
+    plate(svg, s, x, 42, orders[i], 9.5);
+  });
+  el("rect", Object.assign({ x: -2, y: 108, width: 184, height: 12, fill: "#8c5a3c", filter: `url(#sh${s.id})` }, line(s, 1.2)), svg);
+  const bx0 = 30, bx1 = 150, by0 = 140, by1 = 304;
+  el("rect", Object.assign({ x: bx0 - 14, y: by0 - 14, width: bx1 - bx0 + 28, height: by1 - by0 + 28, rx: 74, fill: "#2e4b8f", filter: `url(#sh${s.id})` }, line(s, 1.4)), svg);
+  el("rect", { x: bx0 - 14, y: by0 - 14, width: bx1 - bx0 + 28, height: by1 - by0 + 28, rx: 74, fill: `url(#sg${s.id})` }, svg);
+  el("rect", Object.assign({ x: bx0 + 12, y: by0 + 12, width: bx1 - bx0 - 24, height: by1 - by0 - 24, rx: 48, fill: s.bg }, line(s, 1.4)), svg);
+  el("circle", { cx: 90, cy: 222, r: 22, fill: "#d9333f", opacity: s.scene ? 0 : 0.85 }, svg);
+  const seq = [0, 1, 2, 3, 4, 5, 0, 2, 1, 3];
+  beltPoints(bx0, by0, bx1, by1, 10, 0.03).forEach(([x, y], i) => plate(svg, s, x, y, seq[i], 12));
+  return svg;
+}
+
+const sheet = document.getElementById("sheet");
+for (const s of STYLES) {
+  const card = document.createElement("div"); card.className = "card";
+  card.appendChild(mock(s));
+  const h = document.createElement("h2"); h.textContent = s.name; card.appendChild(h);
+  const p = document.createElement("p"); p.textContent = s.text; card.appendChild(p);
+  sheet.appendChild(card);
+}
+// Dish row: the six dishes large, in F2 style.
+const row = document.createElement("div"); row.className = "dishes";
+const h = document.createElement("h2"); h.style.fontSize = "15px";
+h.textContent = "The six dishes, in entry order: California, Salmon nigiri, Salmon avocado maki, Philadelphia, Shrimp tempura, Dragon";
+row.appendChild(h);
+const ds = el("svg", { viewBox: "0 0 420 70" }); defs(ds, STYLES[1]);
+for (let i = 0; i < 6; i++) plate(ds, STYLES[1], 35 + i * 70, 35, i, 28);
+row.appendChild(ds); document.body.appendChild(row);
+</script>
+</body>
+</html>

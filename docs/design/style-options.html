@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sushi Belt: art style option sheet (SB-T01)</title>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 16px; background: #fafafa; color: #222; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p.note { margin: 0 0 14px; color: #555; max-width: 900px; }
+  .sheet { display: flex; flex-wrap: wrap; gap: 16px; }
+  .card { width: 210px; }
+  .card svg { width: 200px; height: 356px; display: block; border-radius: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+  .card h2 { font-size: 15px; margin: 8px 0 2px; }
+  .card p { margin: 0; font-size: 12.5px; color: #444; }
+</style>
+</head>
+<body>
+<h1>Art style options (plain shapes, no AI art yet)</h1>
+<p class="note">Same level, four looks. Top: three customers, each with a bubble showing the plate they want.
+Bottom: the belt with plates. Each plate colour also carries its own dish shape, so colour is never the only cue.
+SB-T03 turns the picked style into AI sprites.</p>
+<div class="sheet" id="sheet"></div>
+<script>
+const STYLES = [
+  { id: "A", name: "A. Candy Gloss",
+    text: "Saturated colours, shiny highlights, soft shadows. Bright, sweet, loud on a feed.",
+    bg: ["#ffd6ea", "#ffadd2"], counter: "#ff7eb6", belt: "#6b4bd8", beltEdge: "#4a2fb0",
+    plates: ["#ff3b5c", "#ffb400", "#2ed573", "#1e90ff", "#a55eea"],
+    rice: "#ffffff", plateIn: "#fff7fb", skin: "#ffd2b0", shirt: "#ff5fa2",
+    gloss: true, shadow: "soft", outline: null, hud: "#ffffffcc", ink: "#5a1f4a" },
+  { id: "B", name: "B. Candy Soft",
+    text: "Pastel, matte, rounded, like clay sweets. Calm and cute; colours sit closer together.",
+    bg: ["#fff4e6", "#ffe7cc"], counter: "#ffc9a8", belt: "#b8a1ff", beltEdge: "#9b82ec",
+    plates: ["#ff8fa3", "#ffd166", "#95e1a4", "#8ecdf5", "#c9a7f5"],
+    rice: "#ffffff", plateIn: "#fffdf8", skin: "#ffe0c7", shirt: "#ffb3c6",
+    gloss: false, shadow: "soft", outline: null, hud: "#ffffffcc", ink: "#6b4a3a" },
+  { id: "C", name: "C. Paper Cut-out",
+    text: "Layered card with a white cut edge and a hard drop shadow. Crafty, stands apart from glossy rivals.",
+    bg: ["#f3e9d8", "#ead9bf"], counter: "#e07a5f", belt: "#3d5a80", beltEdge: "#2b4162",
+    plates: ["#e63946", "#f4a261", "#2a9d8f", "#457b9d", "#8e5fa8"],
+    rice: "#fffaf0", plateIn: "#fffaf0", skin: "#f2c9a0", shirt: "#81b29a",
+    gloss: false, shadow: "hard", outline: "#ffffff", hud: "#fffaf0", ink: "#2b2d42" },
+  { id: "D", name: "D. Kraft and Ink",
+    text: "Brown kraft paper, dark ink outlines, flat stamped colour. Warm, handmade, the quietest look.",
+    bg: ["#cfae84", "#c29f73"], counter: "#8c5a3c", belt: "#4a3b2c", beltEdge: "#2b2118",
+    plates: ["#d1495b", "#edae49", "#66a182", "#00798c", "#7b5ea7"],
+    rice: "#f7f0e1", plateIn: "#f7f0e1", skin: "#e8c39e", shirt: "#d1495b",
+    gloss: false, shadow: "none", outline: "#2b2118", hud: "#f7f0e1", ink: "#2b2118" },
+];
+// One dish per colour: nigiri, tamago, maki, gunkan, onigiri.
+const DISH = ["nigiri", "tamago", "maki", "gunkan", "onigiri"];
+const NS = "http://www.w3.org/2000/svg";
+
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+function stroke(s, w) { return s.outline ? { stroke: s.outline, "stroke-width": w } : {}; }
+
+function plate(g, s, x, y, ci, r) {
+  const col = s.plates[ci];
+  const p = el("g", { transform: `translate(${x},${y})`, filter: `url(#sh${s.id})` }, g);
+  el("circle", Object.assign({ r: r, fill: s.gloss ? `url(#gl${s.id}${ci})` : col }, stroke(s, 1.6)), p);
+  el("circle", { r: r * 0.68, fill: s.plateIn }, p);
+  const k = r / 11;
+  const d = DISH[ci];
+  if (d === "nigiri") {
+    el("rect", Object.assign({ x: -6*k, y: -2*k, width: 12*k, height: 6*k, rx: 3*k, fill: s.rice }, stroke(s, 0.8)), p);
+    el("rect", Object.assign({ x: -7*k, y: -5*k, width: 14*k, height: 5*k, rx: 2.5*k, fill: col }, stroke(s, 0.8)), p);
+  } else if (d === "tamago") {
+    el("rect", Object.assign({ x: -6*k, y: -4*k, width: 12*k, height: 8*k, rx: 1.5*k, fill: col }, stroke(s, 0.8)), p);
+    el("rect", { x: -1.5*k, y: -4*k, width: 3*k, height: 8*k, fill: "#1f2b24" }, p);
+  } else if (d === "maki") {
+    el("circle", Object.assign({ r: 5.5*k, fill: "#1f2b24" }, stroke(s, 0.8)), p);
+    el("circle", { r: 4*k, fill: s.rice }, p);
+    el("circle", { r: 2.2*k, fill: col }, p);
+  } else if (d === "gunkan") {
+    el("rect", Object.assign({ x: -5*k, y: -3*k, width: 10*k, height: 7*k, rx: 2*k, fill: "#1f2b24" }, stroke(s, 0.8)), p);
+    for (let i = -1; i <= 1; i++) el("circle", { cx: i*3*k, cy: -3*k, r: 2.3*k, fill: col }, p);
+  } else {
+    el("path", Object.assign({ d: `M0 ${-6*k} L${6*k} ${4*k} Q0 ${6.5*k} ${-6*k} ${4*k} Z`, fill: s.rice }, stroke(s, 0.8)), p);
+    el("rect", { x: -3*k, y: 1*k, width: 6*k, height: 4*k, fill: col }, p);
+  }
+  if (s.gloss) el("ellipse", { cx: -r*0.35, cy: -r*0.5, rx: r*0.35, ry: r*0.16, fill: "#ffffff", opacity: 0.7 }, p);
+}
+
+// Points along a stadium-shaped belt loop.
+function beltPoints(x0, y0, x1, y1, n, phase) {
+  const r = (x1 - x0) / 2, cx = (x0 + x1) / 2, top = y0 + r, bot = y1 - r;
+  const straight = bot - top, arc = Math.PI * r, L = 2 * straight + 2 * arc;
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    let t = ((i / n + phase) % 1) * L;
+    if (t < straight) { pts.push([x1, top + t]); continue; } t -= straight;
+    if (t < arc) { const a = t / r; pts.push([cx + r * Math.cos(a), bot + r * Math.sin(a)]); continue; } t -= arc;
+    if (t < straight) { pts.push([x0, bot - t]); continue; } t -= straight;
+    const a = Math.PI + t / r; pts.push([cx + r * Math.cos(a), top + r * Math.sin(a)]);
+  }
+  return pts;
+}
+
+function mock(s) {
+  const svg = el("svg", { viewBox: "0 0 180 320", xmlns: NS });
+  const defs = el("defs", {}, svg);
+  const lg = el("linearGradient", { id: `bg${s.id}`, x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+  el("stop", { offset: 0, "stop-color": s.bg[0] }, lg); el("stop", { offset: 1, "stop-color": s.bg[1] }, lg);
+  const f = el("filter", { id: `sh${s.id}`, x: "-30%", y: "-30%", width: "160%", height: "160%" }, defs);
+  if (s.shadow === "soft") el("feDropShadow", { dx: 0, dy: 1.5, stdDeviation: 1.4, "flood-color": "#000", "flood-opacity": 0.28 }, f);
+  else if (s.shadow === "hard") el("feDropShadow", { dx: 1.6, dy: 2, stdDeviation: 0, "flood-color": "#000", "flood-opacity": 0.3 }, f);
+  else el("feOffset", { dx: 0, dy: 0 }, f);
+  if (s.gloss) s.plates.forEach((c, i) => {
+    const rg = el("radialGradient", { id: `gl${s.id}${i}`, cx: "35%", cy: "30%", r: "75%" }, defs);
+    el("stop", { offset: 0, "stop-color": "#ffffff", "stop-opacity": 0.55 }, rg);
+    el("stop", { offset: 0.35, "stop-color": c }, rg);
+    el("stop", { offset: 1, "stop-color": c }, rg);
+  });
+
+  el("rect", { width: 180, height: 320, fill: `url(#bg${s.id})` }, svg);
+  if (s.id === "C") { // paper layers
+    el("path", { d: "M0 120 Q45 104 90 118 T180 112 V320 H0 Z", fill: "#e9d6b6", filter: `url(#sh${s.id})` }, svg);
+  }
+  if (s.id === "D") for (let i = 0; i < 40; i++)
+    el("circle", { cx: (i * 53) % 180, cy: (i * 97) % 320, r: 0.6, fill: "#7a5a3a", opacity: 0.5 }, svg);
+
+  // HUD: level and coins (numbers only).
+  const hud = el("g", { filter: `url(#sh${s.id})` }, svg);
+  el("rect", Object.assign({ x: 8, y: 7, width: 40, height: 16, rx: 8, fill: s.hud }, stroke(s, 1)), hud);
+  el("text", { x: 28, y: 19, "text-anchor": "middle", "font-size": 10, "font-weight": 700, fill: s.ink }, hud).textContent = "12";
+  el("rect", Object.assign({ x: 120, y: 7, width: 52, height: 16, rx: 8, fill: s.hud }, stroke(s, 1)), hud);
+  el("circle", Object.assign({ cx: 130, cy: 15, r: 5, fill: "#ffc93c" }, stroke(s, 0.8)), hud);
+  el("text", { x: 152, y: 19, "text-anchor": "middle", "font-size": 10, "font-weight": 700, fill: s.ink }, hud).textContent = "340";
+
+  // Customers with order bubbles.
+  const orders = [0, 3, 2];
+  [35, 90, 145].forEach((x, i) => {
+    const c = el("g", { filter: `url(#sh${s.id})` }, svg);
+    el("rect", Object.assign({ x: x - 15, y: 82, width: 30, height: 28, rx: 12, fill: s.shirt }, stroke(s, 1.2)), c);
+    el("circle", Object.assign({ cx: x, cy: 72, r: 13, fill: s.skin }, stroke(s, 1.2)), c);
+    el("circle", { cx: x - 4, cy: 71, r: 1.5, fill: s.ink }, c);
+    el("circle", { cx: x + 4, cy: 71, r: 1.5, fill: s.ink }, c);
+    el("path", { d: `M${x-3} 76 Q${x} 79 ${x+3} 76`, stroke: s.ink, "stroke-width": 1.2, fill: "none" }, c);
+    el("rect", Object.assign({ x: x - 15, y: 30, width: 30, height: 24, rx: 10, fill: "#ffffff" }, stroke(s, 1.2)), c);
+    el("path", { d: `M${x-3} 54 L${x} 59 L${x+3} 54 Z`, fill: "#ffffff" }, c);
+    plate(svg, s, x, 42, orders[i], 9);
+  });
+  el("rect", Object.assign({ x: 0, y: 106, width: 180, height: 12, fill: s.counter, filter: `url(#sh${s.id})` }, stroke(s, 1.2)), svg);
+
+  // Belt loop.
+  const bx0 = 30, bx1 = 150, by0 = 138, by1 = 304;
+  el("rect", { x: bx0 - 15, y: by0 - 15, width: bx1 - bx0 + 30, height: by1 - by0 + 30, rx: 75, fill: s.beltEdge, filter: `url(#sh${s.id})` }, svg);
+  el("rect", { x: bx0 - 12, y: by0 - 12, width: bx1 - bx0 + 24, height: by1 - by0 + 24, rx: 72, fill: s.belt }, svg);
+  el("rect", Object.assign({ x: bx0 + 12, y: by0 + 12, width: bx1 - bx0 - 24, height: by1 - by0 - 24, rx: 48, fill: s.bg[1] }, stroke(s, 1.5)), svg);
+  el("rect", { x: bx0, y: by0, width: bx1 - bx0, height: by1 - by0, rx: 60, fill: "none",
+    stroke: "#ffffff", "stroke-opacity": 0.35, "stroke-width": 1, "stroke-dasharray": "3 4" }, svg);
+  const seq = [0, 1, 2, 3, 4, 2, 0, 3, 1, 4];
+  beltPoints(bx0, by0, bx1, by1, 10, 0.03).forEach(([x, y], i) => plate(svg, s, x, y, seq[i], 11));
+  return svg;
+}
+
+const sheet = document.getElementById("sheet");
+for (const s of STYLES) {
+  const card = document.createElement("div"); card.className = "card";
+  card.appendChild(mock(s));
+  const h = document.createElement("h2"); h.textContent = s.name; card.appendChild(h);
+  const p = document.createElement("p"); p.textContent = s.text; card.appendChild(p);
+  sheet.appendChild(card);
+}
+</script>
+</body>
+</html>
