@@ -16,6 +16,10 @@ learns it; until then the skill's default holds.
   `npm run build` before the preview ones). The phone reaches them at the PC's Wi-Fi address (192.168.10.18 on
   2026-11-30; check with `ipconfig`), and the Wi-Fi network profile is Private.
 - The servers send `Cache-Control: no-store`, so every phone load is a cold load.
+- Links tapped in the chat open in the phone's default browser (Chrome): for a Safari row the user types the address
+  into Safari's address bar, and each page's panel shows which browser it runs in (SB-T04 rounds 2 to 4).
+- A row with a timing or a run gets its numbers from files the page sends itself; a row asks the user only for what
+  the page cannot see (heard, felt, looked right).
 
 ## Checklists and results
 
@@ -24,7 +28,8 @@ learns it; until then the skill's default holds.
 
 ## Writes and undo
 
-none yet
+- An upload to itch.io is the user's write (a draft first; undo: Delete game on the project's edit page). SB-T04
+  round 5 made a draft that the user may delete.
 
 ## Safety
 

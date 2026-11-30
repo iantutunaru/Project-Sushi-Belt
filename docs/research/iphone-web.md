@@ -160,6 +160,26 @@ Spot-checked by the coordinating chat, 2026-11-30, from raw text: MDN browser-co
 (`vibrate` Safari `version_added: false`, `audioSession` Safari 16.4, iOS mirrors desktop) and WebKit bug 310661
 ("Only video elements can be taken full screen on iPhones", closed as DUPLICATE). Both as stated.
 
+## Measured in SB-T04 (2026-11-30, the user's iPhone 13)
+
+Measured, so labelled [V] from the spike's own logs (`spikes/results/`, rounds in `docs/sessions/SB-T04-r1.md` to
+`-r7.md`):
+- Versions: iOS 27.2.1 (Settings); Safari 27.2; Chrome 158.0.8127.35. Safari's user agent freezes the OS at
+  `iPhone OS 18_7`, so the iOS version cannot be read from it. [V]
+- `navigator.vibrate`: not a function in Safari or Chrome. Phaser assigns `navigator.vibrate` itself at boot, so test
+  with `typeof`, not `in`. A haptic was felt once with the `switch` toggled, not separated from the Vibrate tap. [V]/user
+- Audio unlock: a first `pointerup`, `touchend` or `click` each unlocks Web Audio (top page, Chrome); a touch unlocks
+  it inside a cross-origin frame and inside itch.io's frame. [V]/user
+- Ringer switch off: the AudioContext is `running` but nothing is heard (default audio session, Chrome). [V]
+- Before any tap the context reports `interrupted` on the first load after opening the browser, `suspended` on a
+  reload. [V]
+- Home Screen, lock and tab switch: `visibilitychange` (hidden, then visible) reaches a cross-origin frame in Safari and
+  Chrome; `blur` fires first when the frame had focus; `pagehide` never fired. The context goes `interrupted` or
+  `suspended`; one tap resumes it (`userActivation.isActive=true`). [V]
+- Scroll-out of a cross-origin frame is seen by an IntersectionObserver inside it (ratio to 0). [V]
+- itch.io on the iPhone: the game fills the browser window from the start; itch.io's fullscreen button does nothing. [V]/user
+- A Blink Chrome in the Cyprus App Store: not checked (Chrome's user agent and behaviour matched WebKit's in every row).
+
 ## Known gaps
 
 - Google's or Apple's own 2026 statement on Chrome Blink on iOS in the EU (NOT FOUND); two blogs conflict.

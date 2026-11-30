@@ -60,9 +60,9 @@ side by side, and so do SB-T07 and SB-T08; SB-T05 can run beside any of them.
 | [SB-T01](closed/SB-T01-design-round.md) | Design round (rules, levels, meta, style), Vision and Rules docs, Stage 1 plan with SB-T02 to SB-T04 files | none | grilling answers, style pick, approve the table | Opus, high | 1 chat; ran 1 | done |
 | [SB-T02](closed/SB-T02-research.md) | Research: local art fallback, portal download size, iPhone web facts, CC0 audio, itch.io HTML5 rules, CC0 museum prints | SB-T01 | read the findings; approve the local tool shortlist | Opus, high | 1 chat; ran 1 | done (SB-T02-Q1 to Q3) |
 | [SB-T03](closed/SB-T03-art-check.md) | Art timed check: style LoRA, 10 woodblock-sticker sprites, palette retune; go or switch for local AI art | SB-T02 | judge the contact sheet; call go or switch | Opus, high | 1 chat; ran 1 | done (SB-T03-Q1 to Q16: go, reference photos first) |
-| [SB-T04](SB-T04-library-check.md) | Phone library check: one test scene in PixiJS and Phaser, measured on the iPhone 13; the user picks | SB-T02 | open the test pages on the phone, read out the numbers, pick | Opus, high | 1 chat | active |
+| [SB-T04](closed/SB-T04-library-check.md) | Phone library check: one test scene in PixiJS and Phaser, measured on the iPhone 13; the user picks | SB-T02 | open the test pages on the phone, read out the numbers, pick | Opus, high | 1 chat; ran 1 | done (SB-T04-Q1 to Q7: Phaser 4.2.1, SB-Q15) |
 | SB-T05 | Usage tool and `metrics.md`, copied from Stalker RTS `tools/usage.mjs`, covering every chat from the first | none | check the table | Sonnet, medium | 1 chat | ready |
-| SB-T06 | Core loop in placeholder shapes: belt, tap, tray, customers, overflow, win, fail, retry, one hand-made level; project setup and tests | SB-T04 | play on phone and PC | Opus, high | 1 to 2 chats | open |
+| SB-T06 | Core loop in placeholder shapes on Phaser 4.2.1 (Vite 8.4, TypeScript 7.0 already set up): belt, tap, tray, customers, overflow, win, fail, retry, one hand-made level; tests; pause screen releases Phaser's held touch pointers (SB-T04 round 5) | SB-T04 | play on phone and PC | Opus, high | 1 to 2 chats | ready |
 | SB-T07 | Levels: data table, generator, checker bot, four blockers, teaching levels, 20+ levels | SB-T06 | play levels 1 to 10 and a Hard level; time the levels | Opus, high | 2 chats | open |
 | SB-T08 | Meta and screens: Home, Pause, Win, Fail, mock ad, Shop, Collection, decor, Settings, local save | SB-T06 | click through every screen on phone and PC | Opus, high | 1 to 2 chats | open |
 | SB-T09 | Juice and audio: effects, haptics, audio option sheet, sounds and music | SB-T07, SB-T08 | pick the audio; play with sound on the phone | Opus, high | 1 chat | open |
@@ -71,4 +71,4 @@ side by side, and so do SB-T07 and SB-T08; SB-T05 can run beside any of them.
 | SB-T12 | itch.io page and README: icon, 3 to 5 screenshots, 20 to 30 s video, A/B note, hours and cost, AI models, packs and licences | SB-T11, SB-T05 | record or approve the video; publish the page | Opus, high | 1 chat | open |
 | SB-T13 | Stage close (`stage-close` skill) | SB-T12 | approve the retro | Opus, high | 1 chat | open |
 
-Next: SB-T04 (ready; the library pick unblocks SB-T06); SB-T05 fits in any gap. SB-T03 is done; SB-T10 still waits on SB-T08.
+Next: SB-T06 (ready: the core loop on Phaser, picked in SB-T04); SB-T05 fits in any gap. SB-T10 still waits on SB-T08.

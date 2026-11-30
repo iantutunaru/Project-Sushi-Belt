@@ -1,6 +1,6 @@
 # SB-T04 Phone library check: PixiJS against Phaser on the iPhone 13
 
-**Model:** Opus, high effort. **Size:** 1 chat.
+**Model:** Opus, high effort. **Size:** 1 chat; ran 1. **Status:** done.
 **Depends on:** SB-T01, SB-T02 (the iPhone facts). Runs beside SB-T03 (separate files). **Settles:** the rendering
 library, picked by the user from measured numbers; the project's build setup is chosen with it.
 
@@ -44,6 +44,7 @@ measure both on the user's iPhone 13 in Safari and Chrome (SB-T01-Q30). The brie
 | SB-T04-Q4 | **Build setup: Vite 8.4 (bundler and dev server), TypeScript 7.0 for type checks, npm, one root `package.json`** with each spike as its own page. Not taken: esbuild by hand, Parcel, webpack (more setup or slower, no gain for a small 2D game). |
 | SB-T04-Q5 | **Library: Phaser 4.2.1.** Both passed every hard bar and the frame rate bar on the iPhone 13 (Safari 27.2, Chrome 158); Phaser has the steadier frame timing (0 to 23 callback gaps over 25 ms per 30 s against 94 to 141) and has tweens, scenes, particles, sound and scaling built in, which the one-week build needs. Not taken: PixiJS (0.21 MB gzip smaller, a renderer only: tweens, scenes, scaling and particles would be hand-written). |
 | SB-T04-Q6 | **Spike folders: keep `spikes/` (both scenes, results, tools) until the stage close (SB-T13), which decides the cleanup.** The game gets its own page in SB-T06; the spikes stay out of the game's build. Not taken: keep only the Phaser scene now; remove `spikes/` at this ticket's close. |
+| SB-T04-Q7 | **Close without chasing the PixiJS sound bug** (round 7): after an iOS interruption, `@pixi/sound`'s loop stays silent though its AudioContext runs again; recorded as a finding with its likely cause labelled [I]. It concerns the library not picked and would not change SB-T04-Q5. Not taken: one more phone round to log the instance's state and try a restart fallback. |
 
 ## Results
 
@@ -125,10 +126,45 @@ Rounds 2 to 4: results in `docs/sessions/SB-T04-r2.md`, `-r3.md`, `-r4.md`; raw 
 - Same on both: vibrate is missing on iOS (Safari and Chrome) [V]; the ringer switch silences Web Audio [V]; any
   first `pointerup`, `touchend` or `click` unlocks it [V]/user; `pagehide` never fired on Home Screen, lock or tab switch [V].
 
+### Rounds 5 to 7: itch.io, and resuming after an interruption
+
+Results in `docs/sessions/SB-T04-r5.md`, `-r6.md`, `-r7.md`.
+- itch.io draft (round 5): the production zip runs from itch.io's CDN; PC first frame 1453 ms, 170 fps, the fullscreen
+  button fills the screen; iPhone: the game fills the browser window from the start, itch.io's fullscreen button does
+  nothing, Phaser 59.84 fps (min second 58) inside itch.io's frame, a touch unlocks audio there; leaving took two back
+  steps in iOS Chrome. itch.io's option names are recorded in the round 5 file (for SB-T12). [V]
+- **Bug found and fixed (Phaser):** after "tap to continue", plates ignored taps on the iPhone. Phaser tracks touches
+  on the window with one touch pointer by default; the tap on the Paused screen claimed it at `touchstart`, and the
+  prevented `touchend` never released it (`node_modules/phaser/src/input/touch/TouchManager.js:300`). Fix in the
+  spike: Phaser's resume calls `Pointer.reset()` on every held touch pointer (`spikes/phaser/main.ts`). Checked with
+  real touch events (`tools/touch_resume_check.mjs`) and on the phone in Safari and Chrome (rounds 6, 7). [V]
+  **SB-T06 must do the same** for any pause screen over the game.
+- **PixiJS sound after an interruption:** after Home Screen or lock, `@pixi/sound` 6.0.3's loop stays silent although
+  the tap counts as a user gesture and the AudioContext is `running` again (round 7, Safari and Chrome). [V] Likely
+  cause: the iOS interruption ends the playing instance, so `resumeAll()` has nothing to restart. [I] Not chased
+  (SB-T04-Q7). Phaser brought sound and taps back in all 6 interruption tests. [V]
+- Frame timing gaps moved with the conditions (Phaser 155 inside itch.io's frame against 0 to 23 locally), so
+  "steadier timing" is a weak reason for SB-T04-Q5; the build-speed reason stands on its own. [V]
+
 ## Run log
 
 - Chat 1 (2026-11-30, Opus, high): question round Q1 to Q4; spikes, probe, host page, size and timing tools built
   and checked on the PC; npm install failed once on a network reset during Phaser's 112 MB unpacked download and
-  went through from the npm cache on the retry. Phone rounds handed to the user.
+  went through from the npm cache on the retry. Seven guided rounds with the user (r1 to r7: iPhone in Safari and
+  Chrome, the PC browser, the cross-origin frame, a draft itch.io upload); two fix rounds (auto-send after a 30 s run;
+  the Phaser held-touch fix, with a wrong first attempt in round 6 that cost PixiJS its sound, undone in round 7).
+  Pick SB-T04-Q5 (Phaser), SB-Q14, SB-Q15. Peak context: not measured in this chat (SB-T05's usage tool reads it
+  from the transcript). Helpers: none (no subagents).
 
 ## Handoff
+
+Done. Open items, each with its place:
+- SB-T06 builds the core loop on Phaser 4.2.1 with Vite 8.4 and TypeScript 7.0 (`package.json`, `vite.config.ts`,
+  `tsconfig.json` are already in the repo; the game gets its own page, the spikes stay out of its build). Carry over:
+  the pause rules in `spikes/shared/pause.ts` (pause on `visibilitychange`, `blur`, scroll-out under 0.5; resume only
+  on a tap) and the held-touch release in `spikes/phaser/main.ts`; keep Phaser's sound paused while the game is paused
+  (Phaser resumes its AudioContext on focus by itself, round 4).
+- The draft itch.io project is the user's to delete when they like.
+- `spikes/` stays until the stage close (SB-T04-Q6); the test servers are in `.claude/launch.json`.
+- Unknowns left for later tickets: Safari storage in itch.io's frame (SB-T12 list in `docs/research/itchio-html5.md`);
+  the switch haptic (felt once, not separated from the Vibrate tap; haptics are optional polish).

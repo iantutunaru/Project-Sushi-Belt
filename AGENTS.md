@@ -37,7 +37,12 @@ This repo and its files are public. Never, without the user's OK:
   SB-T03 handoff in `docs/tickets/closed/SB-T03-art-check.md`.
 - `tools/`: project scripts (`palette_check.py` and `palette_search.py`: plate colour separation under colour-blind
   simulation; `comfy_gen.py`: FLUX.2 Klein generation through local ComfyUI; `contact_sheet.py`: sprite sheets at game
-  size; `commons_licence_check.py`: re-reads Wikimedia Commons licences).
+  size; `commons_licence_check.py`: re-reads Wikimedia Commons licences; SB-T04's `build_size.mjs`, `spike_timing.mjs`,
+  `touch_resume_check.mjs`, `results_table.py`, `itch_zip.py`, `make_test_loop.py`: build size, headless timing, a
+  real-touch resume check, the phone results table, the itch.io zip, the test sound).
+- `spikes/`: SB-T04's PixiJS and Phaser test scenes, probe and iframe host page, with the phone results in
+  `spikes/results/`; kept until the stage close (SB-T04-Q6). Build setup (SB-Q14): `package.json`, `vite.config.ts`,
+  `tsconfig.json`; test servers in `.claude/launch.json`.
 - **Game design:**
   - Vision: `docs/design/vision.md` (pillars; a feature that serves none is cut, the idea goes to the backlog)
   - Rules: `docs/design/rules.md`; a rule change is a decision with a new id, edited in the same commit; a measured result is recorded in the ticket that measured it
