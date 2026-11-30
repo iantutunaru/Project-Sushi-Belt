@@ -128,6 +128,15 @@ Rounds: at most two in a chat (ticket rule 8); the timing plays and the variants
   `node tools/play_check.mjs http://localhost:4173/` (ok: pause, win, fail, retry; the game as built is unchanged).
   No user round was run.
 
+- **Chat 2, 2026-11-30** (`64cd5d42`, Fable 5.2, high effort; one helper, a web fetch on Opus, 36k tokens, for
+  reference photo leads). In progress. Built before the question round, since none of it depends on an answer
+  and the look question needs its sheet: stacks drawn in three looks (`docs/design/stack-look-options.png`), the
+  event logger, the tap file and its reader, the round levels (commit `d8968a7`). Found while picking the round
+  levels (200 seeds a line, 14 customers, 8 s countdown, `tools/dig_bots.ts`): the planner moves a median of 1 to
+  4 plates to the reserve in a level (most 5 to 9), and a player who never digs still wins 35% to 84% of the
+  levels, so a level holds few dig decisions at these settings. Round 1 (timing and the look) is written:
+  `docs/sessions/SB-T07-r1.md`. The question round is out; answers and the round's results are not in yet.
+
 ## Handoff
 
 For chat 2 (Fable, high effort). Read `docs/research/reserve-choice-probes.md` first; the decisions above stand.
