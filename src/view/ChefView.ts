@@ -5,20 +5,27 @@
 import type * as Phaser from 'phaser';
 import type { Sim } from '../core/sim';
 import { CHEF, COLOURS, PLATE_R } from './layout';
+import { platePose, type StackLook } from './stackLook';
 import { CHEF_KEY, plateKey, shapeOrigin } from './textures';
+
+/** The plate in the chef's bubble, against a plate on the belt. */
+const HELD_SCALE = 0.62;
 
 export class ChefView {
   private glow: Phaser.GameObjects.Graphics;
   private chef: Phaser.GameObjects.Image;
   private bubble: Phaser.GameObjects.Graphics;
   private plate: Phaser.GameObjects.Image;
+  /** The plate under the one in hand, when the chef holds a stack (SB-T07). */
+  private plateUnder: Phaser.GameObjects.Image;
   private bang: Phaser.GameObjects.Text;
   private count: Phaser.GameObjects.Text;
 
   constructor(
     scene: Phaser.Scene,
-    tex: number,
+    private tex: number,
     depth: number,
+    private look: StackLook = 'peek',
   ) {
     this.glow = scene.add.graphics().setDepth(depth);
     this.chef = scene.add
@@ -27,12 +34,15 @@ export class ChefView {
       .setScale(1 / tex)
       .setDepth(depth + 0.1);
     this.bubble = scene.add.graphics().setDepth(depth + 0.2);
-    this.plate = scene.add
-      .image(CHEF.x, CHEF.bubbleY, plateKey('california'))
-      .setOrigin(shapeOrigin(PLATE_R))
-      .setScale(0.62 / tex)
-      .setDepth(depth + 0.3)
-      .setVisible(false);
+    const held = (z: number) =>
+      scene.add
+        .image(CHEF.x, CHEF.bubbleY, plateKey('california'))
+        .setOrigin(shapeOrigin(PLATE_R))
+        .setScale(HELD_SCALE / tex)
+        .setDepth(depth + z)
+        .setVisible(false);
+    this.plateUnder = held(0.29);
+    this.plate = held(0.3);
     const text = (size: number) => ({
       fontFamily: 'system-ui, sans-serif',
       fontSize: `${size}px`,
@@ -77,12 +87,28 @@ export class ChefView {
     if (!waiting) {
       this.bubble.clear();
       this.plate.setVisible(false);
+      this.plateUnder.setVisible(false);
       this.bang.setVisible(false);
       this.count.setText('');
       return;
     }
     this.drawBubble(CHEF.x + dx, overflow ? COLOURS.warn : COLOURS.white);
-    this.plate.setVisible(true).setTexture(plateKey(k.ready!.dish)).setPosition(CHEF.x + dx, CHEF.bubbleY);
+    // The bubble shows the top plate and the one under it (a stack of three shows its top two).
+    const stack = k.readyStack!;
+    const show = (img: Phaser.GameObjects.Image, depthInStack: number) => {
+      const pl = stack[stack.length - 1 - depthInStack];
+      const pose = platePose(this.look, Math.min(stack.length, 2), depthInStack);
+      const s = HELD_SCALE * (this.look === 'ring' ? 0.8 : 1);
+      img
+        .setVisible(true)
+        .setTexture(plateKey(pl.dish))
+        .setPosition(CHEF.x + dx + pose.dx * s, CHEF.bubbleY + pose.dy * s)
+        .setScale((pose.scale * s) / this.tex)
+        .setDepth(this.plate.depth + (depthInStack === 0 ? 0 : pose.over ? 0.01 : -0.01));
+    };
+    show(this.plate, 0);
+    if (stack.length > 1) show(this.plateUnder, 1);
+    else this.plateUnder.setVisible(false);
     this.bang.setVisible(overflow).setPosition(CHEF.x + dx + CHEF.bubbleW / 2, CHEF.bubbleY - CHEF.bubbleH / 2);
     if (overflow) {
       const pulse = 0.35 + 0.3 * Math.abs(Math.sin(time / 120));

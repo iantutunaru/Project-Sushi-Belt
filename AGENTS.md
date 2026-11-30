@@ -40,7 +40,10 @@ This repo and its files are public. Never, without the user's OK:
   size; `commons_licence_check.py`: re-reads Wikimedia Commons licences; `usage.mjs` (`npm run usage`: cost and time per chat, written into `metrics.md`);
   SB-T04's `build_size.mjs`, `spike_timing.mjs`,
   `touch_resume_check.mjs`, `results_table.py`, `itch_zip.py`, `make_test_loop.py`: build size, headless timing, a
-  real-touch resume check, the phone results table, the itch.io zip, the test sound); SB-T06's `play_check.mjs`:
+  real-touch resume check, the phone results table, the itch.io zip, the test sound); SB-T07's `shot.mjs`
+  (phone-sized screenshots of any link), `tap_read.probe.ts` (replays a round's tap files from
+  `docs/sessions/taps/`, prints the timing), `round_levels.probe.ts` (writes `src/data/roundLevels.ts`),
+  `dig_bots.ts` (the probes' bots); SB-T06's `play_check.mjs`:
   plays the game headless with real touches (pause and tap, win, overflow fail, retry), screenshots with
   `SB_SHOTS=<folder>`; `difficulty_probe.probe.ts` (`npm run probe`): bots play generated levels on the rules
   core, win rate per lever; results in `docs/research/difficulty-probe.md`).

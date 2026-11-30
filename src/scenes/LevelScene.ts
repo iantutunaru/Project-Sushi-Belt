@@ -1,9 +1,12 @@
 // One level on screen: makes the Sim, the views and the panels, feeds the Sim time and taps, and turns its events
 // into effects. Holds no rules (SB-T06-Q4).
 import * as Phaser from 'phaser';
+import type { LevelLog } from '../analytics/levelLog';
+import { TapRecorder, type TapFile, type TapFileMeta } from '../analytics/tapFile';
 import type { SimEvent } from '../core/events';
 import type { LevelDef } from '../core/level';
 import { Sim } from '../core/sim';
+import { TUNING, type Tuning } from '../core/tuning';
 import { LEVELS } from '../data/levels';
 import { ResultPanel } from '../screens/ResultPanel';
 import { BeltView } from '../view/BeltView';
@@ -13,6 +16,7 @@ import { FlightsView } from '../view/FlightsView';
 import { HintView } from '../view/HintView';
 import { HudView } from '../view/HudView';
 import { COLOURS, COUNTER, DESIGN_H, DESIGN_W, fitDesign } from '../view/layout';
+import type { StackLook } from '../view/stackLook';
 import { makeTextures } from '../view/textures';
 import { TrayView } from '../view/TrayView';
 
@@ -23,6 +27,21 @@ const PANEL_DELAY_MS = { won: 900, failed: 900 };
 
 export interface LevelSceneData {
   level?: LevelDef;
+}
+
+/** What main.ts hands the scene once, through the game registry (`setup`); every part is optional. */
+export interface LevelSetup {
+  /** The level to open instead of the first (a round level, SB-T07). */
+  level?: LevelDef;
+  tuning?: Partial<Tuning>;
+  stackLook?: StackLook;
+  levelLog?: LevelLog;
+  /** Play time in ms, standing still while the game is paused. */
+  clock?: () => number;
+  /** Called at the first tap that starts a level, once per page load (`first_tap`). */
+  firstTap?: () => void;
+  /** Set in a guided round: every play's taps are recorded and posted. */
+  round?: { meta: Omit<TapFileMeta, 'play'>; post: (file: TapFile) => void } | null;
 }
 
 export class LevelScene extends Phaser.Scene {
@@ -39,13 +58,21 @@ export class LevelScene extends Phaser.Scene {
   private panel: ResultPanel | null = null;
   private dirty = true;
   private level!: LevelDef;
+  private setup: LevelSetup = {};
+  private recorder: TapRecorder | null = null;
+  /** Clock reading when the level was shown. */
+  private shownAt = 0;
+  /** Wall-clock reading when the level was shown (the clock above stands still in a pause). */
+  private shownWall = 0;
+  private plays = 0;
 
   constructor() {
     super('level');
   }
 
   init(data: LevelSceneData) {
-    this.level = data.level ?? LEVELS[0];
+    this.setup = (this.game.registry.get('setup') as LevelSetup | undefined) ?? {};
+    this.level = data.level ?? this.setup.level ?? LEVELS[0];
     this.dpr = (this.game.registry.get('dpr') as number) || 1;
     // Textures are drawn this many times larger than design size and shown scaled down, so they stay sharp at
     // device pixels on the biggest likely zoom (fit scale x device pixel ratio).
@@ -65,15 +92,22 @@ export class LevelScene extends Phaser.Scene {
     wall.fillStyle(COLOURS.counterEdge, 0.25);
     wall.fillRect(0, COUNTER.bottom, DESIGN_W, DESIGN_H - COUNTER.bottom);
 
-    this.sim = new Sim(this.level);
-    this.belt = new BeltView(this, this.tex, DEPTH.belt);
-    this.chef = new ChefView(this, this.tex, DEPTH.chef);
+    const { stackLook, levelLog, round } = this.setup;
+    this.sim = new Sim(this.level, { ...TUNING, ...this.setup.tuning });
+    this.belt = new BeltView(this, this.tex, DEPTH.belt, stackLook);
+    this.chef = new ChefView(this, this.tex, DEPTH.chef, stackLook);
     this.tray = new TrayView(this, this.tex, DEPTH.tray, this.level.traySlots);
     this.customers = new CustomersView(this, this.tex, DEPTH.customers, this.level.seats);
     this.flights = new FlightsView(this, this.tex, DEPTH.flights);
     this.hud = new HudView(this, this.tex, DEPTH.hud, this.level.id);
     this.hint = new HintView(this, this.tex, DEPTH.hintRing, DEPTH.hintHand);
     this.sim.on((e) => this.onEvent(e));
+    levelLog?.attach(this.sim);
+    this.hint.onShown(() => levelLog?.hintShown(this.level.id));
+    this.shownAt = this.now();
+    this.shownWall = performance.now();
+    this.plays++;
+    this.recorder = round ? new TapRecorder({ ...round.meta, play: this.plays }, round.post) : null;
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.onPointer(p));
     this.layout();
@@ -99,31 +133,62 @@ export class LevelScene extends Phaser.Scene {
     if (this.panel || this.sim.phase === 'won' || this.sim.phase === 'failed') return;
     const w = this.cameras.main.getWorldPoint(p.x, p.y);
     const slot = this.belt.nearestSlot(this.sim, w.x, w.y);
-    if (slot >= 0) {
-      this.sim.tap(slot);
-      this.hint.tapped();
-    }
+    const tick = this.sim.tick;
+    const dish = slot >= 0 ? (this.sim.belt.slots[slot]?.dish ?? null) : null;
+    const result = slot >= 0 ? this.sim.tap(slot) : 'miss';
+    if (slot >= 0) this.hint.tapped();
+    this.recorder?.tap({ tick, ms: Math.round(this.now() - this.shownAt), slot, dish, result, x: Math.round(w.x), y: Math.round(w.y), touch: p.wasTouch });
+  }
+
+  private now() {
+    return this.setup.clock?.() ?? performance.now();
+  }
+
+  /** The page was hidden or closed: a round play still running is sent as it stands. */
+  leftPage() {
+    this.notePaused();
+    this.recorder?.snapshot(this.sim.tick, this.now() - this.shownAt);
+  }
+
+  private notePaused() {
+    if (this.recorder) this.recorder.pausedMs = performance.now() - this.shownWall - (this.now() - this.shownAt);
+  }
+
+  private finishRecording(end: 'won' | 'failed') {
+    this.notePaused();
+    this.recorder?.finish(end, this.sim.tick, this.now() - this.shownAt);
   }
 
   private onEvent(e: SimEvent) {
     this.dirty = true;
     switch (e.type) {
+      case 'started':
+        if (!this.game.registry.get('firstTapLogged')) {
+          this.game.registry.set('firstTapLogged', true);
+          this.setup.firstTap?.();
+        }
+        break;
       case 'tapRefused':
         this.belt.shake(e.plate.id);
         break;
       case 'failed':
+        this.finishRecording('failed');
         this.belt.spill();
         this.cameras.main.shake(450, 0.012);
         this.time.delayedCall(PANEL_DELAY_MS.failed, () => this.showPanel('failed'));
         break;
       case 'won':
+        this.finishRecording('won');
         this.time.delayedCall(PANEL_DELAY_MS.won, () => this.showPanel('won'));
         break;
     }
   }
 
   private showPanel(kind: 'won' | 'failed') {
-    this.panel = new ResultPanel(this, this.tex, DEPTH.panel, kind, () => this.scene.restart({ level: this.level }));
+    this.panel = new ResultPanel(this, this.tex, DEPTH.panel, kind, () => {
+      if (kind === 'failed') this.setup.levelLog?.retry(this.level.id);
+      this.scene.restart({ level: this.level });
+    });
   }
 
   update(time: number, delta: number) {

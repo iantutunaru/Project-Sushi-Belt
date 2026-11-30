@@ -11,6 +11,12 @@ learns it; until then the skill's default holds.
 - `node tools/play_check.mjs <url>` (SB-T06): plays the game headless with real touches on an iPhone-sized screen;
   run it on the dev or preview server before a round, so the user's round starts from a build that already plays.
 - Results the phone sends land in `spikes/results/` as JSON (SB-T04); read them there, not from screenshots.
+- A link with `round=<name>` (SB-T07) sends every play's taps to `docs/sessions/taps/` when the play ends; the
+  small line at the bottom left of the game says `sent N`, or `NOT SENT` when the PC could not be reached (the
+  file is then kept on the phone and goes with the next one). Read them with
+  `npx vitest run --config vitest.probe.config.ts tools/tap_read.probe.ts --reporter=verbose` (`SB_ROUND=<name>`
+  for one round): it replays each play on the rules core and prints the timing.
+- `node tools/shot.mjs <folder> <name>=<url> ...`: phone-sized screenshots of any link, for option sheets.
 
 ## Before a round
 

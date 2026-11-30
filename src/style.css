@@ -38,3 +38,15 @@ body {
 .sb-pause.on {
   display: flex;
 }
+
+/* The status line of a guided round (src/platform/round.ts); only with ?round in the address. */
+.sb-round {
+  position: fixed;
+  left: 6px;
+  bottom: 4px;
+  z-index: 8;
+  font: 11px/1.2 system-ui, sans-serif;
+  color: #fff;
+  opacity: 0.75;
+  pointer-events: none;
+}

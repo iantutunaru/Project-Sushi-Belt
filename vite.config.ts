@@ -17,11 +17,18 @@ function reportPlugin(): Plugin {
     });
     req.on('end', () => {
       try {
-        const data = JSON.parse(body) as { lib?: string; browser?: string; mode?: string; iframe?: boolean };
+        const data = JSON.parse(body) as {
+          kind?: string; lib?: string; browser?: string; mode?: string; iframe?: boolean;
+          round?: string; level?: string; play?: number;
+        };
         const clean = (s: unknown) => String(s ?? 'x').replace(/[^a-zA-Z0-9.-]/g, '_').slice(0, 40);
         const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-        const name = `${stamp}_${clean(data.lib)}_${clean(data.browser)}_${clean(data.mode)}${data.iframe ? '_iframe' : ''}.json`;
-        const dir = resolve(root, 'spikes/results');
+        // SB-T07: a guided round's tap files (src/analytics/tapFile.ts) go to docs/sessions/taps/.
+        const taps = data.kind === 'taps';
+        const name = taps
+          ? `${stamp}_${clean(data.round)}_${clean(data.level)}_p${clean(data.play)}_${clean(data.browser)}.json`
+          : `${stamp}_${clean(data.lib)}_${clean(data.browser)}_${clean(data.mode)}${data.iframe ? '_iframe' : ''}.json`;
+        const dir = resolve(root, taps ? 'docs/sessions/taps' : 'spikes/results');
         mkdirSync(dir, { recursive: true });
         writeFileSync(resolve(dir, name), JSON.stringify(data, null, 2));
         res.setHeader('content-type', 'text/plain');
