@@ -28,12 +28,18 @@ export class PauseController {
     this.overlay.innerHTML = '<div>Paused<br><small>tap to continue</small></div>';
     document.body.appendChild(this.overlay);
     // touchend is the gesture WebKit documents for lifting the audio restriction; mouseup covers the PC.
-    // The touch is blocked at touchstart, not at touchend: a library that tracks touches on the window (Phaser)
-    // then never claims a pointer for this tap, and the browser sends no copied mouse events after it. Blocking
-    // touchend instead left Phaser's only touch pointer held for good on the iPhone (SB-T04 round 5, R4).
-    this.overlay.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
-    this.overlay.addEventListener('touchend', (e) => this.resume(e.type));
-    this.overlay.addEventListener('mouseup', (e) => this.resume(e.type));
+    // touchend is prevented so no copied mouse events follow it; on iOS mouseup would follow touchend, and the
+    // paused check stops a second resume. Blocking touchstart instead cost PixiJS its sound on resume in iOS
+    // Chrome (SB-T04 round 6, R3). A library that tracks touches on the window (Phaser) still claims a pointer
+    // at this touchstart and never sees the prevented touchend: its resume hook must release held pointers.
+    const onTap = (e: Event) => {
+      e.preventDefault();
+      const ua = (navigator as Navigator & { userActivation?: { isActive: boolean } }).userActivation;
+      this.log('tap-gesture', `${e.type} userActivation.isActive=${ua ? ua.isActive : 'n/a'}`);
+      this.resume(e.type);
+    };
+    this.overlay.addEventListener('touchend', onTap);
+    this.overlay.addEventListener('mouseup', onTap);
 
     document.addEventListener('visibilitychange', () => {
       log('visibilitychange', document.visibilityState);

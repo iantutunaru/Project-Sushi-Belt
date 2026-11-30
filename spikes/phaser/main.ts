@@ -171,7 +171,15 @@ scene.pause = new PauseController(document.getElementById('app')!, (k, d) => hud
     // so the next tap is not ignored (Pointer.reset() sets active=false for touch pointers).
     for (const p of game.input.pointers) if (p.id > 0 && p.active) p.reset();
     const ctx = soundMgr()?.context;
-    if (ctx && ctx.state !== 'running') void ctx.resume();
+    if (ctx) {
+      const before = ctx.state;
+      if (before !== 'running')
+        ctx.resume().then(
+          () => hud.log('ctx-resume', `${before} -> ${ctx.state}`),
+          (e) => hud.log('ctx-resume-failed', `${before}: ${String(e)}`),
+        );
+      setTimeout(() => hud.log('ctx-after-300ms', ctx.state), 300);
+    }
     game.sound.resumeAll();
     hud.setPaused(false);
     game.loop.wake();

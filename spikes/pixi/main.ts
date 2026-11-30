@@ -172,7 +172,15 @@ async function start() {
     },
     resume() {
       const c = audioCtx();
-      if (c && c.state !== 'running') void c.resume();
+      if (c) {
+        const before = c.state;
+        if (before !== 'running')
+          c.resume().then(
+            () => hud.log('ctx-resume', `${before} -> ${c.state}`),
+            (e) => hud.log('ctx-resume-failed', `${before}: ${String(e)}`),
+          );
+        setTimeout(() => hud.log('ctx-after-300ms', c.state), 300);
+      }
       sound.resumeAll();
       hud.setPaused(false);
       app.ticker.start();
