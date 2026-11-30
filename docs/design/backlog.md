@@ -12,3 +12,6 @@ and a ticket. Newest at the bottom.
 | **Spicy tuna roll** as a 7th+ dish for later levels | US #2 on DoorDash (`docs/research/sushi-popularity.md`) | Looks too close to Philadelphia from above; the cap is 6 dishes in play (SB-T01-Q15, Q26) |
 | **Rainbow roll** as a later dish | DoorDash #6 | Cap of 6; no Cyprus evidence |
 | **Paid fail offer** (mock) beside the rewarded continue | The top genre hook: Pixel Flow, Color Block Jam (`docs/research/genre-conveyor-sort.md`, section 4) | Not asked by the criteria; a candidate for the "what I would test next" note |
+| **Plate stack:** each guest stacks their empty plates as they eat, as real conveyor-belt diners do for the bill; the stack could count up the coins | The user's conveyor-belt restaurant photos (SB-T06 question round) | A juice and meta idea for SB-T09 or SB-T08 |
+| **Winding belt** (an S-shaped belt holding more plates) as a later level lever | The user's overhead photo of a winding conveyor belt (SB-T06) | One belt shape fills the week; a lever for a later stage |
+| **Fish display case and chefs' work line** as decor; **a flame burst** as the order-complete or deluxe effect | The user's sushi bar and teppanyaki photos (SB-T06) | Decor is SB-T08 and SB-T10; effects are SB-T09 |

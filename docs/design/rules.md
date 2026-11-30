@@ -8,14 +8,17 @@ changed here points to it.
 
 ## 1. The board
 
-- **Portrait.** From top to bottom: HUD, customer row and counter with the tray, the belt loop, the kitchen hatch
-  on the belt. On a wide screen the game sits in a centred portrait column; orientation is never locked.
+- **Portrait.** From top to bottom: HUD, customer row and counter with the tray, the belt loop with the chef
+  standing inside it (SB-T06-Q9: the cook works in the middle, the guests sit outside, as in a conveyor-belt
+  restaurant). The belt is a rounded rectangle filling the lower half edge to edge (SB-T06-Q3). On a wide screen the game sits in a centred portrait column; orientation is never locked.
 - **Belt colours** (SB-T03-Q3): the belt surface is washi cream (`#efe3cc`), indigo only for its frame, so no plate
   colour sits on a belt of nearly its own colour.
 - **Belt:** a loop with a fixed number of plate spots, **12 (tuning)**, and a fill meter. The belt moves at a
   modest, steady speed; difficulty never comes from belt speed (Q6).
-- **Kitchen hatch:** adds the level's next plate to the belt every **few seconds (tuning, the "kitchen rate")**,
-  into a free spot.
+- **Kitchen hatch:** the chef sets the level's next plate on the belt at one fixed drop point every **few seconds
+  (tuning, the "kitchen rate")**, into the first free spot that passes it. When the level's plate list ends, it
+  starts again from the top (SB-T06-Q2). The belt starts with the list's first **6** plates on it **(tuning)**
+  (SB-T06-Q6).
 - **Tray:** on the counter, **4 slots (tuning)**.
 - **Seats:** **3** at most (fewer in teaching levels). The **door** shows the next customer with their order.
 - **Customer row (HUD):** small faces for every customer left in the level's queue.
@@ -135,8 +138,8 @@ Introduced one at a time around levels **6, 9, 13, 17 (tuning)**, each followed 
 **Dishes** (Q26, from `docs/research/sushi-popularity.md`), in the order they enter play. Plate colours: section 2.
 
 Each dish is drawn in **three-quarter view showing the cut face**, so the fillings tell the rolls apart, and sits on
-the **plain plate: a white rectangular Japanese plate with raised ends**, tinted with the dish's plate colour
-(SB-T03-Q9, Q10). Every dish sprite is drawn from a reference photo of the real dish (SB-T03-Q4, Q6).
+the **plain plate: a round conveyor-belt plate with a rim in the dish's plate colour** (SB-T03-Q9; SB-T06-Q11
+replaced SB-T03-Q10's white rectangular plate; SB-T10 checks that two-piece rolls still read on it). Every dish sprite is drawn from a reference photo of the real dish (SB-T03-Q4, Q6).
 
 | Enters | Dish | Silhouette, three-quarter view |
 |---|---|---|
@@ -151,7 +154,7 @@ the **plain plate: a white rectangular Japanese plate with raised ends**, tinted
 pieces with a golden fried coating, a mayo zigzag and tobiko on top (SB-T03-Q12).
 
 **AI sprites:** the six dishes and their six deluxe versions (Crispy California first), the plain plate,
-customers, decor items (about 5 slots, 2 or 3 options each), the "new dish" card art, the app icon. **SB-T03's
+the chef (SB-T06-Q9), customers, decor items (about 5 slots, 2 or 3 options each), the "new dish" card art, the app icon. **SB-T03's
 check makes 10:** the 6 dishes, 1 plain plate, 1 customer, 1 lantern, 1 deluxe dish (Crispy California) (Q27).
 
 **Drawn in code** in the same style (ink outline, white cut edge, hard shadow): the belt, panels, buttons, the
