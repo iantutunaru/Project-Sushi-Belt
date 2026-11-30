@@ -6,16 +6,14 @@ changed in play; the rest are decided. A rule change is a decision: log it with 
 same commit. A measured result (playtest, bot batch) is recorded in the ticket that measured it, and the number
 changed here points to it.
 
-**Reopened (SB-Q16, 2026-11-30):** the overflow fail (section 3) and the lever list (section 5) are being
-re-measured in SB-T07, because under them a player who keeps tapping wanted plates cannot lose
-(`docs/research/difficulty-probe.md`). Until SB-T07 logs its pick, the text below is what the code does.
-Sections 4 and 6 (blockers, Continue) are re-read against that pick by SB-T14 and SB-T08.
-**Decided so far in SB-T07** (the text below changes in the pick's commit): a fail is always "I chose badly"
-(SB-T07-Q1); some plates sit on another plate, only the top one can be tapped, and the tray is the space for
-moving plates out of the way (SB-T07-Q12, Q14), in stacks of two (Q15) drawn as a pile (Q16), from level 5
-(Q20); every level is a puzzle (Q17), reached over a slope from level 6 (Q21), and figuring a level out is
-planning (Q22); plates nobody orders are the pressure and Continue empties the tray (Q18); the fail is three
-strikes (Q23, in section 3).
+**Re-measured in SB-T07 (SB-Q16; decisions `SB-T07-Qn` in `docs/tickets/SB-T07-difficulty-model.md`):** the
+overflow fail (section 3) and the lever list (section 5) were reopened because under them a player who keeps
+tapping wanted plates could not lose (`docs/research/difficulty-probe.md`). The pick (SB-T07-Q23, Q29 to Q33)
+is written into sections 1, 3 and 5 below. In short: a fail is always "I chose badly" (SB-T07-Q1); some plates
+sit on another plate and the tray is the space for moving plates out of the way (Q12, Q14 to Q16, Q20); every
+level is a puzzle, reached over a slope (Q17, Q21), and figuring a level out is planning (Q22); plates nobody
+orders are the pressure (Q18); the fail is three strikes (Q23). Sections 4 and 6 (blockers, Continue) are re-read
+against it by SB-T14 and SB-T08; Continue empties the tray (Q18).
 
 ## 1. The board
 
@@ -24,16 +22,21 @@ strikes (Q23, in section 3).
   restaurant). The belt is a rounded rectangle filling the lower half edge to edge (SB-T06-Q3). On a wide screen the game sits in a centred portrait column; orientation is never locked.
 - **Belt colours** (SB-T03-Q3): the belt surface is washi cream (`#efe3cc`), indigo only for its frame, so no plate
   colour sits on a belt of nearly its own colour.
-- **Belt:** a loop with a fixed number of plate spots, **12 (tuning)**, and a fill meter. The belt moves at a
+- **Belt:** a loop with a fixed number of plate spots, **12 (tuning)**, and a fill meter; the number of spots is a
+  small trim per level (SB-T07-Q31). The belt moves at a
   modest, steady speed; difficulty never comes from belt speed (Q6).
-- **Kitchen hatch:** the chef sets the level's next plate on the belt at one fixed drop point every **few seconds
-  (tuning, the "kitchen rate")**, into the first free spot that passes it. When the level's plate list ends, it
+- **Kitchen hatch:** the chef sets the level's next plate (or stack, section 3) on the belt at one fixed drop point
+  every **1.6 s (tuning, the "kitchen rate")**, into the first free spot that passes it. The kitchen rate is a fixed
+  value, not a difficulty lever: from 1.2 to 2.2 s it did not change who wins (SB-T07-Q31). When the level's plate list ends, it
   starts again from the top (SB-T06-Q2). The belt starts with the list's first **6** plates on it **(tuning)**
   (SB-T06-Q6). **Catch-up** (SB-T06-Q16): while the belt holds fewer than **4** plates, the next plate is ready
   within **0.6 s (tuning)**, so a fast player is not left waiting; it never speeds the kitchen on a fuller belt.
-- **Tray:** on the counter, **4 slots (tuning)**.
+- **Tray (the reserve):** on the counter, **4 slots (tuning)**; 2 to 5 per level, a difficulty lever
+  (SB-T07-Q31).
 - **Seats:** **3** at most (fewer in teaching levels). The **door** shows the next customer with their order.
-- **Customer row (HUD):** small faces for every customer left in the level's queue.
+- **Customer row (HUD):** small faces for the customers left in the level's queue, at most **6** then a "+N"
+  count (SB-T06-Q16, SB-T07-Q25). Beside them **three stars**, the strikes left (SB-T07-Q24, Q25), and the belt's
+  fill meter.
 
 ## 2. Dishes and plates
 
@@ -66,17 +69,22 @@ strikes (Q23, in section 3).
     **leftmost** gets it (Q7);
   - otherwise, if the tray has a free slot, the plate goes to the tray (Q8);
   - otherwise the tap is **refused**: the plate shakes and stays on the belt (Q8).
+- **Stacks** (SB-T07-Q12, Q15, Q16): the chef may set down a stack of two plates. Only the top plate can be tapped;
+  the covered plate shows a crescent of its rim under the top one, so the player can read it. Moving the top plate
+  (to a customer or to the tray) uncovers the one under it. From level 5 (SB-T07-Q20).
 - **Tray plates** go out by themselves as soon as a seated customer needs them (leftmost first).
 - **Customers:** each orders **1 to 3 dishes (tuning per level)**, ticked off in the bubble as they arrive. A
   complete order: the customer eats, pays and leaves; the door customer sits; the next in the queue appears at the
   door (Q10).
 - **Win:** the last customer in the queue is served (Q10).
 - **Fail, overflow, three strikes (SB-T07-Q23, replacing Q9):** when the belt is full and the kitchen has a plate
-  ready, the hatch warns three ways (glow, shake, a ticking countdown of **about 6 s (tuning**; measured in
-  SB-T07's round 2**)**). If no spot frees before it ends, the chef pushes his plates into the spot at the hatch,
-  the plates in that spot fall off, and one of **three** markers is lost. The third lost marker fails the level.
-  Markers left at the win are the level's stars (SB-T07-Q11). In the core: `Tuning.strikes`; the game's build
-  fails on the first countdown (`strikes: 1`, 3 s) until SB-T07 draws the strikes.
+  ready, the hatch warns three ways (glow, shake, a ticking countdown of **6 s (tuning**, SB-T07-Q29: longer than
+  the longest decision measured, 5.3 s**)**). If no spot frees before it ends, the chef pushes his plates into the
+  spot at the hatch, the plates in that spot fall off, and one of **three** stars is lost: the plates tumble off
+  the belt, the star flies from the HUD to the chef and fades, the screen shakes lightly (SB-T07-Q26). The third
+  lost star fails the level. Stars left at the win are the level's stars, shown on the Win panel (SB-T07-Q11,
+  Q27). In the core: `Tuning.strikes` (3) and `Tuning.overflowSeconds` (6). A level with one strike, where the
+  first countdown fails, is a backlog idea for a special level (SB-T07-Q23).
 - **Fail, patience:** only with the Impatient customer blocker (section 4).
 - **Levels are fixed:** a level's plate sequence and customer queue come from its seed; a retry replays it exactly
   (Q11).
@@ -101,20 +109,45 @@ Introduced one at a time around levels **6, 9, 13, 17 (tuning)**, each followed 
   - L2: two dishes, two seats.
   - L3: a door customer wants a dish no seated customer wants (the first tray use).
   - L4: the first belt fill and hatch warning, in a level still winnable.
-  - Then one new mechanic per level with a rest level between.
-- **Length (tuning target, measured in the first playtest):** 30 to 50 s for levels 1 to 10, 45 to 90 s after;
-  set by the queue length (Q14).
-- **Levers:** kitchen rate, kitchen catch-up (SB-T06-Q16), dishes in play (2 rising to 6 around level 15), seats, order size, belt spots, tray
-  slots, blockers (Q15).
-- **Curve:** a sawtooth. Every **5th** level is **Hard** (red badge on its Level button and intro), the next one a
-  breather (Q15).
+  - L5: the first stack, one only (SB-T07-Q20).
+  - Then one new mechanic per level with a rest level between. Levels 1 to 5 cannot be lost by a player who is
+    present (SB-T07-Q21).
+- **Length (tuning target):** 30 to 50 s for levels 1 to 10, 45 to 90 s after; set by the queue length (Q14). At
+  the user's measured speed, about 2.6 s a customer (SB-T07 round 2), that is about 12 to 18 customers, then 18 to
+  30 (SB-T07-Q32).
+- **Levers (SB-T07-Q31, replacing Q15's list):**
+  - difficulty: plates nobody orders (**4 to 16** in a level; 0 to 4 and tapping everything always wins), the
+    tray's size (**2 to 5**), the share of the chef's drops that are stacks (none to all), dishes in play (**3 to
+    6**; fewer in the teaching levels), and the level rule "a dish nobody orders" (below);
+  - length: the number of customers and their order size;
+  - small trims: belt spots, seats;
+  - fixed values, not levers: the kitchen rate and how far out of order the kitchen's list runs;
+  - blockers (section 4), decided with SB-T14's probes.
+- **A dish nobody orders** (SB-T07-Q22, Q30): a level rule the generator can set. Every plate nobody orders in that
+  level is of one dish that no customer in it orders, so a plate of it in the tray stays there for good. Introduced
+  around level 8, used now and then after, never the base.
+- **Curve:** a slope, then a sawtooth (SB-T07-Q21, Q15). Levels 1 to 5 teach. From level 6 to about 10 a player who
+  taps everything wins less and less; after that such a player loses nearly always. Every **5th** level is
+  **Hard** (red badge on its Level button and intro), the next one a breather: a smaller puzzle, never a level that
+  tapping everything wins. On a Hard level a careful player sometimes loses a star (SB-T07-Q33).
 - **Pacing check:** within about 5 minutes of play a reviewer has met the core loop, two or more mechanics, a coin
   reward, a shop or decor purchase and the rewarded-ad moment (Q2).
-- **Level making** (Q17): a data table, one row per level (seats, dishes in play, queue length, order sizes,
-  kitchen rate, belt spots, tray slots, blockers and their counts, Hard flag, seed). A seeded generator builds the
-  plate sequence and the queue from the row. A headless bot plays every level; a level the bot cannot win with a
-  margin is re-rolled with a new seed. Rows 1 to 10 are hand-tuned. At least **20 levels** this week; the README's
-  path to about 100 is to extend the table's rules, generate and check.
+- **Level making** (Q17): a data table, one row per level (seats, dishes in play, queue length, order sizes, plates
+  nobody orders and whether they are a dish nobody orders, share of stacks, belt spots, tray slots, blockers and
+  their counts, Hard flag, seed). A seeded generator builds the plate sequence and the queue from the row; the
+  kitchen's list follows the queue. A checker plays every level headless and re-rolls it with the next seed when
+  it fails the bar (SB-T07-Q32):
+  - winnable: the careful bot (the user's careful speed of round 1) wins 5 of 5 runs, also slowed by half, and a
+    fast planner wins;
+  - a player who does nothing loses; from level 6 a player who never moves an unwanted plate loses;
+  - the slope above, measured by 20 plays of tapping everything (one tap every 0.2 s): any share on levels 1 to 5,
+    falling from 15 or more to 5 or fewer over levels 6 to 10, at most 1 after;
+  - the length above, measured with a planner looking every 0.75 s (the user's round 2 speed);
+  - Hard levels: the careful bot at the user's speed loses a star in about **20% to 50%** of runs (tuning; checked
+    in SB-T14's playtest), other levels none (SB-T07-Q33).
+  The checker gives each level a difficulty score (the share tapping everything wins, with the Hard flag). Rows 1
+  to 10 are hand-tuned. At least **20 levels** this week; the README's path to about 100 is to extend the table's
+  rules, generate and check.
 
 ## 6. Meta
 

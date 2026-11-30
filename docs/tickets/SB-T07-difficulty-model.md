@@ -135,10 +135,15 @@ Rounds: at most two in a chat (ticket rule 8); the timing plays and the variants
 | SB-T07-Q26 | **A strike shows as:** the plates in the chef's spot tumble off the belt and fade, one star leaves the top bar, flies to the chef and fades there, a grey star staying in its place in the bar, a short screen shake smaller than the fail's; no sound (SB-T09). Not taken: the star greying in place without the flight. Pillar 2; Fullerton ch. 11, "Fun Killers". |
 | SB-T07-Q27 | **The Win panel shows the stars kept** (lost ones grey), from round 2 on; coins stay SB-T08's. Without it a strike costs nothing visible unless it is the third. |
 | SB-T07-Q28 | **Round 2's plan:** four levels with neutral names `r2a` to `r2d`, in the order (i) to (iv) of the hand-over (a rising slope); each played until won or three plays, the way the user plays for themselves; (iv)'s rule is not told. Five short answers after: a strike fair, anything noticed about r2d's dishes, the countdown ending a play while thinking, what to have done after a fail, r2b luck or not. Not taken: a shuffled order. |
+| SB-T07-Q29 | **The countdown is 6 s in every level** (was 3 s; `Tuning.overflowSeconds`). Basis: the longest decision in round 2 was 5.3 s, with no countdown running (`docs/sessions/SB-T07-r2.md`); in the sweep, with three strikes, the careful bot slowed by half wins 97% at 6 s and 79% at 3 s, tapping everything 79% at both (`docs/research/lever-sweep.md`, findings 6 and 7). Settles SB-T07-Q10's length. Not taken: 4 s (cuts off r2c's 4.7 and 5.3 s digs); 3 s. Pillar 2; Schell #27 Time, ch. 12. |
+| SB-T07-Q30 | **"A dish nobody orders" is a level rule the generator can set** (the user spotted it in r2d and played around it: "careful not to waste my 4 slots"): introduced around level 8, used now and then after, never the base; every such level goes through the checker (about 1 in 6 dead-ends as rolled, finding 2 of the sweep). Settles SB-T07-Q22's open point. Not taken: extra plates always of dishes ordered later. Pillar 2; Sellers ch. 4; against it, Fullerton ch. 5, "Deconstructing Set". |
+| SB-T07-Q31 | **The lever list, replacing SB-T01-Q15's:** difficulty levers are plates nobody orders (4 to 16), the reserve's size (2 to 5), the share of drops that are stacks (none to all), dishes in play (3 to 6) and the rule of SB-T07-Q30; length levers are the number of customers and order size; belt spots and seats are small trims; the kitchen rate (1.6 s) and how far out of order the kitchen runs are fixed values, not levers (neither moved who wins); blockers stay SB-T14's. The sawtooth stays: every 5th level Hard, the next a breather. Basis: the sweep's findings 1 to 4. Not taken: kitchen rate as a pace dial (round 2's "high pace" r2b is not measured as changing who wins). |
+| SB-T07-Q32 | **The checker's bar:** (1) winnable: the careful bot at round 1's gaps wins 5 of 5 and slowed by half 5 of 5, and the fast planner (a look every 0.33 s) wins; (2) a player who does nothing loses; (3) from level 6, a player who never moves an unwanted plate loses; (4) the slope of SB-T07-Q21, plays of 20 tapping everything (one tap every 0.2 s): any share on levels 1 to 5, falling from 15 or more to 5 or fewer over levels 6 to 10, at most 1 after; (5) length measured with the planner looking every 0.75 s (the user's round 2 speed, within about 15% of the user's times): 30 to 50 s for levels 1 to 10, 45 to 90 s after (about 12 to 18 customers, then 18 to 30); (6) the difficulty score is the share tapping everything wins, with the Hard flag. The winnable side keeps the slower bot on purpose, so it errs towards levels a slower player still wins. Basis: the sweep and round 2's results. |
+| SB-T07-Q33 | **Hard costs a careful player a star sometimes:** on a Hard level the careful bot at the user's speed wins every run but loses at least one star in about 20% to 50% of runs (fewer reserve slots, more plates nobody orders); on other levels it keeps three stars. A start value: round 2 showed the bots do not predict what the user feels as close (`docs/research/round2-pressure-2026-11-30.txt`), so SB-T14's playtest checks it. Not taken: Hard only for the careless (an experienced player would always keep three stars). Pillar 2; Schell #21 Flow, ch. 10. |
+| SB-T07-Q34 | **The frame-rate drop of round 2 goes to SB-T11** as a row: frame rate across a whole level on the iPhone, and the stall of 0.7 to 1.0 s early in the first play after each page load that the tap files show. Not taken: a frame counter in this chat. |
 
-Under SB-T07-Q10 (not asked again, the user did not object when told): round 2's dig levels run the countdown at
-6 s, the longest pause of the user's careful play (4.6 s) plus a third; about one in ten of those pauses was longer
-than the game's 3 s. Judged in round 2.
+Under SB-T07-Q10 (not asked again, the user did not object when told): round 2's dig levels ran the countdown at
+6 s, the longest pause of the user's careful play (4.6 s) plus a third. Settled for every level by SB-T07-Q29.
 
 ## Run log
 
@@ -168,69 +173,88 @@ than the game's 3 s. Judged in round 2.
   fail forms) was put to the user and the rest is below. Not done from this chat's list: round 2 (its build, the
   play, the pick), `docs/design/rules.md`.
 
+- **Chat 4, 2026-11-30 to 12-01** (`e407ce71`, Opus 5.5, high effort; no helpers). Two question rounds (SB-T07-Q24 to
+  Q28 before round 2, Q29 to Q34 after it); the strikes drawn (HUD stars, the strike effect, stars on the Win
+  panel); round 2's levels picked by `tools/round2_levels.probe.ts`; round 2 played by the user and read
+  (`docs/sessions/SB-T07-r2.md`, Results; `tools/round2_pressure.probe.ts`); the pick written into
+  `docs/design/rules.md` sections 1, 3 and 5; countdown 6 s in the game's tuning. Checked: `npm test` (48 pass),
+  `npm run typecheck`, `npm run build`, `node tools/play_check.mjs` on the preview server (level 1: pause, win with
+  three stars, two strikes then the fail, Retry; `r2b` and `r2d`: strikes, fail, Retry, no errors), all 21 tap
+  files of rounds 1 and 2 replaying to the same end. Peak context about 273k by `npm run usage` (past the 250k
+  quiet zone at the hand-over, so no question is left open in this chat). Not done from the chat 3 hand-over's
+  list: `src/data/roundLevels.ts` is kept, not removed (see below).
+
 ## Handoff
 
-For chat 4 (Opus, high effort; see the header). The decisions above stand. Read `docs/research/lever-sweep.md`
-and `docs/sessions/SB-T07-r1.md` (Results) first, then `src/README.md`.
+For chat 5 (Opus, high effort; see the header): the generator and the checker, Done-when items 7 to 11. The
+decisions above stand; the rules are in `docs/design/rules.md` sections 3 and 5 (the pick's text). Read
+`src/README.md`, then `tools/dig_bots.ts`, `tools/probe_gen.ts` and `tools/round2_levels.probe.ts` (the probes'
+generator, bots and a seed picker that already applies most of the bar).
 
-**Done in chat 3**
+**Done in chat 4**
 
-- Round 1 is read: tapping everything is what the user did first and it won `built`, `six` and `dig4`; it lost
-  `dig6`, where the careful replay won in 52 s and "felt good". The bots agree with the user's plays on both dig
-  levels. Look A reads.
-- The code has one rule family (digging) and one stack look. Fail form B (three strikes) is in the core behind
-  `Tuning.strikes` (1 as built; event `strike`), with tests; **nothing draws it yet**.
-- Bots in `tools/dig_bots.ts`: `CAREFUL_GAPS` (the user's careful gaps), `slowed`, the park `'human'` (taps any
-  top plate every `MASH_TICKS`). `tools/probe_gen.ts` has `junkMode: 'oneDish'` (a dish nobody orders).
-- The sweep, in short: plates nobody orders, the reserve's size and stacks are what beat tapping everything; a
-  dish nobody orders is the strongest; the number of customers sets the length (about 3.2 s each); the 3 s
-  countdown makes the careful bot lose to the clock; three strikes removes that and gives the masher nothing
-  measurable.
+- Three strikes are on screen and in the game's tuning (`Tuning.strikes` 3, `overflowSeconds` 6, SB-T07-Q23, Q29).
+  HUD stars, the strike effect, stars on the Win panel (`ResultPanel`'s `PanelStars`); the tap file says
+  `failForm` B. Round 1's levels and the older probes keep fail form A and 3 s, so their results and tap files
+  replay as recorded (`FORM_A` in `tools/dig_bots.ts`).
+- Round 2 read: the user planned from the first play, won 12 of 12 with three stars, never let a countdown run
+  longer than 0.3 s, spotted r2d's rule. Their wins took 25 to 38 s (about 2.6 s a customer); the careful bot
+  takes 43 to 48 s on the same levels, a planner looking every 0.75 s 24 to 31 s. What the user felt as close
+  matched their own time on a crowded belt; neither the careful bot's pressure nor the share tapping everything
+  wins predicted it.
+- The pick: countdown 6 s (Q29), the rule "a dish nobody orders" (Q30), the lever list (Q31, replaces
+  SB-T01-Q15), the checker's bar (Q32), Hard costs a careful player a star sometimes (Q33), the frame-rate drop to
+  SB-T11 (Q34).
 
 **Left, in order**
 
-1. **Three strikes is picked** (SB-T07-Q23), so round 2 plays it alone. `TUNING.strikes` is still 1: it becomes
-   3 in the commit that draws the strikes, with `play_check.mjs` updated to the new fail (its overflow check now
-   expects the fail after the first countdown).
-2. **Round 2's build** (`guided-session`):
-   - The strikes on screen: three markers in the HUD, the plates at the drop point seen falling on a strike
-     (event `strike`), a sound or shake; `TapFile.failForm` then says `B`.
-   - New round levels (the user knows `dig6`), picked by a probe the way `tools/round_levels.probe.ts` does, with
-     20 plays of tapping everything a level: (i) one tapping everything usually wins (15 or more of 20), (ii) one
-     it wins about half the time (8 to 12), (iii) one it never wins, (iv) one it never wins where all the junk is
-     a dish nobody orders (SB-T07-Q22). On each the careful bot wins at its speed and slowed by half, and the
-     fast planner wins. 12 to 14 customers, countdown 6 s, reserve 4, belt 6.
-   - The checklist `docs/sessions/SB-T07-r2.md`, with predictions. What only play can settle: is a strike read as
-     fair; does (iv)'s rule get spotted, and does spotting it feel like figuring the level out; is the countdown
-     ever the reason for a fail; after a fail, can the user say what they should have done; does (ii) feel like
-     luck.
-3. **Read round 2; the rest of the pick** (countdown length, visible rules or not, the lever list), logged as
-   `SB-T07-Qn`, replacing SB-T01-Q15; `docs/design/rules.md` sections 1, 3 and 5 in the pick's commit; what is not
-   picked and `src/data/roundLevels.ts` removed.
-4. **The checker's bar, put to the user with numbers** (a proposal, from the sweep; not decided):
-   - the careful bot wins, at the user's speed and slowed by half; the fast planner wins (no dead end);
-   - a player who does nothing loses;
-   - tapping everything, of 20 plays: any share on levels 1 to 5; falling from 15 or more to 5 or fewer over
-     levels 6 to 10; 1 or fewer after (SB-T07-Q21);
-   - length by the number of customers: 10 to 15 for 30 to 50 s, 14 to 25 for 45 to 90 s;
-   - a difficulty score from the share tapping everything wins and the plates the careful bot moves to the
-     reserve.
-5. **Chat 5:** the generator and the checker (Done-when items 7 to 11), the planner moved into `src/core/bot.ts`.
+1. **The planner into the core:** `tapChoice` (`'plan'`) and the tapping-everything player (`'human'`) move from
+   `tools/dig_bots.ts` into `src/core/bot.ts` (no Phaser), with the user's speeds: `CAREFUL_GAPS` (round 1, the
+   "winnable" bot), slowed by 1.5, the fast planner (a look every 20 ticks), the length bot (a look every 45
+   ticks, the user's round 2 speed), `MASH_TICKS` 12. The tools then import them from the core.
+2. **The generator** in `src/core/`: a row (seats, dishes in play, customers, order sizes, plates nobody orders and
+   whether they are one dish nobody orders, share of stacks, belt spots, tray slots, Hard flag, seed) gives a
+   `LevelDef`; the kitchen's list follows the queue (`tools/probe_gen.ts`' method: queue order moved by a disorder
+   of 14, junk spliced in, stacks paired). Same row and seed, same level.
+3. **The checker** with the bar of SB-T07-Q32 and Q33, re-rolling with the next seed up to a cap, then reporting.
+   Bot runs: careful 5 of 5 and slowed 5 of 5 (Q32 1); fast planner wins; idle loses; never-digs loses from level
+   6; tapping everything 20 plays against the level's slope band; length by the 0.75 s planner; on Hard, the
+   careful bot at the user's speed loses a star in 20% to 50% of runs (the bots in `round2_levels.probe.ts` use
+   `seed + r` per run; keep runs seeded so a level's check is repeatable). The score: the share tapping everything
+   wins, with the Hard flag. Round 2's `r2a` to `r2d` are known levels for its tests (all four pass the winnable,
+   idle and digging sides; their tapping-everything counts are 17, 9, 0, 0 of 20).
+4. **Checks** (Done-when item 9): unit tests for the generator (same seed, same level) and the checker (it rejects
+   a level known to dead-end and one an idle player wins); `npm test`, `npm run typecheck`, `node
+   tools/play_check.mjs` on the production build.
+5. **Docs** (item 10): `src/README.md`, and the Game design entries in `AGENTS.md` (Levers, Batch, Probe, Fairness,
+   Match length).
+6. **Close** (item 11): sample rows only in `src/data/levels.ts`. Then `src/data/roundLevels.ts`,
+   `roundLevelsR2.ts`, the `level` link parameter and the round-only readers go, or the readers keep a frozen copy
+   of the round levels in `tools/` so the tap files still replay (a choice for the close).
+
+**Why `roundLevels.ts` is still here:** chat 3's hand-over said to remove it in the pick's commit; it is kept
+because the tap readers replay rounds 1 and 2 from it, and chat 5's checker tests can use `r2a` to `r2d` as known
+levels. Its header already says it goes when SB-T07 closes.
 
 **For SB-T08 and SB-T14**
 
-- Continue (the ad) empties the reserve (SB-T07-Q18). Stars exist: the markers left at the win, and coins follow
-  them (SB-T07-Q11, Q23). The Fail screen comes after the third strike.
-- A dish nobody orders in a level is the strongest lever and makes dead ends: every such level goes through the
-  checker.
+- Win shows the stars kept (`PanelStars`), coins follow them (SB-T07-Q11, Q27); Continue (the ad) empties the
+  reserve (Q18); the Fail screen comes after the third strike. A level with one strike is a backlog idea.
+- SB-T14 (noted in its file): the lever list and ranges, the rule from about level 8, the bar, and Q33's start
+  value to check in its playtest. A dish nobody orders makes dead ends: every such level goes through the checker.
 
 **Gotchas**
 
-- Plates nobody orders at 0 or 4 (of 41) means tapping everything always wins.
-- Under 5 points between two sweep lines is noise (200 levels a line).
-- The bots do not hurry when the countdown starts; their losses to the clock are an upper bound.
-- `tools/tap_detail.probe.ts` imports the reader, so the reader's printout comes first in its output.
-- The preview server must run for tap files to arrive; the game's line at the bottom left says `sent N` or
-  `NOT SENT`. Phone rounds use the preview server (`npm run build` first).
-- A Bash heredoc holding TypeScript or many quotes fails here; write such files with the Write tool.
-- Vitest hides a probe's printout without `--reporter=verbose`.
+- The bots do not predict what a planner feels as hard (`docs/research/round2-pressure-2026-11-30.txt`); Q33's
+  20% to 50% is a start value, not a measured target.
+- The careful bot is slower than the user now (43 to 48 s against 25 to 38 s on round 2): that is on purpose for
+  the winnable side; use the 0.75 s planner for length.
+- Plates nobody orders at 0 or 4 (of about 41) means tapping everything always wins; under 5 points between two
+  sweep lines is noise (200 levels a line).
+- The core's greedy bot (`chooseTap`, used by `play_check.mjs`'s win step) never digs, so it cannot win dig levels;
+  the play check wins only on level 1.
+- Files in this repo have mixed line ends (some committed with CRLF). Python's `write_text` on Windows writes CRLF;
+  keep a file's own line ends (read bytes, write bytes).
+- `tools/tap_detail.probe.ts`' bot section lists round 1's levels only.
+- A Bash heredoc holding TypeScript or many quotes fails here; write such files with the Write tool. Vitest hides a
+  probe's printout without `--reporter=verbose`.

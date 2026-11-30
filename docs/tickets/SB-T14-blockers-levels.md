@@ -21,6 +21,10 @@ checker. Split out of the old SB-T07 row by SB-Q16. Criteria 1, 2 and 11 are met
 - From SB-T07 (Q19, Q20): Lid and Linked pair overlap stacked plates (a lid is also "remove what covers the
   plate"; a stack with a lid on top is one object, not two), so both are decided here after their probes;
   stacks first appear at level 5, one teaching level with a single stack (a start value).
+- From SB-T07's pick (Q29 to Q33, `docs/design/rules.md` sections 3 and 5): countdown 6 s, three strikes; the
+  lever list and its ranges; the rule "a dish nobody orders" from about level 8; the checker's bar. Q33's start
+  value (on a Hard level the careful bot loses a star in 20% to 50% of runs) is checked in this ticket's playtest:
+  in SB-T07's round 2 the bots did not predict which level the user felt as close.
 - The first-move hint is built (`LevelDef.hint`); level 1 uses `'always'` (SB-T06-Q14).
 - The six dishes enter at about levels 1, 2, 5, 8, 11, 15 (rules section 8).
 

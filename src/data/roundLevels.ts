@@ -1,7 +1,7 @@
 // The levels of SB-T07's guided rounds (link parameter `level`); not the game's levels: SB-T14 builds those with
 // SB-T07's generator. Removed when SB-T07 closes.
 // Round 1's levels (picked by tools/round_levels.probe.ts, now frozen): played with fail form A, so their tuning
-// keeps one strike and their tap files replay as played. Round 2's are generated into roundLevelsR2.ts by
+// keeps one strike and its countdown, and their tap files replay as played. Round 2's are generated into roundLevelsR2.ts by
 // tools/round2_levels.probe.ts (SB_WRITE=1).
 import type { LevelDef } from '../core/level';
 import type { Tuning } from '../core/tuning';
@@ -23,7 +23,7 @@ export interface RoundLevel {
 
 export const ROUND_LEVELS: Record<string, RoundLevel> = {
   // The level as built in SB-T06 (3 dishes, no stacks).
-  built: { level: LEVEL_FULL_LOOP, tuning: { strikes: 1 } },
+  built: { level: LEVEL_FULL_LOOP, tuning: { overflowSeconds: 3, strikes: 1 } },
   six: {
     // 6 dishes, no stacks, the rules as built: search time against the 3-dish level; tools/probe_gen.ts seed 7919.
     level: {

@@ -70,7 +70,7 @@ eleven replay on the rules core to the same end tick and result. Numbers from `t
 | R5 (c) | "came close a couple of times" | The one countdown ran 0.3 s (r2a play 2) |
 | R5 (d) | "not lost once" | |
 | R5 (e) | "just felt like high pace to me" | r2b's wins were the round's fastest (25 to 31 s) |
-| R6 | "all 4 levels felt good to me, I would say that 2D and 2E were easier than 2A and 2B, so I could see them as earlier levels before game gets harder"; "I am a pretty experienced player, so the fact that I haven't lost once doesn't mean that the game is easy" | |
+| R6 | "all 4 levels felt good to me, I would say that 2D and 2E were easier than 2A and 2B, so I could see them as earlier levels before game gets harder"; "I am a pretty experienced player, so the fact that I haven't lost once doesn't mean that the game is easy" | "2D and 2E" are r2c and r2d (confirmed by the user in the pick round) |
 
 ### What it settles
 

@@ -10,7 +10,7 @@ export interface Tuning {
   flightSeconds: number;
   /** Seconds a customer eats after the order is complete, before the next customer sits. */
   eatSeconds: number;
-  /** Seconds of the overflow warning before plates spill. */
+  /** Seconds of the overflow countdown before a strike (6 since SB-T07-Q29). */
   overflowSeconds: number;
   /**
    * How many countdowns may run out (SB-T07-Q9); 3 since SB-T07-Q23. 1, fail form A: the first one fails the level. 3, fail form B:
@@ -24,7 +24,7 @@ export const TUNING: Tuning = {
   lapSeconds: 16,
   flightSeconds: 0.35,
   eatSeconds: 1.2,
-  overflowSeconds: 3,
+  overflowSeconds: 6,
   strikes: 3,
 };
 

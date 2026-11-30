@@ -41,15 +41,18 @@ leave a table of the 15 acceptance criteria (`docs/brief.md`) with evidence for 
    how the result would be read.
 5. **Save inside itch.io's frame** on iPhone Safari: does progress survive leaving and coming back. Recorded; if
    it does not, the page text says so (SB-T12).
-6. **Haptics** on an Android phone if one is at hand; otherwise stated as untested on a device.
-7. **First-play test:** two first-time players, about 5 minutes each, no help given. Watched: is the first right
+6. **Frame rate** (SB-T07-Q34): measured across a whole level on the iPhone (the user saw it drop late in a level
+   in SB-T07's round 2), and the stall of 0.7 to 1.0 s early in the first play after each page load that round's
+   tap files show (`docs/sessions/SB-T07-r2.md`, Still unknown). Fixed here if the cause is in the game.
+7. **Haptics** on an Android phone if one is at hand; otherwise stated as untested on a device.
+8. **First-play test:** two first-time players, about 5 minutes each, no help given. Watched: is the first right
    tap made within about 5 s with no text (criterion 1); where they stall; what they say the game is. The logger
    gives the times. Each finding is fixed here, or goes to the user as a new ticket if it changes a rule.
-8. **Release check:** no debug UI; the test hook and the round-only link parameters show nothing in a normal
+9. **Release check:** no debug UI; the test hook and the round-only link parameters show nothing in a normal
    run; no placeholder art; no errors in the console over a full play-through.
-9. **The criteria table** in this file: all 15, each with its evidence (a file, a measurement, a round) or what
+10. **The criteria table** in this file: all 15, each with its evidence (a file, a measurement, a round) or what
    is still open.
-10. **Checks, close:** `npm test`, `npm run typecheck`, the play check on the production build; close by the
+11. **Checks, close:** `npm test`, `npm run typecheck`, the play check on the production build; close by the
     ticket rules.
 
 ## The question round covers

@@ -53,8 +53,8 @@ const POLICIES: [string, Policy][] = [
 ];
 
 function play(level: LevelDef, p: Policy, think: number, seed: number) {
-  // Fail form A, as when this probe's results were recorded (the game has three strikes since SB-T07-Q23).
-  const sim = new Sim(level, { ...TUNING, strikes: 1 });
+  // Fail form A and a 3 s countdown, as when this probe's results were recorded (SB-T07-Q23, Q29 changed both).
+  const sim = new Sim(level, { ...TUNING, strikes: 1, overflowSeconds: 3 });
   const r = rng(seed);
   sim.tap(p(sim, r) ?? sim.belt.slots.findIndex(Boolean));
   for (let t = 0; t < 60 * 600 && sim.phase === 'playing'; t++) {
