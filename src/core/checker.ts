@@ -30,8 +30,12 @@ export function slopeBand(id: number): readonly [number, number] {
   return bands[id] ?? [0, 1];
 }
 
-/** The level's length in seconds, as the length planner plays it (rules section 5, SB-T07-Q32 (5)). */
-export function lengthBand(id: number): readonly [number, number] {
+/**
+ * The level's length in seconds, as the length planner plays it (rules section 5, SB-T07-Q32 (5)); null on the
+ * teaching levels 1 to 5, which last as long as their lesson needs (SB-T07-Q42).
+ */
+export function lengthBand(id: number): readonly [number, number] | null {
+  if (id <= 5) return null;
   return id <= 10 ? [30, 50] : [45, 90];
 }
 
@@ -128,8 +132,9 @@ export function checkLevel(row: LevelRow, seed = row.seed, opts: { full?: boolea
   const len = playBot(level, 'plan', LENGTH_TICKS, seed, tuning);
   const lb = lengthBand(row.id);
   check.lengthSecs = len.won ? len.secs : null;
-  const lenOk = len.won && len.secs >= lb[0] && len.secs <= lb[1];
-  side('length', lenOk, len.won ? `length ${len.secs.toFixed(0)} s (target ${lb[0]} to ${lb[1]}; careful median ${med(careful.map((x) => x.secs)).toFixed(0)} s)` : 'length planner lost');
+  const lenOk = len.won && (!lb || (len.secs >= lb[0] && len.secs <= lb[1]));
+  const target = lb ? `target ${lb[0]} to ${lb[1]}` : 'no target on a teaching level';
+  side('length', lenOk, len.won ? `length ${len.secs.toFixed(0)} s (${target}; careful median ${med(careful.map((x) => x.secs)).toFixed(0)} s)` : 'length planner lost');
   return check;
 }
 

@@ -25,6 +25,16 @@ checker. Split out of the old SB-T07 row by SB-Q16. Criteria 1, 2 and 11 are met
   lever list and its ranges; the rule "a dish nobody orders" from about level 8; the checker's bar. Q33's start
   value (on a Hard level the careful bot loses a star in 20% to 50% of runs) is checked in this ticket's playtest:
   in SB-T07's round 2 the bots did not predict which level the user felt as close.
+- From SB-T07 chat 5 (Q35 to Q42; `src/README.md`, "Where to add things"): a level is a `LevelRow` plus a seed in
+  `src/data/levels.ts`, built by `src/core/generator.ts` when it opens; `npm run levels` checks every row and
+  prints the next passing seed for one that fails, with the side the rejected seeds failed (the lever a row
+  misses); `src/data/levels.test.ts` pins every level's fingerprint and runs the checker on every row (item 4 is
+  that test). Teaching rows may set `startPlates`, `kitchenSeconds` and `hint`. The bar: levels 1 to 5 won 20 of
+  20 by tapping everything and no length target (Q38, Q42); slope bands on levels 6 to 10 (Q36); the first Hard
+  level is 10 (Q39), its careful bot losing a star in 4 to 10 of 20 runs (Q37). Measured on the four sample rows:
+  a row needs about 75 to 140 seeds to pass (578 for a Hard row with 2 reserve slots and 14 plates nobody
+  orders); a check takes about 10 ms. Blockers: a field on `Plate` or `Customer`, then `planTap` in
+  `src/core/bot.ts` must play it, or the checker rejects every level that has it.
 - The first-move hint is built (`LevelDef.hint`); level 1 uses `'always'` (SB-T06-Q14).
 - The six dishes enter at about levels 1, 2, 5, 8, 11, 15 (rules section 8).
 
@@ -48,7 +58,7 @@ Chat 2: levels.
 4. **Every level passes the checker**, run as a test over the whole table.
 5. **The curve in numbers:** a table in this file of each level's difficulty score, bot time and what is new in
    it; the score rises as a sawtooth, every 5th level Hard and the next one a breather; lengths inside the
-   targets (30 to 50 s for levels 1 to 10, 45 to 90 s after) at the user's speed.
+   targets (none on levels 1 to 5, 30 to 50 s for levels 6 to 10, 45 to 90 s after; SB-T07-Q42) at the user's speed.
 6. **The user plays** levels 1 to 10 and one Hard level on the phone (the logger gives the times and fails; the
    round asks only what the page cannot see). Numbers the play contradicts are corrected in the bot first, then
    the levels are re-checked (ticket rule 8).

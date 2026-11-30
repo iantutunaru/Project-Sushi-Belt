@@ -6,7 +6,7 @@ changed in play; the rest are decided. A rule change is a decision: log it with 
 same commit. A measured result (playtest, bot batch) is recorded in the ticket that measured it, and the number
 changed here points to it.
 
-**Re-measured in SB-T07 (SB-Q16; decisions `SB-T07-Qn` in `docs/tickets/SB-T07-difficulty-model.md`):** the
+**Re-measured in SB-T07 (SB-Q16; decisions `SB-T07-Qn` in `docs/tickets/closed/SB-T07-difficulty-model.md`):** the
 overflow fail (section 3) and the lever list (section 5) were reopened because under them a player who keeps
 tapping wanted plates could not lose (`docs/research/difficulty-probe.md`). The pick (SB-T07-Q23, Q29 to Q33)
 is written into sections 1, 3 and 5 below. In short: a fail is always "I chose badly" (SB-T07-Q1); some plates
@@ -112,9 +112,9 @@ Introduced one at a time around levels **6, 9, 13, 17 (tuning)**, each followed 
   - L5: the first stack, one only (SB-T07-Q20).
   - Then one new mechanic per level with a rest level between. Levels 1 to 5 cannot be lost by a player who is
     present (SB-T07-Q21), also one who taps everything (SB-T07-Q38).
-- **Length (tuning target):** 30 to 50 s for levels 1 to 10, 45 to 90 s after; set by the queue length (Q14). At
+- **Length (tuning target):** 30 to 50 s for levels 6 to 10, 45 to 90 s after; set by the queue length (Q14). At
   the user's measured speed, about 2.6 s a customer (SB-T07 round 2), that is about 12 to 18 customers, then 18 to
-  30 (SB-T07-Q32).
+  30 (SB-T07-Q32). The teaching levels 1 to 5 last as long as their lesson needs (L1 about 8 s; SB-T07-Q42).
 - **Levers (SB-T07-Q31, replacing Q15's list):**
   - difficulty: plates nobody orders (**4 to 16** in a level; 0 to 4 and tapping everything always wins), the
     tray's size (**2 to 5**), the share of the chef's drops that are stacks (none to all), dishes in play (**3 to

@@ -12,7 +12,14 @@ describe('checker: the bar (SB-T07-Q32, Q36 to Q38)', () => {
     expect([1, 5, 6, 7, 8, 9, 10, 11, 25].map(slopeBand)).toEqual([
       [20, 20], [20, 20], [15, 20], [11, 16], [8, 13], [5, 10], [0, 5], [0, 1], [0, 1],
     ]);
-    expect([lengthBand(10), lengthBand(11)]).toEqual([[30, 50], [45, 90]]);
+    expect([lengthBand(5), lengthBand(6), lengthBand(10), lengthBand(11)]).toEqual([null, [30, 50], [30, 50], [45, 90]]);
+  });
+
+  it('holds a teaching level to no length but still wants the length planner to win (SB-T07-Q42)', () => {
+    const row: LevelRow = { id: 1, seed: 1, seats: 1, dishes: 1, customers: 3, order: [1, 1], plates: 0, stackShare: 0, beltSpots: 12, traySlots: 2, startPlates: 2, kitchenSeconds: 3 };
+    const c = checkLevel(row, row.seed, { full: true });
+    expect(ok(c, 'length')).toBe(true);
+    expect(c.lengthSecs!).toBeLessThan(30);
   });
 
   it('gives round 2\'s levels the numbers recorded for them (tapping everything 17, 9, 0, 0 of 20)', () => {

@@ -3,7 +3,7 @@
 **Model:** Fable, high effort, for chats 1 to 3: measure-first work with no known method, and its result can
 change the rules (SB-Q17, SB-T07-Q13). Opus, high effort, for chat 4 (round 2's build, its reading, the pick: UI,
 tooling and a design round with a fixed aim) and chat 5 (generator and checker). **Size:** 2 chats; now 5
-(SB-T07-Q13, the hand-overs of chats 2 and 3).
+(SB-T07-Q13, the hand-overs of chats 2 and 3); ran 5.
 **Depends on:** SB-T06. **Settles:** a fail rule and a lever list that measurably make levels harder, picked by the
 user after playing; a bot set to the user's tap speed; the event logger; the seeded level generator and a checker
 with a two-sided bar. The blockers and the 20 levels are SB-T14's.
@@ -148,6 +148,7 @@ Rounds: at most two in a chat (ticket rule 8); the timing plays and the variants
 | SB-T07-Q39 | **The first Hard level is 10**, then every 5th (15, 20, ...); level 5 stays a plain teaching level (the first stack). Rules section 5 edited. Not taken: a Hard badge on level 5. |
 | SB-T07-Q40 | **The round levels are frozen in `tools/`** at the close, so the 21 tap files still replay; the game's code loses `src/data/roundLevels.ts`, `roundLevelsR2.ts` and the round keys of the `level` link parameter. Not taken: removing the readers; keeping the files in the game. |
 | SB-T07-Q41 | **The `level` link parameter stays as `level=<n>`**: it opens level n of the game's table (the play check on a dig level, SB-T14's playtest, a reviewer jumping ahead). |
+| SB-T07-Q42 | **The length target starts at level 6:** the teaching levels 1 to 5 last as long as their lesson needs (level 1, three customers, about 8 s); 30 to 50 s holds for levels 6 to 10, 45 to 90 s after. The checker still wants the length planner to win a teaching level. Settles a conflict found while building: rules section 5 gave both "30 to 50 s for levels 1 to 10" and a three-customer level 1. Short lessons help the 5-minute pacing check (SB-T01-Q2). Not taken: 30 to 50 s from level 1 (about 12 customers on level 1); exempting level 1 only. |
 
 Under SB-T07-Q10 (not asked again, the user did not object when told): round 2's dig levels ran the countdown at
 6 s, the longest pause of the user's careful play (4.6 s) plus a third. Settled for every level by SB-T07-Q29.
@@ -189,79 +190,43 @@ Under SB-T07-Q10 (not asked again, the user did not object when told): round 2's
   three stars, two strikes then the fail, Retry; `r2b` and `r2d`: strikes, fail, Retry, no errors), all 21 tap
   files of rounds 1 and 2 replaying to the same end. Peak context about 273k by `npm run usage` (past the 250k
   quiet zone at the hand-over, so no question is left open in this chat). Not done from the chat 3 hand-over's
-  list: `src/data/roundLevels.ts` is kept, not removed (see below).
+  list: `src/data/roundLevels.ts` is kept, not removed (chat 5 froze it in `tools/rounds/`, SB-T07-Q40).
 
-## Handoff
+- **Chat 5, 2026-12-01** (`f492de8f`, Opus 5.5, high effort; no helpers). Two question rounds (SB-T07-Q35 to Q41
+  before the build, Q42 found while building). Built: the planner, the player who never digs and tapping everything
+  with the user's speeds in `src/core/bot.ts`; the generator (`src/core/generator.ts`, `rng.ts`); the checker
+  (`src/core/checker.ts`); four sample rows (levels 6, 8, 10 Hard, 11) in `src/data/levels.ts`; `level=<n>`; `npm
+  run levels`; the round levels frozen in `tools/rounds/`. Measured: the generator rebuilds round 2's four levels
+  plate for plate and the checker gives them the recorded 17, 9, 0, 0 of 20 for tapping everything; a check takes
+  about 10 ms; a sample row needed 74 to 138 seeds to pass (578 for a Hard row with 2 reserve slots). Checked: `npm
+  test` (72 pass), `npm run typecheck`, `npm run build`, `node tools/play_check.mjs` on the preview server for level
+  1, `?level=10` and `?level=8` (pause, win, strikes, fail, Retry, no errors), and `round2_levels`, `tap_read` and
+  `round2_pressure` probes printing the same output before and after the bots moved into the core. Peak context
+  228k by `npm run usage`.
 
-For chat 5 (Opus, high effort; see the header): the generator and the checker, Done-when items 7 to 11. The
-decisions above stand; the rules are in `docs/design/rules.md` sections 3 and 5 (the pick's text). Read
-`src/README.md`, then `tools/dig_bots.ts`, `tools/probe_gen.ts` and `tools/round2_levels.probe.ts` (the probes'
-generator, bots and a seed picker that already applies most of the bar).
+## Result
 
-**Done in chat 4**
+Done: every item of Done when, under the decisions above. The rule is digging with three strikes and a 6 s
+countdown (rules sections 3 and 5); the generator, the checker and the batch are built and documented
+(`src/README.md`, `AGENTS.md` Game design entries). Size: 2 chats planned, ran 5 (SB-T07-Q13 and the hand-overs).
 
-- Three strikes are on screen and in the game's tuning (`Tuning.strikes` 3, `overflowSeconds` 6, SB-T07-Q23, Q29).
-  HUD stars, the strike effect, stars on the Win panel (`ResultPanel`'s `PanelStars`); the tap file says
-  `failForm` B. Round 1's levels and the older probes keep fail form A and 3 s, so their results and tap files
-  replay as recorded (`FORM_A` in `tools/dig_bots.ts`).
-- Round 2 read: the user planned from the first play, won 12 of 12 with three stars, never let a countdown run
-  longer than 0.3 s, spotted r2d's rule. Their wins took 25 to 38 s (about 2.6 s a customer); the careful bot
-  takes 43 to 48 s on the same levels, a planner looking every 0.75 s 24 to 31 s. What the user felt as close
-  matched their own time on a crowded belt; neither the careful bot's pressure nor the share tapping everything
-  wins predicted it.
-- The pick: countdown 6 s (Q29), the rule "a dish nobody orders" (Q30), the lever list (Q31, replaces
-  SB-T01-Q15), the checker's bar (Q32), Hard costs a careful player a star sometimes (Q33), the frame-rate drop to
-  SB-T11 (Q34).
-
-**Left, in order**
-
-1. **The planner into the core:** `tapChoice` (`'plan'`) and the tapping-everything player (`'human'`) move from
-   `tools/dig_bots.ts` into `src/core/bot.ts` (no Phaser), with the user's speeds: `CAREFUL_GAPS` (round 1, the
-   "winnable" bot), slowed by 1.5, the fast planner (a look every 20 ticks), the length bot (a look every 45
-   ticks, the user's round 2 speed), `MASH_TICKS` 12. The tools then import them from the core.
-2. **The generator** in `src/core/`: a row (seats, dishes in play, customers, order sizes, plates nobody orders and
-   whether they are one dish nobody orders, share of stacks, belt spots, tray slots, Hard flag, seed) gives a
-   `LevelDef`; the kitchen's list follows the queue (`tools/probe_gen.ts`' method: queue order moved by a disorder
-   of 14, junk spliced in, stacks paired). Same row and seed, same level.
-3. **The checker** with the bar of SB-T07-Q32 and Q33, re-rolling with the next seed up to a cap, then reporting.
-   Bot runs: careful 5 of 5 and slowed 5 of 5 (Q32 1); fast planner wins; idle loses; never-digs loses from level
-   6; tapping everything 20 plays against the level's slope band; length by the 0.75 s planner; on Hard, the
-   careful bot at the user's speed loses a star in 20% to 50% of runs (the bots in `round2_levels.probe.ts` use
-   `seed + r` per run; keep runs seeded so a level's check is repeatable). The score: the share tapping everything
-   wins, with the Hard flag. Round 2's `r2a` to `r2d` are known levels for its tests (all four pass the winnable,
-   idle and digging sides; their tapping-everything counts are 17, 9, 0, 0 of 20).
-4. **Checks** (Done-when item 9): unit tests for the generator (same seed, same level) and the checker (it rejects
-   a level known to dead-end and one an idle player wins); `npm test`, `npm run typecheck`, `node
-   tools/play_check.mjs` on the production build.
-5. **Docs** (item 10): `src/README.md`, and the Game design entries in `AGENTS.md` (Levers, Batch, Probe, Fairness,
-   Match length).
-6. **Close** (item 11): sample rows only in `src/data/levels.ts`. Then `src/data/roundLevels.ts`,
-   `roundLevelsR2.ts`, the `level` link parameter and the round-only readers go, or the readers keep a frozen copy
-   of the round levels in `tools/` so the tap files still replay (a choice for the close).
-
-**Why `roundLevels.ts` is still here:** chat 3's hand-over said to remove it in the pick's commit; it is kept
-because the tap readers replay rounds 1 and 2 from it, and chat 5's checker tests can use `r2a` to `r2d` as known
-levels. Its header already says it goes when SB-T07 closes.
-
-**For SB-T08 and SB-T14**
+**For SB-T08**
 
 - Win shows the stars kept (`PanelStars`), coins follow them (SB-T07-Q11, Q27); Continue (the ad) empties the
   reserve (Q18); the Fail screen comes after the third strike. A level with one strike is a backlog idea.
-- SB-T14 (noted in its file): the lever list and ranges, the rule from about level 8, the bar, and Q33's start
-  value to check in its playtest. A dish nobody orders makes dead ends: every such level goes through the checker.
+- The red Hard badge on the Level button and the intro is SB-T08's; `LevelDef.hard` carries the flag, from level 10
+  (Q39). `level=<n>` opens a table level today; the level select replaces it for players.
+
+**For SB-T14** (its file has the facts): the table is `LEVEL_ROWS`, `npm run levels` is the batch, the bar is
+rules section 5. Q33's 20% to 50% is a start value to check in its playtest.
 
 **Gotchas**
 
-- The bots do not predict what a planner feels as hard (`docs/research/round2-pressure-2026-11-30.txt`); Q33's
-  20% to 50% is a start value, not a measured target.
-- The careful bot is slower than the user now (43 to 48 s against 25 to 38 s on round 2): that is on purpose for
-  the winnable side; use the 0.75 s planner for length.
-- Plates nobody orders at 0 or 4 (of about 41) means tapping everything always wins; under 5 points between two
-  sweep lines is noise (200 levels a line).
-- The core's greedy bot (`chooseTap`, used by `play_check.mjs`'s win step) never digs, so it cannot win dig levels;
-  the play check wins only on level 1.
-- Files in this repo have mixed line ends (some committed with CRLF). Python's `write_text` on Windows writes CRLF;
-  keep a file's own line ends (read bytes, write bytes).
-- `tools/tap_detail.probe.ts`' bot section lists round 1's levels only.
-- A Bash heredoc holding TypeScript or many quotes fails here; write such files with the Write tool. Vitest hides a
-  probe's printout without `--reporter=verbose`.
+- The bots do not predict what a planner feels as hard (`docs/research/round2-pressure-2026-11-30.txt`).
+- The careful bot is slower than the user (43 to 48 s against 25 to 38 s on round 2), on purpose for the winnable
+  side; the 0.75 s planner measures length.
+- The order of the generator's random draws is fixed: changing it moves every level (the fingerprint test fails).
+- The play check's greedy bot (`chooseTap`) parks plates only on a crowded belt; it won level 10 in the play check.
+- A level with no plate on the belt at the start never starts (the clock waits for a first tap on a plate).
+- Files in this repo have mixed line ends; keep a file's own line ends. A Bash heredoc holding TypeScript fails
+  here; write such files with the Write tool. Vitest hides a probe's printout without `--reporter=verbose`.
