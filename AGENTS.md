@@ -37,7 +37,8 @@ This repo and its files are public. Never, without the user's OK:
   SB-T03 handoff in `docs/tickets/closed/SB-T03-art-check.md`.
 - `tools/`: project scripts (`palette_check.py` and `palette_search.py`: plate colour separation under colour-blind
   simulation; `comfy_gen.py`: FLUX.2 Klein generation through local ComfyUI; `contact_sheet.py`: sprite sheets at game
-  size; `commons_licence_check.py`: re-reads Wikimedia Commons licences; SB-T04's `build_size.mjs`, `spike_timing.mjs`,
+  size; `commons_licence_check.py`: re-reads Wikimedia Commons licences; `usage.mjs` (`npm run usage`: cost and time per chat, written into `metrics.md`);
+  SB-T04's `build_size.mjs`, `spike_timing.mjs`,
   `touch_resume_check.mjs`, `results_table.py`, `itch_zip.py`, `make_test_loop.py`: build size, headless timing, a
   real-touch resume check, the phone results table, the itch.io zip, the test sound).
 - `spikes/`: SB-T04's PixiJS and Phaser test scenes, probe and iframe host page, with the phone results in

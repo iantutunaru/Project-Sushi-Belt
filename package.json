@@ -12,7 +12,8 @@
     "preview:host": "vite preview --host --port 4174 --strictPort --bypass-lock",
     "typecheck": "tsc --noEmit",
     "size": "node tools/build_size.mjs",
-    "zip:itch": "python tools/itch_zip.py"
+    "zip:itch": "python tools/itch_zip.py",
+    "usage": "node tools/usage.mjs"
   },
   "dependencies": {
     "@pixi/sound": "6.0.3",
