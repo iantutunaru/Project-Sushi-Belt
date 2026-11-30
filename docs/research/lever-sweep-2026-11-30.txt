@@ -1,0 +1,43 @@
+LEVER SWEEP, 200 levels a line, seeds s*7919 for s = 1..200. Base: 6 dishes, 14 customers ordering 1 to 3, every drop a stack of two, 8 plates nobody ordered at their place in the list (random dishes), belt 6, reserve 4, 3 seats, kitchen 1.6 s, countdown 6 s, fail form A.
+base                               careful  98%  slowed  78%  fast 100%  never digs  33%  taps all  75%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:  28, 1 to 3:  12, 4 or 5: 112  | careful win 45 s, 3 to the reserve
+-- plates nobody ordered (junk)
+junk 0                             careful 100%  slowed  76%  fast 100%  never digs  79%  taps all 100%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:   0, 1 to 3:   0, 4 or 5: 151  | careful win 40 s, 1 to the reserve
+junk 4                             careful  99%  slowed  75%  fast 100%  never digs  54%  taps all 100%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:   0, 1 to 3:   1, 4 or 5: 148  | careful win 41 s, 2 to the reserve
+junk 12                            careful  84%  slowed  61%  fast  86%  never digs  16%  taps all  65%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:  22, 1 to 3:  13, 4 or 5:  76  | careful win 48 s, 4 to the reserve
+junk 16                            careful  61%  slowed  42%  fast  65%  never digs   8%  taps all  47%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:  15, 1 to 3:   6, 4 or 5:  51  | careful win 49 s, 5 to the reserve
+junk 8, all of one dish nobody orders careful  82%  slowed  58%  fast  84%  never digs   1%  taps all  34%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:  64, 1 to 3:   4, 4 or 5:  40  | careful win 54 s, 4 to the reserve
+-- share of drops that are a stack
+stacks 0                           careful  99%  slowed  99%  fast  99%  never digs  39%  taps all 100%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:   0, 1 to 3:   0, 4 or 5: 197  | careful win 66 s, 2 to the reserve
+stacks 0.5                         careful  99%  slowed  90%  fast 100%  never digs  34%  taps all  79%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:  28, 1 to 3:  12, 4 or 5: 138  | careful win 48 s, 3 to the reserve
+-- belt spots
+belt 8                             careful 100%  slowed  76%  fast 100%  never digs  45%  taps all  78%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:  18, 1 to 3:  20, 4 or 5: 113  | careful win 41 s, 2 to the reserve
+belt 12                            careful 100%  slowed  84%  fast 100%  never digs  64%  taps all  89%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:   9, 1 to 3:  14, 4 or 5: 144  | careful win 40 s, 1 to the reserve
+-- reserve slots
+reserve 2                          careful  88%  slowed  69%  fast  91%  never digs  33%  taps all  57%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:  33, 1 to 3:  21, 4 or 5:  74  | careful win 45 s, 2 to the reserve
+reserve 3                          careful  97%  slowed  78%  fast  98%  never digs  33%  taps all  65%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:  39, 1 to 3:  16, 4 or 5:  94  | careful win 45 s, 3 to the reserve
+reserve 5                          careful  98%  slowed  79%  fast 100%  never digs  33%  taps all  83%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:  22, 1 to 3:   5, 4 or 5: 126  | careful win 45 s, 3 to the reserve
+-- dishes
+dishes 3                           careful 100%  slowed  77%  fast 100%  never digs  78%  taps all  94%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:   6, 1 to 3:   7, 4 or 5: 140  | careful win 42 s, 1 to the reserve
+dishes 4                           careful  99%  slowed  70%  fast 100%  never digs  58%  taps all  92%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:  10, 1 to 3:   2, 4 or 5: 128  | careful win 43 s, 2 to the reserve
+-- seats
+seats 2                            careful  96%  slowed  63%  fast  97%  never digs  18%  taps all  71%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:  18, 1 to 3:  29, 4 or 5:  77  | careful win 47 s, 5 to the reserve
+-- order size
+orders 1 to 2                      careful 100%  slowed  79%  fast  99%  never digs  33%  taps all  81%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:  16, 1 to 3:  16, 4 or 5: 126  | careful win 33 s, 3 to the reserve
+orders 2 to 3                      careful 100%  slowed  73%  fast 100%  never digs  34%  taps all  79%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:  24, 1 to 3:   8, 4 or 5: 113  | careful win 57 s, 4 to the reserve
+-- customers
+customers 8                        careful  99%  slowed  88%  fast 100%  never digs  44%  taps all  85%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:  22, 1 to 3:   9, 4 or 5: 143  | careful win 26 s, 2 to the reserve
+customers 20                       careful  97%  slowed  64%  fast  99%  never digs  35%  taps all  83%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:   8, 1 to 3:  14, 4 or 5: 104  | careful win 64 s, 4 to the reserve
+-- how far out of order the kitchen runs
+disorder 0                         careful  99%  slowed  73%  fast 100%  never digs  35%  taps all  76%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:  30, 1 to 3:   7, 4 or 5: 107  | careful win 44 s, 2 to the reserve
+disorder 6                         careful  99%  slowed  71%  fast 100%  never digs  36%  taps all  77%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:  27, 1 to 3:  12, 4 or 5: 101  | careful win 45 s, 2 to the reserve
+-- kitchen seconds per drop
+kitchen 1.2                        careful  97%  slowed  72%  fast 100%  never digs  34%  taps all  75%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:  27, 1 to 3:  10, 4 or 5: 104  | careful win 44 s, 3 to the reserve
+kitchen 2.2                        careful  99%  slowed  84%  fast 100%  never digs  33%  taps all  74%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:  31, 1 to 3:  14, 4 or 5: 121  | careful win 46 s, 3 to the reserve
+-- countdown seconds
+countdown 3                        careful  85%  slowed  30%  fast 100%  never digs  26%  taps all  75%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:   9, 1 to 3:   3, 4 or 5:  45  | careful win 44 s, 3 to the reserve
+countdown 8                        careful  99%  slowed  88%  fast 100%  never digs  34%  taps all  75%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:  33, 1 to 3:  13, 4 or 5: 129  | careful win 45 s, 3 to the reserve
+-- fail form B: three strikes
+strikes 3                          careful 100%  slowed  97%  fast 100%  never digs  50%  taps all  79%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:  30, 1 to 3:  16, 4 or 5: 147  | careful win 45 s, 3 to the reserve
+strikes 3, countdown 3             careful  99%  slowed  79%  fast 100%  never digs  45%  taps all  79%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:  23, 1 to 3:  15, 4 or 5: 120  | careful win 45 s, 3 to the reserve
+strikes 3, junk 12                 careful  92%  slowed  91%  fast  92%  never digs  40%  taps all  70%  | of 200 levels the careful win both ways and tapping all wins 0 of 5:  33, 1 to 3:  14, 4 or 5: 126  | careful win 50 s, 4 to the reserve
+

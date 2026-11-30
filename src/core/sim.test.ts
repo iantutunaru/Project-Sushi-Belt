@@ -184,6 +184,34 @@ describe('Sim: kitchen and overflow', () => {
   });
 });
 
+describe('Sim: strikes (SB-T07-Q9, fail form B)', () => {
+  it('a countdown that runs out costs a strike and the plates at the drop point; the third fails', () => {
+    const sim = new Sim(LEVEL_FULL_LOOP, { ...TUNING, strikes: 3 });
+    const log: SimEvent[] = [];
+    sim.on((e) => log.push(e));
+    sim.tap(sim.belt.slots.findIndex(Boolean));
+    while (sim.phase === 'playing' && sim.tick < 20000) sim.step();
+    const strikes = log.filter((e) => e.type === 'strike');
+    expect(strikes.map((e) => (e.type === 'strike' ? e.left : -1))).toEqual([2, 1]);
+    for (const e of strikes) if (e.type === 'strike') expect(e.fallen.length).toBeGreaterThan(0);
+    expect(sim.phase).toBe('failed');
+    const fail = log.find((e) => e.type === 'failed')!;
+    expect(fail.tick).toBeGreaterThan(strikes[1].tick + Math.round(TUNING.overflowSeconds * 60) - 1);
+    // The belt stays full through a strike: one stack fell, the chef's went in.
+    expect(sim.belt.count).toBe(sim.belt.spots);
+  });
+
+  it('with one strike (fail form A) the first countdown fails the level, as built', () => {
+    const sim = new Sim(LEVEL_FULL_LOOP);
+    const log: SimEvent[] = [];
+    sim.on((e) => log.push(e));
+    sim.tap(sim.belt.slots.findIndex(Boolean));
+    while (sim.phase === 'playing' && sim.tick < 20000) sim.step();
+    expect(log.some((e) => e.type === 'strike')).toBe(false);
+    expect(sim.phase).toBe('failed');
+  });
+});
+
 describe('Sim: kitchen catch-up (SB-T06-Q16)', () => {
   it('a plate is ready within the rush time while the belt holds fewer plates than the limit', () => {
     const lvl = mk({ startPlates: 1, kitchenSeconds: 5, plates: [C, N], customers: [[C], [N]] });

@@ -23,6 +23,8 @@ export type SimEvent =
   | { type: 'overflowWarning'; tick: number; ticksLeft: number }
   /** A spot freed before the countdown ended. */
   | { type: 'overflowCleared'; tick: number }
+  /** A countdown ran out with strikes left (fail form B): `fallen` left the belt, `left` strikes remain. */
+  | { type: 'strike'; tick: number; fallen: Plate[]; left: number; slot: number }
   | { type: 'won'; tick: number }
   | { type: 'failed'; tick: number; cause: FailCause };
 

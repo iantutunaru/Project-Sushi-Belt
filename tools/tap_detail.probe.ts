@@ -10,7 +10,6 @@ import { Sim } from '../src/core/sim';
 import { TUNING } from '../src/core/tuning';
 import { ROUND_LEVELS } from '../src/data/roundLevels';
 import { play, type Park } from './dig_bots';
-import { rng } from './probe_gen';
 import { loadPlays, quantiles } from './tap_read.probe';
 
 const TPS = TUNING.ticksPerSecond;
@@ -25,22 +24,6 @@ function board(sim: Sim): string {
     .join(' | ');
   const door = sim.customers.door ? sim.customers.door.order.map(sh).join('') : '-';
   return `belt top/under [${belt}] reserve [${tray}] seats [${seats}] door [${door}] chef holds ${sim.kitchen.readyStack ? sim.kitchen.readyStack.map((p) => sh(p.dish)).join('') : '-'}`;
-}
-
-/** A masher as a person does it: taps a random top plate every `think` ticks, wanted or not. */
-function humanMasher(key: string, think: number, seed: number) {
-  const rl = ROUND_LEVELS[key];
-  const sim = new Sim(rl.level, { ...TUNING, ...rl.tuning });
-  const r = rng(seed);
-  sim.tap(sim.belt.slots.findIndex(Boolean));
-  for (let t = 0; t < 60 * 600 && sim.phase === 'playing'; t++) {
-    if (t % think === 0) {
-      const occ = sim.belt.slots.map((p, s) => (p ? s : -1)).filter((s) => s >= 0);
-      if (occ.length) sim.tap(occ[Math.floor(r() * occ.length)]);
-    }
-    sim.step();
-  }
-  return { won: sim.phase === 'won', secs: sim.tick / TPS };
 }
 
 test('tap files: detail and the bots on the same levels', () => {
@@ -109,7 +92,7 @@ test('tap files: detail and the bots on the same levels', () => {
       row.push(`${name} ${rs.filter((r) => r.won).length}/20 (${med(rs.filter((r) => r.won).map((r) => r.secs))})`);
     }
     for (const think of [12, 18, 30]) {
-      const rs = Array.from({ length: 20 }, (_, i) => humanMasher(key, think, i + 1));
+      const rs = Array.from({ length: 20 }, (_, i) => play(rl.level, 'human', think, i + 1, tuning));
       row.push(`human masher ${(think / 60).toFixed(2)} s ${rs.filter((r) => r.won).length}/20 (${med(rs.filter((r) => r.won).map((r) => r.secs))})`);
     }
     lines.push(`${key}: ${row.join('; ')}`);

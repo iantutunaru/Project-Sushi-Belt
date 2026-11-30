@@ -44,6 +44,7 @@ export class Sim {
         ? { below: level.kitchenRush.below, ticks: toTicks(level.kitchenRush.seconds, tuning) }
         : null,
       level.stackSizes ?? null,
+      tuning.strikes,
     );
     this.customers = new Customers(level.customers, level.seats, toTicks(tuning.eatSeconds, tuning));
     this.tray = new Tray(level.traySlots);
@@ -176,6 +177,10 @@ export class Sim {
         break;
       case 'warningCleared':
         this.emit({ type: 'overflowCleared', tick: this.tick });
+        break;
+      case 'pushed':
+        this.emit({ type: 'strike', tick: this.tick, fallen: r.fallen, left: this.kitchen.strikesLeft, slot: r.slot });
+        this.emit({ type: 'plateAdded', tick: this.tick, plate: r.plate, covered: r.covered, slot: r.slot });
         break;
       case 'spill':
         this.phase = 'failed';

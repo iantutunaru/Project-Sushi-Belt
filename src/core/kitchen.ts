@@ -8,6 +8,7 @@ export type KitchenStep =
   | { kind: 'placed'; plate: Plate; covered: Plate[]; slot: number; clearedWarning: boolean }
   | { kind: 'warningStarted' }
   | { kind: 'warningCleared' }
+  | { kind: 'pushed'; fallen: Plate[]; plate: Plate; covered: Plate[]; slot: number }
   | { kind: 'spill' };
 
 export class Kitchen {
@@ -30,6 +31,8 @@ export class Kitchen {
     readonly rush: { below: number; ticks: number } | null = null,
     /** LevelDef.stackSizes: plates per drop, cycling; null for one plate per drop. */
     private sizes: readonly number[] | null = null,
+    /** Countdowns that may still run out before the level fails (Tuning.strikes). */
+    public strikesLeft = 1,
   ) {
     this.timer = interval;
     this.nextId = nextId;
@@ -85,8 +88,18 @@ export class Kitchen {
         return { kind: 'warningStarted' };
       }
       this.warning--;
-      if (this.warning <= 0) return { kind: 'spill' };
-      return { kind: 'none' };
+      if (this.warning > 0) return { kind: 'none' };
+      this.strikesLeft--;
+      if (this.strikesLeft <= 0) return { kind: 'spill' };
+      // A strike (fail form B): the chef pushes his plates into the spot at the drop point; what was there falls.
+      const fallen: Plate[] = [];
+      for (let p = belt.take(slot); p; p = belt.take(slot)) fallen.push(p);
+      const stack = this.readyStack;
+      belt.put(slot, stack);
+      this.readyStack = null;
+      this.timer = this.interval;
+      this.warning = null;
+      return { kind: 'pushed', fallen, plate: stack[stack.length - 1], covered: stack.slice(0, -1), slot };
     }
 
     if (this.warning !== null) {

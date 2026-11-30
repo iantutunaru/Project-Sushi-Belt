@@ -29,6 +29,11 @@ export interface GenCfg {
   disorder: number;
   /** Plates nobody orders, of random dishes, put at random places in the list. */
   junk: number;
+  /**
+   * 'any' (default): the extra plates are of random dishes, so some are ordered later. 'oneDish': the last dish is
+   * ordered by nobody in this level and every extra plate is of that dish (a rule the player can spot, SB-T07-Q22).
+   */
+  junkMode?: 'any' | 'oneDish';
   /** The share of the chef's drops that are a stack of two plates (0: none). Which of the two is on top is random. */
   stackShare: number;
   seats: number;
@@ -57,8 +62,10 @@ export const BASE_CFG: GenCfg = {
 
 export function genLevel(c: GenCfg, seed: number): LevelDef {
   const r = rng(seed);
-  const ds = ALL_DISHES.slice(0, c.dishes);
+  const one = c.junkMode === 'oneDish';
+  const ds = ALL_DISHES.slice(0, one ? c.dishes - 1 : c.dishes);
   const pick = () => ds[Math.floor(r() * ds.length)];
+  const pickJunk = one ? () => ALL_DISHES[c.dishes - 1] : pick;
   const customers: DishId[][] = [];
   for (let i = 0; i < c.customers; i++) {
     const n = c.minOrder + Math.floor(r() * (c.maxOrder - c.minOrder + 1));
@@ -67,7 +74,7 @@ export function genLevel(c: GenCfg, seed: number): LevelDef {
   const keyed = customers.flat().map((dish, i) => ({ dish, key: i + r() * c.disorder }));
   keyed.sort((a, b) => a.key - b.key);
   const plates = keyed.map((k) => k.dish);
-  for (let j = 0; j < c.junk; j++) plates.splice(Math.floor(r() * (plates.length + 1)), 0, pick());
+  for (let j = 0; j < c.junk; j++) plates.splice(Math.floor(r() * (plates.length + 1)), 0, pickJunk());
   let stackSizes: number[] | undefined;
   if (c.stackShare > 0) {
     stackSizes = [];
