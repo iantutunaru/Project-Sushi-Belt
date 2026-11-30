@@ -1,10 +1,12 @@
-// A simple greedy player for tests and for the headless browser check. SB-T07's checker bot grows from this
-// (margin, reaction time, re-roll); keep it free of Phaser and the DOM.
+// The core's bots: a greedy player for the headless browser check (`chooseTap`, `playLevel`), and the players the
+// checker measures a level with (`planTap`, `playBot`; SB-T07, moved here from tools/dig_bots.ts). No Phaser, no DOM.
 import { Sim } from './sim';
 import type { LevelDef } from './level';
-import type { Tuning } from './tuning';
+import { rng, type Rng } from './rng';
+import { TUNING, type Tuning } from './tuning';
+import type { DishId } from './types';
 
-/** The belt spot the bot would tap now, or null to wait. */
+/** The belt spot the greedy bot would tap now, or null to wait. It never digs, so it cannot win a level with stacks. */
 export function chooseTap(sim: Sim): number | null {
   const { belt, customers, tray, kitchen } = sim;
   // 1. A plate a seated customer needs goes straight to them.
@@ -35,7 +37,7 @@ export interface BotResult {
 
 /**
  * Play a level to the end: the bot looks every `thinkTicks` ticks (its reaction time) and taps at most once.
- * `idleAfterStart` makes it tap once and then do nothing, to test the overflow fail.
+ * `idleAfterStart` makes it tap once and then do nothing: the idle player of the checker's bar.
  */
 export function playLevel(
   level: LevelDef,
@@ -59,4 +61,107 @@ export function playLevel(
     sim.step();
   }
   return { phase: sim.phase, ticks: sim.tick, taps };
+}
+
+// ---- The checker's players (SB-T07-Q32) ----
+
+/**
+ * The user's speeds, from round 1's tap files (docs/sessions/SB-T07-r1.md). Measured: the gaps between the taps
+ * of the one careful play (`dig6` play 2), in ticks; a bot given this list waits a gap drawn from it before every
+ * look. Inferred: that a gap between taps is the time a look takes (some of it was waiting for a plate), which
+ * makes the bot a little slower than the user, on purpose for the winnable side.
+ */
+export const CAREFUL_GAPS: readonly number[] = [25, 50, 57, 11, 68, 30, 119, 127, 81, 269, 127, 120, 112, 32, 99, 30, 121, 28, 91, 62, 80, 64, 56, 217, 11, 96, 15, 141, 22, 275, 186, 19, 60, 38, 55, 103];
+/** Every gap times `factor`. */
+export const slowed = (gaps: readonly number[], factor: number): number[] => gaps.map((g) => Math.round(g * factor));
+/** The careful gaps slowed by half: the margin of the winnable side. */
+export const SLOWED_GAPS: readonly number[] = slowed(CAREFUL_GAPS, 1.5);
+/** The fast planner: a look every 0.33 s. A level it loses is a dead end (or beyond this planner). */
+export const FAST_TICKS = 20;
+/** The length planner: a look every 0.75 s, the user's speed in round 2 (within about 15% of the user's times). */
+export const LENGTH_TICKS = 45;
+/** Tapping everything: one tap every 0.2 s, measured in round 1. */
+export const MASH_TICKS = 12;
+
+/**
+ * 'plan' taps a wanted plate, else digs for one as soon as it can (keeping one reserve slot back), else, on a
+ * crowded belt, parks the plate the door customer wants; 'planForced' digs only when crowded (a probe variant);
+ * 'serveOnly' taps wanted plates and never moves anything else (the player who never digs); 'human' taps any top
+ * plate, wanted or not, also with the reserve full (tapping everything, as the user did in round 1).
+ */
+export type Policy = 'plan' | 'planForced' | 'serveOnly' | 'human';
+
+/** Ticks between looks: a fixed number, or a list to draw each wait from. */
+export type Think = number | readonly number[];
+
+/** A wait that marks a plate as not wanted soon (only the door customer's order shows beside the seats'). */
+const UNKNOWN = 100;
+const needs = (sim: Sim, d: DishId) => sim.customers.seatNeeding(d) >= 0;
+const crowded = (sim: Sim) => sim.belt.count >= sim.belt.spots - 1 || sim.kitchen.warning !== null;
+const wait = (sim: Sim, dish: DishId) => (sim.customers.door?.order.includes(dish) ? 0 : UNKNOWN);
+
+/** The belt spot a checker player taps now, or null to wait. `r` is used only by 'human'. */
+export function planTap(sim: Sim, policy: Policy, r: Rng): number | null {
+  const { belt, tray } = sim;
+  const occ = belt.slots.map((p, s) => (p ? s : -1)).filter((s) => s >= 0);
+  if (policy === 'human') return occ.length ? occ[Math.floor(r() * occ.length)] : null;
+  const w = occ.find((s) => needs(sim, belt.slots[s]!.dish));
+  if (w !== undefined) return w;
+  if (policy === 'serveOnly' || tray.freeSlot() < 0 || !occ.length) return null;
+  const isCrowded = crowded(sim);
+  // What a move would uncover, and how soon the moved plate itself is wanted.
+  const scored = occ.map((s) => {
+    const below = belt.under[s][belt.under[s].length - 1];
+    return { s, uncovers: !!below && needs(sim, below.dish), w: wait(sim, belt.slots[s]!.dish) };
+  });
+  const soonest = (a: typeof scored) => a.reduce((m, x) => (x.w < m.w ? x : m));
+  const digs = scored.filter((x) => x.uncovers);
+  if (digs.length && (isCrowded || (policy === 'plan' && tray.used <= tray.slots.length - 2))) return soonest(digs).s;
+  if (!isCrowded) return null;
+  return soonest(scored).s;
+}
+
+export interface Run {
+  won: boolean;
+  /** Seconds of play from the first tap to the end. */
+  secs: number;
+  /** Plates moved from the belt to the reserve. */
+  parks: number;
+  /** Stars lost to `strike` events; the countdown that fails the level is the `failed` event and is not counted. */
+  strikes: number;
+}
+
+/** A player's choice, given the level's state and the run's random source. */
+export type Chooser = (sim: Sim, r: Rng) => number | null;
+
+/**
+ * Play a level with any chooser: one look after a wait drawn from `think` (the first look comes at once with a
+ * fixed number), at most one tap a look; seeded, so a run repeats exactly. Ten minutes at most.
+ */
+export function playWith(level: LevelDef, choose: Chooser, think: Think, seed: number, tuning: Tuning = TUNING): Run {
+  const sim = new Sim(level, tuning);
+  const r = rng(seed);
+  let parks = 0;
+  let strikes = 0;
+  sim.on((e) => {
+    if (e.type === 'plateSent' && e.flight.from.kind === 'belt' && e.flight.to.kind === 'tray') parks++;
+    if (e.type === 'strike') strikes++;
+  });
+  const nextWait = () => (typeof think === 'number' ? think : think[Math.floor(r() * think.length)]);
+  sim.tap(choose(sim, r) ?? sim.belt.slots.findIndex(Boolean));
+  let next = typeof think === 'number' ? 0 : nextWait();
+  for (let t = 0; t < 60 * 600 && sim.phase === 'playing'; t++) {
+    if (t >= next) {
+      const s = choose(sim, r);
+      if (s !== null) sim.tap(s);
+      next = t + nextWait();
+    }
+    sim.step();
+  }
+  return { won: sim.phase === 'won', secs: sim.tick / 60, parks, strikes };
+}
+
+/** Play a level as one of the checker's players. */
+export function playBot(level: LevelDef, policy: Policy, think: Think, seed: number, tuning: Tuning = TUNING): Run {
+  return playWith(level, (sim, r) => planTap(sim, policy, r), think, seed, tuning);
 }

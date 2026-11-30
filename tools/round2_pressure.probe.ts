@@ -12,7 +12,7 @@ import { test } from 'vitest';
 import type { TapFile } from '../src/analytics/tapFile';
 import { Sim } from '../src/core/sim';
 import { TUNING, type Tuning } from '../src/core/tuning';
-import { ROUND_LEVELS } from '../src/data/roundLevels';
+import { ROUND_LEVELS } from './rounds/roundLevels';
 import { CAREFUL_GAPS, tapChoice, type Think } from './dig_bots';
 import { rng } from './probe_gen';
 

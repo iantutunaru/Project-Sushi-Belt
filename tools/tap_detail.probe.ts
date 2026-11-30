@@ -8,7 +8,7 @@
 import { test } from 'vitest';
 import { Sim } from '../src/core/sim';
 import { TUNING } from '../src/core/tuning';
-import { ROUND_LEVELS } from '../src/data/roundLevels';
+import { ROUND_LEVELS } from './rounds/roundLevels';
 import { play, type Park } from './dig_bots';
 import { loadPlays, quantiles } from './tap_read.probe';
 

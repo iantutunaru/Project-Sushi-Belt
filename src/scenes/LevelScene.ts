@@ -30,8 +30,9 @@ export interface LevelSceneData {
 
 /** What main.ts hands the scene once, through the game registry (`setup`); every part is optional. */
 export interface LevelSetup {
-  /** The level to open instead of the first (a round level, SB-T07). */
+  /** The level to open instead of the first (the `level` link parameter, SB-T07-Q41). */
   level?: LevelDef;
+  /** Tuning that differs from the game's (none today; a special level with one strike would set it). */
   tuning?: Partial<Tuning>;
   levelLog?: LevelLog;
   /** Play time in ms, standing still while the game is paused. */

@@ -42,7 +42,7 @@ This repo and its files are public. Never, without the user's OK:
   `touch_resume_check.mjs`, `results_table.py`, `itch_zip.py`, `make_test_loop.py`: build size, headless timing, a
   real-touch resume check, the phone results table, the itch.io zip, the test sound); SB-T07's `shot.mjs`
   (phone-sized screenshots of any link), `tap_read.probe.ts` and `tap_detail.probe.ts` (replay a round's tap files from
-  `docs/sessions/taps/`, print the timing, the moves to the reserve and the bots on the same levels), `round_levels.probe.ts` (round 1's levels), SB-T07 chat 4's `round2_levels.probe.ts` (writes `src/data/roundLevelsR2.ts`),
+  `docs/sessions/taps/`, print the timing, the moves to the reserve and the bots on the same levels), `round_levels.probe.ts` (round 1's levels), SB-T07 chat 4's `round2_levels.probe.ts` (round 2's picks; the round levels are frozen in `tools/rounds/` so the tap files replay), SB-T07 chat 5's `check_levels.probe.ts` (`npm run levels`: the level table through the checker),
   `dig_bots.ts` (the probes' bots); SB-T06's `play_check.mjs`:
   plays the game headless with real touches (pause and tap, win, two strikes and the overflow fail, retry), screenshots with
   `SB_SHOTS=<folder>`; `difficulty_probe.probe.ts` (`npm run probe`): bots play generated levels on the rules
@@ -56,16 +56,16 @@ This repo and its files are public. Never, without the user's OK:
 - **Game design:**
   - Vision: `docs/design/vision.md` (pillars; a feature that serves none is cut, the idea goes to the backlog)
   - Rules: `docs/design/rules.md`; a rule change is a decision with a new id, edited in the same commit; a measured result is recorded in the ticket that measured it
-  - Data: `src/data/levels.ts` (levels as `LevelDef`), `src/data/dishes.ts` (plate colours, placeholder symbols); tuning not per level in `src/core/tuning.ts`
+  - Data: `src/data/levels.ts` (the level table: rows of levers and a seed, built by `src/core/generator.ts` when a level opens; SB-T06's level 1 as a `LevelDef`), `src/data/dishes.ts` (plate colours, placeholder symbols); tuning not per level in `src/core/tuning.ts`
   - Backlog: `docs/design/backlog.md`
   - Playtests: none yet
   - Builds: `npm run build` to `dist/` (the game only); played through the dev server (5173) or `npm run preview` (4173)
-  - Levers: none yet
-  - Batch: none yet
-  - Probe: `npm run probe` (`tools/*.probe.ts`, levels from `tools/probe_gen.ts`; results `docs/research/difficulty-probe.md`, `docs/research/reserve-choice-probes.md` and `docs/research/lever-sweep.md`); SB-T07 builds on it
+  - Levers: `LevelRow` in `src/core/generator.ts`; the list and ranges in `docs/design/rules.md` section 5 (SB-T07-Q31): plates nobody orders, reserve slots, share of stacks, dishes, the rule "a dish nobody orders"; length by customers and order size
+  - Batch: `npm run levels` (`tools/check_levels.probe.ts`): every table row through the checker, the next passing seed for a row that fails, the curve in numbers
+  - Probe: `npm run probe` (`tools/*.probe.ts`, specs from `tools/probe_gen.ts` on the game's generator; results `docs/research/difficulty-probe.md`, `docs/research/reserve-choice-probes.md` and `docs/research/lever-sweep.md`)
   - Tests: `npm test` (Vitest, `src/**/*.test.ts`), `npm run typecheck`, `node tools/play_check.mjs <url>` (headless play-through)
-  - Fairness: none yet
-  - Match length: none yet
+  - Fairness: the checker's bar, `src/core/checker.ts` (SB-T07-Q32, Q36 to Q38; rules section 5): winnable by the careful bot at the user's speed and slowed by half, no dead end, an idle player and (from level 6) one who never digs lose, the slope band for tapping everything; bots and speeds in `src/core/bot.ts`
+  - Match length: the checker's length side, the planner at the user's round 2 speed (0.75 s a look): 30 to 50 s for levels 1 to 10, 45 to 90 s after (rules section 5)
   - Also: none yet
 - **Guided sessions:** `docs/sessions.md` (notes for a round the user does; where the user tests: the user's phone browser and PC desktop browser (local dev server first, later the itch.io page)).
 - **Stage close:**

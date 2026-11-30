@@ -13,7 +13,7 @@ import { test } from 'vitest';
 import type { TapFile } from '../src/analytics/tapFile';
 import { Sim } from '../src/core/sim';
 import { TUNING } from '../src/core/tuning';
-import { ROUND_LEVELS } from '../src/data/roundLevels';
+import { ROUND_LEVELS } from './rounds/roundLevels';
 
 const DIR = resolve(import.meta.dirname, '../docs/sessions/taps');
 const TPS = TUNING.ticksPerSecond;

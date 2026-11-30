@@ -2,7 +2,7 @@
 import * as Phaser from 'phaser';
 import { LevelLog } from './analytics/levelLog';
 import { EventLog, readAb, type KeyValueStore } from './analytics/log';
-import { ROUND_LEVELS } from './data/roundLevels';
+import { LEVELS, levelByNumber } from './data/levels';
 import { PauseController } from './platform/pause';
 import { RoundLink, browserLabel } from './platform/round';
 import type { LevelSetup } from './scenes/LevelScene';
@@ -45,24 +45,25 @@ let pausedAt: number | null = null;
 let pausedTotal = 0;
 const clock = () => (pausedAt ?? performance.now()) - pausedTotal;
 
-// Link parameters of SB-T07's rounds: `level` picks a round level, `round` turns the tap file on.
-const levelKey = params.get('level') ?? '';
-const roundLevel = ROUND_LEVELS[levelKey];
+// Link parameters: `level=<n>` opens level n of the table (SB-T07-Q41); `round` turns a guided round's tap file on.
+const levelParam = params.get('level');
+const picked = levelParam === null ? undefined : levelByNumber(Number(levelParam));
+if (levelParam !== null && !picked) console.warn(`[sb] no level ${levelParam}; the levels are ${LEVELS.map((l) => l.id).join(', ')}`);
+const levelLabel = `L${(picked ?? LEVELS[0]).id}`;
 const roundName = params.get('round');
-const round = roundName ? new RoundLink(roundName, roundLevel ? levelKey : 'built') : null;
+const round = roundName ? new RoundLink(roundName, levelLabel) : null;
 const setup: LevelSetup = {
-  level: roundLevel?.level,
-  tuning: roundLevel?.tuning,
+  level: picked,
   levelLog,
   clock,
   firstTap: () => log.log('first_tap', { ms: Math.round(performance.now()) }),
   round: round && {
     meta: {
       round: round.name,
-      level: roundLevel ? levelKey : 'built',
+      level: levelLabel,
       stackLook: 'peek',
-      // Fail form B is three strikes (SB-T07-Q9, Q23); round 1's levels keep form A.
-      failForm: { ...TUNING, ...roundLevel?.tuning }.strikes > 1 ? 'B' : 'A',
+      // Fail form B is three strikes (SB-T07-Q9, Q23); round 1's tap files say A.
+      failForm: TUNING.strikes > 1 ? 'B' : 'A',
       ab: log.ab,
       browser: browserLabel(),
       viewport: { w: window.innerWidth, h: window.innerHeight, dpr },

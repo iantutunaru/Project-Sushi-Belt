@@ -1,5 +1,8 @@
-// Level data. SB-T06 has one hand-made level (SB-T06-Q1); SB-T07 replaces this file with the level table and the
-// seeded generator, keeping the LevelDef shape.
+// Level data. Level 1 is SB-T06's hand-made level; the rest are rows of the level table, each built by the seeded
+// generator when it opens (src/core/generator.ts, SB-T07-Q35). These rows are SB-T07's samples, one per kind of
+// level the checker's bar knows; SB-T14 replaces them with the table of 20+ levels. A row's seed is one that passes
+// the checker: `npm run levels` checks every row and, for a row that fails, prints the next seed that passes.
+import { generateLevel, type LevelRow } from '../core/generator';
 import type { LevelDef } from '../core/level';
 
 const C = 'california';
@@ -30,4 +33,20 @@ export const LEVEL_FULL_LOOP: LevelDef = {
   hint: 'firstMove',
 };
 
-export const LEVELS: readonly LevelDef[] = [LEVEL_FULL_LOOP];
+/**
+ * SB-T07's sample rows (the levers of SB-T07-Q31; what the checker measured for each is in the ticket's run log):
+ * level 6, the top of the slope; level 8, the rule "a dish nobody orders"; level 10, the first Hard level
+ * (SB-T07-Q39); level 11, the breather after it.
+ */
+export const LEVEL_ROWS: readonly LevelRow[] = [
+  { id: 6, seed: 6138, seats: 3, dishes: 4, customers: 16, order: [1, 3], plates: 6, stackShare: 0.5, beltSpots: 8, traySlots: 4 },
+  { id: 8, seed: 8074, seats: 3, dishes: 5, customers: 16, order: [1, 3], plates: 8, stackShare: 1, beltSpots: 6, traySlots: 4, oneDishNobodyOrders: true },
+  { id: 10, seed: 10101, seats: 3, dishes: 6, customers: 17, order: [1, 3], plates: 12, stackShare: 1, beltSpots: 6, traySlots: 3, hard: true },
+  { id: 11, seed: 11088, seats: 3, dishes: 5, customers: 22, order: [1, 3], plates: 8, stackShare: 1, beltSpots: 6, traySlots: 4 },
+];
+
+/** Every level in play order. */
+export const LEVELS: readonly LevelDef[] = [LEVEL_FULL_LOOP, ...LEVEL_ROWS.map((row) => generateLevel(row))];
+
+/** The level with this number, or undefined. */
+export const levelByNumber = (n: number): LevelDef | undefined => LEVELS.find((l) => l.id === n);

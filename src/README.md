@@ -10,7 +10,7 @@ Dependencies point down only. `core` imports nothing from the other folders.
 | Folder | What it holds | Imports |
 |---|---|---|
 | `core/` | The rules (`docs/design/rules.md` section 3): no Phaser, no DOM, fixed 60 ticks a second, typed events | nothing |
-| `data/` | Level data (`levels.ts`), the levels of SB-T07's guided rounds (`roundLevels.ts` and the generated `roundLevelsR2.ts`, removed when SB-T07 closes) and dish looks (`dishes.ts`: plate colour, placeholder symbol) | `core` types |
+| `data/` | The level table (`levels.ts`: SB-T06's hand-made level 1 and rows built by the core's generator from row and seed, SB-T07-Q35; `levels.test.ts` pins every level and runs the checker on every row) and dish looks (`dishes.ts`: plate colour, placeholder symbol) | `core` |
 | `analytics/` | The event log (`log.ts`: console and local store, A/B version on every event), a level's events (`levelLog.ts`, on `sim.on`), the tap file of a guided round (`tapFile.ts`); no Phaser, no DOM | `core` |
 | `view/` | Phaser drawing, one class per board part (belt, chef, tray, customers, flights, HUD with the strike stars, hint); every coordinate in `layout.ts` | `core`, `data` |
 | `screens/` | Panels over the board: Win (with the stars kept, SB-T07-Q27) and Fail (`ResultPanel.ts`) | `view/layout` |
@@ -23,8 +23,8 @@ Dependencies point down only. `core` imports nothing from the other folders.
 | In the address | Does |
 |---|---|
 | `ab=A` or `ab=B` | The A/B version every logged event carries; remembered for later visits; default A (SB-Q21; what differs is SB-T11's) |
-| `level=<key>` | Opens a level of `data/roundLevels.ts` instead of level 1 (SB-T07's rounds): round 1's `built`, `six`, `dig4`, `dig6` (one strike, as played), round 2's `r2a` to `r2d` |
-| `round=<name>` | A guided round: every play's taps go to the PC as a file (`docs/sessions/taps/`, written by the dev and preview servers) and one small status line shows |
+| `level=<n>` | Opens level n of the table instead of level 1 (SB-T07-Q41); an unknown number logs the numbers there are. SB-T07's round levels are frozen in `tools/rounds/` (SB-T07-Q40) and no longer open in the game |
+| `round=<name>` | A guided round: every play's taps go to the PC as a file (`docs/sessions/taps/`, written by the dev and preview servers; the file names the level as `L<n>`) and one small status line shows |
 | `test` | The headless check's hook (`window.__sb`) |
 | `dpr=<n>` | Overrides the device pixel ratio |
 
@@ -42,9 +42,12 @@ the store. Events (rules section 10) logged so far: `session_start`, `session_en
 | `customers.ts` | Seats, door, queue; which seat needs a dish (leftmost first); eating; seating from the door |
 | `tray.ts` | Tray slots (a plate, `'inbound'` while one flies there, or empty) |
 | `level.ts` | `LevelDef` (one level's data, with the optional `stackSizes`) and `validateLevel` |
+| `generator.ts` | The seeded generator (SB-T07): `LevelRow` (one row of the level table: the levers of SB-T07-Q31 and a seed), `generateLevel(row)`; `buildLevel(spec, seed)` for the probes, which move the fixed values (`FIXED`: kitchen 1.6 s, its catch-up, disorder 14) |
+| `checker.ts` | The checker (SB-T07-Q32, Q36 to Q38): `checkLevel(row)` plays the level with the bots and returns each side of the bar with its numbers and the difficulty score; `findLevel(row)` re-rolls with the next seed up to `REROLL_CAP` and says which side the rejected seeds failed |
+| `rng.ts` | `rng(seed)`: the seeded random source of the generator and the bots |
 | `tuning.ts` | Numbers that are not per level (lap time, flight, eating, overflow seconds, strikes); never inside logic |
 | `events.ts` | `SimEvent`, every event the core sends |
-| `bot.ts` | A greedy player (`chooseTap`, `playLevel`) for tests and the headless check; SB-T07's checker bot grows here |
+| `bot.ts` | The greedy player of the headless check (`chooseTap`, `playLevel`; it parks only on a crowded belt) and the checker's players (`planTap`, `playBot`: the planner, the player who never digs, tapping everything) with the user's measured speeds (`CAREFUL_GAPS`, `SLOWED_GAPS`, `FAST_TICKS`, `LENGTH_TICKS`, `MASH_TICKS`) |
 | `types.ts` | `DishId`, `Plate`, `Customer`, `Flight`, `Phase` |
 
 **Events** (`events.ts`): `started`, `plateAdded`, `plateSent`, `plateLanded`, `tapRefused`, `orderComplete`,
@@ -55,8 +58,11 @@ the view drops the plates and flies a star to the chef (SB-T07-Q26). Each carrie
 
 ## Where to add things
 
-- **A level, the generator and checker (SB-T07), the level table (SB-T14):** produce `LevelDef`s in `data/`; the generator and the checker bot
-  live in `core/` (no Phaser), so they run in tests in milliseconds.
+- **A level (SB-T14's table):** a `LevelRow` in `data/levels.ts` (`LEVEL_ROWS`), then `npm run levels`: it checks
+  every row against the bar and, for a row that fails, prints the next seed that passes; put that seed in the row
+  and its fingerprint in `data/levels.test.ts`. A hand-made `LevelDef` (level 1 today) goes straight into
+  `LEVELS`. A new lever: a field on `LevelRow` and its use in `generator.ts`; a new player or bar side:
+  `bot.ts`, `checker.ts`. A change to the order of the generator's random draws moves every level.
 - **A blocker (SB-T14):** its state on `Plate` or `Customer` in `core/types.ts`, its rule in the part it changes
   (a tap rule in `Sim.tap`, a timer in `Sim.step`), a new event in `events.ts` if the view must react, its look in
   the matching `view/` class.
@@ -76,14 +82,17 @@ the view drops the plates and flies a star to the chef (SB-T07-Q26). Each carrie
 
 ## Checks
 
-- `npm test`: Vitest on `core/`, `analytics/`, `view/beltPath.ts`, `view/hint.ts` and `view/stackLook.ts`.
+- `npm test`: Vitest on `core/` (with the generator and the checker), `data/` (every level pinned, every row through
+  the checker), `analytics/`, `view/beltPath.ts`, `view/hint.ts` and `view/stackLook.ts`.
 - `npm run typecheck`.
 - `npm run probe`: measurement sweeps on the core (`tools/*.probe.ts`, `vitest.probe.config.ts`); they print
   numbers and are not part of `npm test`. Results: `docs/research/difficulty-probe.md`,
-  `docs/research/reserve-choice-probes.md` (SB-T07). `tools/tap_read.probe.ts` replays a guided round's tap files
-  on the core and prints the timing numbers, `tools/tap_detail.probe.ts` the tap rates, the reserve's use, every
-  move to the reserve and the bots on the same levels; `tools/round_levels.probe.ts` printed round 1's levels (its writer is retired), `tools/round2_levels.probe.ts` picks and
-  writes round 2's (`SB_WRITE=1`).
+  `docs/research/reserve-choice-probes.md`, `docs/research/lever-sweep.md` (SB-T07). `npm run levels`
+  (`tools/check_levels.probe.ts`): the level table through the checker, one line per level and the curve.
+  `tools/tap_read.probe.ts` replays a guided round's tap files on the core (the round levels frozen in
+  `tools/rounds/`) and prints the timing numbers, `tools/tap_detail.probe.ts` the tap rates, the reserve's use,
+  every move to the reserve and the bots on the same levels; `tools/round_levels.probe.ts` and
+  `tools/round2_levels.probe.ts` printed the rounds' picks (their writers are retired).
 - `node tools/play_check.mjs <url>`: headless Chrome with real touches on the built or dev page (pause and tap,
   win and Play again, two strikes then the overflow fail, and Retry); `SB_SHOTS=<folder>` saves screenshots. `node tools/shot.mjs
   <folder> <name>=<url> ...` saves phone-sized screenshots of any link (option sheets).

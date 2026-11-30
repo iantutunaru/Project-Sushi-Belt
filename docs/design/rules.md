@@ -111,7 +111,7 @@ Introduced one at a time around levels **6, 9, 13, 17 (tuning)**, each followed 
   - L4: the first belt fill and hatch warning, in a level still winnable.
   - L5: the first stack, one only (SB-T07-Q20).
   - Then one new mechanic per level with a rest level between. Levels 1 to 5 cannot be lost by a player who is
-    present (SB-T07-Q21).
+    present (SB-T07-Q21), also one who taps everything (SB-T07-Q38).
 - **Length (tuning target):** 30 to 50 s for levels 1 to 10, 45 to 90 s after; set by the queue length (Q14). At
   the user's measured speed, about 2.6 s a customer (SB-T07 round 2), that is about 12 to 18 customers, then 18 to
   30 (SB-T07-Q32).
@@ -127,24 +127,27 @@ Introduced one at a time around levels **6, 9, 13, 17 (tuning)**, each followed 
   level is of one dish that no customer in it orders, so a plate of it in the tray stays there for good. Introduced
   around level 8, used now and then after, never the base.
 - **Curve:** a slope, then a sawtooth (SB-T07-Q21, Q15). Levels 1 to 5 teach. From level 6 to about 10 a player who
-  taps everything wins less and less; after that such a player loses nearly always. Every **5th** level is
-  **Hard** (red badge on its Level button and intro), the next one a breather: a smaller puzzle, never a level that
+  taps everything wins less and less; after that such a player loses nearly always. From level 10, every **5th**
+  level is **Hard** (10, 15, 20, ...; level 5 stays a teaching level, SB-T07-Q39; red badge on its Level button
+  and intro), the next one a breather: a smaller puzzle, never a level that
   tapping everything wins. On a Hard level a careful player sometimes loses a star (SB-T07-Q33).
 - **Pacing check:** within about 5 minutes of play a reviewer has met the core loop, two or more mechanics, a coin
   reward, a shop or decor purchase and the rewarded-ad moment (Q2).
 - **Level making** (Q17): a data table, one row per level (seats, dishes in play, queue length, order sizes, plates
   nobody orders and whether they are a dish nobody orders, share of stacks, belt spots, tray slots, blockers and
-  their counts, Hard flag, seed). A seeded generator builds the plate sequence and the queue from the row; the
-  kitchen's list follows the queue. A checker plays every level headless and re-rolls it with the next seed when
-  it fails the bar (SB-T07-Q32):
+  their counts, Hard flag, seed). A seeded generator builds the plate sequence and the queue from the row when the
+  level opens; the same row and seed give the same level on every phone and every retry, and a test pins every
+  level so a generator change cannot move one unnoticed (SB-T07-Q35). The kitchen's list follows the queue. A
+  checker plays every level headless and re-rolls it with the next seed when it fails the bar (SB-T07-Q32):
   - winnable: the careful bot (the user's careful speed of round 1) wins 5 of 5 runs, also slowed by half, and a
     fast planner wins;
   - a player who does nothing loses; from level 6 a player who never moves an unwanted plate loses;
-  - the slope above, measured by 20 plays of tapping everything (one tap every 0.2 s): any share on levels 1 to 5,
-    falling from 15 or more to 5 or fewer over levels 6 to 10, at most 1 after;
+  - the slope above, measured by 20 plays of tapping everything (one tap every 0.2 s): 20 of 20 on levels 1 to 5
+    (SB-T07-Q38); then, wins of 20, level 6 **15 to 20**, 7 **11 to 16**, 8 **8 to 13**, 9 **5 to 10**, 10 **0 to
+    5** (SB-T07-Q36); at most 1 after;
   - the length above, measured with a planner looking every 0.75 s (the user's round 2 speed);
-  - Hard levels: the careful bot at the user's speed loses a star in about **20% to 50%** of runs (tuning; checked
-    in SB-T14's playtest), other levels none (SB-T07-Q33).
+  - Hard levels: the careful bot at the user's speed wins 20 of 20 runs and loses a star in **4 to 10** of them
+    (20% to 50%, tuning; checked in SB-T14's playtest), other levels none (SB-T07-Q33, Q37).
   The checker gives each level a difficulty score (the share tapping everything wins, with the Hard flag). Rows 1
   to 10 are hand-tuned. At least **20 levels** this week; the README's path to about 100 is to extend the table's
   rules, generate and check.

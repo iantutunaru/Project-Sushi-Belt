@@ -1,8 +1,8 @@
-// SB-T07 chat 2: picks the levels of the timing round and writes them to src/data/roundLevels.ts. For each level
+// SB-T07 chat 2: picked the levels of the timing round and wrote them to src/data/roundLevels.ts. For each level
 // kind it takes the first seed the planning bot wins at every look interval from 0.33 s to 1.5 s and, for a dig
 // level, on which a player who never moves an unwanted plate loses and the planner moves at least `minParks`
 // plates to the reserve; it prints what the careless bots do on it. Run: npx vitest run --config vitest.probe.config.ts tools/round_levels.probe.ts
-// --reporter=verbose. Its writer is retired: round 1's levels are frozen in src/data/roundLevels.ts (fail form A);
+// --reporter=verbose. Its writer is retired: round 1's levels are frozen in tools/rounds/roundLevels.ts (fail form A);
 // round 2's picker is tools/round2_levels.probe.ts.
 import { test } from 'vitest';
 import type { LevelDef } from '../src/core/level';
