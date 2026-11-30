@@ -1,0 +1,40 @@
+wins of 200. "as built": today's reserve, any policy. Stack columns:
+  1. plan, sees the whole queue
+  2. plan, sees 3 ahead
+  3. plan, sees 2 ahead
+  4. plan, sees the door only
+  5. random, when crowded
+  6. worst order, when crowded
+  7. tap everything
+dishes=4 junk=0 belt=12 stack=4 :: as built 200 :: stack: 200 / 200 / 200 / 200 / 200 / 200 / 200
+dishes=4 junk=0 belt=8 stack=4 :: as built 200 :: stack: 200 / 200 / 200 / 200 / 200 / 200 / 200
+dishes=4 junk=0 belt=8 stack=3 :: as built 200 :: stack: 200 / 200 / 200 / 200 / 200 / 200 / 200
+dishes=4 junk=0 belt=6 stack=3 :: as built 200 :: stack: 200 / 200 / 200 / 200 / 200 / 200 / 200
+dishes=4 junk=5 belt=12 stack=4 :: as built 200 :: stack: 200 / 200 / 200 / 200 / 200 / 200 / 199
+dishes=4 junk=5 belt=8 stack=4 :: as built 200 :: stack: 200 / 200 / 200 / 200 / 200 / 200 / 198
+dishes=4 junk=5 belt=8 stack=3 :: as built 200 :: stack: 200 / 200 / 200 / 200 / 200 / 200 / 200
+dishes=4 junk=5 belt=6 stack=3 :: as built 200 :: stack: 200 / 200 / 200 / 200 / 200 / 200 / 197
+dishes=4 junk=10 belt=12 stack=4 :: as built 200 :: stack: 200 / 200 / 200 / 200 / 200 / 200 / 198
+dishes=4 junk=10 belt=8 stack=4 :: as built 199 :: stack: 199 / 199 / 199 / 199 / 199 / 199 / 195
+dishes=4 junk=10 belt=8 stack=3 :: as built 199 :: stack: 199 / 199 / 199 / 199 / 199 / 199 / 198
+dishes=4 junk=10 belt=6 stack=3 :: as built 169 :: stack: 169 / 169 / 169 / 169 / 169 / 169 / 163
+dishes=4 junk=15 belt=12 stack=4 :: as built 200 :: stack: 200 / 200 / 200 / 200 / 200 / 200 / 200
+dishes=4 junk=15 belt=8 stack=4 :: as built 180 :: stack: 180 / 180 / 180 / 180 / 180 / 180 / 175
+dishes=4 junk=15 belt=8 stack=3 :: as built 169 :: stack: 169 / 169 / 169 / 169 / 169 / 169 / 164
+dishes=4 junk=15 belt=6 stack=3 :: as built 132 :: stack: 132 / 132 / 132 / 132 / 132 / 130 / 125
+dishes=6 junk=0 belt=12 stack=4 :: as built 200 :: stack: 200 / 200 / 200 / 200 / 200 / 200 / 198
+dishes=6 junk=0 belt=8 stack=4 :: as built 200 :: stack: 200 / 200 / 200 / 200 / 200 / 200 / 196
+dishes=6 junk=0 belt=8 stack=3 :: as built 200 :: stack: 200 / 200 / 200 / 200 / 200 / 200 / 199
+dishes=6 junk=0 belt=6 stack=3 :: as built 200 :: stack: 200 / 200 / 200 / 200 / 200 / 200 / 194
+dishes=6 junk=5 belt=12 stack=4 :: as built 200 :: stack: 200 / 200 / 200 / 200 / 200 / 200 / 198
+dishes=6 junk=5 belt=8 stack=4 :: as built 200 :: stack: 200 / 200 / 200 / 200 / 200 / 200 / 192
+dishes=6 junk=5 belt=8 stack=3 :: as built 200 :: stack: 200 / 200 / 200 / 200 / 200 / 200 / 198
+dishes=6 junk=5 belt=6 stack=3 :: as built 200 :: stack: 200 / 200 / 200 / 200 / 200 / 199 / 192
+dishes=6 junk=10 belt=12 stack=4 :: as built 200 :: stack: 200 / 200 / 200 / 200 / 200 / 200 / 197
+dishes=6 junk=10 belt=8 stack=4 :: as built 197 :: stack: 197 / 197 / 197 / 196 / 196 / 197 / 186
+dishes=6 junk=10 belt=8 stack=3 :: as built 193 :: stack: 193 / 193 / 193 / 191 / 192 / 193 / 190
+dishes=6 junk=10 belt=6 stack=3 :: as built 134 :: stack: 133 / 133 / 132 / 130 / 132 / 130 / 116
+dishes=6 junk=15 belt=12 stack=4 :: as built 199 :: stack: 199 / 199 / 199 / 199 / 199 / 199 / 195
+dishes=6 junk=15 belt=8 stack=4 :: as built 141 :: stack: 139 / 140 / 141 / 141 / 140 / 139 / 111
+dishes=6 junk=15 belt=8 stack=3 :: as built 119 :: stack: 117 / 118 / 120 / 118 / 118 / 119 / 99
+dishes=6 junk=15 belt=6 stack=3 :: as built 79 :: stack: 78 / 76 / 77 / 76 / 74 / 71 / 57

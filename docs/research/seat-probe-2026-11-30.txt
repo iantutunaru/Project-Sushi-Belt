@@ -1,0 +1,40 @@
+wins of 200 (mean seconds of a win). Columns:
+  1. as built (the queue seats itself)
+  2. 2 shown, best fit
+  3. 2 shown, random
+  4. 2 shown, worst fit
+  5. 3 shown, best fit
+  6. 3 shown, random
+  7. 3 shown, worst fit
+dishes=4 junk=0 belt=12 reserve=4 :: 200 (23s) / 200 (25s) / 200 (25s) / 200 (27s) / 200 (25s) / 200 (26s) / 200 (30s)
+dishes=4 junk=0 belt=8 reserve=4 :: 200 (25s) / 200 (26s) / 200 (27s) / 200 (29s) / 200 (26s) / 200 (28s) / 200 (33s)
+dishes=4 junk=0 belt=8 reserve=2 :: 200 (25s) / 200 (26s) / 200 (27s) / 200 (29s) / 200 (26s) / 200 (28s) / 200 (33s)
+dishes=4 junk=0 belt=6 reserve=3 :: 200 (26s) / 200 (28s) / 200 (30s) / 200 (32s) / 200 (28s) / 200 (32s) / 200 (38s)
+dishes=4 junk=10 belt=12 reserve=4 :: 200 (41s) / 200 (40s) / 200 (43s) / 200 (50s) / 200 (38s) / 200 (46s) / 200 (60s)
+dishes=4 junk=10 belt=8 reserve=4 :: 199 (50s) / 200 (47s) / 199 (52s) / 199 (61s) / 200 (45s) / 197 (55s) / 191 (72s)
+dishes=4 junk=10 belt=8 reserve=2 :: 186 (48s) / 187 (46s) / 185 (51s) / 180 (59s) / 188 (44s) / 183 (54s) / 163 (68s)
+dishes=4 junk=10 belt=6 reserve=3 :: 169 (54s) / 171 (52s) / 168 (58s) / 159 (66s) / 171 (50s) / 166 (61s) / 142 (74s)
+dishes=4 junk=15 belt=12 reserve=4 :: 200 (50s) / 200 (47s) / 200 (52s) / 200 (60s) / 200 (45s) / 199 (54s) / 199 (70s)
+dishes=4 junk=15 belt=8 reserve=4 :: 180 (56s) / 181 (53s) / 181 (59s) / 180 (67s) / 181 (49s) / 179 (61s) / 165 (76s)
+dishes=4 junk=15 belt=8 reserve=2 :: 157 (53s) / 157 (50s) / 156 (55s) / 149 (63s) / 157 (46s) / 151 (57s) / 126 (69s)
+dishes=4 junk=15 belt=6 reserve=3 :: 132 (57s) / 133 (55s) / 130 (60s) / 122 (67s) / 134 (51s) / 126 (62s) / 100 (73s)
+dishes=4 junk=20 belt=12 reserve=4 :: 190 (59s) / 190 (55s) / 190 (62s) / 189 (71s) / 190 (52s) / 190 (63s) / 186 (79s)
+dishes=4 junk=20 belt=8 reserve=4 :: 149 (61s) / 149 (57s) / 149 (65s) / 142 (71s) / 150 (53s) / 146 (65s) / 134 (79s)
+dishes=4 junk=20 belt=8 reserve=2 :: 113 (56s) / 119 (52s) / 111 (57s) / 106 (65s) / 120 (47s) / 115 (60s) / 92 (72s)
+dishes=4 junk=20 belt=6 reserve=3 :: 96 (60s) / 104 (58s) / 96 (64s) / 90 (71s) / 106 (54s) / 99 (66s) / 76 (78s)
+dishes=6 junk=0 belt=12 reserve=4 :: 200 (24s) / 200 (25s) / 200 (27s) / 200 (29s) / 200 (25s) / 200 (28s) / 200 (35s)
+dishes=6 junk=0 belt=8 reserve=4 :: 200 (26s) / 200 (27s) / 200 (29s) / 200 (31s) / 200 (27s) / 200 (31s) / 200 (40s)
+dishes=6 junk=0 belt=8 reserve=2 :: 200 (26s) / 200 (27s) / 200 (29s) / 200 (31s) / 200 (27s) / 200 (31s) / 200 (40s)
+dishes=6 junk=0 belt=6 reserve=3 :: 200 (28s) / 200 (30s) / 200 (33s) / 200 (36s) / 200 (29s) / 200 (35s) / 200 (47s)
+dishes=6 junk=10 belt=12 reserve=4 :: 200 (51s) / 200 (49s) / 200 (55s) / 200 (64s) / 200 (47s) / 200 (57s) / 198 (76s)
+dishes=6 junk=10 belt=8 reserve=4 :: 197 (63s) / 199 (60s) / 196 (66s) / 190 (77s) / 200 (57s) / 197 (70s) / 179 (88s)
+dishes=6 junk=10 belt=8 reserve=2 :: 160 (59s) / 163 (56s) / 158 (62s) / 146 (72s) / 166 (54s) / 153 (65s) / 124 (83s)
+dishes=6 junk=10 belt=6 reserve=3 :: 134 (64s) / 135 (64s) / 124 (70s) / 117 (79s) / 137 (61s) / 123 (73s) / 92 (89s)
+dishes=6 junk=15 belt=12 reserve=4 :: 199 (69s) / 200 (66s) / 200 (73s) / 198 (82s) / 200 (62s) / 199 (74s) / 191 (94s)
+dishes=6 junk=15 belt=8 reserve=4 :: 141 (70s) / 144 (68s) / 141 (74s) / 134 (85s) / 144 (63s) / 138 (76s) / 126 (96s)
+dishes=6 junk=15 belt=8 reserve=2 :: 101 (66s) / 103 (62s) / 100 (69s) / 94 (79s) / 103 (58s) / 96 (69s) / 63 (85s)
+dishes=6 junk=15 belt=6 reserve=3 :: 79 (71s) / 83 (70s) / 77 (76s) / 62 (85s) / 86 (66s) / 75 (77s) / 45 (92s)
+dishes=6 junk=20 belt=12 reserve=4 :: 161 (80s) / 162 (75s) / 161 (84s) / 158 (93s) / 162 (70s) / 159 (84s) / 152 (103s)
+dishes=6 junk=20 belt=8 reserve=4 :: 96 (78s) / 98 (73s) / 93 (81s) / 90 (92s) / 99 (69s) / 92 (82s) / 77 (99s)
+dishes=6 junk=20 belt=8 reserve=2 :: 66 (70s) / 71 (67s) / 63 (73s) / 53 (82s) / 75 (64s) / 63 (76s) / 42 (91s)
+dishes=6 junk=20 belt=6 reserve=3 :: 45 (74s) / 50 (74s) / 40 (77s) / 32 (84s) / 51 (70s) / 36 (78s) / 25 (96s)

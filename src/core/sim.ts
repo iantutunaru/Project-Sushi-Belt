@@ -5,6 +5,7 @@ import { Customers } from './customers';
 import { Emitter, type Listener, type SimEvent } from './events';
 import { Kitchen } from './kitchen';
 import { validateLevel, type LevelDef } from './level';
+import { RULES_BUILT, type RuleSet } from './rules';
 import { Tray } from './tray';
 import { TUNING, toTicks, type Tuning } from './tuning';
 import type { Flight, FlightFrom, FlightTo, Phase, Plate } from './types';
@@ -30,6 +31,7 @@ export class Sim {
   constructor(
     readonly level: LevelDef,
     readonly tuning: Tuning = TUNING,
+    readonly rules: RuleSet = RULES_BUILT,
   ) {
     const errs = validateLevel(level);
     if (errs.length) throw new Error(`Level ${level.id} is invalid: ${errs.join('; ')}`);
@@ -44,7 +46,7 @@ export class Sim {
         ? { below: level.kitchenRush.below, ticks: toTicks(level.kitchenRush.seconds, tuning) }
         : null,
     );
-    this.customers = new Customers(level.customers, level.seats, toTicks(tuning.eatSeconds, tuning));
+    this.customers = new Customers(level.customers, level.seats, toTicks(tuning.eatSeconds, tuning), rules.waitingShown);
     this.tray = new Tray(level.traySlots);
     // Start plates spread evenly over the belt (SB-T06-Q6).
     const n = level.startPlates;
@@ -145,13 +147,42 @@ export class Sim {
   private stepCustomers() {
     for (const { seat, customer } of this.customers.stepEating()) {
       this.emit({ type: 'customerLeft', tick: this.tick, customer, seat });
+      if (this.rules.seating !== 'queue') continue;
       const sat = this.customers.seatFromDoor(seat);
       if (sat) this.emit({ type: 'customerSeated', tick: this.tick, customer: sat, seat });
     }
   }
 
-  /** Tray plates go out by themselves to a seated customer who needs them, leftmost first. */
+  /** 'choice' seating: the player sends the `which`-th customer at the door to the leftmost empty seat. */
+  seat(which: number): boolean {
+    if (this.phase !== 'playing' && this.phase !== 'ready') return false;
+    const seat = this.customers.seats.indexOf(null);
+    if (seat < 0) return false;
+    const sat = this.customers.seatFromDoor(seat, which);
+    if (!sat) return false;
+    this.emit({ type: 'customerSeated', tick: this.tick, customer: sat, seat });
+    return true;
+  }
+
+  /**
+   * Tray plates go out by themselves to a seated customer who needs them, leftmost first. With the 'stack'
+   * reserve only the top plate can go (and the one under it once it has gone); a plate still flying to the stack
+   * covers what is under it.
+   */
   private stepTray() {
+    if (this.rules.reserve === 'stack') {
+      for (let t = this.tray.slots.length - 1; t >= 0; t--) {
+        const top = this.tray.slots[t];
+        if (top === null) continue;
+        if (top === 'inbound') return;
+        const seat = this.customers.seatNeeding(top.dish);
+        if (seat < 0) return;
+        this.tray.slots[t] = null;
+        this.customers.reserve(seat, top.dish);
+        this.launch(top, { kind: 'tray', slot: t }, { kind: 'seat', seat });
+      }
+      return;
+    }
     for (let t = 0; t < this.tray.slots.length; t++) {
       const plate = this.tray.plateAt(t);
       if (!plate) continue;

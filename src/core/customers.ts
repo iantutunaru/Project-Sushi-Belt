@@ -4,7 +4,8 @@ import type { Customer, DishId } from './types';
 
 export class Customers {
   readonly seats: (Customer | null)[];
-  door: Customer | null = null;
+  /** The customers at the door with their orders showing, in queue order (one, as built; SB-T07 measures more). */
+  readonly pool: Customer[] = [];
   /** Index in the level's queue of the next customer to reach the door. */
   private nextIndex = 0;
 
@@ -12,10 +13,24 @@ export class Customers {
     private orders: readonly (readonly DishId[])[],
     seatCount: number,
     private eatTicks: number,
+    private poolSize = 1,
   ) {
     this.seats = new Array<Customer | null>(seatCount).fill(null);
     for (let s = 0; s < seatCount; s++) this.seats[s] = this.make();
-    this.door = this.make();
+    this.fillPool();
+  }
+
+  /** The first customer at the door (the next to sit under the 'queue' seating). */
+  get door(): Customer | null {
+    return this.pool[0] ?? null;
+  }
+
+  private fillPool() {
+    while (this.pool.length < this.poolSize) {
+      const c = this.make();
+      if (!c) break;
+      this.pool.push(c);
+    }
   }
 
   private make(): Customer | null {
@@ -33,7 +48,7 @@ export class Customers {
 
   /** Customers not yet seated: the door and the queue behind it (the HUD's faces). */
   get waiting(): number {
-    return (this.door ? 1 : 0) + (this.orders.length - this.nextIndex);
+    return this.pool.length + (this.orders.length - this.nextIndex);
   }
 
   /** True once every customer in the level has been served (all orders complete). */
@@ -98,12 +113,12 @@ export class Customers {
     return left;
   }
 
-  /** The door customer sits in an empty seat; the next in the queue comes to the door. */
-  seatFromDoor(seat: number): Customer | null {
-    if (this.seats[seat] || !this.door) return null;
-    const c = this.door;
+  /** A customer at the door (the first, unless `which` says otherwise) sits in an empty seat; the queue moves up. */
+  seatFromDoor(seat: number, which = 0): Customer | null {
+    if (this.seats[seat] || !this.pool[which]) return null;
+    const [c] = this.pool.splice(which, 1);
     this.seats[seat] = c;
-    this.door = this.make();
+    this.fillPool();
     return c;
   }
 }
