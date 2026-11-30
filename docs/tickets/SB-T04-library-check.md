@@ -103,6 +103,26 @@ Checklists: `docs/sessions/SB-T04-r1.md` (frame rate, load, sound, vibration; th
 (iframe, interruptions, audio unlock, ringer switch). A third round, the draft itch.io upload (SB-T04-Q2), follows:
 `python tools/itch_zip.py` writes `dist-itch/sb-t04-spikes.zip` (0.55 MB, checked from a nested folder).
 
+Rounds 2 to 4: results in `docs/sessions/SB-T04-r2.md`, `-r3.md`, `-r4.md`; raw files in `spikes/results/`.
+
+### Side by side, in the judging order of SB-T04-Q3 (iPhone 13, iOS 27.2.1, Safari 27.2 and Chrome 158, Wi-Fi)
+
+| | PixiJS 8.23 + @pixi/sound | Phaser 4.2.1 |
+|---|---|---|
+| 1. First frame, production build (playable bar about 3 s) | Safari 993, 255 ms; Chrome 1154, 349, 396, 328, 173 ms | Safari 547, 153 ms; Chrome 218, 732, 373, 181, 209, 224 ms |
+| 1. Download to first frame, gzip (bar 3 MB) | 0.168 MB (two steps: entry, then renderer chunks) | 0.382 MB (one file) |
+| 1. Pause and mute when hidden, one-tap resume | pass: Chrome, cross-origin frame (log); top page | pass: Safari, cross-origin frame (log); Chrome (user) |
+| 2. Frame rate, 30 s runs (bar avg 58, no second under 50) | avg 59.83 to 59.95, min second 56 to 59 (5 runs) | avg 59.90 to 60.01, min second 59 to 60 (6 runs) |
+| 2. Frame timing: callback gaps over 25 ms per 30 s; max gap | 94 to 141; 37 to 96 ms | 0 to 23; 25 to 28 ms |
+| 3. Built in (what the game needs) | renderer, scene graph, input, asset loader, ticker; sound is the add-on; no tweens, game scenes, particles emitter or scale manager [V] `node_modules/pixi.js/lib` | tweens, scenes, particles, sound, scale, loader, input, cameras, time events [V] `node_modules/phaser/src` |
+| 4. Size past the bar | 0.21 MB gzip smaller | |
+| PC, desktop Chrome 158 | 95 to 529 ms; 170 fps, 0 gaps | 118 to 340 ms; 170 fps, 0 gaps |
+
+- Both pass every hard bar (level 1) and the frame rate bar (level 2). Phaser's frame timing is steadier; both
+  deliver the same number of frames. [V]
+- Same on both: vibrate is missing on iOS (Safari and Chrome) [V]; the ringer switch silences Web Audio [V]; any
+  first `pointerup`, `touchend` or `click` unlocks it [V]/user; `pagehide` never fired on Home Screen, lock or tab switch [V].
+
 ## Run log
 
 - Chat 1 (2026-11-30, Opus, high): question round Q1 to Q4; spikes, probe, host page, size and timing tools built

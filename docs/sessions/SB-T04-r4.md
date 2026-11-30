@@ -22,6 +22,22 @@ the panel) until the top line ends with `SENT (auto)`, about 35 s.
 
 **Reply in one line**, e.g. `R1 yes · R2 yes · R3 yes · R4 yes · R5 nothing`.
 
-## Results
+## Results (2026-11-30)
 
-(filled in after the round)
+User's reply: `R1 yes · R2 yes · R3 yes · R4 yes, it was silent. all good · R5 all good`. 7 files arrived; Safari's
+user agent reads `Version/27.2` with the OS frozen at `iPhone OS 18_7` (the phone is on iOS 27.2.1, round 1), so the
+iOS version must be read in Settings, never from the user agent. [V]
+
+| Row | Came back (files) | Settles |
+|---|---|---|
+| R1 PixiJS, Safari | first frame 993, 255 ms; avg 59.83, 59.95 fps; min second 57, 59; frames 1794 in 29984 ms; callback gaps over 25 ms 111, 141; max gap 64, 38 ms | PixiJS passes in Safari |
+| R2 Phaser, Safari | first frame 547, 153 ms; avg 59.91, 59.90; min second 59, 59; frames 1797 in 29996 ms; gaps over 25 ms 0, 0; max gap 25, 25 ms | Phaser passes in Safari |
+| R3 PixiJS, Chrome, no panel taps | first frame 328, 173 ms; avg 59.91, 59.93; min second 59, 59; frames 1797 in 29994 ms; gaps over 25 ms 120, 119; max gap 37, 39 ms | PixiJS passes in Chrome; its 94 gaps in round 3 were not caused by the panel taps |
+| R4 Phaser in the frame, Safari | scroll-out paused at ratio 0.41 (`offscreen`); Home Screen fired `visibilitychange hidden`, audio `suspended` 0.2 s later; on return Phaser resumed its AudioContext by itself (`running` at 13016 ms, before the tap at 14674 ms; `WebAudioSoundManager.js:415` `onFocus` calls `context.resume()`), the loop stayed silent (user) because the pause also paused every sound; one `touchend` resumed | pause, mute and one-tap resume work for Phaser in a cross-origin frame in Safari |
+| R5 | "all good" | |
+
+- First load after opening the browser reports the AudioContext as `interrupted`; a reload reports `suspended`. [V] R1 to R3 files
+- "Gaps over 25 ms" counts the time between the panel's frame callbacks, measured after each library's render. PixiJS
+  shows about 4 a second, Phaser almost none, yet both deliver the same frames (1794 to 1797 of about 1800 in 30 s), so
+  PixiJS's are mostly a late callback followed by an early one (uneven work per frame), not lost frames. [V] counts;
+  [I] the reading. The user saw no stutter in either.

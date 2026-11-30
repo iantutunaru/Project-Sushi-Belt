@@ -1,0 +1,861 @@
+{
+  "lib": "pixi",
+  "version": "8.23.0 + sound",
+  "browser": "iOS-Chrome-158.0.8127.35",
+  "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/158.0.8127.35 Mobile/15E148 Safari/604.1",
+  "mode": "prod",
+  "iframe": false,
+  "url": "http://192.168.10.18:4173/spikes/pixi/",
+  "referrer": "",
+  "dpr": 3,
+  "viewport": {
+    "w": 390,
+    "h": 675,
+    "screenW": 390,
+    "screenH": 844
+  },
+  "sentAtMs": 32176,
+  "marks": {
+    "script": 84,
+    "frame1": 173,
+    "soundLoaded": 227,
+    "soundPlay": 914,
+    "audioRunning": 1088,
+    "tap1": 1458
+  },
+  "navigation": {
+    "responseStart": 23,
+    "responseEnd": 23,
+    "domContentLoaded": 89,
+    "load": 89,
+    "transferSize": 1016,
+    "type": "reload"
+  },
+  "fpsRuns": [
+    {
+      "startedAtMs": 2174,
+      "seconds": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        59,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        59,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        59
+      ],
+      "frames": 1797,
+      "durationMs": 29984,
+      "avgFps": 59.93,
+      "minSecond": 59,
+      "longFrames25": 119,
+      "longFrames34": 11,
+      "maxGapMs": 39
+    }
+  ],
+  "audioStates": [
+    {
+      "t": 339,
+      "state": "suspended"
+    },
+    {
+      "t": 1088,
+      "state": "running"
+    }
+  ],
+  "vibrate": {
+    "present": false,
+    "propertyExists": false,
+    "calls": []
+  },
+  "switchSupported": true,
+  "audioSession": "auto",
+  "answers": {
+    "heardLoop": "?",
+    "ringerOff": "?",
+    "feltVibrate": "?",
+    "feltSwitch": "?"
+  },
+  "events": [
+    {
+      "t": 0,
+      "kind": "earlier-load",
+      "detail": "26468 tap plate 8 | 26952 tap plate 3 | 27133 tap plate 7 | 27319 tap plate 4 | 27532 tap plate 6 | 27668 tap plate 5 | 27983 tap plate 3 | 28270 tap plate 2 | 28501 tap plate 6 | 28821 tap plate 3 | 28969 tap plate 5 | 29185 tap plate 4 | 29486 tap plate 2 | 29804 tap plate 1 | 30088 tap plate 5 | 30338 tap plate 0 | 30554 tap plate 4 | 30653 tap plate 1 | 30956 tap plate 2 | 31106 tap plate 3 | 31690 tap plate 0 | 31988 tap plate 1 | 32141 tap plate 3 | 32340 fps-run avg 59.91, min s 59 | 32357 tap plate 2 | 39229 blur  | 39229 PAUSE blur | 39286 audio suspended | 41334 pagehide persisted=false | 41334 visibilitychange hidden"
+    },
+    {
+      "t": 87,
+      "kind": "load",
+      "detail": "pixi 8.23.0 + sound, iframe=false, iOS-Chrome-158.0.8127.35"
+    },
+    {
+      "t": 173,
+      "kind": "mark",
+      "detail": "frame1 173 ms"
+    },
+    {
+      "t": 227,
+      "kind": "mark",
+      "detail": "soundLoaded 227 ms"
+    },
+    {
+      "t": 339,
+      "kind": "audio",
+      "detail": "suspended"
+    },
+    {
+      "t": 914,
+      "kind": "mark",
+      "detail": "soundPlay 914 ms"
+    },
+    {
+      "t": 1088,
+      "kind": "audio",
+      "detail": "running"
+    },
+    {
+      "t": 1088,
+      "kind": "mark",
+      "detail": "audioRunning 1088 ms"
+    },
+    {
+      "t": 1458,
+      "kind": "mark",
+      "detail": "tap1 1458 ms"
+    },
+    {
+      "t": 1458,
+      "kind": "tap",
+      "detail": "plate 1"
+    },
+    {
+      "t": 2146,
+      "kind": "tap",
+      "detail": "plate 0"
+    },
+    {
+      "t": 2175,
+      "kind": "fps-run",
+      "detail": "start"
+    },
+    {
+      "t": 2428,
+      "kind": "tap",
+      "detail": "plate 1"
+    },
+    {
+      "t": 2577,
+      "kind": "tap",
+      "detail": "plate 4"
+    },
+    {
+      "t": 3100,
+      "kind": "tap",
+      "detail": "plate 0"
+    },
+    {
+      "t": 3313,
+      "kind": "tap",
+      "detail": "plate 11"
+    },
+    {
+      "t": 3514,
+      "kind": "tap",
+      "detail": "plate 3"
+    },
+    {
+      "t": 3982,
+      "kind": "tap",
+      "detail": "plate 0"
+    },
+    {
+      "t": 4132,
+      "kind": "tap",
+      "detail": "plate 2"
+    },
+    {
+      "t": 4300,
+      "kind": "tap",
+      "detail": "plate 11"
+    },
+    {
+      "t": 4514,
+      "kind": "tap",
+      "detail": "plate 10"
+    },
+    {
+      "t": 4753,
+      "kind": "tap",
+      "detail": "plate 3"
+    },
+    {
+      "t": 5064,
+      "kind": "tap",
+      "detail": "plate 2"
+    },
+    {
+      "t": 5256,
+      "kind": "tap",
+      "detail": "plate 11"
+    },
+    {
+      "t": 5452,
+      "kind": "tap",
+      "detail": "plate 10"
+    },
+    {
+      "t": 5582,
+      "kind": "tap",
+      "detail": "plate 1"
+    },
+    {
+      "t": 5717,
+      "kind": "tap",
+      "detail": "plate 9"
+    },
+    {
+      "t": 6304,
+      "kind": "tap",
+      "detail": "plate 11"
+    },
+    {
+      "t": 6571,
+      "kind": "tap",
+      "detail": "plate 10"
+    },
+    {
+      "t": 6685,
+      "kind": "tap",
+      "detail": "plate 0"
+    },
+    {
+      "t": 6819,
+      "kind": "tap",
+      "detail": "plate 9"
+    },
+    {
+      "t": 7069,
+      "kind": "tap",
+      "detail": "plate 8"
+    },
+    {
+      "t": 7288,
+      "kind": "tap",
+      "detail": "plate 1"
+    },
+    {
+      "t": 7537,
+      "kind": "tap",
+      "detail": "plate 7"
+    },
+    {
+      "t": 7706,
+      "kind": "tap",
+      "detail": "plate 0"
+    },
+    {
+      "t": 7837,
+      "kind": "tap",
+      "detail": "plate 8"
+    },
+    {
+      "t": 8021,
+      "kind": "tap",
+      "detail": "plate 11"
+    },
+    {
+      "t": 8458,
+      "kind": "tap",
+      "detail": "plate 10"
+    },
+    {
+      "t": 8655,
+      "kind": "tap",
+      "detail": "plate 9"
+    },
+    {
+      "t": 8873,
+      "kind": "tap",
+      "detail": "plate 8"
+    },
+    {
+      "t": 9106,
+      "kind": "tap",
+      "detail": "plate 7"
+    },
+    {
+      "t": 9392,
+      "kind": "tap",
+      "detail": "plate 6"
+    },
+    {
+      "t": 9573,
+      "kind": "tap",
+      "detail": "plate 10"
+    },
+    {
+      "t": 9975,
+      "kind": "tap",
+      "detail": "plate 5"
+    },
+    {
+      "t": 10175,
+      "kind": "tap",
+      "detail": "plate 9"
+    },
+    {
+      "t": 10561,
+      "kind": "tap",
+      "detail": "plate 7"
+    },
+    {
+      "t": 10743,
+      "kind": "tap",
+      "detail": "plate 8"
+    },
+    {
+      "t": 10874,
+      "kind": "tap",
+      "detail": "plate 6"
+    },
+    {
+      "t": 11112,
+      "kind": "tap",
+      "detail": "plate 5"
+    },
+    {
+      "t": 11377,
+      "kind": "tap",
+      "detail": "plate 4"
+    },
+    {
+      "t": 11561,
+      "kind": "tap",
+      "detail": "plate 9"
+    },
+    {
+      "t": 11827,
+      "kind": "tap",
+      "detail": "plate 8"
+    },
+    {
+      "t": 11942,
+      "kind": "tap",
+      "detail": "plate 5"
+    },
+    {
+      "t": 12244,
+      "kind": "tap",
+      "detail": "plate 7"
+    },
+    {
+      "t": 12429,
+      "kind": "tap",
+      "detail": "plate 6"
+    },
+    {
+      "t": 12711,
+      "kind": "tap",
+      "detail": "plate 5"
+    },
+    {
+      "t": 12961,
+      "kind": "tap",
+      "detail": "plate 4"
+    },
+    {
+      "t": 13280,
+      "kind": "tap",
+      "detail": "plate 3"
+    },
+    {
+      "t": 13515,
+      "kind": "tap",
+      "detail": "plate 7"
+    },
+    {
+      "t": 13647,
+      "kind": "tap",
+      "detail": "plate 2"
+    },
+    {
+      "t": 13848,
+      "kind": "tap",
+      "detail": "plate 6"
+    },
+    {
+      "t": 14065,
+      "kind": "tap",
+      "detail": "plate 3"
+    },
+    {
+      "t": 14351,
+      "kind": "tap",
+      "detail": "plate 4"
+    },
+    {
+      "t": 14516,
+      "kind": "tap",
+      "detail": "plate 5"
+    },
+    {
+      "t": 14818,
+      "kind": "tap",
+      "detail": "plate 3"
+    },
+    {
+      "t": 15067,
+      "kind": "tap",
+      "detail": "plate 2"
+    },
+    {
+      "t": 15369,
+      "kind": "tap",
+      "detail": "plate 1"
+    },
+    {
+      "t": 15920,
+      "kind": "tap",
+      "detail": "plate 5"
+    },
+    {
+      "t": 16151,
+      "kind": "tap",
+      "detail": "plate 1"
+    },
+    {
+      "t": 16320,
+      "kind": "tap",
+      "detail": "plate 4"
+    },
+    {
+      "t": 16450,
+      "kind": "tap",
+      "detail": "plate 0"
+    },
+    {
+      "t": 16935,
+      "kind": "tap",
+      "detail": "plate 3"
+    },
+    {
+      "t": 17051,
+      "kind": "tap",
+      "detail": "plate 1"
+    },
+    {
+      "t": 17322,
+      "kind": "tap",
+      "detail": "plate 2"
+    },
+    {
+      "t": 17490,
+      "kind": "tap",
+      "detail": "plate 0"
+    },
+    {
+      "t": 17737,
+      "kind": "tap",
+      "detail": "plate 11"
+    },
+    {
+      "t": 18035,
+      "kind": "tap",
+      "detail": "plate 10"
+    },
+    {
+      "t": 18724,
+      "kind": "tap",
+      "detail": "plate 0"
+    },
+    {
+      "t": 18873,
+      "kind": "tap",
+      "detail": "plate 2"
+    },
+    {
+      "t": 18987,
+      "kind": "tap",
+      "detail": "plate 11"
+    },
+    {
+      "t": 19191,
+      "kind": "tap",
+      "detail": "plate 1"
+    },
+    {
+      "t": 19271,
+      "kind": "tap",
+      "detail": "plate 10"
+    },
+    {
+      "t": 19525,
+      "kind": "tap",
+      "detail": "plate 9"
+    },
+    {
+      "t": 19807,
+      "kind": "tap",
+      "detail": "plate 2"
+    },
+    {
+      "t": 20208,
+      "kind": "tap",
+      "detail": "plate 1"
+    },
+    {
+      "t": 20358,
+      "kind": "tap",
+      "detail": "plate 11"
+    },
+    {
+      "t": 20491,
+      "kind": "tap",
+      "detail": "plate 0"
+    },
+    {
+      "t": 20660,
+      "kind": "tap",
+      "detail": "plate 10"
+    },
+    {
+      "t": 20877,
+      "kind": "tap",
+      "detail": "plate 9"
+    },
+    {
+      "t": 21092,
+      "kind": "tap",
+      "detail": "plate 8"
+    },
+    {
+      "t": 21380,
+      "kind": "tap",
+      "detail": "plate 0"
+    },
+    {
+      "t": 21580,
+      "kind": "tap",
+      "detail": "plate 7"
+    },
+    {
+      "t": 21862,
+      "kind": "tap",
+      "detail": "plate 11"
+    },
+    {
+      "t": 21941,
+      "kind": "tap",
+      "detail": "plate 8"
+    },
+    {
+      "t": 22263,
+      "kind": "tap",
+      "detail": "plate 9"
+    },
+    {
+      "t": 22394,
+      "kind": "tap",
+      "detail": "plate 10"
+    },
+    {
+      "t": 22681,
+      "kind": "tap",
+      "detail": "plate 8"
+    },
+    {
+      "t": 22895,
+      "kind": "tap",
+      "detail": "plate 7"
+    },
+    {
+      "t": 23132,
+      "kind": "tap",
+      "detail": "plate 6"
+    },
+    {
+      "t": 23396,
+      "kind": "tap",
+      "detail": "plate 10"
+    },
+    {
+      "t": 23715,
+      "kind": "tap",
+      "detail": "plate 7"
+    },
+    {
+      "t": 23898,
+      "kind": "tap",
+      "detail": "plate 9"
+    },
+    {
+      "t": 24096,
+      "kind": "tap",
+      "detail": "plate 8"
+    },
+    {
+      "t": 24383,
+      "kind": "tap",
+      "detail": "plate 6"
+    },
+    {
+      "t": 24646,
+      "kind": "tap",
+      "detail": "plate 5"
+    },
+    {
+      "t": 25236,
+      "kind": "tap",
+      "detail": "plate 4"
+    },
+    {
+      "t": 25668,
+      "kind": "tap",
+      "detail": "plate 8"
+    },
+    {
+      "t": 25886,
+      "kind": "tap",
+      "detail": "plate 5"
+    },
+    {
+      "t": 26087,
+      "kind": "tap",
+      "detail": "plate 7"
+    },
+    {
+      "t": 26237,
+      "kind": "tap",
+      "detail": "plate 6"
+    },
+    {
+      "t": 26503,
+      "kind": "tap",
+      "detail": "plate 4"
+    },
+    {
+      "t": 26719,
+      "kind": "tap",
+      "detail": "plate 3"
+    },
+    {
+      "t": 26970,
+      "kind": "tap",
+      "detail": "plate 8"
+    },
+    {
+      "t": 27239,
+      "kind": "tap",
+      "detail": "plate 7"
+    },
+    {
+      "t": 27420,
+      "kind": "tap",
+      "detail": "plate 4"
+    },
+    {
+      "t": 27606,
+      "kind": "tap",
+      "detail": "plate 6"
+    },
+    {
+      "t": 27738,
+      "kind": "tap",
+      "detail": "plate 3"
+    },
+    {
+      "t": 27923,
+      "kind": "tap",
+      "detail": "plate 5"
+    },
+    {
+      "t": 28155,
+      "kind": "tap",
+      "detail": "plate 2"
+    },
+    {
+      "t": 28473,
+      "kind": "tap",
+      "detail": "plate 1"
+    },
+    {
+      "t": 29257,
+      "kind": "tap",
+      "detail": "plate 6"
+    },
+    {
+      "t": 29474,
+      "kind": "tap",
+      "detail": "plate 1"
+    },
+    {
+      "t": 29591,
+      "kind": "tap",
+      "detail": "plate 5"
+    },
+    {
+      "t": 29757,
+      "kind": "tap",
+      "detail": "plate 2"
+    },
+    {
+      "t": 29959,
+      "kind": "tap",
+      "detail": "plate 4"
+    },
+    {
+      "t": 30123,
+      "kind": "tap",
+      "detail": "plate 0"
+    },
+    {
+      "t": 30425,
+      "kind": "tap",
+      "detail": "plate 3"
+    },
+    {
+      "t": 30626,
+      "kind": "tap",
+      "detail": "plate 1"
+    },
+    {
+      "t": 30858,
+      "kind": "tap",
+      "detail": "plate 2"
+    },
+    {
+      "t": 31578,
+      "kind": "tap",
+      "detail": "plate 0"
+    },
+    {
+      "t": 31812,
+      "kind": "tap",
+      "detail": "plate 11"
+    },
+    {
+      "t": 31960,
+      "kind": "tap",
+      "detail": "plate 3"
+    },
+    {
+      "t": 32175,
+      "kind": "fps-run",
+      "detail": "avg 59.93, min s 59"
+    }
+  ],
+  "resources": [
+    {
+      "name": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "durationMs": 0
+    },
+    {
+      "name": "/assets/hud-CeHYHA81.js",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "durationMs": 0
+    },
+    {
+      "name": "/assets/loop-DYc4tBPO.js",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "durationMs": 0
+    },
+    {
+      "name": "/assets/pixi-CqnFAoz0.js",
+      "transferSize": 83830,
+      "encodedBodySize": 83530,
+      "decodedBodySize": 275156,
+      "durationMs": 39
+    },
+    {
+      "name": "/assets/hud-BJtc87xr.css",
+      "transferSize": 907,
+      "encodedBodySize": 607,
+      "decodedBodySize": 1148,
+      "durationMs": 18
+    },
+    {
+      "name": "/assets/WebGLRenderer-BLY37dFL.js",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "durationMs": 0
+    },
+    {
+      "name": "/assets/getTexelRangeRects-CQfS_Eg2.js",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "durationMs": 0
+    },
+    {
+      "name": "/assets/RenderTargetSystem-CfO9dUb5.js",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "durationMs": 0
+    },
+    {
+      "name": "/assets/CanvasPool-DyIILQb6.js",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "durationMs": 0
+    },
+    {
+      "name": "/assets/browserAll-B_c3C3R0.js",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "durationMs": 0
+    },
+    {
+      "name": "/assets/init-B3BOwPmT.js",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "durationMs": 0
+    },
+    {
+      "name": "/assets/canvasUtils-BTsY18E9.js",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "durationMs": 0
+    },
+    {
+      "name": "/assets/loop-C6eCtvfx.wav",
+      "transferSize": 88544,
+      "encodedBodySize": 88244,
+      "decodedBodySize": 88244,
+      "durationMs": 53
+    }
+  ],
+  "sentBy": "auto"
+}

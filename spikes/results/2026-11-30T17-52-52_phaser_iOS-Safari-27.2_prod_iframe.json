@@ -1,0 +1,276 @@
+{
+  "lib": "phaser",
+  "version": "4.2.1",
+  "browser": "iOS-Safari-27.2",
+  "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+  "mode": "prod",
+  "iframe": true,
+  "url": "http://192.168.10.18:4173/spikes/phaser/",
+  "referrer": "http://192.168.10.18:4174/",
+  "dpr": 3,
+  "viewport": {
+    "w": 366,
+    "h": 532,
+    "screenW": 390,
+    "screenH": 844
+  },
+  "sentAtMs": 15723,
+  "marks": {
+    "script": 113,
+    "frame1": 226,
+    "soundLoaded": 288,
+    "soundPlay": 1270,
+    "audioRunning": 1398
+  },
+  "navigation": {
+    "responseStart": 0,
+    "responseEnd": 19,
+    "domContentLoaded": 163,
+    "load": 204,
+    "transferSize": 0,
+    "type": "navigate"
+  },
+  "fpsRuns": [
+    {
+      "startedAtMs": 2227,
+      "seconds": [
+        60
+      ],
+      "frames": 102,
+      "durationMs": 1693,
+      "avgFps": 60.25,
+      "minSecond": 60,
+      "longFrames25": 0,
+      "longFrames34": 0,
+      "maxGapMs": 22,
+      "aborted": "paused"
+    }
+  ],
+  "audioStates": [
+    {
+      "t": 397,
+      "state": "interrupted"
+    },
+    {
+      "t": 1396,
+      "state": "running"
+    },
+    {
+      "t": 10643,
+      "state": "suspended"
+    },
+    {
+      "t": 13016,
+      "state": "running"
+    }
+  ],
+  "vibrate": {
+    "present": false,
+    "propertyExists": true,
+    "calls": []
+  },
+  "switchSupported": true,
+  "audioSession": "auto",
+  "answers": {
+    "heardLoop": "?",
+    "ringerOff": "?",
+    "feltVibrate": "?",
+    "feltSwitch": "?"
+  },
+  "events": [
+    {
+      "t": 145,
+      "kind": "load",
+      "detail": "phaser 4.2.1, iframe=true, iOS-Safari-27.2"
+    },
+    {
+      "t": 204,
+      "kind": "pageshow",
+      "detail": "persisted=false"
+    },
+    {
+      "t": 226,
+      "kind": "mark",
+      "detail": "frame1 226 ms"
+    },
+    {
+      "t": 226,
+      "kind": "intersection",
+      "detail": "ratio=0.94"
+    },
+    {
+      "t": 288,
+      "kind": "mark",
+      "detail": "soundLoaded 288 ms"
+    },
+    {
+      "t": 397,
+      "kind": "audio",
+      "detail": "interrupted"
+    },
+    {
+      "t": 1270,
+      "kind": "mark",
+      "detail": "soundPlay 1270 ms"
+    },
+    {
+      "t": 1397,
+      "kind": "audio",
+      "detail": "running"
+    },
+    {
+      "t": 1398,
+      "kind": "mark",
+      "detail": "audioRunning 1398 ms"
+    },
+    {
+      "t": 2227,
+      "kind": "fps-run",
+      "detail": "start"
+    },
+    {
+      "t": 3787,
+      "kind": "intersection",
+      "detail": "ratio=1"
+    },
+    {
+      "t": 3855,
+      "kind": "intersection",
+      "detail": "ratio=0.91"
+    },
+    {
+      "t": 3887,
+      "kind": "intersection",
+      "detail": "ratio=0.66"
+    },
+    {
+      "t": 3920,
+      "kind": "intersection",
+      "detail": "ratio=0.41"
+    },
+    {
+      "t": 3920,
+      "kind": "PAUSE",
+      "detail": "offscreen"
+    },
+    {
+      "t": 3921,
+      "kind": "fps-run",
+      "detail": "aborted (paused) after 1693 ms"
+    },
+    {
+      "t": 3948,
+      "kind": "intersection",
+      "detail": "ratio=0.19"
+    },
+    {
+      "t": 3998,
+      "kind": "intersection",
+      "detail": "ratio=0"
+    },
+    {
+      "t": 8135,
+      "kind": "intersection",
+      "detail": "ratio=0.01"
+    },
+    {
+      "t": 8186,
+      "kind": "intersection",
+      "detail": "ratio=0.27"
+    },
+    {
+      "t": 8219,
+      "kind": "intersection",
+      "detail": "ratio=0.51"
+    },
+    {
+      "t": 8252,
+      "kind": "intersection",
+      "detail": "ratio=0.76"
+    },
+    {
+      "t": 8285,
+      "kind": "intersection",
+      "detail": "ratio=1"
+    },
+    {
+      "t": 8352,
+      "kind": "intersection",
+      "detail": "ratio=0.98"
+    },
+    {
+      "t": 10417,
+      "kind": "visibilitychange",
+      "detail": "hidden"
+    },
+    {
+      "t": 10643,
+      "kind": "audio",
+      "detail": "suspended"
+    },
+    {
+      "t": 12765,
+      "kind": "visibilitychange",
+      "detail": "visible"
+    },
+    {
+      "t": 13016,
+      "kind": "audio",
+      "detail": "running"
+    },
+    {
+      "t": 14674,
+      "kind": "RESUME",
+      "detail": "tap (touchend)"
+    },
+    {
+      "t": 15718,
+      "kind": "focus"
+    }
+  ],
+  "resources": [
+    {
+      "name": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+      "transferSize": 970,
+      "encodedBodySize": 670,
+      "decodedBodySize": 670,
+      "durationMs": 18
+    },
+    {
+      "name": "/assets/phaser-CESqOGiP.js",
+      "transferSize": 357314,
+      "encodedBodySize": 357014,
+      "decodedBodySize": 1370416,
+      "durationMs": 64
+    },
+    {
+      "name": "/assets/hud-CeHYHA81.js",
+      "transferSize": 3534,
+      "encodedBodySize": 3234,
+      "decodedBodySize": 8228,
+      "durationMs": 20
+    },
+    {
+      "name": "/assets/loop-DYc4tBPO.js",
+      "transferSize": 2165,
+      "encodedBodySize": 1865,
+      "decodedBodySize": 4096,
+      "durationMs": 20
+    },
+    {
+      "name": "/assets/hud-BJtc87xr.css",
+      "transferSize": 907,
+      "encodedBodySize": 607,
+      "decodedBodySize": 1148,
+      "durationMs": 21
+    },
+    {
+      "name": "/assets/loop-C6eCtvfx.wav",
+      "transferSize": 88544,
+      "encodedBodySize": 88244,
+      "decodedBodySize": 88244,
+      "durationMs": 27
+    }
+  ],
+  "sentBy": "button"
+}
