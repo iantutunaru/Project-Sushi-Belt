@@ -167,6 +167,9 @@ scene.pause = new PauseController(document.getElementById('app')!, (k, d) => hud
     hud.setPaused(true);
   },
   resume() {
+    // A touch that began before the interruption may never send its touchend; release any held touch pointer
+    // so the next tap is not ignored (Pointer.reset() sets active=false for touch pointers).
+    for (const p of game.input.pointers) if (p.id > 0 && p.active) p.reset();
     const ctx = soundMgr()?.context;
     if (ctx && ctx.state !== 'running') void ctx.resume();
     game.sound.resumeAll();

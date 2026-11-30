@@ -28,13 +28,12 @@ export class PauseController {
     this.overlay.innerHTML = '<div>Paused<br><small>tap to continue</small></div>';
     document.body.appendChild(this.overlay);
     // touchend is the gesture WebKit documents for lifting the audio restriction; mouseup covers the PC.
-    // On iOS mouseup follows touchend, and the paused check stops a second resume.
-    const onTap = (e: Event) => {
-      e.preventDefault();
-      this.resume(e.type);
-    };
-    this.overlay.addEventListener('touchend', onTap);
-    this.overlay.addEventListener('mouseup', onTap);
+    // The touch is blocked at touchstart, not at touchend: a library that tracks touches on the window (Phaser)
+    // then never claims a pointer for this tap, and the browser sends no copied mouse events after it. Blocking
+    // touchend instead left Phaser's only touch pointer held for good on the iPhone (SB-T04 round 5, R4).
+    this.overlay.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+    this.overlay.addEventListener('touchend', (e) => this.resume(e.type));
+    this.overlay.addEventListener('mouseup', (e) => this.resume(e.type));
 
     document.addEventListener('visibilitychange', () => {
       log('visibilitychange', document.visibilityState);
