@@ -38,6 +38,28 @@ shows `30 s: avg ...`, tap **heard loop** until it says yes or no, then tap **Se
   Phaser about 350 ms (production build).
 - In the built-in browser: tap, flight, pause on blur and scroll-out, resume on a tap, and Send all tried.
 
-## Results
+## Results (2026-11-30, from the user's reply, 11 screenshots and 14 files in `spikes/results/`)
 
-(filled in after the round)
+The user sent screenshots instead of the one-line reply. No 30 s run finished before a screenshot or a Send, and no
+plate was tapped (`tap1` is empty in every file), so **no frame rate result yet**. Safari was not used.
+
+| Row | Came back | Settles | Still unknown |
+|---|---|---|---|
+| R1 | "27.2.1" | iOS 27.2.1 on the iPhone 13 | |
+| R2, R3 | not done (no Safari screenshots or files) | | Safari numbers |
+| R4 | Chrome 158.0.8127.35 Incognito, production, screenshots only: PixiJS first frame 1154 ms (first load), 349 ms (second); 61 fps shown at load | load works over Wi-Fi | 30 s run |
+| R5 | same, Phaser: first frame 218 ms, 732 ms; 61 and 56 fps shown at load | | 30 s run |
+| R6 | dev server in **Chrome** (not Safari), sent: PixiJS first frame 717, 574, 527, 598 ms; Phaser 1187, 1106, 1193 ms | dev pages load on the phone; Phaser's dev page is about 0.6 s slower (its unminified 7 MB file) | |
+| R7 | iOS Chrome: `navigator.vibrate` missing (PixiJS page; the Phaser page's "present" was wrong, see below); switch toggled 5 times; **felt vibrate: yes** | no vibrate API on iOS Chrome | which one was felt: with no vibrate API, likely the switch; asked again in r3 |
+| R8 | PC: desktop Chrome 158, sent: PixiJS first frame 95, 529, 222 ms; Phaser 118, 340, 142 ms; 170 fps (170 Hz screen); audio stays `suspended` until a click | PC row for load | |
+
+Facts learned:
+- On iOS Chrome 158, both libraries' AudioContext reports **`interrupted`** before any tap, not `suspended`. [V] all
+  7 phone files
+- Chrome's page area on the iPhone 13 is 390x675 CSS px (screen 390x844). [V] `viewport` in the files
+- Phaser assigns `navigator.vibrate = navigator.vibrate || navigator.webkitVibrate || ...` at boot
+  (`node_modules/phaser/src/device/Features.js:170`), so `'vibrate' in navigator` turns true with an undefined
+  value. [V] The panel now tests `typeof navigator.vibrate === 'function'`.
+
+Changes after this round: the panel sends its results by itself when a 30 s run finishes (`SENT (auto)` on the top
+line), and the vibrate check is fixed. The missing rows go to round 3 (`SB-T04-r3.md`).

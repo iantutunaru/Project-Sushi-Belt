@@ -1,0 +1,192 @@
+{
+  "lib": "pixi",
+  "version": "8.23.0 + sound",
+  "browser": "iOS-Chrome-158.0.8127.35",
+  "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/158.0.8127.35 Mobile/15E148 Safari/604.1",
+  "mode": "dev",
+  "iframe": false,
+  "url": "http://192.168.10.18:5173/spikes/pixi/",
+  "referrer": "",
+  "dpr": 3,
+  "viewport": {
+    "w": 390,
+    "h": 675,
+    "screenW": 390,
+    "screenH": 844
+  },
+  "sentAtMs": 7449,
+  "marks": {
+    "script": 593,
+    "frame1": 717,
+    "soundLoaded": 875,
+    "audioRunning": 7428
+  },
+  "navigation": {
+    "responseStart": 0,
+    "responseEnd": 0,
+    "domContentLoaded": 598,
+    "load": 607,
+    "transferSize": 695,
+    "type": "navigate"
+  },
+  "fpsRuns": [],
+  "audioStates": [
+    {
+      "t": 845,
+      "state": "interrupted"
+    },
+    {
+      "t": 7427,
+      "state": "running"
+    }
+  ],
+  "vibrate": {
+    "present": false,
+    "calls": []
+  },
+  "switchSupported": true,
+  "audioSession": "auto",
+  "answers": {
+    "heardLoop": "?",
+    "ringerOff": "?",
+    "feltVibrate": "?",
+    "feltSwitch": "?"
+  },
+  "events": [
+    {
+      "t": 594,
+      "kind": "load",
+      "detail": "pixi 8.23.0 + sound, iframe=false, iOS-Chrome-158.0.8127.35"
+    },
+    {
+      "t": 717,
+      "kind": "mark",
+      "detail": "frame1 717 ms"
+    },
+    {
+      "t": 845,
+      "kind": "audio",
+      "detail": "interrupted"
+    },
+    {
+      "t": 875,
+      "kind": "mark",
+      "detail": "soundLoaded 875 ms"
+    },
+    {
+      "t": 2718,
+      "kind": "fps-run",
+      "detail": "start"
+    },
+    {
+      "t": 7428,
+      "kind": "audio",
+      "detail": "running"
+    },
+    {
+      "t": 7428,
+      "kind": "mark",
+      "detail": "audioRunning 7428 ms"
+    }
+  ],
+  "resources": [
+    {
+      "name": "/spikes/pixi/main.ts",
+      "transferSize": 18991,
+      "encodedBodySize": 18691,
+      "decodedBodySize": 18691,
+      "durationMs": 33
+    },
+    {
+      "name": "/@vite/client",
+      "transferSize": 224267,
+      "encodedBodySize": 223967,
+      "decodedBodySize": 223967,
+      "durationMs": 69
+    },
+    {
+      "name": "/spikes/shared/pause.ts",
+      "transferSize": 9559,
+      "encodedBodySize": 9259,
+      "decodedBodySize": 9259,
+      "durationMs": 39
+    },
+    {
+      "name": "/node_modules/.vite/deps/pixi__js.js?v=ddb41d75",
+      "transferSize": 82721,
+      "encodedBodySize": 82421,
+      "decodedBodySize": 82421,
+      "durationMs": 55
+    },
+    {
+      "name": "/spikes/shared/scene.ts",
+      "transferSize": 19425,
+      "encodedBodySize": 19125,
+      "decodedBodySize": 19125,
+      "durationMs": 64
+    },
+    {
+      "name": "/spikes/assets/loop.wav?import&url",
+      "transferSize": 667,
+      "encodedBodySize": 367,
+      "decodedBodySize": 367,
+      "durationMs": 64
+    },
+    {
+      "name": "/spikes/shared/hud.ts",
+      "transferSize": 41924,
+      "encodedBodySize": 41624,
+      "decodedBodySize": 41624,
+      "durationMs": 76
+    },
+    {
+      "name": "/node_modules/.vite/deps/@pixi_sound.js?v=2701c7f9",
+      "transferSize": 244726,
+      "encodedBodySize": 244426,
+      "decodedBodySize": 244426,
+      "durationMs": 106
+    },
+    {
+      "name": "/node_modules/vite/dist/client/env.mjs",
+      "transferSize": 3690,
+      "encodedBodySize": 3390,
+      "decodedBodySize": 3390,
+      "durationMs": 28
+    },
+    {
+      "name": "/node_modules/.vite/deps/lib-DLE48AzP.js?v=7c598958",
+      "transferSize": 7253925,
+      "encodedBodySize": 7253625,
+      "decodedBodySize": 7253625,
+      "durationMs": 370
+    },
+    {
+      "name": "/spikes/shared/hud.css",
+      "transferSize": 2350,
+      "encodedBodySize": 2050,
+      "decodedBodySize": 2050,
+      "durationMs": 22
+    },
+    {
+      "name": "/node_modules/.vite/deps/browserAll--orrERZA.js?v=7c598958",
+      "transferSize": 2939,
+      "encodedBodySize": 2639,
+      "decodedBodySize": 2639,
+      "durationMs": 8
+    },
+    {
+      "name": "/node_modules/.vite/deps/init-C6iSDU-S.js?v=7c598958",
+      "transferSize": 1386,
+      "encodedBodySize": 1086,
+      "decodedBodySize": 1086,
+      "durationMs": 7
+    },
+    {
+      "name": "/spikes/assets/loop.wav",
+      "transferSize": 88544,
+      "encodedBodySize": 88244,
+      "decodedBodySize": 88244,
+      "durationMs": 23
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "lib": "pixi",
+  "version": "8.23.0 + sound",
+  "browser": "Chrome-158.0.0.0",
+  "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "mode": "prod",
+  "iframe": false,
+  "url": "http://192.168.10.18:4173/spikes/pixi/",
+  "referrer": "",
+  "dpr": 1.25,
+  "viewport": {
+    "w": 2048,
+    "h": 1018,
+    "screenW": 2048,
+    "screenH": 1152
+  },
+  "sentAtMs": 3054,
+  "marks": {
+    "script": 36,
+    "soundLoaded": 118,
+    "frame1": 529,
+    "audioRunning": 550
+  },
+  "navigation": {
+    "responseStart": 10,
+    "responseEnd": 10,
+    "domContentLoaded": 50,
+    "load": 51,
+    "transferSize": 1004,
+    "type": "navigate"
+  },
+  "fpsRuns": [],
+  "audioStates": [
+    {
+      "t": 514,
+      "state": "suspended"
+    },
+    {
+      "t": 550,
+      "state": "running"
+    }
+  ],
+  "vibrate": {
+    "present": true,
+    "calls": []
+  },
+  "switchSupported": false,
+  "audioSession": "missing",
+  "answers": {
+    "heardLoop": "?",
+    "ringerOff": "?",
+    "feltVibrate": "?",
+    "feltSwitch": "?"
+  },
+  "events": [
+    {
+      "t": 47,
+      "kind": "load",
+      "detail": "pixi 8.23.0 + sound, iframe=false, Chrome-158.0.0.0"
+    },
+    {
+      "t": 118,
+      "kind": "mark",
+      "detail": "soundLoaded 118 ms"
+    },
+    {
+      "t": 514,
+      "kind": "visibilitychange",
+      "detail": "visible"
+    },
+    {
+      "t": 514,
+      "kind": "audio",
+      "detail": "suspended"
+    },
+    {
+      "t": 518,
+      "kind": "focus"
+    },
+    {
+      "t": 522,
+      "kind": "focus"
+    },
+    {
+      "t": 529,
+      "kind": "mark",
+      "detail": "frame1 529 ms"
+    },
+    {
+      "t": 550,
+      "kind": "audio",
+      "detail": "running"
+    },
+    {
+      "t": 550,
+      "kind": "mark",
+      "detail": "audioRunning 550 ms"
+    },
+    {
+      "t": 2532,
+      "kind": "fps-run",
+      "detail": "start"
+    }
+  ],
+  "resources": [
+    {
+      "name": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+      "transferSize": 970,
+      "encodedBodySize": 670,
+      "decodedBodySize": 670,
+      "durationMs": 3
+    },
+    {
+      "name": "/assets/pixi-D_llcMeR.js",
+      "transferSize": 83752,
+      "encodedBodySize": 83452,
+      "decodedBodySize": 275156,
+      "durationMs": 11
+    },
+    {
+      "name": "/assets/hud-DAN6TRZP.js",
+      "transferSize": 3405,
+      "encodedBodySize": 3105,
+      "decodedBodySize": 7998,
+      "durationMs": 4
+    },
+    {
+      "name": "/assets/hud-BJtc87xr.css",
+      "transferSize": 890,
+      "encodedBodySize": 590,
+      "decodedBodySize": 1148,
+      "durationMs": 6
+    },
+    {
+      "name": "/assets/loop-DYc4tBPO.js",
+      "transferSize": 2148,
+      "encodedBodySize": 1848,
+      "decodedBodySize": 4096,
+      "durationMs": 6
+    },
+    {
+      "name": "/assets/getTexelRangeRects-BKgv1MKI.js",
+      "transferSize": 3276,
+      "encodedBodySize": 2976,
+      "decodedBodySize": 11358,
+      "durationMs": 3
+    },
+    {
+      "name": "/assets/WebGLRenderer-MVirqiMZ.js",
+      "transferSize": 20981,
+      "encodedBodySize": 20681,
+      "decodedBodySize": 75910,
+      "durationMs": 4
+    },
+    {
+      "name": "/assets/RenderTargetSystem-CI0-deJY.js",
+      "transferSize": 15158,
+      "encodedBodySize": 14858,
+      "decodedBodySize": 54225,
+      "durationMs": 4
+    },
+    {
+      "name": "/assets/CanvasPool-hlxfpETD.js",
+      "transferSize": 1468,
+      "encodedBodySize": 1168,
+      "decodedBodySize": 2686,
+      "durationMs": 10
+    },
+    {
+      "name": "/assets/browserAll-CDr7k25D.js",
+      "transferSize": 11539,
+      "encodedBodySize": 11239,
+      "decodedBodySize": 43515,
+      "durationMs": 4
+    },
+    {
+      "name": "/assets/init-Bbrkxf7X.js",
+      "transferSize": 5151,
+      "encodedBodySize": 4851,
+      "decodedBodySize": 15777,
+      "durationMs": 3
+    },
+    {
+      "name": "/assets/canvasUtils-B9BNZayB.js",
+      "transferSize": 2236,
+      "encodedBodySize": 1936,
+      "decodedBodySize": 5861,
+      "durationMs": 3
+    },
+    {
+      "name": "/assets/loop-C6eCtvfx.wav",
+      "transferSize": 88544,
+      "encodedBodySize": 88244,
+      "decodedBodySize": 88244,
+      "durationMs": 2
+    }
+  ]
+}

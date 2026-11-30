@@ -1,0 +1,159 @@
+{
+  "lib": "phaser",
+  "version": "4.2.1",
+  "browser": "Chrome-158.0.0.0",
+  "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "mode": "prod",
+  "iframe": false,
+  "url": "http://192.168.10.18:4173/spikes/phaser/",
+  "referrer": "",
+  "dpr": 1.25,
+  "viewport": {
+    "w": 2048,
+    "h": 1018,
+    "screenW": 2048,
+    "screenH": 1152
+  },
+  "sentAtMs": 3160,
+  "marks": {
+    "script": 57,
+    "frame1": 118,
+    "soundLoaded": 122,
+    "audioRunning": 1082
+  },
+  "navigation": {
+    "responseStart": 6,
+    "responseEnd": 8,
+    "domContentLoaded": 101,
+    "load": 119,
+    "transferSize": 1006,
+    "type": "navigate"
+  },
+  "fpsRuns": [],
+  "audioStates": [
+    {
+      "t": 335,
+      "state": "suspended"
+    },
+    {
+      "t": 1082,
+      "state": "running"
+    }
+  ],
+  "vibrate": {
+    "present": true,
+    "calls": []
+  },
+  "switchSupported": false,
+  "audioSession": "missing",
+  "answers": {
+    "heardLoop": "?",
+    "ringerOff": "?",
+    "feltVibrate": "?",
+    "feltSwitch": "?"
+  },
+  "events": [
+    {
+      "t": 79,
+      "kind": "load",
+      "detail": "phaser 4.2.1, iframe=false, Chrome-158.0.0.0"
+    },
+    {
+      "t": 118,
+      "kind": "mark",
+      "detail": "frame1 118 ms"
+    },
+    {
+      "t": 119,
+      "kind": "pageshow",
+      "detail": "persisted=false"
+    },
+    {
+      "t": 122,
+      "kind": "mark",
+      "detail": "soundLoaded 122 ms"
+    },
+    {
+      "t": 335,
+      "kind": "audio",
+      "detail": "suspended"
+    },
+    {
+      "t": 476,
+      "kind": "blur"
+    },
+    {
+      "t": 477,
+      "kind": "PAUSE",
+      "detail": "blur"
+    },
+    {
+      "t": 992,
+      "kind": "focus"
+    },
+    {
+      "t": 1051,
+      "kind": "RESUME",
+      "detail": "tap (mouseup)"
+    },
+    {
+      "t": 1082,
+      "kind": "audio",
+      "detail": "running"
+    },
+    {
+      "t": 1082,
+      "kind": "mark",
+      "detail": "audioRunning 1082 ms"
+    },
+    {
+      "t": 2122,
+      "kind": "fps-run",
+      "detail": "start"
+    }
+  ],
+  "resources": [
+    {
+      "name": "/assets/phaser-BkaYA05P.js",
+      "transferSize": 357023,
+      "encodedBodySize": 356723,
+      "decodedBodySize": 1370416,
+      "durationMs": 43
+    },
+    {
+      "name": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+      "transferSize": 970,
+      "encodedBodySize": 670,
+      "decodedBodySize": 670,
+      "durationMs": 13
+    },
+    {
+      "name": "/assets/hud-BJtc87xr.css",
+      "transferSize": 890,
+      "encodedBodySize": 590,
+      "decodedBodySize": 1148,
+      "durationMs": 13
+    },
+    {
+      "name": "/assets/hud-DAN6TRZP.js",
+      "transferSize": 3405,
+      "encodedBodySize": 3105,
+      "decodedBodySize": 7998,
+      "durationMs": 13
+    },
+    {
+      "name": "/assets/loop-DYc4tBPO.js",
+      "transferSize": 2148,
+      "encodedBodySize": 1848,
+      "decodedBodySize": 4096,
+      "durationMs": 13
+    },
+    {
+      "name": "/assets/loop-C6eCtvfx.wav",
+      "transferSize": 88544,
+      "encodedBodySize": 88244,
+      "decodedBodySize": 88244,
+      "durationMs": 2
+    }
+  ]
+}

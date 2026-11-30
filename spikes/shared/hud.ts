@@ -60,6 +60,11 @@ export const IN_IFRAME = (() => {
 
 type Answer = '?' | 'yes' | 'no';
 
+/** Phaser sets navigator.vibrate itself (to undefined where the browser has none), so test for a function. */
+function hasVibrate(): boolean {
+  return typeof (navigator as Navigator & { vibrate?: unknown }).vibrate === 'function';
+}
+
 export class Hud {
   readonly marks: Record<string, number> = { script: SCRIPT_START };
   private events: { t: number; kind: string; detail?: string }[] = [];
@@ -139,7 +144,7 @@ export class Hud {
 
     const send = el('div', 'sb-line');
     const sendBtn = el('button', 'sb-send', 'Send results to PC');
-    sendBtn.addEventListener('click', () => void this.send());
+    sendBtn.addEventListener('click', () => void this.send('button'));
     this.status = el('span', 'sb-status');
     send.append(sendBtn, this.status);
     this.body.appendChild(send);
@@ -244,11 +249,12 @@ export class Hud {
     };
     this.runs.push(res);
     this.log('fps-run', aborted ? `aborted (${aborted}) after ${res.durationMs} ms` : `avg ${res.avgFps}, min s ${res.minSecond}`);
+    if (!aborted) void this.send('auto');
   }
 
   private tryVibrate() {
     let result: string;
-    if (!('vibrate' in navigator)) result = 'navigator.vibrate missing';
+    if (!hasVibrate()) result = 'navigator.vibrate missing';
     else {
       try {
         result = `returned ${navigator.vibrate(200)}`;
@@ -291,13 +297,13 @@ export class Hud {
           ? `last run aborted (${last.aborted})`
           : `30 s: avg ${last.avgFps}, min s ${last.minSecond}, gaps>25ms ${last.longFrames25}, max ${last.maxGapMs} ms`
         : '30 s run starts 2 s after first frame';
-    this.lines.head.textContent = `${this.opts.lib} | ${this.paused ? 'paused' : fpsNow + ' fps'} | ${runText}`;
+    this.lines.head.textContent = `${this.opts.lib} | ${this.paused ? 'paused' : fpsNow + ' fps'} | ${runText}${this.sentText ? ' | ' + this.sentText : ''}`;
     const n = this.nav();
     const m = (k: string) => (this.marks[k] === undefined ? '-' : Math.round(this.marks[k]));
     this.lines.env.textContent = `${this.opts.lib} ${this.opts.version} | ${browserLabel()} | dpr ${devicePixelRatio} | ${innerWidth}x${innerHeight} | iframe ${IN_IFRAME}`;
     this.lines.load.textContent = `ms from navigation: ttfb ${n?.responseStart ?? '-'} | dom ${n?.domContentLoaded ?? '-'} | script ${m('script')} | frame1 ${m('frame1')} | tap1 ${m('tap1')}`;
     this.lines.fps.textContent = `fps now ${fpsNow} | runs done ${this.runs.length}`;
-    this.lines.audio.textContent = `audio ${a} | loaded ${m('soundLoaded')} | play ${m('soundPlay')} | running ${m('audioRunning')} | vibrate ${'vibrate' in navigator ? 'present' : 'missing'}`;
+    this.lines.audio.textContent = `audio ${a} | loaded ${m('soundLoaded')} | play ${m('soundPlay')} | running ${m('audioRunning')} | vibrate ${hasVibrate() ? 'present' : 'missing'}`;
   }
 
   private renderLog() {
@@ -336,7 +342,7 @@ export class Hud {
       navigation: this.nav(),
       fpsRuns: this.runs,
       audioStates: this.audioStates,
-      vibrate: { present: 'vibrate' in navigator, calls: this.vibrateCalls },
+      vibrate: { present: hasVibrate(), propertyExists: 'vibrate' in navigator, calls: this.vibrateCalls },
       switchSupported: 'switch' in HTMLInputElement.prototype,
       audioSession:
         'audioSession' in navigator ? String((navigator as unknown as { audioSession: { type: string } }).audioSession.type) : 'missing',
@@ -346,8 +352,10 @@ export class Hud {
     };
   }
 
-  private async send() {
-    const payload = this.summary();
+  private sentText = '';
+
+  private async send(how: 'auto' | 'button' = 'button') {
+    const payload = { ...this.summary(), sentBy: how };
     this.status.textContent = 'sending...';
     try {
       const res = await fetch('/__report', {
@@ -356,8 +364,10 @@ export class Hud {
         body: JSON.stringify(payload),
       });
       this.status.textContent = res.ok ? `saved: ${await res.text()}` : `failed: HTTP ${res.status} (take a screenshot)`;
+      this.sentText = res.ok ? `SENT (${how})` : 'SEND FAILED';
     } catch (e) {
       this.status.textContent = `no PC here (${String(e).slice(0, 40)}); take a screenshot`;
+      this.sentText = 'NOT SENT: screenshot';
     }
   }
 }

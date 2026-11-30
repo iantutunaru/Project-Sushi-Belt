@@ -93,6 +93,12 @@ the PC for mp3), the same file in both.
 
 ### Phone and PC browser rounds
 
+Round 1 (`docs/sessions/SB-T04-r1.md`, results there): iOS 27.2.1; Chrome 158 on the iPhone, production build,
+first frame PixiJS 1154 and 349 ms, Phaser 218 and 732 ms (screenshots); dev server PixiJS 527 to 717 ms, Phaser
+1106 to 1193 ms; desktop Chrome 158 PixiJS 95 to 529 ms, Phaser 118 to 340 ms. No 30 s frame rate run finished and
+Safari was not used: those rows are round 3. The panel now sends by itself after a finished run, and its vibrate
+check tests for a function (Phaser assigns `navigator.vibrate` itself).
+
 Checklists: `docs/sessions/SB-T04-r1.md` (frame rate, load, sound, vibration; the PC browser row), `SB-T04-r2.md`
 (iframe, interruptions, audio unlock, ringer switch). A third round, the draft itch.io upload (SB-T04-Q2), follows:
 `python tools/itch_zip.py` writes `dist-itch/sb-t04-spikes.zip` (0.55 MB, checked from a nested folder).

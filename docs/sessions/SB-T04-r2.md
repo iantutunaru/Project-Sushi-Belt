@@ -3,7 +3,7 @@
 **Why.** On a game portal or itch.io, the game sits in a frame inside someone else's page. It must go quiet and
 pause when it's scrolled away, hidden, or when you leave the browser or lock the phone, and come back after one
 tap. This round checks that for both libraries. It also checks which kind of tap lets a web page start sound on
-the iPhone, and what happens with the ringer switch off. It can follow round 1 straight away.
+the iPhone, and what happens with the ringer switch off. It can follow round 3 straight away.
 
 **Where to start.** As in round 1 (same Wi-Fi, Low Power Mode off, ringer on, volume about half). Use normal tabs,
 not Private ones. The page at `:4174` is a stand-in for a portal: the game runs in a frame in the middle, with

@@ -1,0 +1,149 @@
+{
+  "lib": "phaser",
+  "version": "4.2.1",
+  "browser": "iOS-Chrome-158.0.8127.35",
+  "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/158.0.8127.35 Mobile/15E148 Safari/604.1",
+  "mode": "dev",
+  "iframe": false,
+  "url": "http://192.168.10.18:5173/spikes/phaser/",
+  "referrer": "",
+  "dpr": 3,
+  "viewport": {
+    "w": 390,
+    "h": 675,
+    "screenW": 390,
+    "screenH": 844
+  },
+  "sentAtMs": 2211,
+  "marks": {
+    "script": 1093,
+    "frame1": 1187,
+    "soundLoaded": 1253
+  },
+  "navigation": {
+    "responseStart": 0,
+    "responseEnd": 0,
+    "domContentLoaded": 1117,
+    "load": 1164,
+    "transferSize": 695,
+    "type": "navigate"
+  },
+  "fpsRuns": [],
+  "audioStates": [
+    {
+      "t": 1345,
+      "state": "interrupted"
+    }
+  ],
+  "vibrate": {
+    "present": true,
+    "calls": []
+  },
+  "switchSupported": true,
+  "audioSession": "auto",
+  "answers": {
+    "heardLoop": "?",
+    "ringerOff": "?",
+    "feltVibrate": "?",
+    "feltSwitch": "?"
+  },
+  "events": [
+    {
+      "t": 1094,
+      "kind": "load",
+      "detail": "phaser 4.2.1, iframe=false, iOS-Chrome-158.0.8127.35"
+    },
+    {
+      "t": 1164,
+      "kind": "pageshow",
+      "detail": "persisted=false"
+    },
+    {
+      "t": 1187,
+      "kind": "mark",
+      "detail": "frame1 1187 ms"
+    },
+    {
+      "t": 1253,
+      "kind": "mark",
+      "detail": "soundLoaded 1253 ms"
+    },
+    {
+      "t": 1345,
+      "kind": "audio",
+      "detail": "interrupted"
+    }
+  ],
+  "resources": [
+    {
+      "name": "/spikes/phaser/main.ts",
+      "transferSize": 20390,
+      "encodedBodySize": 20090,
+      "decodedBodySize": 20090,
+      "durationMs": 87
+    },
+    {
+      "name": "/@vite/client",
+      "transferSize": 224267,
+      "encodedBodySize": 223967,
+      "decodedBodySize": 223967,
+      "durationMs": 109
+    },
+    {
+      "name": "/spikes/shared/pause.ts",
+      "transferSize": 9559,
+      "encodedBodySize": 9259,
+      "decodedBodySize": 9259,
+      "durationMs": 103
+    },
+    {
+      "name": "/spikes/assets/loop.wav?import&url",
+      "transferSize": 667,
+      "encodedBodySize": 367,
+      "decodedBodySize": 367,
+      "durationMs": 103
+    },
+    {
+      "name": "/spikes/shared/scene.ts",
+      "transferSize": 19425,
+      "encodedBodySize": 19125,
+      "decodedBodySize": 19125,
+      "durationMs": 115
+    },
+    {
+      "name": "/spikes/shared/hud.ts",
+      "transferSize": 41924,
+      "encodedBodySize": 41624,
+      "decodedBodySize": 41624,
+      "durationMs": 120
+    },
+    {
+      "name": "/node_modules/.vite/deps/phaser.js?v=6bbd244e",
+      "transferSize": 21994508,
+      "encodedBodySize": 21994208,
+      "decodedBodySize": 21994208,
+      "durationMs": 768
+    },
+    {
+      "name": "/node_modules/vite/dist/client/env.mjs",
+      "transferSize": 3690,
+      "encodedBodySize": 3390,
+      "decodedBodySize": 3390,
+      "durationMs": 78
+    },
+    {
+      "name": "/spikes/shared/hud.css",
+      "transferSize": 2350,
+      "encodedBodySize": 2050,
+      "decodedBodySize": 2050,
+      "durationMs": 5
+    },
+    {
+      "name": "/spikes/assets/loop.wav",
+      "transferSize": 88544,
+      "encodedBodySize": 88244,
+      "decodedBodySize": 88244,
+      "durationMs": 22
+    }
+  ]
+}

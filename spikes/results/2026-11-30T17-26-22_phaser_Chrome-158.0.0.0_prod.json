@@ -1,0 +1,141 @@
+{
+  "lib": "phaser",
+  "version": "4.2.1",
+  "browser": "Chrome-158.0.0.0",
+  "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "mode": "prod",
+  "iframe": false,
+  "url": "http://192.168.10.18:4173/spikes/phaser/",
+  "referrer": "",
+  "dpr": 1.25,
+  "viewport": {
+    "w": 2048,
+    "h": 1018,
+    "screenW": 2048,
+    "screenH": 1152
+  },
+  "sentAtMs": 2431,
+  "marks": {
+    "script": 64,
+    "soundLoaded": 159,
+    "frame1": 340,
+    "audioRunning": 343
+  },
+  "navigation": {
+    "responseStart": 11,
+    "responseEnd": 15,
+    "domContentLoaded": 107,
+    "load": 150,
+    "transferSize": 1006,
+    "type": "navigate"
+  },
+  "fpsRuns": [],
+  "audioStates": [
+    {
+      "t": 343,
+      "state": "running"
+    }
+  ],
+  "vibrate": {
+    "present": true,
+    "calls": []
+  },
+  "switchSupported": false,
+  "audioSession": "missing",
+  "answers": {
+    "heardLoop": "?",
+    "ringerOff": "?",
+    "feltVibrate": "?",
+    "feltSwitch": "?"
+  },
+  "events": [
+    {
+      "t": 87,
+      "kind": "load",
+      "detail": "phaser 4.2.1, iframe=false, Chrome-158.0.0.0"
+    },
+    {
+      "t": 150,
+      "kind": "pageshow",
+      "detail": "persisted=false"
+    },
+    {
+      "t": 159,
+      "kind": "mark",
+      "detail": "soundLoaded 159 ms"
+    },
+    {
+      "t": 323,
+      "kind": "visibilitychange",
+      "detail": "visible"
+    },
+    {
+      "t": 326,
+      "kind": "focus"
+    },
+    {
+      "t": 340,
+      "kind": "mark",
+      "detail": "frame1 340 ms"
+    },
+    {
+      "t": 343,
+      "kind": "audio",
+      "detail": "running"
+    },
+    {
+      "t": 343,
+      "kind": "mark",
+      "detail": "audioRunning 343 ms"
+    },
+    {
+      "t": 2341,
+      "kind": "fps-run",
+      "detail": "start"
+    }
+  ],
+  "resources": [
+    {
+      "name": "/assets/phaser-BkaYA05P.js",
+      "transferSize": 357023,
+      "encodedBodySize": 356723,
+      "decodedBodySize": 1370416,
+      "durationMs": 35
+    },
+    {
+      "name": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+      "transferSize": 970,
+      "encodedBodySize": 670,
+      "decodedBodySize": 670,
+      "durationMs": 3
+    },
+    {
+      "name": "/assets/hud-DAN6TRZP.js",
+      "transferSize": 3405,
+      "encodedBodySize": 3105,
+      "decodedBodySize": 7998,
+      "durationMs": 4
+    },
+    {
+      "name": "/assets/hud-BJtc87xr.css",
+      "transferSize": 890,
+      "encodedBodySize": 590,
+      "decodedBodySize": 1148,
+      "durationMs": 6
+    },
+    {
+      "name": "/assets/loop-DYc4tBPO.js",
+      "transferSize": 2148,
+      "encodedBodySize": 1848,
+      "decodedBodySize": 4096,
+      "durationMs": 6
+    },
+    {
+      "name": "/assets/loop-C6eCtvfx.wav",
+      "transferSize": 88544,
+      "encodedBodySize": 88244,
+      "decodedBodySize": 88244,
+      "durationMs": 3
+    }
+  ]
+}

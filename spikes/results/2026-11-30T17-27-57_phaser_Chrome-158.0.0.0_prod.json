@@ -1,0 +1,126 @@
+{
+  "lib": "phaser",
+  "version": "4.2.1",
+  "browser": "Chrome-158.0.0.0",
+  "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "mode": "prod",
+  "iframe": false,
+  "url": "http://localhost:4173/spikes/phaser/",
+  "referrer": "",
+  "dpr": 1.25,
+  "viewport": {
+    "w": 2048,
+    "h": 1018,
+    "screenW": 2048,
+    "screenH": 1152
+  },
+  "sentAtMs": 3253,
+  "marks": {
+    "script": 66,
+    "frame1": 142,
+    "soundLoaded": 145
+  },
+  "navigation": {
+    "responseStart": 7,
+    "responseEnd": 7,
+    "domContentLoaded": 103,
+    "load": 148,
+    "transferSize": 1006,
+    "type": "navigate"
+  },
+  "fpsRuns": [],
+  "audioStates": [
+    {
+      "t": 339,
+      "state": "suspended"
+    }
+  ],
+  "vibrate": {
+    "present": true,
+    "calls": []
+  },
+  "switchSupported": false,
+  "audioSession": "missing",
+  "answers": {
+    "heardLoop": "?",
+    "ringerOff": "?",
+    "feltVibrate": "?",
+    "feltSwitch": "?"
+  },
+  "events": [
+    {
+      "t": 87,
+      "kind": "load",
+      "detail": "phaser 4.2.1, iframe=false, Chrome-158.0.0.0"
+    },
+    {
+      "t": 142,
+      "kind": "mark",
+      "detail": "frame1 142 ms"
+    },
+    {
+      "t": 145,
+      "kind": "mark",
+      "detail": "soundLoaded 145 ms"
+    },
+    {
+      "t": 148,
+      "kind": "pageshow",
+      "detail": "persisted=false"
+    },
+    {
+      "t": 339,
+      "kind": "audio",
+      "detail": "suspended"
+    },
+    {
+      "t": 2143,
+      "kind": "fps-run",
+      "detail": "start"
+    }
+  ],
+  "resources": [
+    {
+      "name": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+      "transferSize": 970,
+      "encodedBodySize": 670,
+      "decodedBodySize": 670,
+      "durationMs": 16
+    },
+    {
+      "name": "/assets/phaser-BkaYA05P.js",
+      "transferSize": 357023,
+      "encodedBodySize": 356723,
+      "decodedBodySize": 1370416,
+      "durationMs": 50
+    },
+    {
+      "name": "/assets/hud-DAN6TRZP.js",
+      "transferSize": 3405,
+      "encodedBodySize": 3105,
+      "decodedBodySize": 7998,
+      "durationMs": 19
+    },
+    {
+      "name": "/assets/loop-DYc4tBPO.js",
+      "transferSize": 2148,
+      "encodedBodySize": 1848,
+      "decodedBodySize": 4096,
+      "durationMs": 19
+    },
+    {
+      "name": "/assets/hud-BJtc87xr.css",
+      "transferSize": 890,
+      "encodedBodySize": 590,
+      "decodedBodySize": 1148,
+      "durationMs": 19
+    },
+    {
+      "name": "/assets/loop-C6eCtvfx.wav",
+      "transferSize": 88544,
+      "encodedBodySize": 88244,
+      "decodedBodySize": 88244,
+      "durationMs": 2
+    }
+  ]
+}
