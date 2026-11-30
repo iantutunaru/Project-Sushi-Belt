@@ -10,6 +10,7 @@
     "build": "vite build",
     "build:spikes": "vite build --mode spikes",
     "test": "vitest run",
+    "probe": "vitest run --config vitest.probe.config.ts --reporter=verbose",
     "preview": "vite preview --host --port 4173 --strictPort",
     "preview:host": "vite preview --host --port 4174 --strictPort --bypass-lock",
     "typecheck": "tsc --noEmit",
