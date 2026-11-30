@@ -22,6 +22,8 @@ export type Park = 'plan' | 'planForced' | 'random' | 'worst' | 'masher' | 'huma
  */
 export const CAREFUL_GAPS: readonly number[] = [25, 50, 57, 11, 68, 30, 119, 127, 81, 269, 127, 120, 112, 32, 99, 30, 121, 28, 91, 62, 80, 64, 56, 217, 11, 96, 15, 141, 22, 275, 186, 19, 60, 38, 55, 103];
 export const MASH_TICKS = 12;
+/** Fail form A: the first countdown fails. The tuning of the probes recorded before SB-T07-Q23. */
+export const FORM_A: Tuning = { ...TUNING, strikes: 1 };
 /** Ticks between looks: a fixed number, or a list to draw each wait from. */
 export type Think = number | readonly number[];
 export const slowed = (gaps: readonly number[], factor: number): number[] => gaps.map((g) => Math.round(g * factor));

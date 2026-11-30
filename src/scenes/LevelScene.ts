@@ -97,7 +97,7 @@ export class LevelScene extends Phaser.Scene {
     this.tray = new TrayView(this, this.tex, DEPTH.tray, this.level.traySlots);
     this.customers = new CustomersView(this, this.tex, DEPTH.customers, this.level.seats);
     this.flights = new FlightsView(this, this.tex, DEPTH.flights);
-    this.hud = new HudView(this, this.tex, DEPTH.hud, this.level.id);
+    this.hud = new HudView(this, this.tex, DEPTH.hud, this.level.id, this.sim.tuning.strikes);
     this.hint = new HintView(this, this.tex, DEPTH.hintRing, DEPTH.hintHand);
     this.sim.on((e) => this.onEvent(e));
     levelLog?.attach(this.sim);
@@ -169,6 +169,12 @@ export class LevelScene extends Phaser.Scene {
       case 'tapRefused':
         this.belt.shake(e.plate.id);
         break;
+      case 'strike':
+        // SB-T07-Q26: the plates fall, a star flies to the chef, a shake smaller than the fail's.
+        this.belt.drop(e.fallen);
+        this.hud.strike(e.left);
+        this.cameras.main.shake(260, 0.006);
+        break;
       case 'failed':
         this.finishRecording('failed');
         this.belt.spill();
@@ -183,7 +189,9 @@ export class LevelScene extends Phaser.Scene {
   }
 
   private showPanel(kind: 'won' | 'failed') {
-    this.panel = new ResultPanel(this, this.tex, DEPTH.panel, kind, () => {
+    const strikes = this.sim.tuning.strikes;
+    const stars = strikes > 1 ? { kept: this.sim.kitchen.strikesLeft, of: strikes } : null;
+    this.panel = new ResultPanel(this, this.tex, DEPTH.panel, kind, stars, () => {
       if (kind === 'failed') this.setup.levelLog?.retry(this.level.id);
       this.scene.restart({ level: this.level });
     });

@@ -8,6 +8,7 @@ import { RoundLink, browserLabel } from './platform/round';
 import type { LevelSetup } from './scenes/LevelScene';
 import { LevelScene } from './scenes/LevelScene';
 import { chooseTap } from './core/bot';
+import { TUNING } from './core/tuning';
 import { BeltView } from './view/BeltView';
 import { PANEL_BUTTON } from './screens/ResultPanel';
 import { COLOURS } from './view/layout';
@@ -60,7 +61,8 @@ const setup: LevelSetup = {
       round: round.name,
       level: roundLevel ? levelKey : 'built',
       stackLook: 'peek',
-      failForm: 'A',
+      // Fail form B is three strikes (SB-T07-Q9, Q23); round 1's levels keep form A.
+      failForm: { ...TUNING, ...roundLevel?.tuning }.strikes > 1 ? 'B' : 'A',
       ab: log.ab,
       browser: browserLabel(),
       viewport: { w: window.innerWidth, h: window.innerHeight, dpr },
@@ -137,7 +139,7 @@ if (params.has('test')) {
   (window as unknown as Record<string, unknown>).__sb = {
     state: () => {
       const s = scene().sim;
-      return { phase: s.phase, tick: s.tick, belt: s.belt.count, tray: s.tray.used, waiting: s.customers.waiting, warning: s.kitchen.warning, chefWaiting: !!s.kitchen.ready, paused: !game.loop.running };
+      return { phase: s.phase, tick: s.tick, belt: s.belt.count, tray: s.tray.used, waiting: s.customers.waiting, warning: s.kitchen.warning, chefWaiting: !!s.kitchen.ready, strikesLeft: s.kitchen.strikesLeft, paused: !game.loop.running };
     },
     /** Page position of the plate the bot would tap now, or null. */
     botTarget: () => {

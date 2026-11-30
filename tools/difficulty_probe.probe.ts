@@ -7,6 +7,7 @@ import { test } from 'vitest';
 import { chooseTap } from '../src/core/bot';
 import type { LevelDef } from '../src/core/level';
 import { Sim } from '../src/core/sim';
+import { TUNING } from '../src/core/tuning';
 import type { DishId } from '../src/core/types';
 
 const ALL: DishId[] = ['california', 'salmonNigiri', 'salmonAvocado', 'philadelphia', 'shrimpTempura', 'dragon'];
@@ -114,7 +115,8 @@ const BOTS: [string, Bot][] = [
 
 /** One look and at most one tap every `think` ticks (the bot's reaction time). */
 function play(level: LevelDef, bot: Bot, think: number) {
-  const sim = new Sim(level);
+  // Fail form A, as when this probe's results were recorded (the game has three strikes since SB-T07-Q23).
+  const sim = new Sim(level, { ...TUNING, strikes: 1 });
   sim.tap(bot(sim) ?? sim.belt.slots.findIndex(Boolean));
   for (let t = 0; t < 60 * 600 && sim.phase === 'playing'; t++) {
     if (t % think === 0) {

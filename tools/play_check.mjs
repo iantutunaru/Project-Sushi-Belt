@@ -2,7 +2,8 @@
 // events like a finger) on an iPhone-sized screen. Checks, in order:
 //   1. a tap on a plate still works after the pause screen (SB-T04 round 5: Phaser's held touch pointer),
 //   2. a win by a greedy player, then Play again restarts the level,
-//   3. an overflow fail when the player stops after one tap, then Retry restarts the level.
+//   3. an overflow fail when the player stops after one tap: two strikes first, the third fails (fail form B,
+//      SB-T07-Q23; a level with one strike fails at the first countdown), then Retry restarts the level.
 // Needs the page's ?test hook. Usage: node tools/play_check.mjs <url> [chrome.exe]
 // With SB_SHOTS=<folder> set, it also saves screenshots (mid-play, win panel, fail panel) there.
 //   e.g. npm run build && npm run preview, then node tools/play_check.mjs http://localhost:4173/
@@ -108,18 +109,27 @@ await touch(await evaluate('__sb.panelButton()'));
 await sleep(400);
 results.win.playAgainRestarted = (await state()).phase === 'ready';
 
-// 3. Fail: one tap, then nothing; the belt fills and spills.
+// 3. Fail: one tap, then nothing; the belt fills, each countdown costs a strike, the last one spills.
+const strikesAtStart = (await state()).strikesLeft;
 await touch(await evaluate('__sb.anyPlate()'));
 let shotWarn = false;
 let shotWait = false;
+let shotStrike = false;
+const strikesSeen = [];
 const failed = await waitFor(async () => {
   const s = await state();
   if (!shotWait && s.chefWaiting && s.warning === null && s.phase === 'playing') { shotWait = true; await shot('3a-chef-waiting'); }
   if (!shotWarn && s.warning !== null && s.warning < 120) { shotWarn = true; await shot('3-overflow-warning'); }
+  if (s.phase === 'playing' && s.strikesLeft < strikesAtStart && !strikesSeen.includes(s.strikesLeft)) {
+    strikesSeen.push(s.strikesLeft);
+    if (!shotStrike) { shotStrike = true; await sleep(150); await shot('3b-strike'); }
+  }
   return s.phase === 'failed';
-}, 90000);
+}, 150000);
 const failState = await state();
-results.fail = { failed, simSeconds: +(failState.tick / 60).toFixed(1), beltAtFail: failState.belt, trayAtFail: failState.tray };
+// Every strike but the last shows while playing: 3 strikes give [2, 1], 1 strike gives [].
+const strikesExpected = Array.from({ length: strikesAtStart - 1 }, (_, i) => strikesAtStart - 1 - i);
+results.fail = { failed, strikesAtStart, strikesSeen, strikesOk: JSON.stringify(strikesSeen) === JSON.stringify(strikesExpected), simSeconds: +(failState.tick / 60).toFixed(1), beltAtFail: failState.belt, trayAtFail: failState.tray };
 await sleep(1300);
 await shot('4-fail-panel');
 await touch(await evaluate('__sb.panelButton()'));
@@ -129,7 +139,7 @@ results.fail.retryRestarted = (await state()).phase === 'ready';
 results.errors = errors;
 results.totalSeconds = +((Date.now() - t0) / 1000).toFixed(1);
 const ok = results.pause.pausedShown && results.pause.resumed && results.pause.tapAfterResumeStartedLevel &&
-  results.win.won && results.win.playAgainRestarted && results.fail.failed && results.fail.retryRestarted && !errors.length;
+  results.win.won && results.win.playAgainRestarted && results.fail.failed && results.fail.strikesOk && results.fail.retryRestarted && !errors.length;
 console.log(JSON.stringify({ url, ok, ...results }, null, 2));
 ws.close();
 proc.kill();

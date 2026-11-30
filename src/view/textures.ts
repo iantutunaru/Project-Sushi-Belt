@@ -10,6 +10,10 @@ export const plateKey = (dish: DishId) => `plate:${dish}`;
 export const FACE_KEY = 'face';
 export const CHEF_KEY = 'chef';
 export const HAND_KEY = 'hand';
+/** A strike marker kept, and one lost (SB-T07-Q24); drawn at STAR_R, shown scaled. */
+export const STAR_KEY = 'star';
+export const STAR_LOST_KEY = 'starLost';
+export const STAR_R = 34;
 /** Shadow offset in design pixels, baked into each texture below and to the right. */
 const SHADOW = 5;
 
@@ -133,4 +137,28 @@ export function makeTextures(scene: Phaser.Scene, tex: number) {
   hand(0, COLOURS.white, 1);
   h.generateTexture(HAND_KEY, (60 + SHADOW) * t, (80 + SHADOW) * t);
   h.destroy();
+
+  // The strike markers: a five-pointed star, gold when kept, grey when lost.
+  const sr = STAR_R * tex;
+  const starPts = (cx: number, cy: number, rr: number) => {
+    const pts: { x: number; y: number }[] = [];
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      const d = i % 2 ? rr * 0.48 : rr;
+      pts.push({ x: cx + d * Math.cos(a), y: cy + d * Math.sin(a) });
+    }
+    return pts as unknown as Phaser.Math.Vector2[];
+  };
+  for (const [key, fill] of [[STAR_KEY, COLOURS.star], [STAR_LOST_KEY, COLOURS.starLost]] as const) {
+    if (scene.textures.exists(key)) scene.textures.remove(key);
+    const s = scene.make.graphics({}, false);
+    s.fillStyle(COLOURS.ink, 0.35);
+    s.fillPoints(starPts(sr + SHADOW * tex, sr + SHADOW * tex, sr), true);
+    s.fillStyle(COLOURS.ink, 1);
+    s.fillPoints(starPts(sr, sr, sr), true);
+    s.fillStyle(fill, 1);
+    s.fillPoints(starPts(sr, sr + 0.6 * tex, sr - 5 * tex), true);
+    s.generateTexture(key, 2 * sr + SHADOW * tex, 2 * sr + SHADOW * tex);
+    s.destroy();
+  }
 }

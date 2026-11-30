@@ -1,7 +1,15 @@
 // The Win and Fail panels (SB-T06-Q8: minimal; SB-T08 adds coins, x2 and Continue with the mock ad).
-// One big button: Play again on a win, Retry on a fail (one tap, rules section 6).
+// One big button: Play again on a win, Retry on a fail (one tap, rules section 6). With strikes in play the Win
+// panel shows the stars kept in place of the tick, the lost ones grey (SB-T07-Q27).
 import * as Phaser from 'phaser';
 import { COLOURS, DESIGN_H, DESIGN_W, PANEL } from '../view/layout';
+import { STAR_KEY, STAR_LOST_KEY, STAR_R, shapeOrigin } from '../view/textures';
+
+/** The stars at the end of a level: strikes left of the level's strikes. */
+export interface PanelStars {
+  kept: number;
+  of: number;
+}
 
 export type ResultKind = 'won' | 'failed';
 
@@ -11,7 +19,7 @@ export const PANEL_BUTTON = { x: PANEL.x, y: PANEL.y + 80, w: 260, h: 84 };
 export class ResultPanel {
   private root: Phaser.GameObjects.Container;
 
-  constructor(scene: Phaser.Scene, tex: number, depth: number, kind: ResultKind, onButton: () => void) {
+  constructor(scene: Phaser.Scene, tex: number, depth: number, kind: ResultKind, stars: PanelStars | null, onButton: () => void) {
     const won = kind === 'won';
     const g = scene.add.graphics();
     // Dim everything, also outside the design column on wide screens.
@@ -27,19 +35,36 @@ export class ResultPanel {
 
     // A big mark instead of words: a tick on a win, a spill cross on a fail.
     const my = y - 60;
-    g.lineStyle(16, won ? COLOURS.tick : COLOURS.warn, 1);
-    g.beginPath();
-    if (won) {
-      g.moveTo(x - 44, my);
-      g.lineTo(x - 10, my + 34);
-      g.lineTo(x + 50, my - 36);
-    } else {
-      g.moveTo(x - 38, my - 38);
-      g.lineTo(x + 38, my + 38);
-      g.moveTo(x + 38, my - 38);
-      g.lineTo(x - 38, my + 38);
+    const starImgs: Phaser.GameObjects.Image[] = [];
+    if (won && stars) {
+      const gap = 96;
+      for (let i = 0; i < stars.of; i++) {
+        const sx = x + (i - (stars.of - 1) / 2) * gap;
+        // The middle star sits a little higher, as on a podium.
+        const sy = my - (i === (stars.of - 1) / 2 ? 10 : 0);
+        starImgs.push(
+          scene.add
+            .image(sx, sy, i < stars.kept ? STAR_KEY : STAR_LOST_KEY)
+            .setOrigin(shapeOrigin(STAR_R))
+            .setScale(1.25 / tex),
+        );
+      }
     }
-    g.strokePath();
+    if (!starImgs.length) {
+      g.lineStyle(16, won ? COLOURS.tick : COLOURS.warn, 1);
+      g.beginPath();
+      if (won) {
+        g.moveTo(x - 44, my);
+        g.lineTo(x - 10, my + 34);
+        g.lineTo(x + 50, my - 36);
+      } else {
+        g.moveTo(x - 38, my - 38);
+        g.lineTo(x + 38, my + 38);
+        g.moveTo(x + 38, my - 38);
+        g.lineTo(x - 38, my + 38);
+      }
+      g.strokePath();
+    }
 
     const b = PANEL_BUTTON;
     g.fillStyle(COLOURS.ink, 1);
@@ -61,7 +86,7 @@ export class ResultPanel {
     const hit = scene.add.zone(b.x, b.y, b.w, b.h).setInteractive({ useHandCursor: true });
     hit.once('pointerup', onButton);
 
-    this.root = scene.add.container(0, 0, [g, label, hit]).setDepth(depth);
+    this.root = scene.add.container(0, 0, [g, ...starImgs, label, hit]).setDepth(depth);
     this.root.setAlpha(0);
     scene.tweens.add({ targets: this.root, alpha: 1, duration: 180 });
   }

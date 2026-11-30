@@ -4,6 +4,7 @@
 import { test } from 'vitest';
 import type { LevelDef } from '../src/core/level';
 import { Sim } from '../src/core/sim';
+import { TUNING } from '../src/core/tuning';
 import type { DishId } from '../src/core/types';
 import { BASE_CFG, genLevel, rng, type GenCfg } from './probe_gen';
 
@@ -52,7 +53,8 @@ const POLICIES: [string, Policy][] = [
 ];
 
 function play(level: LevelDef, p: Policy, think: number, seed: number) {
-  const sim = new Sim(level);
+  // Fail form A, as when this probe's results were recorded (the game has three strikes since SB-T07-Q23).
+  const sim = new Sim(level, { ...TUNING, strikes: 1 });
   const r = rng(seed);
   sim.tap(p(sim, r) ?? sim.belt.slots.findIndex(Boolean));
   for (let t = 0; t < 60 * 600 && sim.phase === 'playing'; t++) {

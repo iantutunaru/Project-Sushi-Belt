@@ -1,6 +1,7 @@
 // The belt: its band (drawn once), moving slats, and the plates riding on it. Also finds the plate under a tap.
 import type * as Phaser from 'phaser';
 import type { Sim } from '../core/sim';
+import type { Plate } from '../core/types';
 import { pointAt, type Point } from './beltPath';
 import { BELT, COLOURS, HIT_R, PLATE_R } from './layout';
 import { KeyedSprites } from './sprites';
@@ -65,6 +66,24 @@ export class BeltView {
         alpha: 0,
         duration: 700,
         ease: 'Quad.easeIn',
+      });
+    }
+  }
+
+  /** A strike (SB-T07-Q26): the plates pushed off the chef's spot tumble off the belt and fade. */
+  drop(fallen: readonly Plate[]) {
+    for (const p of fallen) {
+      const img = this.plates.detach(p.id);
+      if (!img) continue;
+      this.scene.tweens.add({
+        targets: img,
+        y: img.y + 140 + Math.random() * 60,
+        x: img.x + (Math.random() - 0.5) * 120,
+        angle: (Math.random() - 0.5) * 400,
+        alpha: 0,
+        duration: 650,
+        ease: 'Quad.easeIn',
+        onComplete: () => img.destroy(),
       });
     }
   }

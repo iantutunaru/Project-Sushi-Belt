@@ -4,7 +4,7 @@
 // sits left with those rule switches, SB-T07-Q14; their numbers are in docs/research/dig-probe-2026-11-30.txt.)
 // Run: npx vitest run --config vitest.probe.config.ts tools/dig_probe.probe.ts --reporter=verbose
 import { test } from 'vitest';
-import { play, type Park } from './dig_bots';
+import { FORM_A, play, type Park } from './dig_bots';
 import { BASE_CFG, genLevel, type GenCfg } from './probe_gen';
 
 const COLS: [string, Park][] = [
@@ -24,7 +24,7 @@ function sweep(title: string, cfgs: [string, Partial<GenCfg>][], N = 200) {
     for (let s = 1; s <= N; s++) {
       const level = genLevel(c, s * 7919);
       COLS.forEach(([, park], i) => {
-        const res = play(level, park, 20, s);
+        const res = play(level, park, 20, s, FORM_A);
         if (res.won) {
           wins[i]++;
           secs[i] += res.secs;

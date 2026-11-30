@@ -27,6 +27,13 @@ export class KeyedSprites {
     return img;
   }
 
+  /** Hand an image over to the caller (for a last animation); it is no longer kept in step. */
+  detach(key: number): Phaser.GameObjects.Image | null {
+    const img = this.live.get(key) ?? null;
+    this.live.delete(key);
+    return img;
+  }
+
   end() {
     for (const [k, img] of this.live) {
       if (!this.seen.has(k)) {

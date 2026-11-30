@@ -13,7 +13,7 @@ export interface Tuning {
   /** Seconds of the overflow warning before plates spill. */
   overflowSeconds: number;
   /**
-   * How many countdowns may run out (SB-T07-Q9). 1, fail form A: the first one fails the level. 3, fail form B:
+   * How many countdowns may run out (SB-T07-Q9); 3 since SB-T07-Q23. 1, fail form A: the first one fails the level. 3, fail form B:
    * the chef pushes his plates in, the plates in that spot fall off and a strike is lost; the third fails.
    */
   strikes: number;
@@ -25,7 +25,7 @@ export const TUNING: Tuning = {
   flightSeconds: 0.35,
   eatSeconds: 1.2,
   overflowSeconds: 3,
-  strikes: 1,
+  strikes: 3,
 };
 
 export const toTicks = (seconds: number, t: Tuning) => Math.max(1, Math.round(seconds * t.ticksPerSecond));

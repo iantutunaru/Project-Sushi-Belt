@@ -158,8 +158,8 @@ describe('Sim: kitchen and overflow', () => {
     expect(added.slice(0, 4)).toEqual([C, A, N, C]);
   });
 
-  it('warns when the belt is full and a plate is ready, then spills after the countdown', () => {
-    const sim2 = new Sim(mk({ beltSpots: 3, startPlates: 3, traySlots: 1, kitchenSeconds: 0.5, plates: [N, N, N, N, N, C], customers: [[C]], seats: 1 }));
+  it('warns when the belt is full and a plate is ready, then spills after the countdown (fail form A)', () => {
+    const sim2 = new Sim(mk({ beltSpots: 3, startPlates: 3, traySlots: 1, kitchenSeconds: 0.5, plates: [N, N, N, N, N, C], customers: [[C]], seats: 1 }), { ...TUNING, strikes: 1 });
     const log2 = record(sim2);
     sim2.tap(0); // N to the tray: belt 2 of 3
     run(sim2, 1200);
@@ -186,7 +186,8 @@ describe('Sim: kitchen and overflow', () => {
 
 describe('Sim: strikes (SB-T07-Q9, fail form B)', () => {
   it('a countdown that runs out costs a strike and the plates at the drop point; the third fails', () => {
-    const sim = new Sim(LEVEL_FULL_LOOP, { ...TUNING, strikes: 3 });
+    const sim = new Sim(LEVEL_FULL_LOOP);
+    expect(TUNING.strikes).toBe(3); // SB-T07-Q23
     const log: SimEvent[] = [];
     sim.on((e) => log.push(e));
     sim.tap(sim.belt.slots.findIndex(Boolean));
@@ -201,8 +202,8 @@ describe('Sim: strikes (SB-T07-Q9, fail form B)', () => {
     expect(sim.belt.count).toBe(sim.belt.spots);
   });
 
-  it('with one strike (fail form A) the first countdown fails the level, as built', () => {
-    const sim = new Sim(LEVEL_FULL_LOOP);
+  it('with one strike (fail form A) the first countdown fails the level', () => {
+    const sim = new Sim(LEVEL_FULL_LOOP, { ...TUNING, strikes: 1 });
     const log: SimEvent[] = [];
     sim.on((e) => log.push(e));
     sim.tap(sim.belt.slots.findIndex(Boolean));

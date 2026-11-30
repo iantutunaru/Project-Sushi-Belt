@@ -42,9 +42,9 @@ This repo and its files are public. Never, without the user's OK:
   `touch_resume_check.mjs`, `results_table.py`, `itch_zip.py`, `make_test_loop.py`: build size, headless timing, a
   real-touch resume check, the phone results table, the itch.io zip, the test sound); SB-T07's `shot.mjs`
   (phone-sized screenshots of any link), `tap_read.probe.ts` and `tap_detail.probe.ts` (replay a round's tap files from
-  `docs/sessions/taps/`, print the timing, the moves to the reserve and the bots on the same levels), `round_levels.probe.ts` (writes `src/data/roundLevels.ts`),
+  `docs/sessions/taps/`, print the timing, the moves to the reserve and the bots on the same levels), `round_levels.probe.ts` (round 1's levels), SB-T07 chat 4's `round2_levels.probe.ts` (writes `src/data/roundLevelsR2.ts`),
   `dig_bots.ts` (the probes' bots); SB-T06's `play_check.mjs`:
-  plays the game headless with real touches (pause and tap, win, overflow fail, retry), screenshots with
+  plays the game headless with real touches (pause and tap, win, two strikes and the overflow fail, retry), screenshots with
   `SB_SHOTS=<folder>`; `difficulty_probe.probe.ts` (`npm run probe`): bots play generated levels on the rules
   core, win rate per lever; results in `docs/research/difficulty-probe.md`).
 - **The game's code:** `index.html` and `src/`. **Read `src/README.md` first**: the module map (layers, the core's

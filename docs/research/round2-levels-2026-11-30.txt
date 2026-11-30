@@ -1,0 +1,7 @@
+Output of tools/round2_levels.probe.ts (SB-T07 chat 4, 2026-11-30): round 2's four levels, three strikes, countdown 6 s.
+r2a (i) tapping everything usually wins: seed 7919, 34 plates, 13 customers. Careful: 5/5 wins, no star lost, median 53 s, 4 plates to the reserve. Slowed by half: 5/5 wins, median 66 s, stars lost 1 0 0 0 0. Fast planner: won in 20 s. Never digs: lost 3/3. Taps all: 17/20, stars at its wins 2 2 1 2 2 1 2 2 2 2 2 2 2 2 2 2 3, median end 36 s.
+r2b (ii) tapping everything wins about half the time: seed 118785, 34 plates, 13 customers. Careful: 5/5 wins, no star lost, median 41 s, 3 plates to the reserve. Slowed by half: 5/5 wins, median 65 s, stars lost 0 0 1 1 0. Fast planner: won in 18 s. Never digs: lost 3/3. Taps all: 9/20, stars at its wins 3 3 3 3 3 3 3 3 3, median end 41 s.
+r2c (iii) tapping everything never wins: seed 285084, 34 plates, 13 customers. Careful: 5/5 wins, no star lost, median 47 s, 5 plates to the reserve. Slowed by half: 5/5 wins, median 56 s, stars lost 0 0 0 2 0. Fast planner: won in 30 s. Never digs: lost 3/3. Taps all: 0/20, median end 49 s.
+r2d (iv) tapping everything never wins; the extra plates are all of a dish nobody orders: seed 31676, 34 plates, 13 customers. Careful: 5/5 wins, no star lost, median 43 s, 4 plates to the reserve. Slowed by half: 5/5 wins, median 58 s, stars lost 0 0 0 0 0. Fast planner: won in 15 s. Never digs: lost 3/3. Taps all: 0/20, median end 52 s.
+ Test Files  1 passed (1)
+      Tests  1 passed (1)

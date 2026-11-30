@@ -24,13 +24,18 @@ export const COLOURS = {
   tick: 0x2f8f4e,
   /** The tap hint's pulsing ring. */
   hint: 0xffe066,
+  /** A strike marker kept, and one lost (SB-T07-Q24). */
+  star: 0xf6c13b,
+  starLost: 0x8a8f9c,
 };
 
 export const HUD = {
   y: 40,
   level: { x: 44, r: 24 },
-  /** Queue faces from x: at most `max` faces, then a "+N" count (SB-T06-Q16). */
-  faces: { x: 100, spacing: 22, r: 9, max: 9 },
+  /** Queue faces from x: at most `max` faces, then a "+N" count (SB-T06-Q16; 6 since SB-T07-Q25). */
+  faces: { x: 100, spacing: 22, r: 9, max: 6 },
+  /** The strike markers, between the faces and the meter (SB-T07-Q25); `r` is the star's outer radius. */
+  stars: { xs: [284, 312, 340], r: 13 },
   meter: { x: 360, w: 150, h: 18 },
 };
 
