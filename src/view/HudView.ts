@@ -8,10 +8,16 @@ export class HudView {
   /** The belt fill meter, apart so it can pulse near overflow (SB-T06-Q15). */
   private meter: Phaser.GameObjects.Graphics;
   private danger = false;
+  /** "+N" after the faces when the queue is longer than the HUD shows. */
+  private more: Phaser.GameObjects.Text;
 
   constructor(scene: Phaser.Scene, tex: number, depth: number, levelId: number) {
     this.g = scene.add.graphics().setDepth(depth);
     this.meter = scene.add.graphics().setDepth(depth);
+    this.more = scene.add
+      .text(0, HUD.y, '', { fontFamily: 'system-ui, sans-serif', fontSize: '20px', fontStyle: 'bold', color: '#ffffff', resolution: tex })
+      .setOrigin(0, 0.5)
+      .setDepth(depth + 0.1);
     scene.add
       .text(HUD.level.x, HUD.y, String(levelId), {
         fontFamily: 'system-ui, sans-serif',
@@ -34,9 +40,10 @@ export class HudView {
 
     const { faces, meter } = HUD;
     const queued = sim.customers.waiting;
-    const spacing = queued > 1 ? Math.min(faces.spacing, (faces.maxX - faces.x) / (queued - 1)) : 0;
-    for (let i = 0; i < queued; i++) {
-      const x = faces.x + i * spacing;
+    const shown = Math.min(queued, faces.max);
+    this.more.setText(queued > shown ? `+${queued - shown}` : '').setX(faces.x + shown * faces.spacing - 4);
+    for (let i = 0; i < shown; i++) {
+      const x = faces.x + i * faces.spacing;
       g.fillStyle(COLOURS.skin, 1);
       g.fillCircle(x, HUD.y, faces.r);
       g.lineStyle(2, COLOURS.ink, 1);

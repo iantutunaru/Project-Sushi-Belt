@@ -29,8 +29,8 @@ export const COLOURS = {
 export const HUD = {
   y: 40,
   level: { x: 44, r: 24 },
-  /** Queue faces from x; spacing shrinks so a long queue still ends before `maxX`. */
-  faces: { x: 100, maxX: 336, spacing: 24, r: 9 },
+  /** Queue faces from x: at most `max` faces, then a "+N" count (SB-T06-Q16). */
+  faces: { x: 100, spacing: 22, r: 9, max: 9 },
   meter: { x: 360, w: 150, h: 18 },
 };
 

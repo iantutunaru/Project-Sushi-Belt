@@ -36,4 +36,29 @@ R6 none`.
 
 ## Results
 
-(after the round)
+The user's replies (2026-11-30).
+
+| Row | Reply | Settles / still unknown |
+|---|---|---|
+| R1 | "Yes, much better now" | Pass: the first-move hint works (SB-T06-Q14) |
+| R2 | Won; waiting with no plate to send "happened again, but felt better now"; suggests staggering customers (some seats empty, or filling slower) or more chefs in later levels | Pass with a finding: the waiting is still there (measured below) |
+| R3 | "Yes, it was clear now" | Pass: the two-stage chef warning reads (SB-T06-Q15) |
+| R4 | "All worked correctly now" | Pass on the production build: no reload, tap works after continuing. Round 1's reload was the dev server (SB-T06-Q12) [V] |
+| R5 | Kitchen "a bit slow" | Kitchen still to speed up |
+| R6 | All good | |
+
+**Waiting, measured** (greedy bot, game seconds; "wait" = time with no plate on the belt that a seated customer
+wants and nothing in flight) [V] scratch sweeps over `src/core/bot.ts`:
+
+| Kitchen | Customers | 0.33 s reaction | 0.75 s | 1 s |
+|---|---|---|---|---|
+| 1.6 s (round 2) | 14 | won 28.0, wait 17.4 | 28.9, wait 13.1 | 29.4, wait 9.5 |
+| 1.3 s | 14 | 22.7, wait 12.6 | 22.9, wait 7.7 | 23.4, wait 3.2 |
+| 1.3 s | 24 | 44.7, wait 26.3 | 45.4, wait 16.8 | 45.4, wait 10.4 |
+| 1.6 s, rush to 0.6 s below 4 plates | 14 | 11.7, wait 1.6 | 16.1, wait 0.0 | 21.4, wait 0.0 |
+| 1.6 s, rush to 0.6 s below 4 plates | 24 | 22.0, wait 4.5 | 28.9, wait 0.0 | 38.4, wait 0.0 |
+| 1.6 s, rush to 0.8 s below 4 plates | 24 | 28.4, wait 9.2 | 30.4, wait 1.1 | 38.4, wait 0.0 |
+
+A flat faster kitchen leaves the waiting: a third of the plates are more than anyone needs, so a fast player often
+has only those on the belt. A catch-up while the belt runs low removes it. Fewer seated customers (the staggering
+idea) means fewer wanted dishes on the belt, so more waiting [I] from the same measure.

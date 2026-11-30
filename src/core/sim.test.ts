@@ -184,6 +184,31 @@ describe('Sim: kitchen and overflow', () => {
   });
 });
 
+describe('Sim: kitchen catch-up (SB-T06-Q16)', () => {
+  it('a plate is ready within the rush time while the belt holds fewer plates than the limit', () => {
+    const lvl = mk({ startPlates: 1, kitchenSeconds: 5, plates: [C, N], customers: [[C], [N]] });
+    const slow = new Sim(lvl);
+    const fast = new Sim({ ...lvl, kitchenRush: { below: 4, seconds: 0.5 } });
+    const firstAdd = (sim: Sim) => {
+      const log = record(sim);
+      sim.tap(0); // the C goes to seat 0: the belt is empty
+      while (!log.some((e) => e.type === 'plateAdded') && sim.tick < 1000) sim.step();
+      return sim.tick;
+    };
+    expect(firstAdd(slow)).toBe(300);
+    expect(firstAdd(fast)).toBe(30);
+  });
+
+  it('does not speed the kitchen on a fuller belt', () => {
+    const lvl = mk({ beltSpots: 12, startPlates: 6, kitchenSeconds: 5, plates: [N], customers: [[C]], seats: 1 });
+    const fast = new Sim({ ...lvl, plates: [N, C], kitchenRush: { below: 4, seconds: 0.5 } });
+    const log = record(fast);
+    fast.tap(0); // N to the tray: 5 plates stay on the belt, above the limit
+    while (!log.some((e) => e.type === 'plateAdded') && fast.tick < 1000) fast.step();
+    expect(fast.tick).toBeGreaterThanOrEqual(300);
+  });
+});
+
 describe('Sim: fixed levels replay exactly (rules section 3, SB-T01-Q11)', () => {
   it('the same taps at the same ticks give the same events', () => {
     const play = () => {

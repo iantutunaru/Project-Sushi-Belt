@@ -25,6 +25,8 @@ export class Kitchen {
     readonly interval: number,
     readonly warningTicks: number,
     nextId: () => number,
+    /** Catch-up (LevelDef.kitchenRush), in ticks: below this many plates on the belt, ready within `ticks`. */
+    readonly rush: { below: number; ticks: number } | null = null,
   ) {
     this.timer = interval;
     this.nextId = nextId;
@@ -44,6 +46,7 @@ export class Kitchen {
 
   step(belt: Belt): KitchenStep {
     if (!this.ready) {
+      if (this.rush && belt.count < this.rush.below) this.timer = Math.min(this.timer, this.rush.ticks);
       this.timer--;
       if (this.timer <= 0) this.ready = this.take();
     }

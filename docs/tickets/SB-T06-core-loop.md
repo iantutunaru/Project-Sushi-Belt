@@ -52,6 +52,12 @@ Round 1 fix list (`docs/sessions/SB-T06-r1.md`), all as recommended:
 | SB-T06-Q14 | **The first-move hint as its own module**, switched per level in the level data (`hint`: first move only, or always): plates a seated customer wants pulse, and after 2 s with no tap a hand shows the tap (rules section 5). This level: first move only; SB-T07 sets L1 to always. Not taken: pulse only; leave it to SB-T07. |
 | SB-T06-Q15 | **Two-stage chef warning, icons only:** a plate ready while the spot in front of the chef is taken shows in a speech bubble above the chef (waiting); on a full belt the bubble turns red with a "!", with the glow and the countdown; the belt fill meter pulses from 10 of 12. The rule is unchanged (the countdown starts on a full belt). Not taken: a "Make room!" text (breaks pillar 1); the countdown from the waiting stage (fails a player while a gap is coming). |
 
+Round 2 fix (`docs/sessions/SB-T06-r2.md`), as recommended:
+
+| Id | Decision |
+|---|---|
+| SB-T06-Q16 | **The chef hurries when the belt runs low:** while the belt holds fewer than 4 plates, the next plate is ready within 0.6 s; otherwise the kitchen keeps its rate (1.6 s here). Per level (`LevelDef.kitchenRush`); rules section 1 edited. The hand-made level grows to **24 customers** (replacing SB-T06-Q13's 14) to keep its length; the HUD shows up to 10 queue faces and a "+N" count. Measured: bot 22.0 / 28.9 / 38.4 s at 0.33 / 0.75 / 1 s reactions, waiting 4.5 / 0 / 0 s. "A second chef in later levels" (the user's idea) goes to the backlog for SB-T07. Not taken: a flat 1.3 s kitchen with 20 customers (7 to 20 s of waiting left); a 0.8 s catch-up (about 9 s of waiting for a fast player). The user's staggering idea was not taken: fewer seated customers means fewer wanted dishes on the belt, so more waiting. |
+
 ## Results
 
 What is built (module map: `src/README.md`): the rules core in `src/core/` (belt in integer units, so every run is
@@ -74,6 +80,12 @@ from SB-T04 in `src/platform/pause.ts`. Screenshots from the headless check: `do
 `HintView.ts`), the two-stage chef warning and the pulsing meter. 28 tests pass [V]; greedy bot wins in 28.0 s
 (1 s reaction: 29.4 s), idle after one tap fails at 21.1 s [V] `src/core/sim.test.ts`; `tools/play_check.mjs` on
 the production build passes, win 27.6 s game time, fail 21.1 s [V]. Round 2 checklist: `docs/sessions/SB-T06-r2.md`.
+
+**After round 2's fix** (SB-T06-Q16): the kitchen catch-up (`LevelDef.kitchenRush`, `src/core/kitchen.ts`), 24
+customers, the HUD's "+N" count. 30 tests pass [V]; greedy bot wins in 21.4 s, 1 s reaction 37.4 s, idle fails at
+21.1 s [V] `src/core/sim.test.ts`; `tools/play_check.mjs` on the production build passes (win 21.3 s, fail 21.1 s)
+[V]. Round 2 results and the waiting sweep: `docs/sessions/SB-T06-r2.md`. Round 3 checklist:
+`docs/sessions/SB-T06-r3.md`.
 
 Round 1 findings (the first two were the input to SB-T06-Q13):
 - The level is short for a fast player: about 18 s against the 30 to 50 s target for levels 1 to 10 (rules

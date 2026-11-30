@@ -40,6 +40,9 @@ export class Sim {
       toTicks(level.kitchenSeconds, tuning),
       toTicks(tuning.overflowSeconds, tuning),
       () => this.plateIds++,
+      level.kitchenRush
+        ? { below: level.kitchenRush.below, ticks: toTicks(level.kitchenRush.seconds, tuning) }
+        : null,
     );
     this.customers = new Customers(level.customers, level.seats, toTicks(tuning.eatSeconds, tuning));
     this.tray = new Tray(level.traySlots);

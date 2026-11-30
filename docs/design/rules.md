@@ -18,7 +18,8 @@ changed here points to it.
 - **Kitchen hatch:** the chef sets the level's next plate on the belt at one fixed drop point every **few seconds
   (tuning, the "kitchen rate")**, into the first free spot that passes it. When the level's plate list ends, it
   starts again from the top (SB-T06-Q2). The belt starts with the list's first **6** plates on it **(tuning)**
-  (SB-T06-Q6).
+  (SB-T06-Q6). **Catch-up** (SB-T06-Q16): while the belt holds fewer than **4** plates, the next plate is ready
+  within **0.6 s (tuning)**, so a fast player is not left waiting; it never speeds the kitchen on a fuller belt.
 - **Tray:** on the counter, **4 slots (tuning)**.
 - **Seats:** **3** at most (fewer in teaching levels). The **door** shows the next customer with their order.
 - **Customer row (HUD):** small faces for every customer left in the level's queue.
@@ -89,7 +90,7 @@ Introduced one at a time around levels **6, 9, 13, 17 (tuning)**, each followed 
   - Then one new mechanic per level with a rest level between.
 - **Length (tuning target, measured in the first playtest):** 30 to 50 s for levels 1 to 10, 45 to 90 s after;
   set by the queue length (Q14).
-- **Levers:** kitchen rate, dishes in play (2 rising to 6 around level 15), seats, order size, belt spots, tray
+- **Levers:** kitchen rate, kitchen catch-up (SB-T06-Q16), dishes in play (2 rising to 6 around level 15), seats, order size, belt spots, tray
   slots, blockers (Q15).
 - **Curve:** a sawtooth. Every **5th** level is **Hard** (red badge on its Level button and intro), the next one a
   breather (Q15).

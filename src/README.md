@@ -23,7 +23,7 @@ Dependencies point down only. `core` imports nothing from the other folders.
 |---|---|
 | `sim.ts` | `Sim`: composes the parts, `tap(slot)`, `step()` (one tick), `advance(ms)`, `on(listener)` |
 | `belt.ts` | Spots moving one unit per tick; loop position 0 is the chef's drop point |
-| `kitchen.ts` | The plate list (starts again at the end), the kitchen timer, the plate in hand, the overflow countdown |
+| `kitchen.ts` | The plate list (starts again at the end), the kitchen timer and its catch-up on a low belt, the plate in hand, the overflow countdown |
 | `customers.ts` | Seats, door, queue; which seat needs a dish (leftmost first); eating; seating from the door |
 | `tray.ts` | Tray slots (a plate, `'inbound'` while one flies there, or empty) |
 | `level.ts` | `LevelDef` (one level's data) and `validateLevel` |

@@ -14,6 +14,11 @@ export interface LevelDef {
   startPlates: number;
   /** Seconds between plates from the kitchen (the "kitchen rate"). */
   kitchenSeconds: number;
+  /**
+   * Optional catch-up: while the belt holds fewer than `below` plates, the next plate is ready within `seconds`
+   * (the chef hurries when the belt runs low). Absent: the kitchen always runs at `kitchenSeconds`.
+   */
+  kitchenRush?: { below: number; seconds: number };
   /** The kitchen's plate list; it starts again from the top when it ends (SB-T06-Q2). */
   plates: DishId[];
   /** The customer queue, in arrival order; each entry is one customer's order (1 to 3 dishes). */
