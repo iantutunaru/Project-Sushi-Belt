@@ -51,3 +51,61 @@ of 20, r2c and r2d never; the careful bot at your round 1 speed wins all four in
   as played).
 - The round levels (`tools/round2_levels.probe.ts`), on each: the careful bot wins 5 of 5 runs without losing a
   star, slowed by half wins 5 of 5, the fast planner wins, a player who never moves an unwanted plate loses 3 of 3.
+
+## Results
+
+Played 2026-11-30, 22:08 to 22:17, iPhone Chrome 158. Eleven tap files in `docs/sessions/taps/` (round `r2`); all
+eleven replay on the rules core to the same end tick and result. Numbers from `tools/tap_read.probe.ts`,
+`tools/tap_detail.probe.ts` and `tools/round2_pressure.probe.ts`; the printout is
+`docs/research/round2-pressure-2026-11-30.txt`. Labels: [V] read from the files, [I] inference.
+
+| Row | What came back (the user's words in quotes) | From the files [V] |
+|---|---|---|
+| R1 | "3 plays, 3 wins, 3 stars on all" | 3 wins in 34.0, 38.3, 30.8 s; no refused tap; 4 to 7 moves to the reserve a play; one countdown in the whole round (play 2, 0.3 s); the belt had at most one free spot for half of each play on average |
+| R2 | "3 plays, 3 wins, 3 stars on all" | 3 wins in 24.8, 26.2, 31.2 s; no refused tap; no countdown |
+| R3 | "3 plays, 3 wins, 3 stars; FPS dropped at late game?" | **2 files** (3 plays reported; the third did not arrive, cause unknown): wins in 35.6 and 38.5 s; the reserve was full for 10.1 s in play 2 |
+| R4 | "3 plays, 3 wins, 3 stars" | 3 wins in 34.9, 32.1, 35.5 s; in plays 2 and 3 every move to the reserve was a plate of the dish nobody orders (4 each), and the reserve was full for 7.3 and 11.9 s |
+| R5 (a) | "didn't lose even one, though came close twice in 2A and 2B" | No star lost in any play |
+| R5 (b) | "I noticed that orders were shorter and no one ordered one of the types, so I had to be careful not to waste my 4 slots" | |
+| R5 (c) | "came close a couple of times" | The one countdown ran 0.3 s (r2a play 2) |
+| R5 (d) | "not lost once" | |
+| R5 (e) | "just felt like high pace to me" | r2b's wins were the round's fastest (25 to 31 s) |
+| R6 | "all 4 levels felt good to me, I would say that 2D and 2E were easier than 2A and 2B, so I could see them as earlier levels before game gets harder"; "I am a pretty experienced player, so the fact that I haven't lost once doesn't mean that the game is easy" | |
+
+### What it settles
+
+- **The user planned from the first play.** Ten of eleven plays had no refused tap; 3 to 9 moves to the reserve a
+  play. The careless player the bots measure (tapping everything) did not appear in this round, so how hard r2c and
+  r2d are for that player rests on the bots alone. [V]
+- **A strike was never felt.** No star was lost and the 6 s countdown ran once, for 0.3 s. Whether a strike reads as
+  fair is still unknown from play. [V]
+- **r2d's rule was spotted** and changed the play: "careful not to waste my 4 slots". In plays 2 and 3 the user
+  still parked four plates of that dish and filled the reserve for the last 7 to 12 s, and won. [V] the files and
+  words; [I] that the rule added a decision rather than only a constraint.
+- **What the user felt as close matches their own time on a crowded belt, not the bots' numbers.** Share of the play
+  with at most one free spot: r2a 50%, r2b 25%, r2c 22%, r2d 19%; the belt was full 2.4 s in r2a and almost never
+  elsewhere. The careful bot runs 39% to 48% on all four, and the share tapping everything wins (17, 9, 0, 0 of 20)
+  ranks them the other way. So the bots as built do not predict which level a planner feels as hard. [V] the
+  numbers; [I] that crowded-belt time is what the user felt (one player, eleven plays).
+- **The user is faster than the careful bot.** Wins took 25 to 38 s; the careful bot (round 1's gaps) takes 43 to
+  48 s on the same levels, the planner looking every 0.75 s 24 to 31 s. Serve taps: 0.7 to 0.9 s at the median.
+  About 2.6 s a customer, against the sweep's 3.2 s. [V]
+- **The longest decision was 5.3 s** (a dig in r2c, with no countdown running), inside the 6 s countdown. [V]
+
+### Predictions
+
+- P1 (win r2a on the first play): **true**.
+- P2 (a play lost in r2c or r2d, a later one won): **false**. No play was lost; the user planned from the start.
+- P3 (no countdown runs out while planning): **true**. One countdown, 0.3 s, no star lost.
+- P4 (r2d's rule noticed by the second play): **true in substance**; which play is not said, and the files cannot
+  show it (every r2d play parked that dish).
+- P5 (a planned win takes 40 to 60 s): **false**. 25 to 38 s.
+
+### Still unknown
+
+- Whether a strike feels fair: none happened.
+- The frame rate the user saw drop late in r2c. The files can only catch frames longer than 0.1 s: one stall of 0.7
+  to 1.0 s early in the first play after each page load (r2a, r2c, r2d), and 0.17 s lost around 27 s in r2c play 2.
+  A drop to 20 or 30 frames a second does not show in them. [V]
+- The third r2c play: reported, not received.
+- A second player, and a player new to the game.

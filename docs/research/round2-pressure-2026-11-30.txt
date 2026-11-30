@@ -1,0 +1,221 @@
+Output of tools/round2_pressure.probe.ts and tools/tap_detail.probe.ts (SB_ROUND=r2), SB-T07 chat 4, round 2 played 2026-11-30.
+ROUND 2 PRESSURE (averages per play)
+r2a: user (3 plays) wins 3/3, length 34 s, belt full 2.4 s, at most one spot free 17.1 s (50% of the play), reserve full 0.0 s, fewest free spots 0
+     careful bot, round 1 gaps (20 runs): wins 20/20, length 46 s, belt full 3.2 s, at most one spot free 19.7 s (43% of the play), reserve full 0.0 s, fewest free spots 0
+     planner, a look every 0.75 s (20 runs): wins 20/20, length 30 s, belt full 0.0 s, at most one spot free 3.0 s (10% of the play), reserve full 0.0 s, fewest free spots 1
+r2b: user (3 plays) wins 3/3, length 27 s, belt full 0.1 s, at most one spot free 6.7 s (25% of the play), reserve full 0.0 s, fewest free spots 0
+     careful bot, round 1 gaps (20 runs): wins 20/20, length 45 s, belt full 2.7 s, at most one spot free 17.6 s (39% of the play), reserve full 0.0 s, fewest free spots 0
+     planner, a look every 0.75 s (20 runs): wins 20/20, length 27 s, belt full 0.0 s, at most one spot free 2.1 s (8% of the play), reserve full 0.0 s, fewest free spots 1
+r2c: user (2 plays) wins 2/2, length 37 s, belt full 0.0 s, at most one spot free 8.1 s (22% of the play), reserve full 5.0 s, fewest free spots 1
+     careful bot, round 1 gaps (20 runs): wins 20/20, length 48 s, belt full 2.3 s, at most one spot free 19.4 s (41% of the play), reserve full 0.0 s, fewest free spots 0
+     planner, a look every 0.75 s (20 runs): wins 20/20, length 31 s, belt full 0.0 s, at most one spot free 2.3 s (7% of the play), reserve full 0.0 s, fewest free spots 1
+r2d: user (3 plays) wins 3/3, length 34 s, belt full 0.0 s, at most one spot free 6.5 s (19% of the play), reserve full 6.4 s, fewest free spots 1
+     careful bot, round 1 gaps (20 runs): wins 20/20, length 43 s, belt full 2.0 s, at most one spot free 20.2 s (48% of the play), reserve full 0.0 s, fewest free spots 0
+     planner, a look every 0.75 s (20 runs): wins 20/20, length 24 s, belt full 0.0 s, at most one spot free 4.4 s (18% of the play), reserve full 0.0 s, fewest free spots 1
+
+TAP READER
+11 tap files in docs/sessions/taps for round r2
+
+2026-11-30T22-08-07_r2_r2a_p1_iOS-Chrome-158.0.8127.35.json
+  r2a play 1, touch, look peek, iOS-Chrome-158.0.8127.35: won after 34.0 s, paused 0.0 s
+  first tap after 2.08 s; taps: 22 serve, 5 dig, 1 door-wanted to reserve, 1 other to reserve, 0 refused, 0 missed
+  serve taps: n=21 median 0.78 s, quarter 0.28, three quarters 1.18, nine in ten under 1.38, longest 3.50
+  reserve taps with no wanted plate to tap: n=6 median 1.42 s, quarter 0.70, three quarters 1.50, nine in ten under 2.55, longest 2.55
+    of them digs: n=4 median 1.50 s, quarter 1.42, three quarters 2.55, nine in ten under 2.55, longest 2.55
+    on a crowded belt: 4 of 7; while a wanted plate was there: 1
+  countdowns: none
+
+2026-11-30T22-08-49_r2_r2a_p2_iOS-Chrome-158.0.8127.35.json
+  r2a play 2, touch, look peek, iOS-Chrome-158.0.8127.35: won after 38.3 s, paused 0.0 s
+  first tap after 1.45 s; taps: 22 serve, 4 dig, 2 door-wanted to reserve, 0 other to reserve, 0 refused, 0 missed
+  serve taps: n=21 median 0.73 s, quarter 0.20, three quarters 1.43, nine in ten under 2.20, longest 3.10
+  reserve taps with no wanted plate to tap: none
+    of them digs: none
+    on a crowded belt: 6 of 6; while a wanted plate was there: 6
+  countdowns: 0.3 s
+
+2026-11-30T22-09-23_r2_r2a_p3_iOS-Chrome-158.0.8127.35.json
+  r2a play 3, touch, look peek, iOS-Chrome-158.0.8127.35: won after 30.8 s, paused 0.0 s
+  first tap after 1.68 s; taps: 24 serve, 3 dig, 1 door-wanted to reserve, 0 other to reserve, 0 refused, 0 missed
+  serve taps: n=23 median 0.85 s, quarter 0.18, three quarters 1.48, nine in ten under 2.60, longest 3.10
+  reserve taps with no wanted plate to tap: n=3 median 1.43 s, quarter 0.45, three quarters 1.55, nine in ten under 1.55, longest 1.55
+    of them digs: n=3 median 1.43 s, quarter 0.45, three quarters 1.55, nine in ten under 1.55, longest 1.55
+    on a crowded belt: 2 of 4; while a wanted plate was there: 1
+  countdowns: none
+
+2026-11-30T22-10-47_r2_r2b_p1_iOS-Chrome-158.0.8127.35.json
+  r2b play 1, touch, look peek, iOS-Chrome-158.0.8127.35: won after 24.8 s, paused 0.0 s
+  first tap after 4.65 s; taps: 24 serve, 3 dig, 0 door-wanted to reserve, 1 other to reserve, 0 refused, 0 missed
+  serve taps: n=23 median 0.53 s, quarter 0.20, three quarters 0.88, nine in ten under 1.13, longest 1.35
+  reserve taps with no wanted plate to tap: n=2 median 3.05 s, quarter 1.05, three quarters 3.05, nine in ten under 3.05, longest 3.05
+    of them digs: n=2 median 3.05 s, quarter 1.05, three quarters 3.05, nine in ten under 3.05, longest 3.05
+    on a crowded belt: 1 of 4; while a wanted plate was there: 2
+  countdowns: none
+
+2026-11-30T22-11-22_r2_r2b_p2_iOS-Chrome-158.0.8127.35.json
+  r2b play 2, touch, look peek, iOS-Chrome-158.0.8127.35: won after 26.2 s, paused 0.0 s
+  first tap after 1.98 s; taps: 23 serve, 3 dig, 1 door-wanted to reserve, 2 other to reserve, 0 refused, 0 missed
+  serve taps: n=22 median 0.90 s, quarter 0.22, three quarters 1.25, nine in ten under 1.35, longest 1.90
+  reserve taps with no wanted plate to tap: n=5 median 0.83 s, quarter 0.15, three quarters 1.05, nine in ten under 1.88, longest 1.88
+    of them digs: n=3 median 1.05 s, quarter 0.83, three quarters 1.88, nine in ten under 1.88, longest 1.88
+    on a crowded belt: 0 of 6; while a wanted plate was there: 1
+  countdowns: none
+
+2026-11-30T22-11-58_r2_r2b_p3_iOS-Chrome-158.0.8127.35.json
+  r2b play 3, touch, look peek, iOS-Chrome-158.0.8127.35: won after 31.2 s, paused 0.0 s
+  first tap after 2.45 s; taps: 24 serve, 3 dig, 0 door-wanted to reserve, 1 other to reserve, 0 refused, 0 missed
+  serve taps: n=23 median 0.53 s, quarter 0.18, three quarters 1.22, nine in ten under 1.67, longest 3.50
+  reserve taps with no wanted plate to tap: n=2 median 1.97 s, quarter 1.43, three quarters 1.97, nine in ten under 1.97, longest 1.97
+    of them digs: n=2 median 1.97 s, quarter 1.43, three quarters 1.97, nine in ten under 1.97, longest 1.97
+    on a crowded belt: 2 of 4; while a wanted plate was there: 2
+  countdowns: none
+
+2026-11-30T22-13-04_r2_r2c_p1_iOS-Chrome-158.0.8127.35.json
+  r2c play 1, touch, look peek, iOS-Chrome-158.0.8127.35: won after 35.6 s, paused 0.0 s
+  first tap after 2.63 s; taps: 23 serve, 5 dig, 0 door-wanted to reserve, 0 other to reserve, 0 refused, 0 missed
+  serve taps: n=23 median 0.35 s, quarter 0.15, three quarters 1.33, nine in ten under 2.27, longest 3.12
+  reserve taps with no wanted plate to tap: n=2 median 5.27 s, quarter 0.98, three quarters 5.27, nine in ten under 5.27, longest 5.27
+    of them digs: n=2 median 5.27 s, quarter 0.98, three quarters 5.27, nine in ten under 5.27, longest 5.27
+    on a crowded belt: 1 of 4; while a wanted plate was there: 2
+  countdowns: none
+
+2026-11-30T22-13-46_r2_r2c_p2_iOS-Chrome-158.0.8127.35.json
+  r2c play 2, touch, look peek, iOS-Chrome-158.0.8127.35: won after 38.5 s, paused 0.0 s
+  first tap after 1.44 s; taps: 21 serve, 8 dig, 0 door-wanted to reserve, 1 other to reserve, 1 refused, 1 missed
+  serve taps: n=21 median 1.17 s, quarter 0.17, three quarters 1.45, nine in ten under 2.92, longest 3.45
+  reserve taps with no wanted plate to tap: n=2 median 4.68 s, quarter 0.82, three quarters 4.68, nine in ten under 4.68, longest 4.68
+    of them digs: n=2 median 4.68 s, quarter 0.82, three quarters 4.68, nine in ten under 4.68, longest 4.68
+    on a crowded belt: 3 of 8; while a wanted plate was there: 6
+  countdowns: none
+
+2026-11-30T22-15-18_r2_r2d_p1_iOS-Chrome-158.0.8127.35.json
+  r2d play 1, touch, look peek, iOS-Chrome-158.0.8127.35: won after 34.9 s, paused 0.0 s
+  first tap after 2.15 s; taps: 25 serve, 3 dig, 0 door-wanted to reserve, 1 other to reserve, 0 refused, 0 missed
+  serve taps: n=25 median 0.73 s, quarter 0.35, three quarters 1.20, nine in ten under 2.75, longest 4.25
+  reserve taps with no wanted plate to tap: n=2 median 3.03 s, quarter 1.15, three quarters 3.03, nine in ten under 3.03, longest 3.03
+    of them digs: n=2 median 3.03 s, quarter 1.15, three quarters 3.03, nine in ten under 3.03, longest 3.03
+    on a crowded belt: 0 of 3; while a wanted plate was there: 1
+  countdowns: none
+
+2026-11-30T22-15-53_r2_r2d_p2_iOS-Chrome-158.0.8127.35.json
+  r2d play 2, touch, look peek, iOS-Chrome-158.0.8127.35: won after 32.1 s, paused 0.0 s
+  first tap after 1.34 s; taps: 26 serve, 3 dig, 0 door-wanted to reserve, 1 other to reserve, 0 refused, 0 missed
+  serve taps: n=25 median 0.70 s, quarter 0.18, three quarters 1.48, nine in ten under 1.67, longest 4.70
+  reserve taps with no wanted plate to tap: n=1 median 1.07 s, quarter 1.07, three quarters 1.07, nine in ten under 1.07, longest 1.07
+    of them digs: none
+    on a crowded belt: 2 of 4; while a wanted plate was there: 3
+  countdowns: none
+
+2026-11-30T22-16-33_r2_r2d_p3_iOS-Chrome-158.0.8127.35.json
+  r2d play 3, touch, look peek, iOS-Chrome-158.0.8127.35: won after 35.5 s, paused 0.0 s
+  first tap after 1.60 s; taps: 26 serve, 3 dig, 0 door-wanted to reserve, 1 other to reserve, 0 refused, 0 missed
+  serve taps: n=26 median 0.80 s, quarter 0.20, three quarters 1.47, nine in ten under 1.78, longest 2.88
+  reserve taps with no wanted plate to tap: n=1 median 2.55 s, quarter 2.55, three quarters 2.55, nine in ten under 2.55, longest 2.55
+    of them digs: n=1 median 2.55 s, quarter 2.55, three quarters 2.55, nine in ten under 2.55, longest 2.55
+    on a crowded belt: 3 of 3; while a wanted plate was there: 2
+  countdowns: none
+
+POOLED r2a, touch (3 plays)
+  first tap: 2.08 s, 1.45 s, 1.68 s
+  serve taps: n=65 median 0.78 s, quarter 0.20, three quarters 1.38, nine in ten under 2.20, longest 3.50
+  reserve taps with no wanted plate to tap: n=9 median 1.42 s, quarter 0.70, three quarters 1.50, nine in ten under 2.55, longest 2.55
+  digs: n=12 median 1.50 s, quarter 0.77, three quarters 2.15, nine in ten under 2.55, longest 2.82
+
+POOLED r2b, touch (3 plays)
+  first tap: 4.65 s, 1.98 s, 2.45 s
+  serve taps: n=68 median 0.77 s, quarter 0.22, three quarters 1.13, nine in ten under 1.35, longest 3.50
+  reserve taps with no wanted plate to tap: n=9 median 1.05 s, quarter 0.83, three quarters 1.88, nine in ten under 3.05, longest 3.05
+  digs: n=9 median 1.43 s, quarter 1.05, three quarters 1.97, nine in ten under 3.05, longest 3.05
+
+POOLED r2c, touch (2 plays)
+  first tap: 2.63 s, 1.44 s
+  serve taps: n=44 median 0.93 s, quarter 0.17, three quarters 1.45, nine in ten under 2.67, longest 3.45
+  reserve taps with no wanted plate to tap: n=4 median 4.68 s, quarter 0.98, three quarters 5.27, nine in ten under 5.27, longest 5.27
+  digs: n=11 median 1.20 s, quarter 0.95, three quarters 3.27, nine in ten under 4.68, longest 5.27
+
+POOLED r2d, touch (3 plays)
+  first tap: 2.15 s, 1.34 s, 1.60 s
+  serve taps: n=76 median 0.72 s, quarter 0.20, three quarters 1.30, nine in ten under 1.78, longest 4.70
+  reserve taps with no wanted plate to tap: n=4 median 2.55 s, quarter 1.15, three quarters 3.03, nine in ten under 3.03, longest 3.03
+  digs: n=7 median 1.58 s, quarter 1.13, three quarters 2.55, nine in ten under 3.03, longest 3.03
+
+stdout | tools/tap_detail.probe.ts > tap files: detail and the bots on the same levels
+
+
+r2a play 1 (touch): won after 34.0 s
+  taps: 29 in all (0.9 a second), 29 moved a plate (0.9 a second)
+  between any two taps: n=28 median 1.12 s, quarter 0.45, three quarters 1.45, nine in ten under 3.16, longest 5.08
+  between two taps that moved a plate: n=28 median 1.02 s, quarter 0.45, three quarters 1.42, nine in ten under 3.15, longest 5.10
+  reserve: peak 3 of 4, full for 0.0 s
+  moves to the reserve (7): 10.4s N/T NOBODY-ORDERS-IT; 10.7s T door; 11.4s N/C dig NOBODY-ORDERS-IT; 18.4s D/A dig door; 21.7s T/P dig door (1 wanted on top); 31.6s N/A dig NOBODY-ORDERS-IT; 33.4s D/A dig
+
+r2a play 2 (touch): won after 38.3 s
+  taps: 28 in all (0.7 a second), 28 moved a plate (0.7 a second)
+  between any two taps: n=27 median 1.05 s, quarter 0.30, three quarters 2.15, nine in ten under 3.08, longest 6.12
+  between two taps that moved a plate: n=27 median 1.07 s, quarter 0.28, three quarters 2.15, nine in ten under 3.08, longest 6.13
+  reserve: peak 3 of 4, full for 0.0 s
+  moves to the reserve (6): 12.2s N/C dig NOBODY-ORDERS-IT (4 wanted on top); 25.9s T door (1 wanted on top); 27.3s T door (1 wanted on top); 28.1s D/A dig door (1 wanted on top); 30.4s N/A dig (2 wanted on top); 35.5s D/A dig (2 wanted on top)
+
+r2a play 3 (touch): won after 30.8 s
+  taps: 28 in all (0.9 a second), 28 moved a plate (0.9 a second)
+  between any two taps: n=27 median 0.92 s, quarter 0.18, three quarters 1.63, nine in ten under 2.75, longest 3.09
+  between two taps that moved a plate: n=27 median 0.95 s, quarter 0.18, three quarters 1.60, nine in ten under 2.77, longest 3.10
+  reserve: peak 2 of 4, full for 0.0 s
+  moves to the reserve (4): 16.0s T/P dig; 21.2s T door (2 wanted on top); 25.5s N/A dig; 30.3s D/A dig NOBODY-ORDERS-IT
+
+r2b play 1 (touch): won after 24.8 s
+  taps: 28 in all (1.1 a second), 28 moved a plate (1.1 a second)
+  between any two taps: n=27 median 0.84 s, quarter 0.20, three quarters 1.19, nine in ten under 2.04, longest 3.06
+  between two taps that moved a plate: n=27 median 0.83 s, quarter 0.20, three quarters 1.18, nine in ten under 2.10, longest 3.05
+  reserve: peak 2 of 4, full for 0.0 s
+  moves to the reserve (4): 9.1s N/C dig NOBODY-ORDERS-IT (3 wanted on top); 11.9s P (2 wanted on top); 15.5s P/D dig; 22.4s P/C dig
+
+r2b play 2 (touch): won after 26.2 s
+  taps: 29 in all (1.1 a second), 29 moved a plate (1.1 a second)
+  between any two taps: n=28 median 0.91 s, quarter 0.20, three quarters 1.25, nine in ten under 1.87, longest 3.50
+  between two taps that moved a plate: n=28 median 0.90 s, quarter 0.20, three quarters 1.28, nine in ten under 1.88, longest 3.52
+  reserve: peak 3 of 4, full for 0.0 s
+  moves to the reserve (6): 11.2s P (1 wanted on top); 12.5s A door; 16.4s N/C dig door; 17.4s P/D dig; 21.2s P/C dig; 25.1s N NOBODY-ORDERS-IT
+
+r2b play 3 (touch): won after 31.2 s
+  taps: 28 in all (0.9 a second), 28 moved a plate (0.9 a second)
+  between any two taps: n=27 median 0.94 s, quarter 0.18, three quarters 1.40, nine in ten under 1.99, longest 7.20
+  between two taps that moved a plate: n=27 median 0.95 s, quarter 0.18, three quarters 1.42, nine in ten under 1.97, longest 7.18
+  reserve: peak 2 of 4, full for 0.0 s
+  moves to the reserve (4): 10.9s N/C dig NOBODY-ORDERS-IT (2 wanted on top); 17.1s P/D dig door; 26.1s P/C dig; 30.5s T NOBODY-ORDERS-IT (1 wanted on top)
+
+r2c play 1 (touch): won after 35.6 s
+  taps: 28 in all (0.8 a second), 28 moved a plate (0.8 a second)
+  between any two taps: n=27 median 1.04 s, quarter 0.17, three quarters 1.53, nine in ten under 4.64, longest 5.22
+  between two taps that moved a plate: n=27 median 1.05 s, quarter 0.17, three quarters 1.53, nine in ten under 4.65, longest 5.27
+  reserve: peak 2 of 4, full for 0.0 s
+  moves to the reserve (5): 0.0s C/N dig NOBODY-ORDERS-IT (1 wanted on top); 6.8s C/A dig door (1 wanted on top); 10.0s C/A dig door (1 wanted on top); 14.5s N/D dig; 35.1s P/T dig NOBODY-ORDERS-IT
+
+r2c play 2 (touch): won after 38.5 s
+  taps: 32 in all (0.8 a second), 30 moved a plate (0.8 a second)
+  between any two taps: n=31 median 1.09 s, quarter 0.18, three quarters 1.46, nine in ten under 3.18, longest 4.60
+  between two taps that moved a plate: n=29 median 1.17 s, quarter 0.18, three quarters 1.48, nine in ten under 3.27, longest 4.68
+  reserve: peak 4 of 4, full for 10.1 s
+  moves to the reserve (9): 0.0s C/N dig NOBODY-ORDERS-IT (1 wanted on top); 2.8s P/N dig door (1 wanted on top); 9.7s C/A dig (1 wanted on top); 14.7s C/A dig (2 wanted on top); 17.0s C/N dig NOBODY-ORDERS-IT (2 wanted on top); 18.0s N/D dig; 19.3s N (1 wanted on top); 31.7s P/T dig door (1 wanted on top); 38.0s P/T dig
+
+r2d play 1 (touch): won after 34.9 s
+  taps: 29 in all (0.8 a second), 29 moved a plate (0.8 a second)
+  between any two taps: n=28 median 1.15 s, quarter 0.64, three quarters 1.48, nine in ten under 3.03, longest 4.29
+  between two taps that moved a plate: n=28 median 1.15 s, quarter 0.35, three quarters 1.57, nine in ten under 3.03, longest 4.25
+  reserve: peak 3 of 4, full for 0.0 s
+  moves to the reserve (4): 0.0s D/P dig NOBODY-ORDERS-IT (4 wanted on top); 2.5s P (3 wanted on top); 12.5s D/A dig NOBODY-ORDERS-IT; 16.9s D/P dig NOBODY-ORDERS-IT
+
+r2d play 2 (touch): won after 32.1 s
+  taps: 30 in all (0.9 a second), 30 moved a plate (0.9 a second)
+  between any two taps: n=29 median 0.89 s, quarter 0.19, three quarters 1.61, nine in ten under 2.50, longest 4.67
+  between two taps that moved a plate: n=29 median 0.90 s, quarter 0.18, three quarters 1.65, nine in ten under 2.52, longest 4.70
+  reserve: peak 4 of 4, full for 7.3 s
+  moves to the reserve (4): 1.3s D/P dig NOBODY-ORDERS-IT (3 wanted on top); 17.7s D NOBODY-ORDERS-IT; 20.2s D/A dig NOBODY-ORDERS-IT (1 wanted on top); 24.8s D/P dig NOBODY-ORDERS-IT (2 wanted on top)
+
+r2d play 3 (touch): won after 35.5 s
+  taps: 30 in all (0.8 a second), 30 moved a plate (0.8 a second)
+  between any two taps: n=29 median 1.16 s, quarter 0.34, three quarters 1.64, nine in ten under 2.80, longest 3.18
+  between two taps that moved a plate: n=29 median 1.17 s, quarter 0.35, three quarters 1.65, nine in ten under 2.80, longest 3.22
+  reserve: peak 4 of 4, full for 11.9 s
+  moves to the reserve (4): 0.0s D/P dig NOBODY-ORDERS-IT (4 wanted on top); 8.8s D/D NOBODY-ORDERS-IT (4 wanted on top); 20.2s D/A dig NOBODY-ORDERS-IT; 23.6s D/P dig NOBODY-ORDERS-IT (1 wanted on top)
+
