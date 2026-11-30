@@ -1,0 +1,46 @@
+# Bird Sort Puzzle (CrazyGames), files fetched in the first 45 s (title screen and first level), captured 2026-11-30
+# with tools/capture_requests.mjs from https://games.crazygames.com/en_US/bird-sort-puzzle/index.html
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/index.html
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/sdk.bundle.js
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/vendors.bundle.js
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/engine.bundle.js
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/game.bundle.js
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/libs/sentry.min.js
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/images/bg-desktop.jpg
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/images/line.png
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/fonts/mikado_stroke.png
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/fonts/mikado_stroke.xml
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/fonts/mikado.png
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/fonts/mikado.xml
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/images/new_bg.jpg
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/textures/2x/game-play-resources.png
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/levels-compress/level_00001-100.json
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/textures/2x/game-play-resources.json
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/textures/2x/default-resources.png
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/textures/2x/default-resources.json
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/spines/birds/chim.json
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/spines/birds/chim.atlas
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/sounds/birds-fly.ogg
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/spines/birds/chim.png
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/solving-worker.bundle.js
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/music/bg_music.mp3
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/sounds/bird-1.ogg
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/sounds/bird-2.ogg
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/sounds/bird-3.ogg
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/sounds/bird-4.ogg
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/sounds/bird-5.ogg
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/sounds/bird-6.ogg
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/sounds/bird-7.ogg
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/sounds/bird-8.ogg
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/sounds/bird-9.ogg
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/sounds/bird-10.ogg
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/sounds/bird-11.ogg
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/sounds/bird-12.ogg
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/sounds/bird-fly.ogg
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/sounds/button_click.ogg
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/sounds/confetti.ogg
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/sounds/hightlight.ogg
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/sounds/un_hightlight.ogg
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/sounds/you_lose.ogg
+https://bird-sort-puzzle.game-files.crazygames.com/bird-sort-puzzle/3/assets/sounds/you_win.ogg
+portal: https://sdk.crazygames.com/crazygames-sdk-v1.js

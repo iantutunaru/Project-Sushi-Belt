@@ -1,0 +1,39 @@
+# Pixel Jam Bus Puzzle (CrazyGames), files fetched up to the first level, read 2026-11-30 from
+# performance.getEntriesByType in the game frame https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/index.html
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/index.html
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/assets/startup.zip
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/assets/ui-results.zip
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/assets/physics.zip
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/vendor/modules.bin
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/resource-availability.bin
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/bootstrap.js
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/assets/map_1.zip
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/loading/Loading.bin
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/loading/_w.atlas
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/loading/Loading_atlas0.png
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/loading/_w.png
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/full-boot.js
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/art/landscape.webp
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/loading/Loading_atlas_k95omf.png
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/res/sounds/homebgm.mp3
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/res/sounds/gamebgm.mp3
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/art/free-gift.png
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/art/theme-5.webp
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/res/atlas/fgui/Setting.bin
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/res/atlas/fgui/Setting_atlas0.png
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/res/atlas/fgui/Prop.bin
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/assets/colors-extra.zip
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/res/atlas/fgui/Prop_atlas0.png
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/res/atlas/fgui/Shop.bin
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/res/atlas/fgui/Shop_atlas0.png
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/res/atlas/fgui/DailySign.bin
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/res/atlas/fgui/DailySign_atlas0.png
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/res/atlas/fgui/Achievement.bin
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/res/atlas/fgui/Achievement_atlas0.png
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/res/atlas/fgui/CollectRole.bin
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/res/atlas/fgui/CollectRole_atlas0.png
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/res/atlas/fgui/Skin.bin
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/res/atlas/fgui/Skin_atlas0.png
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/res/atlas/fgui/Collection.bin
+https://pixel-jam-bus-puzzle.game-files.crazygames.com/pixel-jam-bus-puzzle/26/res/atlas/fgui/Collection_atlas0.png
+portal: https://sdk.crazygames.com/crazygames-sdk-v3.js

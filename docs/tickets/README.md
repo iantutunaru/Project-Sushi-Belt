@@ -58,7 +58,7 @@ side by side, and so do SB-T07 and SB-T08; SB-T05 can run beside any of them.
 | Ticket | What | Depends on | User steps | Model | Size | Status |
 |---|---|---|---|---|---|---|
 | [SB-T01](closed/SB-T01-design-round.md) | Design round (rules, levels, meta, style), Vision and Rules docs, Stage 1 plan with SB-T02 to SB-T04 files | none | grilling answers, style pick, approve the table | Opus, high | 1 chat; ran 1 | done |
-| [SB-T02](SB-T02-research.md) | Research: local art fallback, portal download size, iPhone web facts, CC0 audio, itch.io HTML5 rules, CC0 museum prints | SB-T01 | read the findings; approve the local tool shortlist | Opus, high | 1 chat | ready |
+| [SB-T02](SB-T02-research.md) | Research: local art fallback, portal download size, iPhone web facts, CC0 audio, itch.io HTML5 rules, CC0 museum prints | SB-T01 | read the findings; approve the local tool shortlist | Opus, high | 1 chat | active |
 | [SB-T03](SB-T03-art-check.md) | Art timed check: style LoRA, 10 woodblock-sticker sprites, palette retune; go or switch for local AI art | SB-T02 | judge the contact sheet; call go or switch | Opus, high | 1 chat | open |
 | [SB-T04](SB-T04-library-check.md) | Phone library check: one test scene in PixiJS and Phaser, measured on the iPhone 13; the user picks | SB-T02 | open the test pages on the phone, read out the numbers, pick | Opus, high | 1 chat | open |
 | SB-T05 | Usage tool and `metrics.md`, copied from Stalker RTS `tools/usage.mjs`, covering every chat from the first | none | check the table | Sonnet, medium | 1 chat | ready |
