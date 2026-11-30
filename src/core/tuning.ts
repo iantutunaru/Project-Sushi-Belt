@@ -1,0 +1,25 @@
+// Start values that are not per level. All marked tuning in docs/design/rules.md; changed after play, never
+// inside logic (SB-T06-Q7, Q10). Times in seconds here; the core converts them to ticks.
+
+export interface Tuning {
+  /** Fixed simulation rate. */
+  ticksPerSecond: number;
+  /** Seconds for one lap of the belt (about 120 px/s on the 540x960 layout). */
+  lapSeconds: number;
+  /** Seconds a plate flies to a customer or the tray. */
+  flightSeconds: number;
+  /** Seconds a customer eats after the order is complete, before the next customer sits. */
+  eatSeconds: number;
+  /** Seconds of the overflow warning before plates spill. */
+  overflowSeconds: number;
+}
+
+export const TUNING: Tuning = {
+  ticksPerSecond: 60,
+  lapSeconds: 16,
+  flightSeconds: 0.35,
+  eatSeconds: 1.2,
+  overflowSeconds: 3,
+};
+
+export const toTicks = (seconds: number, t: Tuning) => Math.max(1, Math.round(seconds * t.ticksPerSecond));

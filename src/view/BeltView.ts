@@ -1,0 +1,117 @@
+// The belt: its band (drawn once), moving slats, and the plates riding on it. Also finds the plate under a tap.
+import type * as Phaser from 'phaser';
+import type { Sim } from '../core/sim';
+import { pointAt, type Point } from './beltPath';
+import { BELT, COLOURS, HIT_R, PLATE_R } from './layout';
+import { KeyedSprites } from './sprites';
+import { plateKey, shapeOrigin } from './textures';
+
+const SLATS = 36;
+const SHAKE_MS = 300;
+
+export class BeltView {
+  private slats: Phaser.GameObjects.Graphics;
+  private plates: KeyedSprites;
+  /** Plate id -> time its refused-tap shake ends. */
+  private shakes = new Map<number, number>();
+  private spilled = false;
+
+  constructor(
+    private scene: Phaser.Scene,
+    private tex: number,
+    depth: number,
+  ) {
+    const g = scene.add.graphics().setDepth(depth);
+    const hb = BELT.band / 2;
+    const rr = (inset: number, colour: number) => {
+      g.fillStyle(colour, 1);
+      g.fillRoundedRect(
+        BELT.left - hb + inset,
+        BELT.top - hb + inset,
+        BELT.right - BELT.left + 2 * hb - 2 * inset,
+        BELT.bottom - BELT.top + 2 * hb - 2 * inset,
+        Math.max(4, BELT.r + hb - inset),
+      );
+    };
+    rr(-7, COLOURS.ink);
+    rr(-4, COLOURS.beltFrame);
+    rr(0, COLOURS.beltSurface);
+    rr(BELT.band, COLOURS.beltFrame);
+    rr(BELT.band + 4, COLOURS.ink);
+    rr(BELT.band + 7, COLOURS.counter);
+    this.slats = scene.add.graphics().setDepth(depth + 0.1);
+    this.plates = new KeyedSprites(scene, depth + 0.2);
+  }
+
+  /** Belt position of a spot's plate, in design pixels. */
+  static slotPoint(sim: Sim, slot: number): Point {
+    return pointAt(BELT, sim.belt.fractionOf(slot));
+  }
+
+  shake(plateId: number) {
+    this.shakes.set(plateId, this.scene.time.now + SHAKE_MS);
+  }
+
+  /** Plates tumble off the belt (overflow fail, rules section 9). */
+  spill() {
+    this.spilled = true;
+    for (const img of this.plates.live.values()) {
+      this.scene.tweens.add({
+        targets: img,
+        y: img.y + 260 + Math.random() * 120,
+        x: img.x + (Math.random() - 0.5) * 160,
+        angle: (Math.random() - 0.5) * 540,
+        alpha: 0,
+        duration: 700,
+        ease: 'Quad.easeIn',
+      });
+    }
+  }
+
+  /** The spot whose plate is nearest the point, within the tap area; -1 if none. */
+  nearestSlot(sim: Sim, x: number, y: number): number {
+    let best = -1;
+    let bestD = HIT_R;
+    for (let s = 0; s < sim.belt.spots; s++) {
+      if (!sim.belt.slots[s]) continue;
+      const p = BeltView.slotPoint(sim, s);
+      const d = Math.hypot(p.x - x, p.y - y);
+      if (d < bestD) {
+        bestD = d;
+        best = s;
+      }
+    }
+    return best;
+  }
+
+  render(sim: Sim) {
+    const off = sim.belt.offset / sim.belt.loopLen;
+    const g = this.slats;
+    g.clear();
+    g.lineStyle(3, COLOURS.beltSlat, 1);
+    for (let k = 0; k < SLATS; k++) {
+      const f = k / SLATS + off;
+      const a = pointAt(BELT, f);
+      const b = pointAt(BELT, f + 0.002);
+      const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      const nx = -(b.y - a.y) / len;
+      const ny = (b.x - a.x) / len;
+      const h = BELT.band * 0.42;
+      g.lineBetween(a.x - nx * h, a.y - ny * h, a.x + nx * h, a.y + ny * h);
+    }
+
+    if (this.spilled) return;
+    const now = this.scene.time.now;
+    this.plates.begin();
+    for (let s = 0; s < sim.belt.spots; s++) {
+      const plate = sim.belt.slots[s];
+      if (!plate) continue;
+      const p = BeltView.slotPoint(sim, s);
+      const img = this.plates.get(plate.id, plateKey(plate.dish), shapeOrigin(PLATE_R));
+      const until = this.shakes.get(plate.id) ?? 0;
+      const dx = until > now ? Math.sin(now / 22) * 7 * ((until - now) / SHAKE_MS) : 0;
+      img.setPosition(p.x + dx, p.y).setScale(1 / this.tex);
+    }
+    this.plates.end();
+  }
+}

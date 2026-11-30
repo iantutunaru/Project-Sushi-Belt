@@ -3,7 +3,7 @@
 itch.io needs an index.html at the zip's root; this adds a small chooser there that links to the PixiJS and
 Phaser scenes and the probe. The host page is left out (itch.io itself is the host). The user uploads the zip.
 
-Run after `npm run build`: python tools/itch_zip.py  ->  dist-itch/sb-t04-spikes.zip
+Run after `npm run build:spikes`: python tools/itch_zip.py  ->  dist-itch/sb-t04-spikes.zip
 """
 
 import zipfile
@@ -30,7 +30,7 @@ text-decoration:none}</style></head><body>
 
 def main() -> None:
     if not (DIST / ".vite" / "manifest.json").exists():
-        raise SystemExit("dist/ is missing: run npm run build first")
+        raise SystemExit("dist/ is missing: run npm run build:spikes first")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         z.writestr("index.html", CHOOSER)

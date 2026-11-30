@@ -1,0 +1,80 @@
+// The chef: makes the next plate from the level's list every `interval` ticks and sets it on the belt at the
+// drop point, into the first free spot that passes. Also owns the overflow countdown (rules section 3).
+import type { Belt } from './belt';
+import type { DishId, Plate } from './types';
+
+export type KitchenStep =
+  | { kind: 'none' }
+  | { kind: 'placed'; plate: Plate; slot: number; clearedWarning: boolean }
+  | { kind: 'warningStarted' }
+  | { kind: 'warningCleared' }
+  | { kind: 'spill' };
+
+export class Kitchen {
+  private cursor = 0;
+  private nextId: () => number;
+  /** Ticks until the next plate is ready (counts only while no plate is waiting). */
+  timer: number;
+  /** The plate in the chef's hands, waiting for a free spot. */
+  ready: Plate | null = null;
+  /** Ticks left on the overflow countdown, or null when no warning runs. */
+  warning: number | null = null;
+
+  constructor(
+    private list: readonly DishId[],
+    readonly interval: number,
+    readonly warningTicks: number,
+    nextId: () => number,
+  ) {
+    this.timer = interval;
+    this.nextId = nextId;
+  }
+
+  /** The next plate from the list; the list starts again from the top when it ends (SB-T06-Q2). */
+  take(): Plate {
+    const dish = this.list[this.cursor % this.list.length];
+    this.cursor++;
+    return { id: this.nextId(), dish };
+  }
+
+  /** The dish the chef will make after the one in hand (for drawing a preview). */
+  peek(): DishId {
+    return this.list[this.cursor % this.list.length];
+  }
+
+  step(belt: Belt): KitchenStep {
+    if (!this.ready) {
+      this.timer--;
+      if (this.timer <= 0) this.ready = this.take();
+    }
+    if (!this.ready) return { kind: 'none' };
+
+    const slot = belt.slotAtDrop();
+    if (!belt.slots[slot]) {
+      const plate = this.ready;
+      belt.slots[slot] = plate;
+      this.ready = null;
+      this.timer = this.interval;
+      // A plate placed right after a spot freed ends a running warning in the same step.
+      const clearedWarning = this.warning !== null;
+      this.warning = null;
+      return { kind: 'placed', plate, slot, clearedWarning };
+    }
+
+    if (belt.full) {
+      if (this.warning === null) {
+        this.warning = this.warningTicks;
+        return { kind: 'warningStarted' };
+      }
+      this.warning--;
+      if (this.warning <= 0) return { kind: 'spill' };
+      return { kind: 'none' };
+    }
+
+    if (this.warning !== null) {
+      this.warning = null;
+      return { kind: 'warningCleared' };
+    }
+    return { kind: 'none' };
+  }
+}

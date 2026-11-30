@@ -53,7 +53,17 @@ function reportPlugin(): Plugin {
   };
 }
 
-export default defineConfig({
+// `npm run build` builds the game (root index.html). `npm run build:spikes` builds SB-T04's test pages instead
+// (kept until the stage close, SB-T04-Q6); the dev server serves both.
+const SPIKE_PAGES = {
+  chooser: resolve(root, 'spikes/index.html'),
+  pixi: resolve(root, 'spikes/pixi/index.html'),
+  phaser: resolve(root, 'spikes/phaser/index.html'),
+  probe: resolve(root, 'spikes/probe/index.html'),
+  host: resolve(root, 'spikes/host/index.html'),
+};
+
+export default defineConfig(({ mode }) => ({
   base: './', // relative paths, so the build also runs from a subfolder (the itch.io zip)
   plugins: [reportPlugin()],
   server: { host: true },
@@ -63,14 +73,10 @@ export default defineConfig({
     emptyOutDir: true,
     manifest: true,
     target: 'es2022',
+    // Phaser's npm build is one pre-bundled 1.37 MB file (SB-T04), so the game is one chunk by design.
+    chunkSizeWarningLimit: 1500,
     rolldownOptions: {
-      input: {
-        chooser: resolve(root, 'spikes/index.html'),
-        pixi: resolve(root, 'spikes/pixi/index.html'),
-        phaser: resolve(root, 'spikes/phaser/index.html'),
-        probe: resolve(root, 'spikes/probe/index.html'),
-        host: resolve(root, 'spikes/host/index.html'),
-      },
+      input: mode === 'spikes' ? SPIKE_PAGES : { game: resolve(root, 'index.html') },
     },
   },
-});
+}));

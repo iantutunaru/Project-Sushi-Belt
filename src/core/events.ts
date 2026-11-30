@@ -1,0 +1,43 @@
+// Every event the core sends. Views, effects, sound and analytics listen; none of them changes the rules
+// (SB-T06-Q10). A new listener needs no change here; a new rule adds its event to this union.
+import type { Customer, FailCause, Flight, Plate } from './types';
+
+export type SimEvent =
+  /** The first tap: the clock starts. */
+  | { type: 'started'; tick: number }
+  /** The chef set a plate on the belt. */
+  | { type: 'plateAdded'; tick: number; plate: Plate; slot: number }
+  /** A plate left the belt or the tray (tap, or the tray sending by itself). */
+  | { type: 'plateSent'; tick: number; flight: Flight }
+  /** A plate landed at a seat or in the tray. */
+  | { type: 'plateLanded'; tick: number; flight: Flight }
+  /** A tap the rules refused: no customer needs the dish and the tray is full. */
+  | { type: 'tapRefused'; tick: number; plate: Plate; slot: number }
+  /** A customer's order is complete; they start eating. */
+  | { type: 'orderComplete'; tick: number; customer: Customer; seat: number }
+  /** A customer finished eating and left the seat. */
+  | { type: 'customerLeft'; tick: number; customer: Customer; seat: number }
+  /** The door customer sat down. */
+  | { type: 'customerSeated'; tick: number; customer: Customer; seat: number }
+  /** The belt is full while the kitchen has a plate ready: the countdown runs. */
+  | { type: 'overflowWarning'; tick: number; ticksLeft: number }
+  /** A spot freed before the countdown ended. */
+  | { type: 'overflowCleared'; tick: number }
+  | { type: 'won'; tick: number }
+  | { type: 'failed'; tick: number; cause: FailCause };
+
+export type SimEventType = SimEvent['type'];
+export type Listener = (e: SimEvent) => void;
+
+export class Emitter {
+  private listeners = new Set<Listener>();
+
+  on(fn: Listener): () => void {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+
+  emit(e: SimEvent) {
+    for (const fn of this.listeners) fn(e);
+  }
+}

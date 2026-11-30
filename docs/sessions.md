@@ -7,7 +7,9 @@ learns it; until then the skill's default holds.
 ## Tools between rounds
 
 - `node tools/spike_timing.mjs <url>`: loads a page in headless Chrome and reads its measurement panel (PC reference).
-- `node tools/build_size.mjs`: raw, gzip and brotli size of the production build (after `npm run build`).
+- `node tools/build_size.mjs`: raw, gzip and brotli size of the spikes' production build (after `npm run build:spikes`).
+- `node tools/play_check.mjs <url>` (SB-T06): plays the game headless with real touches on an iPhone-sized screen;
+  run it on the dev or preview server before a round, so the user's round starts from a build that already plays.
 - Results the phone sends land in `spikes/results/` as JSON (SB-T04); read them there, not from screenshots.
 
 ## Before a round

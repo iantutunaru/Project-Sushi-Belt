@@ -1,0 +1,43 @@
+// Shared types of the rules core. No Phaser, no DOM: the core runs the same in the browser, in tests and in a
+// headless bot (SB-T06-Q4, Q10).
+
+/** The six dishes, in the order they enter play (docs/design/rules.md section 8). */
+export type DishId = 'california' | 'salmonNigiri' | 'salmonAvocado' | 'philadelphia' | 'shrimpTempura' | 'dragon';
+
+export interface Plate {
+  /** Unique within one Sim run, in the order plates were made. */
+  readonly id: number;
+  readonly dish: DishId;
+}
+
+/**
+ * Where a plate flies from and to. Seats and tray slots are indexes; a belt start is where the plate was on the
+ * lap, 0..1 from the drop point.
+ */
+export type FlightFrom = { kind: 'belt'; lapFraction: number } | { kind: 'tray'; slot: number };
+export type FlightTo = { kind: 'seat'; seat: number } | { kind: 'tray'; slot: number };
+
+export interface Flight {
+  readonly plate: Plate;
+  readonly from: FlightFrom;
+  readonly to: FlightTo;
+  /** Ticks the whole flight takes, and ticks still to go. */
+  readonly total: number;
+  left: number;
+}
+
+export type Phase = 'ready' | 'playing' | 'won' | 'failed';
+export type FailCause = 'overflow';
+
+export interface Customer {
+  /** Index in the level's queue. */
+  readonly index: number;
+  readonly order: readonly DishId[];
+  /** order[i] has arrived. */
+  readonly delivered: boolean[];
+  /** order[i] has a plate flying to it. */
+  readonly inbound: boolean[];
+  state: 'ordering' | 'eating';
+  /** Ticks of eating left (state 'eating'). */
+  eatLeft: number;
+}

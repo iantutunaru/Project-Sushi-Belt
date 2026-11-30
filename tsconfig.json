@@ -14,5 +14,5 @@
     "noUnusedParameters": true,
     "allowImportingTsExtensions": false
   },
-  "include": ["spikes/**/*.ts", "vite.config.ts"]
+  "include": ["src/**/*.ts", "spikes/**/*.ts", "tools/**/*.ts", "vite.config.ts", "vitest.config.ts"]
 }

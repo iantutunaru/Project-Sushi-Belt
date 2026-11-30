@@ -8,6 +8,8 @@
     "dev": "vite --host --port 5173 --strictPort",
     "dev:host": "vite --host --port 5174 --strictPort --bypass-lock",
     "build": "vite build",
+    "build:spikes": "vite build --mode spikes",
+    "test": "vitest run",
     "preview": "vite preview --host --port 4173 --strictPort",
     "preview:host": "vite preview --host --port 4174 --strictPort --bypass-lock",
     "typecheck": "tsc --noEmit",
@@ -23,6 +25,7 @@
   "devDependencies": {
     "@types/node": "24.19.4",
     "typescript": "7.0.2",
-    "vite": "8.4.0"
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
   }
 }

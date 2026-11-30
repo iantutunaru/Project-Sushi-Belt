@@ -2,7 +2,7 @@
 // from Vite's manifest. "Static" is what the page needs before its first frame (HTML, entry chunk, its static
 // imports, CSS, imported assets such as the sound); "dynamic" chunks are listed apart, since a page loads only
 // the ones it asks for (the spike's resource list in spikes/results/ shows which ones it did).
-// Run after `npm run build`: node tools/build_size.mjs   (MB = 10^6 bytes)
+// Run after `npm run build:spikes`: node tools/build_size.mjs   (MB = 10^6 bytes)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';

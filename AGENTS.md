@@ -40,21 +40,26 @@ This repo and its files are public. Never, without the user's OK:
   size; `commons_licence_check.py`: re-reads Wikimedia Commons licences; `usage.mjs` (`npm run usage`: cost and time per chat, written into `metrics.md`);
   SB-T04's `build_size.mjs`, `spike_timing.mjs`,
   `touch_resume_check.mjs`, `results_table.py`, `itch_zip.py`, `make_test_loop.py`: build size, headless timing, a
-  real-touch resume check, the phone results table, the itch.io zip, the test sound).
+  real-touch resume check, the phone results table, the itch.io zip, the test sound); SB-T06's `play_check.mjs`:
+  plays the game headless with real touches (pause and tap, win, overflow fail, retry), screenshots with
+  `SB_SHOTS=<folder>`).
+- **The game's code:** `index.html` and `src/`. **Read `src/README.md` first**: the module map (layers, the core's
+  events, where to add a level, blocker, screen, effect or sprite). Rules core in `src/core/` (no Phaser).
 - `spikes/`: SB-T04's PixiJS and Phaser test scenes, probe and iframe host page, with the phone results in
-  `spikes/results/`; kept until the stage close (SB-T04-Q6). Build setup (SB-Q14): `package.json`, `vite.config.ts`,
-  `tsconfig.json`; test servers in `.claude/launch.json`.
+  `spikes/results/`; kept until the stage close (SB-T04-Q6); built with `npm run build:spikes`, out of the game's
+  build. Build setup (SB-Q14): `package.json`, `vite.config.ts`, `vitest.config.ts`, `tsconfig.json`; test servers
+  in `.claude/launch.json`.
 - **Game design:**
   - Vision: `docs/design/vision.md` (pillars; a feature that serves none is cut, the idea goes to the backlog)
   - Rules: `docs/design/rules.md`; a rule change is a decision with a new id, edited in the same commit; a measured result is recorded in the ticket that measured it
-  - Data: none yet
+  - Data: `src/data/levels.ts` (levels as `LevelDef`), `src/data/dishes.ts` (plate colours, placeholder symbols); tuning not per level in `src/core/tuning.ts`
   - Backlog: `docs/design/backlog.md`
   - Playtests: none yet
-  - Builds: none yet
+  - Builds: `npm run build` to `dist/` (the game only); played through the dev server (5173) or `npm run preview` (4173)
   - Levers: none yet
   - Batch: none yet
   - Probe: none yet
-  - Tests: none yet
+  - Tests: `npm test` (Vitest, `src/**/*.test.ts`), `npm run typecheck`, `node tools/play_check.mjs <url>` (headless play-through)
   - Fairness: none yet
   - Match length: none yet
   - Also: none yet
@@ -65,7 +70,7 @@ This repo and its files are public. Never, without the user's OK:
   - Retro: the stage-close ticket file
   - Roadmap: `docs/tickets/README.md`
   - Cleanup: generic `--tickets docs/tickets`
-  - Tests: none yet
+  - Tests: `npm test`, `npm run typecheck`, `node tools/play_check.mjs` against `npm run preview`
   - Branch: own branch, merged into main on the user's OK
   - Push: no, the user pushes
   - Also: none
