@@ -5,9 +5,13 @@ import { COLOURS, HUD } from './layout';
 
 export class HudView {
   private g: Phaser.GameObjects.Graphics;
+  /** The belt fill meter, apart so it can pulse near overflow (SB-T06-Q15). */
+  private meter: Phaser.GameObjects.Graphics;
+  private danger = false;
 
   constructor(scene: Phaser.Scene, tex: number, depth: number, levelId: number) {
     this.g = scene.add.graphics().setDepth(depth);
+    this.meter = scene.add.graphics().setDepth(depth);
     scene.add
       .text(HUD.level.x, HUD.y, String(levelId), {
         fontFamily: 'system-ui, sans-serif',
@@ -29,8 +33,10 @@ export class HudView {
     g.strokeCircle(HUD.level.x, HUD.y, HUD.level.r);
 
     const { faces, meter } = HUD;
-    for (let i = 0; i < sim.customers.waiting; i++) {
-      const x = faces.x + i * faces.spacing;
+    const queued = sim.customers.waiting;
+    const spacing = queued > 1 ? Math.min(faces.spacing, (faces.maxX - faces.x) / (queued - 1)) : 0;
+    for (let i = 0; i < queued; i++) {
+      const x = faces.x + i * spacing;
       g.fillStyle(COLOURS.skin, 1);
       g.fillCircle(x, HUD.y, faces.r);
       g.lineStyle(2, COLOURS.ink, 1);
@@ -40,13 +46,21 @@ export class HudView {
     const n = sim.belt.spots;
     const used = sim.belt.count;
     const segW = meter.w / n;
-    const danger = used >= n - 2;
+    // Danger from 10 of 12 spots (n - 2).
+    this.danger = used >= n - 2 && sim.phase === 'playing';
+    const m = this.meter;
+    m.clear();
     for (let i = 0; i < n; i++) {
       const x = meter.x + i * segW;
-      g.fillStyle(i < used ? (danger ? COLOURS.warn : COLOURS.beltSurface) : COLOURS.meterEmpty, 1);
-      g.fillRect(x + 1, HUD.y - meter.h / 2, segW - 2, meter.h);
+      m.fillStyle(i < used ? (this.danger ? COLOURS.warn : COLOURS.beltSurface) : COLOURS.meterEmpty, 1);
+      m.fillRect(x + 1, HUD.y - meter.h / 2, segW - 2, meter.h);
     }
-    g.lineStyle(3, COLOURS.ink, 1);
-    g.strokeRect(meter.x, HUD.y - meter.h / 2, meter.w, meter.h);
+    m.lineStyle(3, COLOURS.ink, 1);
+    m.strokeRect(meter.x, HUD.y - meter.h / 2, meter.w, meter.h);
+  }
+
+  /** Per-frame motion: the meter pulses while in danger. */
+  render(time: number) {
+    this.meter.setAlpha(this.danger ? 0.55 + 0.45 * Math.abs(Math.sin(time / 140)) : 1);
   }
 }

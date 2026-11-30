@@ -22,12 +22,15 @@ export const COLOURS = {
   skin: 0xf2d2b0,
   warn: 0xd8342c,
   tick: 0x2f8f4e,
+  /** The tap hint's pulsing ring. */
+  hint: 0xffe066,
 };
 
 export const HUD = {
   y: 40,
   level: { x: 44, r: 24 },
-  faces: { x: 120, spacing: 24, r: 9 },
+  /** Queue faces from x; spacing shrinks so a long queue still ends before `maxX`. */
+  faces: { x: 100, maxX: 336, spacing: 24, r: 9 },
   meter: { x: 360, w: 150, h: 18 },
 };
 
@@ -43,7 +46,8 @@ export const PLATE_R = 44;
 /** Taps land on the nearest plate within this distance of its centre (a generous tap area, rules section 3). */
 export const HIT_R = 64;
 
-export const CHEF = { x: 270, y: 640, r: 56, handY: 770 };
+/** The chef; `bubbleY` is the waiting plate's speech bubble above, `countY` the countdown below (SB-T06-Q15). */
+export const CHEF = { x: 270, y: 650, r: 56, bubbleY: 532, bubbleW: 92, bubbleH: 72, countY: 752 };
 
 /** The panel shown on win and fail. */
 export const PANEL = { x: 270, y: 480, w: 400, h: 320 };

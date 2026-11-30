@@ -17,6 +17,9 @@ learns it; until then the skill's default holds.
 - The test servers run on the PC (`.claude/launch.json`: dev 5173, dev-host 5174, preview 4173, preview-host 4174;
   `npm run build` before the preview ones). The phone reaches them at the PC's Wi-Fi address (192.168.10.18 on
   2026-11-30; check with `ipconfig`), and the Wi-Fi network profile is Private.
+- **Phone rounds use the production build on the preview server** (port 4173; `npm run build` first), never the dev
+  server: the dev server's live-reload client reloads the page when its connection comes back, which iPhone Chrome
+  drops in the background (SB-T06 round 1, R4; SB-T06-Q12). The dev server is for the PC only.
 - The servers send `Cache-Control: no-store`, so every phone load is a cold load.
 - Links tapped in the chat open in the phone's default browser (Chrome): for a Safari row the user types the address
   into Safari's address bar, and each page's panel shows which browser it runs in (SB-T04 rounds 2 to 4).

@@ -11,7 +11,7 @@ Dependencies point down only. `core` imports nothing from the other folders.
 |---|---|---|
 | `core/` | The rules (`docs/design/rules.md` section 3): no Phaser, no DOM, fixed 60 ticks a second, typed events | nothing |
 | `data/` | Level data (`levels.ts`) and dish looks (`dishes.ts`: plate colour, placeholder symbol) | `core` types |
-| `view/` | Phaser drawing, one class per board part; every coordinate in `layout.ts` | `core`, `data` |
+| `view/` | Phaser drawing, one class per board part (belt, chef, tray, customers, flights, HUD, hint); every coordinate in `layout.ts` | `core`, `data` |
 | `screens/` | Panels over the board: Win and Fail (`ResultPanel.ts`) | `view/layout` |
 | `platform/` | The browser: automatic pause and resume (`pause.ts`) | nothing |
 | `scenes/` | `LevelScene.ts`: makes the Sim and the views, feeds time and taps, turns events into effects | all above |
@@ -47,11 +47,14 @@ Dependencies point down only. `core` imports nothing from the other folders.
   own module, attached in `LevelScene`; the core does not change.
 - **Art (SB-T10):** replace the texture keys made in `view/textures.ts` (`plate:<dish>`, `face`, `chef`) with
   sprites; positions stay in `layout.ts`.
+- **The tap hint:** `view/hint.ts` (which plates, when; pure, tested) and `view/HintView.ts` (pulse and hand);
+  switched per level by `LevelDef.hint` (`'firstMove'` or `'always'`). `HintView.onShown` is the hook for the
+  `hint_shown` analytics event.
 - **A tuning number:** `core/tuning.ts` or the level's row, then the rules doc if it is a rule.
 
 ## Checks
 
-- `npm test`: Vitest on `core/` and `view/beltPath.ts`.
+- `npm test`: Vitest on `core/`, `view/beltPath.ts` and `view/hint.ts`.
 - `npm run typecheck`.
 - `node tools/play_check.mjs <url>`: headless Chrome with real touches on the built or dev page (pause and tap,
   win and Play again, overflow fail and Retry); `SB_SHOTS=<folder>` saves screenshots.

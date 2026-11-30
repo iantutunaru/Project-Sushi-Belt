@@ -10,13 +10,14 @@ import { BeltView } from '../view/BeltView';
 import { ChefView } from '../view/ChefView';
 import { CustomersView } from '../view/CustomersView';
 import { FlightsView } from '../view/FlightsView';
+import { HintView } from '../view/HintView';
 import { HudView } from '../view/HudView';
 import { COLOURS, COUNTER, DESIGN_H, DESIGN_W, fitDesign } from '../view/layout';
 import { makeTextures } from '../view/textures';
 import { TrayView } from '../view/TrayView';
 
 /** Draw order, back to front. */
-const DEPTH = { wall: 0, belt: 10, chef: 20, tray: 30, customers: 40, flights: 50, hud: 60, panel: 100 };
+const DEPTH = { wall: 0, belt: 10, hintRing: 10.15, chef: 20, tray: 30, customers: 40, flights: 50, hud: 60, hintHand: 70, panel: 100 };
 /** Pause before a panel shows, so the last bite or the spill can be seen. */
 const PANEL_DELAY_MS = { won: 900, failed: 900 };
 
@@ -34,6 +35,7 @@ export class LevelScene extends Phaser.Scene {
   private chef!: ChefView;
   private flights!: FlightsView;
   private hud!: HudView;
+  private hint!: HintView;
   private panel: ResultPanel | null = null;
   private dirty = true;
   private level!: LevelDef;
@@ -70,6 +72,7 @@ export class LevelScene extends Phaser.Scene {
     this.customers = new CustomersView(this, this.tex, DEPTH.customers, this.level.seats);
     this.flights = new FlightsView(this, this.tex, DEPTH.flights);
     this.hud = new HudView(this, this.tex, DEPTH.hud, this.level.id);
+    this.hint = new HintView(this, this.tex, DEPTH.hintRing, DEPTH.hintHand);
     this.sim.on((e) => this.onEvent(e));
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.onPointer(p));
@@ -96,7 +99,10 @@ export class LevelScene extends Phaser.Scene {
     if (this.panel || this.sim.phase === 'won' || this.sim.phase === 'failed') return;
     const w = this.cameras.main.getWorldPoint(p.x, p.y);
     const slot = this.belt.nearestSlot(this.sim, w.x, w.y);
-    if (slot >= 0) this.sim.tap(slot);
+    if (slot >= 0) {
+      this.sim.tap(slot);
+      this.hint.tapped();
+    }
   }
 
   private onEvent(e: SimEvent) {
@@ -132,5 +138,7 @@ export class LevelScene extends Phaser.Scene {
     this.flights.render(this.sim);
     this.chef.render(this.sim, time);
     this.customers.render(time);
+    this.hud.render(time);
+    this.hint.render(this.sim, time);
   }
 }

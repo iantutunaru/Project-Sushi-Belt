@@ -1,6 +1,6 @@
 // Placeholder textures drawn in code (SB-T06-Q8): round plates with a coloured rim (SB-T06-Q11) and a symbol, a
 // face, the chef. Ink outline and a hard drop shadow, as the Woodblock Stickers style will have. SB-T10 replaces
-// these keys with sprites; views only know the keys.
+// these keys with sprites (`hand` included, the hint's pointer); views only know the keys.
 import type * as Phaser from 'phaser';
 import type { DishId } from '../core/types';
 import { DISHES, DISH_IDS, type PlaceholderSymbol } from '../data/dishes';
@@ -9,6 +9,7 @@ import { COLOURS, PLATE_R } from './layout';
 export const plateKey = (dish: DishId) => `plate:${dish}`;
 export const FACE_KEY = 'face';
 export const CHEF_KEY = 'chef';
+export const HAND_KEY = 'hand';
 /** Shadow offset in design pixels, baked into each texture below and to the right. */
 const SHADOW = 5;
 
@@ -117,4 +118,19 @@ export function makeTextures(scene: Phaser.Scene, tex: number) {
   c.strokePath();
   c.generateTexture(CHEF_KEY, csize, csize);
   c.destroy();
+
+  // The hint's pointing hand (rules section 5): the fingertip sits at 30% across, 10% down.
+  if (scene.textures.exists(HAND_KEY)) scene.textures.remove(HAND_KEY);
+  const h = scene.make.graphics({}, false);
+  const t = tex;
+  const hand = (grow: number, colour: number, alpha: number, dx = 0) => {
+    h.fillStyle(colour, alpha);
+    h.fillRoundedRect((10 - grow + dx) * t, (2 - grow + dx) * t, (16 + 2 * grow) * t, (44 + 2 * grow) * t, (8 + grow) * t);
+    h.fillRoundedRect((6 - grow + dx) * t, (34 - grow + dx) * t, (48 + 2 * grow) * t, (42 + 2 * grow) * t, (12 + grow) * t);
+  };
+  hand(3, COLOURS.ink, 0.35, SHADOW);
+  hand(3, COLOURS.ink, 1);
+  hand(0, COLOURS.white, 1);
+  h.generateTexture(HAND_KEY, (60 + SHADOW) * t, (80 + SHADOW) * t);
+  h.destroy();
 }

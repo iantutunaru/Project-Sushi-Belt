@@ -75,6 +75,7 @@ const waitFor = async (pred, ms) => {
 
 // Headless pages may start unfocused: clear any pause first, with a real touch.
 if (await overlayOn()) { await touch({ x: 195, y: 422 }); await sleep(200); }
+if (shots) { await sleep(2300); await shot('0-first-move-hint'); } // the hand shows after 2 s without a tap
 
 // 1. Pause, resume with a real touch, then tap a plate: the first tap must start the level.
 await evaluate("window.dispatchEvent(new Event('blur')); 1");
@@ -110,8 +111,10 @@ results.win.playAgainRestarted = (await state()).phase === 'ready';
 // 3. Fail: one tap, then nothing; the belt fills and spills.
 await touch(await evaluate('__sb.anyPlate()'));
 let shotWarn = false;
+let shotWait = false;
 const failed = await waitFor(async () => {
   const s = await state();
+  if (!shotWait && s.chefWaiting && s.warning === null && s.phase === 'playing') { shotWait = true; await shot('3a-chef-waiting'); }
   if (!shotWarn && s.warning !== null && s.warning < 120) { shotWarn = true; await shot('3-overflow-warning'); }
   return s.phase === 'failed';
 }, 90000);

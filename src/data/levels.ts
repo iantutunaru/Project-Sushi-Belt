@@ -7,9 +7,11 @@ const N = 'salmonNigiri';
 const A = 'salmonAvocado';
 
 /**
- * The "full loop" level: 3 dishes, 3 seats, a 4-slot tray, a 12-spot belt, 8 customers ordering 1 or 2 dishes.
- * 13 dishes are ordered (C 4, N 5, A 4); the list holds 20 plates, so 7 of every 20 are more than anyone ordered
- * and build up on the belt. Winnable and losable to overflow. Numbers are tuning (SB-T06-Q7).
+ * The "full loop" level: 3 dishes, 3 seats, a 4-slot tray, a 12-spot belt, 14 customers ordering 1 or 2 dishes,
+ * kitchen every 1.6 s (SB-T06-Q1, Q13). 23 dishes are ordered (C 8, N 8, A 7); the list holds 20 plates (C 7, N 7,
+ * A 6) and starts again at the end, so about a third of the plates are more than anyone needs at that moment and
+ * build up on the belt. Winnable and losable to overflow. The hint shows the first move (SB-T06-Q14).
+ * Numbers are tuning.
  */
 export const LEVEL_FULL_LOOP: LevelDef = {
   id: 1,
@@ -17,9 +19,13 @@ export const LEVEL_FULL_LOOP: LevelDef = {
   traySlots: 4,
   beltSpots: 12,
   startPlates: 6,
-  kitchenSeconds: 2.5,
+  kitchenSeconds: 1.6,
   plates: [C, N, A, N, C, A, N, C, A, N, C, N, A, C, N, A, C, N, A, C],
-  customers: [[C], [N], [C, A], [A], [N, N], [C, N], [A, C], [N, A]],
+  customers: [
+    [C], [N], [C, A], [A], [N, N], [C, N], [A, C], [N, A],
+    [A, N], [C, C], [N], [C, A], [A], [N, C],
+  ],
+  hint: 'firstMove',
 };
 
 export const LEVELS: readonly LevelDef[] = [LEVEL_FULL_LOOP];

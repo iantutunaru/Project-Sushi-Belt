@@ -20,6 +20,11 @@ export interface LevelDef {
   customers: DishId[][];
   /** Every 5th level is Hard (rules section 5). */
   hard?: boolean;
+  /**
+   * The tap hint (rules section 5, SB-T06-Q14): wanted plates pulse and, after 2 s with no tap, a hand shows the
+   * tap. 'firstMove' stops at the first tap; 'always' runs all level (teaching level L1). Absent: no hint.
+   */
+  hint?: 'firstMove' | 'always';
 }
 
 /** Problems that make a level unplayable; an empty list means the level is valid. */

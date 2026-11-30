@@ -43,6 +43,15 @@ pause screen releases Phaser's held touch pointers (SB-T04 round 5) and keeps th
 | SB-T06-Q10 | **Modular structure:** `src/core/` rules only, one small file per part, a `Sim` that steps them and sends typed events (effects, sound and analytics only listen); `src/view/` one Phaser class per board part, positions in one `layout.ts`; `src/platform/` pause, resume and sound unlock; `src/screens/` Win and Fail; tuning numbers only in level data or `tuning.ts`; a one-page module map `src/README.md`, pointed to from `AGENTS.md` and kept current by every ticket that changes the structure. |
 | SB-T06-Q11 | **Round conveyor-belt plates with a coloured rim**, reopening and replacing SB-T03-Q10 (white rectangular plate), from the user's conveyor-belt restaurant photos: real plates there are round and colour-coded. Rules section 8 edited. SB-T10 redoes the plain plate sprite and checks that two-piece rolls still read on a round plate. Not taken: keep the rectangular plate (picked and checked on SB-T03's contact sheet). |
 
+Round 1 fix list (`docs/sessions/SB-T06-r1.md`), all as recommended:
+
+| Id | Decision |
+|---|---|
+| SB-T06-Q12 | **Phone rounds run on the production build on the preview server** (port 4173, no live-reload connection), rebuilt before each round; a standing rule in `docs/sessions.md`. R4 (the page reloaded on return in iPhone Chrome) is repeated there; if it still reloads, the fix is SB-T08's local save. Not taken: the dev server with live reload switched off. |
+| SB-T06-Q13 | **Kitchen 1.6 s and 14 customers** in the hand-made level (bot 28.0 to 31.9 s), replacing SB-T06-Q1's 8 customers and SB-T06-Q7's 2.5 s for this level; the 6 added customers order the same 3 dishes. Not taken: 1.8 s and 14; 1.6 s and 16; 1.6 s and 8 (12 to 17 s). |
+| SB-T06-Q14 | **The first-move hint as its own module**, switched per level in the level data (`hint`: first move only, or always): plates a seated customer wants pulse, and after 2 s with no tap a hand shows the tap (rules section 5). This level: first move only; SB-T07 sets L1 to always. Not taken: pulse only; leave it to SB-T07. |
+| SB-T06-Q15 | **Two-stage chef warning, icons only:** a plate ready while the spot in front of the chef is taken shows in a speech bubble above the chef (waiting); on a full belt the bubble turns red with a "!", with the glow and the countdown; the belt fill meter pulses from 10 of 12. The rule is unchanged (the countdown starts on a full belt). Not taken: a "Make room!" text (breaks pillar 1); the countdown from the waiting stage (fails a player while a gap is coming). |
+
 ## Results
 
 What is built (module map: `src/README.md`): the rules core in `src/core/` (belt in integer units, so every run is
@@ -61,7 +70,12 @@ from SB-T04 in `src/platform/pause.ts`. Screenshots from the headless check: `do
 | Overflow fail, Retry | one tap then nothing: belt full, warning, spill at 37.5 s; Retry restarts | same [V] |
 | Bot in tests | instant reaction: won in 18.0 s with 13 taps; 1 s reaction: won in 18.4 s; idle after one tap: failed at 37.5 s | `src/core/sim.test.ts` [V] |
 
-Findings for the tuning after the user's round (not changed here; SB-T06-Q7 numbers are start values):
+**After round 1's fixes** (SB-T06-Q12 to Q15): kitchen 1.6 s, 14 customers, the first-move hint (`src/view/hint.ts`,
+`HintView.ts`), the two-stage chef warning and the pulsing meter. 28 tests pass [V]; greedy bot wins in 28.0 s
+(1 s reaction: 29.4 s), idle after one tap fails at 21.1 s [V] `src/core/sim.test.ts`; `tools/play_check.mjs` on
+the production build passes, win 27.6 s game time, fail 21.1 s [V]. Round 2 checklist: `docs/sessions/SB-T06-r2.md`.
+
+Round 1 findings (the first two were the input to SB-T06-Q13):
 - The level is short for a fast player: about 18 s against the 30 to 50 s target for levels 1 to 10 (rules
   section 5), because 8 customers order 13 dishes and 6 are on the belt at the start. Length is set by the queue
   length (SB-T01-Q14). [V] bot runs above; whether a human takes longer is the round's R2.

@@ -39,4 +39,31 @@ right, kitchen slow, eat right, countdown right · R8 none`.
 
 ## Results
 
-(after the round)
+The user's replies (2026-11-30), with what each settles.
+
+| Row | Reply | Settles / still unknown |
+|---|---|---|
+| R1 | Yes, understood; "could be made better by highlighting a first move" | Pass. A first-move hint is a fix candidate (round 1 fix list) |
+| R2 | Won; "at some point I had no dishes and was waiting on the chef to give me more" | Pass with a tuning finding: the kitchen starves a player who keeps up (matches R7) |
+| R3 | Worked well; "chef didn't start glowing until no space was left, even if he had to wait for a gap"; asks for a text helper such as "clear space for new dish" | Pass as built (the rule warns only on a full belt). An earlier, softer cue and the text helper go to the fix list |
+| R4 | iPhone Chrome: "the page reloads on come back" | Fail on the dev server. Likely cause: Vite's dev client reloads the page when its live-reload connection comes back after a loss (`node_modules/vite/dist/client/client.mjs:1076-1083`, `vite:ws:disconnect` then `location.reload()`) [V] the code; [I] that iOS Chrome dropped the connection in the background. The production preview server has no such client; SB-T04's resume rounds ran on production builds and came back without a reload [V] `docs/sessions/SB-T04-r7.md`. Re-test on the preview server |
+| R5 | Safari: Home Screen and back, continued | Pass (Safari kept the page) |
+| R6 | PC: all as expected | Pass |
+| R7 | Belt speed right; kitchen rate too slow; eating time right; overflow countdown right | Kitchen rate to change; the rest stays |
+| R8 | All good for now | |
+
+Bot runs for the kitchen fix (`playLevel` in `src/core/bot.ts`, reaction 0.33 s / 1 s / 1.5 s, win time in game
+seconds) [V]:
+
+| Kitchen | Customers (dishes) | 0.33 s | 1 s | 1.5 s |
+|---|---|---|---|---|
+| 2.5 s (now) | 8 (13) | 18.0 | 18.4 | 18.4 |
+| 1.6 s | 8 (13) | 12.0 | 13.3 | 16.9 |
+| 1.6 s | 14 (23) | 28.0 | 29.4 | 31.9 |
+| 1.6 s | 16 (26) | 37.7 | 38.4 | 39.4 |
+| 1.8 s | 8 (13) | 13.3 | 14.3 | 16.9 |
+| 1.8 s | 14 (23) | 31.4 | 32.4 | 33.4 |
+| 1.8 s | 16 (26) | 42.0 | 43.4 | 43.9 |
+
+A faster kitchen alone makes the level shorter, since the plates the customers need arrive sooner; the level
+length (target 30 to 50 s, rules section 5) is set by the queue length (SB-T01-Q14).

@@ -60,7 +60,7 @@ if (params.has('test')) {
   (window as unknown as Record<string, unknown>).__sb = {
     state: () => {
       const s = scene().sim;
-      return { phase: s.phase, tick: s.tick, belt: s.belt.count, tray: s.tray.used, waiting: s.customers.waiting, warning: s.kitchen.warning, paused: !game.loop.running };
+      return { phase: s.phase, tick: s.tick, belt: s.belt.count, tray: s.tray.used, waiting: s.customers.waiting, warning: s.kitchen.warning, chefWaiting: !!s.kitchen.ready, paused: !game.loop.running };
     },
     /** Page position of the plate the bot would tap now, or null. */
     botTarget: () => {
