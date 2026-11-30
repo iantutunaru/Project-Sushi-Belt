@@ -18,3 +18,4 @@ The user's decisions on how this project is set up and run. Newest at the bottom
 | SB-Q12 | 2026-11-30 | **Local art fallback order** (SB-T02-Q1): Z-Image (Apache 2.0) after a short 8 GB training test, then SDXL base 1.0. |
 | SB-Q13 | 2026-11-30 | **Download size target** (SB-T02-Q3): under 3 MB on the wire to the first level, under 5 MB in total; sharpens the brief's criterion 14. |
 | SB-Q14 | 2026-11-30 | **Build setup** (SB-T04-Q4): Vite 8.4 as bundler and dev server, TypeScript 7.0 for type checks, npm, one root `package.json`. |
+| SB-Q15 | 2026-11-30 | **Rendering library: Phaser 4.2.1** (SB-T04-Q5), picked from measured numbers on the iPhone 13; the game is built on it. |
