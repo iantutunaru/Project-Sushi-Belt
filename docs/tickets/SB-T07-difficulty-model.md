@@ -1,7 +1,7 @@
 # SB-T07 Difficulty model: a fail rule with bite, the generator and the checker
 
-**Model:** Fable, high effort, for chat 1: measure-first work with no known method, and its result can change the
-rules (SB-Q17). Opus, high effort, for chat 2. **Size:** 2 chats.
+**Model:** Fable, high effort, for chats 1 and 2: measure-first work with no known method, and its result can
+change the rules (SB-Q17, SB-T07-Q13). Opus, high effort, for chat 3. **Size:** 2 chats; now 3 (SB-T07-Q13).
 **Depends on:** SB-T06. **Settles:** a fail rule and a lever list that measurably make levels harder, picked by the
 user after playing; a bot set to the user's tap speed; the event logger; the seeded level generator and a checker
 with a two-sided bar. The blockers and the 20 levels are SB-T14's.
@@ -28,6 +28,11 @@ that SB-T14 makes its levels with.
 - Backlog levers the user raised: a second chef, the winding belt (`docs/design/backlog.md`).
 
 ## Done when
+
+**Revised in chat 1 (SB-T07-Q1 to Q13):** spills, the meter and speed stars are struck; the rule family is
+"digging" (stacked plates on the belt). Chat 1 did the question rounds and the probes; the items below move as the
+Handoff section says (items 1 to 6 to chat 2, items 7 to 11 to chat 3), read with digging in place of the struck
+variants.
 
 Chat 1 (Fable): measure, then the user's pick.
 
@@ -111,7 +116,72 @@ Rounds: at most two in a chat (ticket rule 8); the timing plays and the variants
 | SB-T07-Q9 | **Two fail forms are measured and the user judges on the sheet:** (A) as now, the first countdown that runs out fails the level; (B) three strikes: when the countdown runs out the chef pushes his plate in, the plate in that spot falls off, one of three markers is lost, the third fall fails. Lens for B: warn three times before a catastrophe and leave a way to soften it (Fullerton ch. 11, "Fun Killers"); the risk to watch: it forgives so much that the choice goes hollow again. |
 | SB-T07-Q10 | **The countdown stays**, its length set from the user's measured decision time with a margin: a clock on the decision, never the cause of a fail while a good move exists and there is time to find it. An idle player still loses. Pillar 2; Schell #27 Time, ch. 12; Schell #70 Inherent Interest, ch. 16. Not taken: no clock (the chef waits forever, a dead end fails at once). |
 | SB-T07-Q11 | **Stars only as part of the strikes variant:** markers left at the win are the stars, coins follow them; no extra code. Stars for speed are out (SB-T07-Q1). Pillar 4; Sellers ch. 8, "Determining Attributes". |
+| SB-T07-Q12 | **The decision comes from digging:** some plates on the belt sit under another plate, only the top can be tapped, and the reserve is the space for moving plates out of the way. Chosen for probing after probes 1 to 3 showed the rules as built hold no choice (`docs/research/reserve-choice-probes.md`, findings 1 to 3); probe 4 then showed it bites, and that picking who sits adds nothing on top (finding 4). Pillar 2; Fullerton ch. 3, "Resources"; Sellers ch. 4, "Making Intentional Choices". Not taken: the player seats the customers (a modest effect alone); a bin with strikes (reverses SB-T07-Q3); back to reading speed (reverses SB-T07-Q1). |
+| SB-T07-Q13 | **The ticket grows to 3 chats:** chat 1 (Fable) ends with the measured mechanic and the hand-over; chat 2 (Fable) builds the logger, runs the timing round on the playable new rule, the play round and the pick; chat 3 (Opus) builds the generator and the checker. Not taken: the 2-chat route, which means the speed rules and gives up SB-T07-Q1. |
 
 ## Run log
 
+- **Chat 1, 2026-11-30** (`fa60cd11`; opened on Opus 5.5 by mistake, switched to Fable 5.2 before any work; high
+  effort; no helpers). Three question rounds (SB-T07-Q1 to Q13), four probes, stacked plates in the core with
+  tests. Peak context about 265k by `npm run usage` (past the 250k quiet zone, so the open questions are in the
+  Handoff, not asked). Checked: `npm test` (36 pass), `npm run typecheck`, the four probes, `npm run build` and
+  `node tools/play_check.mjs http://localhost:4173/` (ok: pause, win, fail, retry; the game as built is unchanged).
+  No user round was run.
+
 ## Handoff
+
+For chat 2 (Fable, high effort). Read `docs/research/reserve-choice-probes.md` first; the decisions above stand.
+
+**Done in chat 1**
+
+- Measured: the rules as built hold no choice; a stacked reserve does not help; seating choice helps a little;
+  **digging makes the player's choice decide the level** (research file, findings 1 to 4).
+- Core, all behind defaults that leave the game as built: stacked plates (`LevelDef.stackSizes`, `Belt.under`,
+  `Belt.put`, `Kitchen.takeStack`, `plateAdded.covered`; tests in `src/core/stack.test.ts`); the probe switches in
+  `src/core/rules.ts` (`reserve: 'stack'`, `seating: 'choice'`, `waitingShown`), which have no tests.
+- Tools: `tools/probe_gen.ts` (the probes' level generator) and `tools/{reserve,stack,seat,dig}_probe.probe.ts`.
+  The planning bot is `tapChoice(..., 'plan')` in `tools/dig_probe.probe.ts`; `src/core/bot.ts` does not dig.
+
+**Left, in order**
+
+1. **Question round** (grilling, with `design-lenses`), the open questions below, before anything is built.
+2. **Draw stacks:** `src/view/BeltView.ts` draws the top plate only; a stacked level cannot be read on screen yet.
+3. **Logger and tap file** (Done-when item 1, unchanged; nothing of it is built), the link parameters for the
+   round levels and the fail form.
+4. **Timing round on the playable digging rule** (SB-T07-Q4; `guided-session`, `playtest-plan`): tap times, search
+   time at 3 and 6 dishes, and now also the time a dig decision takes; mouse play on the PC.
+5. **The bot set to the user**, then the lever sweep at the user's speed (`balance-check`): junk, stack share,
+   belt spots, reserve slots, dishes, seats, order size; the two fail forms (SB-T07-Q9); the countdown length
+   (SB-T07-Q10); length against 30 to 50 s and 45 to 90 s.
+6. **Option sheet, play round, the pick**; `docs/design/rules.md` sections 1, 3 and 5 edited in the pick's commit;
+   whatever is not picked removed from the code; the hand-over for chat 3 (generator, checker, what SB-T08 and
+   SB-T14 must know).
+
+**Open questions for chat 2's round** (not asked in chat 1: past the quiet zone)
+
+| Question | Recommended |
+|---|---|
+| Is digging adopted as the rule family, and are the stacked reserve and seating choice removed from the code? | Yes: findings 2 to 4. |
+| Stacks of two only, or up to three? | Two first; measure three before offering it. |
+| How does a stack look, so the covered plate reads in under a second (pillar 1)? | An option sheet from the user's plate photos first (ticket rule 8); the lower plate's coloured rim showing under the top plate. |
+| Losses need plates nobody orders (junk): they sit in the reserve for good. Is that the intended pressure, and does the Continue offer clear the reserve (SB-T08)? | Yes to both; the junk count is then the main difficulty lever. |
+| Stacks overlap two planned blockers (Lid: tap twice; Linked pair). Do those stay (SB-T14)? | Raise it with SB-T14's list; a stack with a lid on top is one object, not two. |
+| From which level do stacks appear? | After the reserve is taught (around L4), one teaching level with a single stack. |
+| Tapping everything wins faster and loses more often. Is that trade wanted? | Yes, if the play round shows it feels like a risk taken, not luck. |
+
+**To watch in the play round** (lens answers only play can settle)
+
+- Does the player see what is under a plate before tapping (Sellers ch. 4, "Making Intentional Choices"; Schell
+  #28 State Machine, ch. 12: things that act differently must look different)?
+- Is the countdown long enough to make a dig decision without panic (Sellers ch. 4, "Arousal and Performance")?
+- After a fail, can the player say what they should have done (Rogers lvl 12)?
+
+**Gotchas**
+
+- Junk 0 means no losses for any bot: a level set needs junk before any other lever shows.
+- The planner still loses 4 to 21% on the tightest sets (belt 6, reserve 3, 10 junk): the checker's "the planner
+  wins" bar is what makes a fail fair (SB-T07-Q6).
+- Probe levels are 20 customers ordering 1 to 3 dishes; planned wins take 18 to 44 s at one look every 0.33 s.
+  No human time is measured yet.
+- Vitest hides a probe's printout without `--reporter=verbose` (`npm run probe` sets it).
+- A Bash heredoc holding TypeScript failed here (quote matching); write such files with the Write tool.

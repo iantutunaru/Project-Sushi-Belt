@@ -1,9 +1,9 @@
-# Research: can the player's choices decide a level? (SB-T07 probes 1 to 3)
+# Research: can the player's choices decide a level? (SB-T07 probes 1 to 4)
 
 For SB-T07 chat 1, 2026-11-30, measured by that chat after the user's decision SB-T07-Q1 (a fail is always "I
 chose badly") and SB-T07-Q2 (the reserve is the game). Labels: [V] measured or read here, [I] inference.
 
-**Done means:** for the rules as built and for two cheap rule changes, an answer to one question each: does the
+**Done means:** for the rules as built and for three rule changes, an answer to one question each: does the
 player's choice change who wins a level. Bots only. An item was followed only while its result could change which
 rule variants SB-T07 builds.
 
@@ -14,8 +14,8 @@ rule variants SB-T07 builds.
   places ("disorder"), plus a number of plates nobody orders ("junk") at random places. 200 levels per line.
 - Every bot serves a wanted plate first and looks once every 0.33 s; the bots differ only in the one choice under
   test. Each line plays the same 200 levels with every bot.
-- Rule switches for the probes: `src/core/rules.ts` (`reserve`, `seating`, `waitingShown`); the default is the
-  game as built in SB-T06.
+- Rule switches for the probes: `src/core/rules.ts` (`reserve`, `seating`, `waitingShown`) and, for stacked
+  plates, `LevelDef.stackSizes`; the default is the game as built in SB-T06.
 
 ## Findings
 
@@ -45,18 +45,52 @@ rule variants SB-T07 builds.
    (66 s against 77 s random, 92 s worst). With no junk every policy wins every level. [V]
    `tools/seat_probe.probe.ts`, raw: `seat-probe-2026-11-30.txt`
 
+4. **Stacked plates on the belt ("digging") make the choice decide the level.** Some of the chef's drops are a
+   stack of two plates; only the top can be tapped, and a wanted plate under an unwanted one is reached by moving
+   the top to a customer or into the reserve. A bot that digs for wanted plates and parks the plate the door
+   customer wants first wins nearly every level; a bot that moves a random plate on a crowded belt, the worst
+   plate, or taps everything loses many of the same levels. [V] `tools/dig_probe.probe.ts`, raw:
+   `dig-probe-2026-11-30.txt` (48 lines). Wins of 200:
+
+   | Level set | plans and digs | digs only when crowded | random move | worst move | taps everything |
+   |---|---|---|---|---|---|
+   | 4 dishes, half the drops stacked, 5 junk, belt 12, reserve 4 | 200 (21 s) | 200 (27 s) | 194 | 190 | 200 (18 s) |
+   | 4 dishes, all stacked, 10 junk, belt 8, reserve 4 | 200 (24 s) | 200 (33 s) | 183 | 144 | 181 (19 s) |
+   | 6 dishes, all stacked, 5 junk, belt 8, reserve 4 | 200 (22 s) | 200 (33 s) | 168 | 142 | 182 (18 s) |
+   | 6 dishes, all stacked, 10 junk, belt 8, reserve 4 | 198 (28 s) | 200 (40 s) | 153 | 107 | 148 (21 s) |
+   | 6 dishes, all stacked, 10 junk, belt 6, reserve 3 | 167 (34 s) | 172 (44 s) | 127 | 91 | 123 (27 s) |
+
+   - **With no junk every bot wins every level** (the 16 junk-0 lines: 192 to 200 of 200 for every policy). The
+     losses need plates nobody orders: they are what fills the reserve for good. [V]
+   - **Every lever moves the careless bots and leaves the planner near 100%:** junk (0, 5, 10), the share of
+     stacked drops (0.5, 1), belt spots (12, 8, 6), reserve slots (4, 3), dishes (4, 6). [V]
+   - **Seeing further than the door customer adds nothing** (3 orders showing: the same wins as door only on
+     every line, to within 2), and **picking who sits adds nothing on top of digging** (within 8 of the planner
+     on every line). [V] columns 6 and 7
+   - **Tapping everything is the fastest way to win and wins fewer levels** (21 s against 28 s; 148 against 198):
+     a speed-for-risk trade the planner does not take. [V]
+   - The planner still loses levels on the tightest sets (belt 6, reserve 3, 10 junk: 158 to 192 of 200): dead
+     ends set by the seed, or a better plan than this bot's. A checker must reject them. [V] the count; [I] the
+     reading
+
 ## What follows
 
 - "I chose badly" cannot be reached by tuning the fail rule or the kitchen's list: the rules as built hold no
   choice. It needs a new decision in the rules. [I] from findings 1 and 2
-- A decision needs something that is not interchangeable or not reachable: plates the player cannot take freely
-  (covered or stacked plates on the belt), customers the player picks, or a discard that costs. The first is how
-  the genre's sort and jam puzzles get their choices (`genre-conveyor-sort.md`, section 2: the loss is a small
-  buffer filling while pieces are dug out). [I]; not measured here
+- A decision needs something that is not interchangeable or not reachable. Stacked plates give it (finding 4):
+  the reserve becomes digging space, and what the player parks decides the level. This is how the genre's sort and
+  jam puzzles get their choices (`genre-conveyor-sort.md`, section 2: the loss is a small buffer filling while
+  pieces are dug out). [V] finding 4; [I] the genre reading
+- Under digging, SB-T07-Q6's bar can be met: a level the planner wins and a careless player loses is a fail with a
+  cause in the player's choices. [I] from finding 4
+- The door customer's order is enough information; more of the queue need not be shown (SB-T07-Q8). [V] finding 4
 
 ## Known gaps
 
-- Stacked or covered plates on the belt ("digging") are not measured: the belt model holds one plate per spot.
+- Digging is measured with stacks of two only, with a random plate on top, and with bots looking every 0.33 s.
+  Stacks of three, a chosen top plate and other speeds are not measured.
+- The two fail forms of SB-T07-Q9 (first countdown fails; three strikes) are not measured under digging.
+- Whether a person reads a covered plate at a glance is unknown: nothing draws stacks yet.
 - A discard that costs is not measured.
 - The seating bot's "best fit" looks only at plates on hand, not at the kitchen's next plates; a better planner
   may gain more.

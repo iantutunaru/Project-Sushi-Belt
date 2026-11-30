@@ -5,18 +5,19 @@ import type { DishId, Plate } from './types';
 
 export type KitchenStep =
   | { kind: 'none' }
-  | { kind: 'placed'; plate: Plate; slot: number; clearedWarning: boolean }
+  | { kind: 'placed'; plate: Plate; covered: Plate[]; slot: number; clearedWarning: boolean }
   | { kind: 'warningStarted' }
   | { kind: 'warningCleared' }
   | { kind: 'spill' };
 
 export class Kitchen {
   private cursor = 0;
+  private sizeCursor = 0;
   private nextId: () => number;
   /** Ticks until the next plate is ready (counts only while no plate is waiting). */
   timer: number;
-  /** The plate in the chef's hands, waiting for a free spot. */
-  ready: Plate | null = null;
+  /** The stack in the chef's hands (bottom first; one plate unless the level stacks), waiting for a free spot. */
+  readyStack: Plate[] | null = null;
   /** Ticks left on the overflow countdown, or null when no warning runs. */
   warning: number | null = null;
 
@@ -27,6 +28,8 @@ export class Kitchen {
     nextId: () => number,
     /** Catch-up (LevelDef.kitchenRush), in ticks: below this many plates on the belt, ready within `ticks`. */
     readonly rush: { below: number; ticks: number } | null = null,
+    /** LevelDef.stackSizes: plates per drop, cycling; null for one plate per drop. */
+    private sizes: readonly number[] | null = null,
   ) {
     this.timer = interval;
     this.nextId = nextId;
@@ -39,29 +42,41 @@ export class Kitchen {
     return { id: this.nextId(), dish };
   }
 
+  /** The top plate in the chef's hands, or null. */
+  get ready(): Plate | null {
+    return this.readyStack ? this.readyStack[this.readyStack.length - 1] : null;
+  }
+
+  /** The chef's next drop: one plate, or a stack where the level says so (bottom first). */
+  takeStack(): Plate[] {
+    const n = this.sizes ? this.sizes[this.sizeCursor++ % this.sizes.length] : 1;
+    return Array.from({ length: n }, () => this.take());
+  }
+
   /** The dish the chef will make after the one in hand (for drawing a preview). */
   peek(): DishId {
     return this.list[this.cursor % this.list.length];
   }
 
   step(belt: Belt): KitchenStep {
-    if (!this.ready) {
+    if (!this.readyStack) {
       if (this.rush && belt.count < this.rush.below) this.timer = Math.min(this.timer, this.rush.ticks);
       this.timer--;
-      if (this.timer <= 0) this.ready = this.take();
+      if (this.timer <= 0) this.readyStack = this.takeStack();
     }
-    if (!this.ready) return { kind: 'none' };
+    if (!this.readyStack) return { kind: 'none' };
 
     const slot = belt.slotAtDrop();
     if (!belt.slots[slot]) {
-      const plate = this.ready;
-      belt.slots[slot] = plate;
-      this.ready = null;
+      const stack = this.readyStack;
+      belt.put(slot, stack);
+      const plate = stack[stack.length - 1];
+      this.readyStack = null;
       this.timer = this.interval;
       // A plate placed right after a spot freed ends a running warning in the same step.
       const clearedWarning = this.warning !== null;
       this.warning = null;
-      return { kind: 'placed', plate, slot, clearedWarning };
+      return { kind: 'placed', plate, covered: stack.slice(0, -1), slot, clearedWarning };
     }
 
     if (belt.full) {

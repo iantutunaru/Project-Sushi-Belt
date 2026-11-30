@@ -21,6 +21,12 @@ export interface LevelDef {
   kitchenRush?: { below: number; seconds: number };
   /** The kitchen's plate list; it starts again from the top when it ends (SB-T06-Q2). */
   plates: DishId[];
+  /**
+   * Optional stacking (measured in SB-T07): how many plates from the list the chef sets down together, drop by
+   * drop, starting again from the top like the list. The plates of one drop are stacked in list order, the last
+   * on top; only the top plate of a stack can be tapped. Absent: one plate per drop.
+   */
+  stackSizes?: number[];
   /** The customer queue, in arrival order; each entry is one customer's order (1 to 3 dishes). */
   customers: DishId[][];
   /** Every 5th level is Hard (rules section 5). */
@@ -41,6 +47,8 @@ export function validateLevel(l: LevelDef): string[] {
   if (l.startPlates < 0 || l.startPlates > l.beltSpots) errs.push('startPlates outside 0..beltSpots');
   if (l.kitchenSeconds <= 0) errs.push('kitchenSeconds must be above 0');
   if (l.plates.length === 0) errs.push('plate list is empty');
+  if (l.stackSizes && (l.stackSizes.length === 0 || l.stackSizes.some((n) => n < 1 || n > 3)))
+    errs.push('stackSizes must be 1 to 3 each');
   if (l.customers.length === 0) errs.push('no customers');
   l.customers.forEach((o, i) => {
     if (o.length < 1 || o.length > 3) errs.push(`customer ${i}: order of ${o.length}, must be 1 to 3`);

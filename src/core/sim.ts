@@ -45,12 +45,13 @@ export class Sim {
       level.kitchenRush
         ? { below: level.kitchenRush.below, ticks: toTicks(level.kitchenRush.seconds, tuning) }
         : null,
+      level.stackSizes ?? null,
     );
     this.customers = new Customers(level.customers, level.seats, toTicks(tuning.eatSeconds, tuning), rules.waitingShown);
     this.tray = new Tray(level.traySlots);
     // Start plates spread evenly over the belt (SB-T06-Q6).
     const n = level.startPlates;
-    for (let k = 0; k < n; k++) this.belt.slots[Math.floor((k * level.beltSpots) / n)] = this.kitchen.take();
+    for (let k = 0; k < n; k++) this.belt.put(Math.floor((k * level.beltSpots) / n), this.kitchen.takeStack());
   }
 
   on(fn: Listener): () => void {
@@ -199,7 +200,7 @@ export class Sim {
     switch (r.kind) {
       case 'placed':
         if (r.clearedWarning) this.emit({ type: 'overflowCleared', tick: this.tick });
-        this.emit({ type: 'plateAdded', tick: this.tick, plate: r.plate, slot: r.slot });
+        this.emit({ type: 'plateAdded', tick: this.tick, plate: r.plate, covered: r.covered, slot: r.slot });
         break;
       case 'warningStarted':
         this.emit({ type: 'overflowWarning', tick: this.tick, ticksLeft: this.kitchen.warning! });

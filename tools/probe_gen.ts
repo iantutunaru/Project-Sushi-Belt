@@ -29,6 +29,8 @@ export interface GenCfg {
   disorder: number;
   /** Plates nobody orders, of random dishes, put at random places in the list. */
   junk: number;
+  /** The share of the chef's drops that are a stack of two plates (0: none). Which of the two is on top is random. */
+  stackShare: number;
   seats: number;
   tray: number;
   belt: number;
@@ -44,6 +46,7 @@ export const BASE_CFG: GenCfg = {
   maxOrder: 3,
   disorder: 6,
   junk: 0,
+  stackShare: 0,
   seats: 3,
   tray: 4,
   belt: 12,
@@ -65,6 +68,20 @@ export function genLevel(c: GenCfg, seed: number): LevelDef {
   keyed.sort((a, b) => a.key - b.key);
   const plates = keyed.map((k) => k.dish);
   for (let j = 0; j < c.junk; j++) plates.splice(Math.floor(r() * (plates.length + 1)), 0, pick());
+  let stackSizes: number[] | undefined;
+  if (c.stackShare > 0) {
+    stackSizes = [];
+    for (let i = 0; i < plates.length; ) {
+      if (i + 1 < plates.length && r() < c.stackShare) {
+        if (r() < 0.5) [plates[i], plates[i + 1]] = [plates[i + 1], plates[i]];
+        stackSizes.push(2);
+        i += 2;
+      } else {
+        stackSizes.push(1);
+        i += 1;
+      }
+    }
+  }
   return {
     id: 99,
     seats: c.seats,
@@ -74,6 +91,7 @@ export function genLevel(c: GenCfg, seed: number): LevelDef {
     kitchenSeconds: c.kitchen,
     kitchenRush: c.rush,
     plates,
+    stackSizes,
     customers,
   };
 }

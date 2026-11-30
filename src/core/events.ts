@@ -5,8 +5,8 @@ import type { Customer, FailCause, Flight, Plate } from './types';
 export type SimEvent =
   /** The first tap: the clock starts. */
   | { type: 'started'; tick: number }
-  /** The chef set a plate on the belt. */
-  | { type: 'plateAdded'; tick: number; plate: Plate; slot: number }
+  /** The chef set a plate on the belt; `covered` are the plates under it when the level stacks plates. */
+  | { type: 'plateAdded'; tick: number; plate: Plate; covered: Plate[]; slot: number }
   /** A plate left the belt or the tray (tap, or the tray sending by itself). */
   | { type: 'plateSent'; tick: number; flight: Flight }
   /** A plate landed at a seat or in the tray. */

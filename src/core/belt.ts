@@ -8,12 +8,16 @@ export class Belt {
   readonly loopLen: number;
   /** How far the belt has moved, in units, 0..loopLen-1. */
   offset = 0;
+  /** The plate in each spot that can be tapped: the only plate there, or the top of a stack. */
   readonly slots: (Plate | null)[];
+  /** The plates covered by the top plate in each spot, bottom first (empty unless the level stacks plates). */
+  readonly under: Plate[][];
 
   constructor(readonly spots: number, lapTicks: number) {
     this.spotLen = Math.max(1, Math.round(lapTicks / spots));
     this.loopLen = this.spotLen * spots;
     this.slots = new Array<Plate | null>(spots).fill(null);
+    this.under = Array.from({ length: spots }, () => []);
   }
 
   advance() {
@@ -48,9 +52,16 @@ export class Belt {
     return this.count === this.spots;
   }
 
+  /** Take the top plate of a spot; the plate under it, if any, becomes the top. */
   take(slot: number): Plate | null {
     const p = this.slots[slot];
-    this.slots[slot] = null;
+    this.slots[slot] = this.under[slot].pop() ?? null;
     return p;
+  }
+
+  /** Set a stack (bottom first) into an empty spot; its last plate is the top. */
+  put(slot: number, stack: Plate[]) {
+    this.slots[slot] = stack[stack.length - 1];
+    this.under[slot] = stack.slice(0, -1);
   }
 }

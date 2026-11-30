@@ -22,18 +22,20 @@ Dependencies point down only. `core` imports nothing from the other folders.
 | File | Role |
 |---|---|
 | `sim.ts` | `Sim`: composes the parts, `tap(slot)`, `step()` (one tick), `advance(ms)`, `on(listener)` |
-| `belt.ts` | Spots moving one unit per tick; loop position 0 is the chef's drop point |
+| `belt.ts` | Spots moving one unit per tick; loop position 0 is the chef's drop point; a spot holds one plate or a stack (`slots` is the top plate, `under` the covered ones; SB-T07) |
 | `kitchen.ts` | The plate list (starts again at the end), the kitchen timer and its catch-up on a low belt, the plate in hand, the overflow countdown |
 | `customers.ts` | Seats, door, queue; which seat needs a dish (leftmost first); eating; seating from the door |
 | `tray.ts` | Tray slots (a plate, `'inbound'` while one flies there, or empty) |
-| `level.ts` | `LevelDef` (one level's data) and `validateLevel` |
+| `level.ts` | `LevelDef` (one level's data, with the optional `stackSizes`) and `validateLevel` |
+| `rules.ts` | `RuleSet`: rule switches measured in SB-T07 (reserve as a stack, the player seats customers); the default is the game as built; what is not picked is removed at SB-T07's pick |
 | `tuning.ts` | Numbers that are not per level (lap time, flight, eating, overflow seconds); never inside logic |
 | `events.ts` | `SimEvent`, every event the core sends |
 | `bot.ts` | A greedy player (`chooseTap`, `playLevel`) for tests and the headless check; SB-T07's checker bot grows here |
 | `types.ts` | `DishId`, `Plate`, `Customer`, `Flight`, `Phase` |
 
 **Events** (`events.ts`): `started`, `plateAdded`, `plateSent`, `plateLanded`, `tapRefused`, `orderComplete`,
-`customerLeft`, `customerSeated`, `overflowWarning`, `overflowCleared`, `won`, `failed`. Each carries `tick`.
+`customerLeft`, `customerSeated`, `overflowWarning`, `overflowCleared`, `won`, `failed`. Each carries `tick`;
+`plateAdded` also carries `covered`, the plates under the one set down (empty unless the level stacks plates).
 
 ## Where to add things
 
@@ -57,6 +59,7 @@ Dependencies point down only. `core` imports nothing from the other folders.
 - `npm test`: Vitest on `core/`, `view/beltPath.ts` and `view/hint.ts`.
 - `npm run typecheck`.
 - `npm run probe`: measurement sweeps on the core (`tools/*.probe.ts`, `vitest.probe.config.ts`); they print
-  numbers and are not part of `npm test`. First results: `docs/research/difficulty-probe.md`.
+  numbers and are not part of `npm test`. Results: `docs/research/difficulty-probe.md`,
+  `docs/research/reserve-choice-probes.md` (SB-T07).
 - `node tools/play_check.mjs <url>`: headless Chrome with real touches on the built or dev page (pause and tap,
   win and Play again, overflow fail and Retry); `SB_SHOTS=<folder>` saves screenshots.
