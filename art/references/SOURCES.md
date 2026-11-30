@@ -95,7 +95,8 @@ art is credited (the README credits them in SB-T12).
 | plate | [1980_SeseragiKakumoribachi_Masahiro-Mori.jpg](https://commons.wikimedia.org/wiki/File:1980_SeseragiKakumoribachi_Masahiro-Mori.jpg) | 森正洋デザイン研究所 (Mori Masahiro Design Studio, LLC.) | CC BY 3.0 | `photos/plate--commons-mori-seseragi-white-rect-plate.jpg` |
 | lantern | [Red_ramen_lantern_-_Tokyo_area_-_June_2_2015.jpg](https://commons.wikimedia.org/wiki/File:Red_ramen_lantern_-_Tokyo_area_-_June_2_2015.jpg) | nesnad | CC BY 3.0 | `photos/lantern--commons-red-ramen-chochin.jpg` |
 
-**From the user's photos (licence unknown, not committed; SB-T03-Q11, Q15):**
+**From the user's photos (licence unknown, not committed; SB-T03-Q11, Q15)**, kept on the PC in
+`E:\GameDev Assets\2D\References\Sushi photos\user\`:
 - **Customer:** no free-licence Commons photo of a man in a green kimono with his face visible was found (searches
   in the SB-T03 run log); the prompt asks for a generic face, not a likeness.
 - **Shrimp tempura roll:** the user picked the candidate drawn from their own photo over the Commons-based ones.
