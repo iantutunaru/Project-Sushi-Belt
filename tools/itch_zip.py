@@ -1,0 +1,47 @@
+"""SB-T04: zip the spikes' production build for one draft (unpublished) itch.io HTML5 upload (SB-T04-Q2).
+
+itch.io needs an index.html at the zip's root; this adds a small chooser there that links to the PixiJS and
+Phaser scenes and the probe. The host page is left out (itch.io itself is the host). The user uploads the zip.
+
+Run after `npm run build`: python tools/itch_zip.py  ->  dist-itch/sb-t04-spikes.zip
+"""
+
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DIST = ROOT / "dist"
+OUT = ROOT / "dist-itch" / "sb-t04-spikes.zip"
+
+CHOOSER = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SB-T04 library check</title>
+<style>body{font:17px/1.4 system-ui,sans-serif;margin:0;padding:16px;background:#f3efe6;color:#222}
+a{display:block;margin:8px 0;padding:14px;border:1px solid #888;border-radius:8px;background:#fff;color:#222;
+text-decoration:none}</style></head><body>
+<h1>SB-T04 library check</h1>
+<a href="spikes/pixi/index.html">PixiJS test scene</a>
+<a href="spikes/phaser/index.html">Phaser test scene</a>
+<a href="spikes/probe/index.html">Probe: audio unlock and events (no library)</a>
+</body></html>
+"""
+
+
+def main() -> None:
+    if not (DIST / ".vite" / "manifest.json").exists():
+        raise SystemExit("dist/ is missing: run npm run build first")
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        z.writestr("index.html", CHOOSER)
+        for f in sorted(DIST.rglob("*")):
+            rel = f.relative_to(DIST).as_posix()
+            if f.is_dir() or rel.startswith(".vite/") or rel.startswith("spikes/host/") or rel == "spikes/index.html":
+                continue
+            z.write(f, rel)
+    names = zipfile.ZipFile(OUT).namelist()
+    print(f"wrote {OUT} ({OUT.stat().st_size} bytes, {len(names)} files)")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,27 @@
+{
+  "name": "sushi-belt",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Sushi Belt: a portrait conveyor-sort puzzle for the browser (portfolio game).",
+  "scripts": {
+    "dev": "vite --host --port 5173 --strictPort",
+    "dev:host": "vite --host --port 5174 --strictPort --bypass-lock",
+    "build": "vite build",
+    "preview": "vite preview --host --port 4173 --strictPort",
+    "preview:host": "vite preview --host --port 4174 --strictPort --bypass-lock",
+    "typecheck": "tsc --noEmit",
+    "size": "node tools/build_size.mjs",
+    "zip:itch": "python tools/itch_zip.py"
+  },
+  "dependencies": {
+    "@pixi/sound": "6.0.3",
+    "phaser": "4.2.1",
+    "pixi.js": "8.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2",
+    "vite": "8.4.0"
+  }
+}

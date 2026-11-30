@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SB-T04 library check</title>
+    <style>
+      body {
+        font: 17px/1.4 system-ui, sans-serif;
+        margin: 0;
+        padding: 16px;
+        background: #f3efe6;
+        color: #222;
+      }
+      a {
+        display: block;
+        margin: 8px 0;
+        padding: 14px;
+        border: 1px solid #888;
+        border-radius: 8px;
+        background: #fff;
+        color: #222;
+        text-decoration: none;
+      }
+      small {
+        color: #555;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>SB-T04 library check</h1>
+    <p><small id="where"></small></p>
+    <a href="./pixi/">PixiJS test scene</a>
+    <a href="./phaser/">Phaser test scene</a>
+    <a href="./probe/">Probe: audio unlock and events (no library)</a>
+    <div id="hosts"></div>
+    <script>
+      // Host pages run on the paired port (another origin); not offered where there is no paired server.
+      var pair = { '5173': '5174', '4173': '4174' }[location.port];
+      document.getElementById('where').textContent = location.href;
+      if (pair) {
+        var base = location.protocol + '//' + location.hostname + ':' + pair + location.pathname.replace(/index\.html$/, '') + 'host/';
+        ['pixi', 'phaser', 'probe'].forEach(function (p) {
+          var a = document.createElement('a');
+          a.href = base + '?page=' + p;
+          a.textContent = 'In a cross-origin iframe: ' + p;
+          document.getElementById('hosts').appendChild(a);
+        });
+      }
+    </script>
+  </body>
+</html>

@@ -38,6 +38,10 @@ measure both on the user's iPhone 13 in Safari and Chrome (SB-T01-Q30). The brie
 
 | Id | Decision |
 |---|---|
+| SB-T04-Q1 | **Audio: each library's own way.** Phaser's built-in sound; PixiJS with the official `@pixi/sound` add-on (6.0.3), counted in PixiJS's download size. The test then shows how each copes with iPhone audio unlock and interruption, the code the game would ship. Not taken: one shared Web Audio module in both (fair on drawing only, silent on iOS audio). |
+| SB-T04-Q2 | **Iframe tests: local cross-origin host page, plus one draft itch.io upload.** The host page embeds each spike from another port (another origin), with hide and scroll-out controls. A zip with both spikes behind a chooser page goes to a draft (unpublished) itch.io project that the user uploads and may delete after, to test itch.io's real iframe, its `allow` list and the fullscreen button now. Not taken: local only (itch.io rows would wait for SB-T11). |
+| SB-T04-Q3 | **How the pick is judged, in order:** (1) hard bars on the iPhone, pass or fail: playable within about 3 s on Wi-Fi (production build), under 3 MB to the first level, pauses and mutes when hidden; (2) steady portrait frame rate: average at least 58 fps over 30 s on the 60 Hz screen, no single second under 50; (3) build speed for the one-week game (what is built in: scenes, tweens, particles, sound, scaling, input); (4) download size past the bar. |
+| SB-T04-Q4 | **Build setup: Vite 8.4 (bundler and dev server), TypeScript 7.0 for type checks, npm, one root `package.json`** with each spike as its own page. Not taken: esbuild by hand, Parcel, webpack (more setup or slower, no gain for a small 2D game). |
 
 ## Run log
 

@@ -19,3 +19,8 @@ __pycache__/
 
 # SB-T03 art work files (candidates, cut-outs); kept picks are copied into art/ by the pipeline scripts
 art/work/
+
+# Node and Vite (SB-T04)
+node_modules/
+dist/
+dist-itch/

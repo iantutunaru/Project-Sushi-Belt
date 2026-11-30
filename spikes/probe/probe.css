@@ -1,0 +1,19 @@
+#probe {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 10px;
+}
+#probe button {
+  font: 15px system-ui, sans-serif;
+  padding: 14px 6px;
+  border-radius: 8px;
+  border: 1px solid #8aa;
+  background: #2c3e48;
+  color: #fff;
+  touch-action: manipulation;
+}
