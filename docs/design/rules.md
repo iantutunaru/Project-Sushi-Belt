@@ -13,8 +13,9 @@ Sections 4 and 6 (blockers, Continue) are re-read against that pick by SB-T14 an
 **Decided so far in SB-T07** (the text below changes in the pick's commit): a fail is always "I chose badly"
 (SB-T07-Q1); some plates sit on another plate, only the top one can be tapped, and the tray is the space for
 moving plates out of the way (SB-T07-Q12, Q14), in stacks of two (Q15) drawn as a pile (Q16), from level 5
-(Q20); every level is a puzzle (Q17); plates nobody orders are the pressure and Continue empties the tray
-(Q18).
+(Q20); every level is a puzzle (Q17), reached over a slope from level 6 (Q21), and figuring a level out is
+planning (Q22); plates nobody orders are the pressure and Continue empties the tray (Q18); the fail is three
+strikes (Q23, in section 3).
 
 ## 1. The board
 
@@ -70,9 +71,12 @@ moving plates out of the way (SB-T07-Q12, Q14), in stacks of two (Q15) drawn as 
   complete order: the customer eats, pays and leaves; the door customer sits; the next in the queue appears at the
   door (Q10).
 - **Win:** the last customer in the queue is served (Q10).
-- **Fail, overflow:** when the belt is full and the kitchen has a plate ready, the hatch warns three ways (glow,
-  shake, a ticking countdown of **about 3 s (tuning)**). If no spot frees before it ends, plates spill and the level
-  fails (Q9).
+- **Fail, overflow, three strikes (SB-T07-Q23, replacing Q9):** when the belt is full and the kitchen has a plate
+  ready, the hatch warns three ways (glow, shake, a ticking countdown of **about 6 s (tuning**; measured in
+  SB-T07's round 2**)**). If no spot frees before it ends, the chef pushes his plates into the spot at the hatch,
+  the plates in that spot fall off, and one of **three** markers is lost. The third lost marker fails the level.
+  Markers left at the win are the level's stars (SB-T07-Q11). In the core: `Tuning.strikes`; the game's build
+  fails on the first countdown (`strikes: 1`, 3 s) until SB-T07 draws the strikes.
 - **Fail, patience:** only with the Impatient customer blocker (section 4).
 - **Levels are fixed:** a level's plate sequence and customer queue come from its seed; a retry replays it exactly
   (Q11).

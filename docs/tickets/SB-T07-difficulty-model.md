@@ -129,6 +129,7 @@ Rounds: at most two in a chat (ticket rule 8); the timing plays and the variants
 | SB-T07-Q20 | **Stacks first appear at level 5**, one teaching level with a single stack, after the reserve (L3) and the first full belt (L4). A start value for SB-T14. Pillar 1; Sellers ch. 4, "Mental Load and the Interactivity Budget". |
 | SB-T07-Q21 | **The heat comes on as a slope** (the user's round 1 note: "a few levels first to teach the basics and then gradually turn on the heat"). Levels 1 to 5 teach and cannot be lost by a player who is present. From level 6 to about 10 a player who taps everything wins less and less (the steps come from the sweep); after that such a player loses nearly always. An easier level after a hard one is a smaller puzzle, never a level that tapping everything wins. This is the second, hard side of the checker's bar (Done-when item 8), and it sharpens SB-T07-Q17: "every level is a puzzle" holds from the end of the slope. The careless player the bar is measured with is the one who taps everything (round 1: that is what the user did first, and it won `built`, `six` and `dig4`). Pillar 2; Rogers lvl 12, introduce, combine, rest; Schell #21 Flow, ch. 10. Not taken: a wall at level 6; a slope with later levels that tapping everything wins again. |
 | SB-T07-Q22 | **"Figuring out the level" is planning** (the user: the careful `dig6` win of round 1 is what SB-T07-Q17 meant): uncover what a seated customer wants, park only what the customer at the door wants, keep the reserve from filling with plates nobody seated wants. Nothing new on screen; the level is fixed, a retry is the same puzzle. The generator and the checker are built on this. **One level with a visible rule** (for example a dish nobody orders in that level) goes into round 2, and the generator gets such rules only if the user finds it adds something. Pillar 2; Sellers ch. 4, "Making Intentional Choices"; against it, Fullerton ch. 5, "Deconstructing Set". Not taken: visible rules as the base; both from the start. |
+| SB-T07-Q23 | **The fail rule is three strikes** (fail form B of SB-T07-Q9), picked from the sweep's numbers without playing both (the user: "three strikes sound fair for a less skilled player, and a no strike level can come back as a special level in the future"). When the countdown runs out the chef pushes his plates in, the plates in that spot fall off and one of three markers is lost; the third fails the level. Markers left at the win are the stars and coins follow them (SB-T07-Q11). Replaces SB-T01-Q9. Basis: `docs/research/lever-sweep.md`, findings 6 and 7 (the careful bot slowed by half wins 78% with one strike and 97% with three; tapping everything 75% and 79%). A level where the first countdown fails goes to the backlog as a special level. Round 2 plays three strikes only and says whether a strike reads as fair. Pillar 2; Fullerton ch. 11, "Fun Killers"; Schell #34 Skill, ch. 12. Not taken: the first countdown fails; playing both before the pick (the recommendation). |
 
 Under SB-T07-Q10 (not asked again, the user did not object when told): round 2's dig levels run the countdown at
 6 s, the longest pause of the user's careful play (4.6 s) plus a third; about one in ten of those pauses was longer
@@ -183,12 +184,12 @@ and `docs/sessions/SB-T07-r1.md` (Results) first, then `src/README.md`.
 
 **Left, in order**
 
-1. **The user's answer on the fail forms** (asked at the end of chat 3; if no answer is logged below as
-   SB-T07-Q23, ask it first): does round 2 play both fail forms, or is one picked from the numbers.
+1. **Three strikes is picked** (SB-T07-Q23), so round 2 plays it alone. `TUNING.strikes` is still 1: it becomes
+   3 in the commit that draws the strikes, with `play_check.mjs` updated to the new fail (its overflow check now
+   expects the fail after the first countdown).
 2. **Round 2's build** (`guided-session`):
-   - Link parameter for the fail form (`TapFile.failForm` exists and says `A`), setting `Tuning.strikes`. If B is
-     played: three markers in the HUD, the plates at the drop point seen falling on a strike, a sound or shake;
-     `play_check.mjs` run with it.
+   - The strikes on screen: three markers in the HUD, the plates at the drop point seen falling on a strike
+     (event `strike`), a sound or shake; `TapFile.failForm` then says `B`.
    - New round levels (the user knows `dig6`), picked by a probe the way `tools/round_levels.probe.ts` does, with
      20 plays of tapping everything a level: (i) one tapping everything usually wins (15 or more of 20), (ii) one
      it wins about half the time (8 to 12), (iii) one it never wins, (iv) one it never wins where all the junk is
@@ -198,8 +199,8 @@ and `docs/sessions/SB-T07-r1.md` (Results) first, then `src/README.md`.
      fair; does (iv)'s rule get spotted, and does spotting it feel like figuring the level out; is the countdown
      ever the reason for a fail; after a fail, can the user say what they should have done; does (ii) feel like
      luck.
-3. **Read round 2; the pick** (fail form, countdown length, visible rules or not), logged as `SB-T07-Qn`,
-   replacing SB-T01-Q9 and Q15; `docs/design/rules.md` sections 1, 3 and 5 in the pick's commit; what is not
+3. **Read round 2; the rest of the pick** (countdown length, visible rules or not, the lever list), logged as
+   `SB-T07-Qn`, replacing SB-T01-Q15; `docs/design/rules.md` sections 1, 3 and 5 in the pick's commit; what is not
    picked and `src/data/roundLevels.ts` removed.
 4. **The checker's bar, put to the user with numbers** (a proposal, from the sweep; not decided):
    - the careful bot wins, at the user's speed and slowed by half; the fast planner wins (no dead end);
@@ -213,7 +214,8 @@ and `docs/sessions/SB-T07-r1.md` (Results) first, then `src/README.md`.
 
 **For SB-T08 and SB-T14**
 
-- Continue (the ad) empties the reserve (SB-T07-Q18). Stars exist only if fail form B is picked (SB-T07-Q11).
+- Continue (the ad) empties the reserve (SB-T07-Q18). Stars exist: the markers left at the win, and coins follow
+  them (SB-T07-Q11, Q23). The Fail screen comes after the third strike.
 - A dish nobody orders in a level is the strongest lever and makes dead ends: every such level goes through the
   checker.
 
