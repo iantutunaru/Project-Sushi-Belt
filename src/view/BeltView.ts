@@ -4,7 +4,7 @@ import type { Sim } from '../core/sim';
 import { pointAt, type Point } from './beltPath';
 import { BELT, COLOURS, HIT_R, PLATE_R } from './layout';
 import { KeyedSprites } from './sprites';
-import { platePose, type StackLook } from './stackLook';
+import { stackOffsetY } from './stackLook';
 import { plateKey, shapeOrigin } from './textures';
 
 const SLATS = 36;
@@ -21,7 +21,6 @@ export class BeltView {
     private scene: Phaser.Scene,
     private tex: number,
     private depth: number,
-    private look: StackLook = 'peek',
   ) {
     const g = scene.add.graphics().setDepth(depth);
     const hb = BELT.band / 2;
@@ -116,14 +115,12 @@ export class BeltView {
       const size = under.length + 1;
       for (let d = size - 1; d >= 0; d--) {
         const pl = d === 0 ? plate : under[under.length - d];
-        const pose = platePose(this.look, size, d);
-        // Deeper plates sit further back; a chip sits over its top plate.
-        const z = this.depth + 0.2 + (pose.over ? 0.06 : 0.05 - d * 0.01);
+        // Deeper plates sit further back.
         this.plates
           .get(pl.id, plateKey(pl.dish), shapeOrigin(PLATE_R))
-          .setPosition(p.x + dx + pose.dx, p.y + pose.dy)
-          .setScale(pose.scale / this.tex)
-          .setDepth(z);
+          .setPosition(p.x + dx, p.y + stackOffsetY(size, d))
+          .setScale(1 / this.tex)
+          .setDepth(this.depth + 0.25 - d * 0.01);
       }
     }
     this.plates.end();

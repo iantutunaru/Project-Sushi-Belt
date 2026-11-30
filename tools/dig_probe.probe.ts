@@ -1,23 +1,18 @@
 // SB-T07 probe 4: "digging". Some of the chef's drops are a stack of two plates; only the top can be tapped, so a
 // wanted plate under an unwanted one is reached by moving the top to a customer or into the reserve. Does the
-// choice of which plates to move change who wins? Alone, and together with the player picking who sits.
+// choice of which plates to move change who wins? (The columns for 3 orders showing and for the player picking who
+// sits left with those rule switches, SB-T07-Q14; their numbers are in docs/research/dig-probe-2026-11-30.txt.)
 // Run: npx vitest run --config vitest.probe.config.ts tools/dig_probe.probe.ts --reporter=verbose
 import { test } from 'vitest';
-import { RULES_BUILT, type RuleSet } from '../src/core/rules';
-import { play, type Park, type Pick } from './dig_bots';
+import { play, type Park } from './dig_bots';
 import { BASE_CFG, genLevel, type GenCfg } from './probe_gen';
 
-const CHOICE3: RuleSet = { ...RULES_BUILT, seating: 'choice', waitingShown: 3 };
-const SEE3: RuleSet = { ...RULES_BUILT, waitingShown: 3 };
-const COLS: [string, RuleSet, Park, Pick][] = [
-  ['plan: digs for wanted plates', RULES_BUILT, 'plan', 'first'],
-  ['plan, digs only on a crowded belt', RULES_BUILT, 'planForced', 'first'],
-  ['random move, on a crowded belt', RULES_BUILT, 'random', 'first'],
-  ['worst move, on a crowded belt', RULES_BUILT, 'worst', 'first'],
-  ['tap everything', RULES_BUILT, 'masher', 'first'],
-  ['plan, 3 orders showing at the door (queue seats itself)', SEE3, 'plan', 'first'],
-  ['plan + picks who sits (3 shown, best fit)', CHOICE3, 'plan', 'best'],
-  ['random move + random seating (3 shown)', CHOICE3, 'random', 'random'],
+const COLS: [string, Park][] = [
+  ['plan: digs for wanted plates', 'plan'],
+  ['plan, digs only on a crowded belt', 'planForced'],
+  ['random move, on a crowded belt', 'random'],
+  ['worst move, on a crowded belt', 'worst'],
+  ['tap everything', 'masher'],
 ];
 
 function sweep(title: string, cfgs: [string, Partial<GenCfg>][], N = 200) {
@@ -28,8 +23,8 @@ function sweep(title: string, cfgs: [string, Partial<GenCfg>][], N = 200) {
     const secs = COLS.map(() => 0);
     for (let s = 1; s <= N; s++) {
       const level = genLevel(c, s * 7919);
-      COLS.forEach(([, rules, park, pick], i) => {
-        const res = play(level, rules, park, pick, 20, s);
+      COLS.forEach(([, park], i) => {
+        const res = play(level, park, 20, s);
         if (res.won) {
           wins[i]++;
           secs[i] += res.secs;

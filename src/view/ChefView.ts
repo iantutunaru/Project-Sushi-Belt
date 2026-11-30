@@ -5,7 +5,7 @@
 import type * as Phaser from 'phaser';
 import type { Sim } from '../core/sim';
 import { CHEF, COLOURS, PLATE_R } from './layout';
-import { platePose, type StackLook } from './stackLook';
+import { stackOffsetY } from './stackLook';
 import { CHEF_KEY, plateKey, shapeOrigin } from './textures';
 
 /** The plate in the chef's bubble, against a plate on the belt. */
@@ -25,7 +25,6 @@ export class ChefView {
     scene: Phaser.Scene,
     private tex: number,
     depth: number,
-    private look: StackLook = 'peek',
   ) {
     this.glow = scene.add.graphics().setDepth(depth);
     this.chef = scene.add
@@ -97,14 +96,12 @@ export class ChefView {
     const stack = k.readyStack!;
     const show = (img: Phaser.GameObjects.Image, depthInStack: number) => {
       const pl = stack[stack.length - 1 - depthInStack];
-      const pose = platePose(this.look, Math.min(stack.length, 2), depthInStack);
-      const s = HELD_SCALE * (this.look === 'ring' ? 0.8 : 1);
       img
         .setVisible(true)
         .setTexture(plateKey(pl.dish))
-        .setPosition(CHEF.x + dx + pose.dx * s, CHEF.bubbleY + pose.dy * s)
-        .setScale((pose.scale * s) / this.tex)
-        .setDepth(this.plate.depth + (depthInStack === 0 ? 0 : pose.over ? 0.01 : -0.01));
+        .setPosition(CHEF.x + dx, CHEF.bubbleY + stackOffsetY(Math.min(stack.length, 2), depthInStack) * HELD_SCALE)
+        .setScale(HELD_SCALE / this.tex)
+        .setDepth(this.plate.depth + (depthInStack === 0 ? 0 : -0.01));
     };
     show(this.plate, 0);
     if (stack.length > 1) show(this.plateUnder, 1);

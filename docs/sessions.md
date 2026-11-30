@@ -15,7 +15,9 @@ learns it; until then the skill's default holds.
   small line at the bottom left of the game says `sent N`, or `NOT SENT` when the PC could not be reached (the
   file is then kept on the phone and goes with the next one). Read them with
   `npx vitest run --config vitest.probe.config.ts tools/tap_read.probe.ts --reporter=verbose` (`SB_ROUND=<name>`
-  for one round): it replays each play on the rules core and prints the timing.
+  for one round): it replays each play on the rules core and prints the timing; `tools/tap_detail.probe.ts`, run
+  the same way, adds the tap rates, how full the reserve ran, every move to the reserve, the board at a fail and
+  what the bots do on the same levels.
 - `node tools/shot.mjs <folder> <name>=<url> ...`: phone-sized screenshots of any link, for option sheets.
 
 ## Before a round

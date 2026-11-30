@@ -7,7 +7,6 @@ import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test } from 'vitest';
 import type { LevelDef } from '../src/core/level';
-import { RULES_BUILT } from '../src/core/rules';
 import { TUNING, type Tuning } from '../src/core/tuning';
 import { play, type Park } from './dig_bots';
 import { BASE_CFG, genLevel, type GenCfg } from './probe_gen';
@@ -39,15 +38,15 @@ function pickSeed(k: Kind): { seed: number; level: LevelDef; line: string } {
   for (let s = 1; s <= 400; s++) {
     const seed = s * 7919;
     const level = { ...genLevel({ ...BASE_CFG, ...k.cfg }, seed), id: k.id };
-    const plan = THINKS.map((t) => play(level, RULES_BUILT, 'plan', 'first', t, s, tuning));
+    const plan = THINKS.map((t) => play(level, 'plan', t, s, tuning));
     if (!plan.every((r) => r.won)) continue;
     if (k.minParks) {
       if (plan[2].parks < k.minParks) continue;
-      if (play(level, RULES_BUILT, 'serveOnly', 'first', 20, s, tuning).won) continue;
+      if (play(level, 'serveOnly', 20, s, tuning).won) continue;
     }
     const others = CARELESS.map((p) => {
       let wins = 0;
-      for (let r = 1; r <= 20; r++) if (play(level, RULES_BUILT, p, 'first', 40, r, tuning).won) wins++;
+      for (let r = 1; r <= 20; r++) if (play(level, p, 40, r, tuning).won) wins++;
       return `${p} ${wins}/20`;
     });
     const line = `${k.key}: seed ${seed}; planner wins in ${plan.map((r, i) => `${r.secs.toFixed(0)} s (${r.parks} to the reserve) at a look every ${(THINKS[i] / 60).toFixed(2)} s`).join(', ')}; careless at 0.67 s: ${others.join(', ')}; ${level.plates.length} plates, ${level.customers.length} customers`;

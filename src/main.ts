@@ -6,7 +6,6 @@ import { ROUND_LEVELS } from './data/roundLevels';
 import { PauseController } from './platform/pause';
 import { RoundLink, browserLabel } from './platform/round';
 import type { LevelSetup } from './scenes/LevelScene';
-import { parseStackLook } from './view/stackLook';
 import { LevelScene } from './scenes/LevelScene';
 import { chooseTap } from './core/bot';
 import { BeltView } from './view/BeltView';
@@ -45,23 +44,14 @@ let pausedAt: number | null = null;
 let pausedTotal = 0;
 const clock = () => (pausedAt ?? performance.now()) - pausedTotal;
 
-// Link parameters of SB-T07's rounds: `level` picks a round level, `stack` the look of a stack (remembered, so a
-// later link without it keeps the look), `round` turns the tap file on.
+// Link parameters of SB-T07's rounds: `level` picks a round level, `round` turns the tap file on.
 const levelKey = params.get('level') ?? '';
 const roundLevel = ROUND_LEVELS[levelKey];
-let stackLook = parseStackLook(params.get('stack'));
-try {
-  if (stackLook) store?.setItem('sb.stack', stackLook);
-  else stackLook = parseStackLook(store?.getItem('sb.stack'));
-} catch {
-  /* blocked store */
-}
 const roundName = params.get('round');
-const round = roundName ? new RoundLink(roundName, `${roundLevel ? levelKey : 'built'} · ${stackLook ?? 'peek'}`) : null;
+const round = roundName ? new RoundLink(roundName, roundLevel ? levelKey : 'built') : null;
 const setup: LevelSetup = {
   level: roundLevel?.level,
   tuning: roundLevel?.tuning,
-  stackLook: stackLook ?? 'peek',
   levelLog,
   clock,
   firstTap: () => log.log('first_tap', { ms: Math.round(performance.now()) }),
@@ -69,7 +59,7 @@ const setup: LevelSetup = {
     meta: {
       round: round.name,
       level: roundLevel ? levelKey : 'built',
-      stackLook: stackLook ?? 'peek',
+      stackLook: 'peek',
       failForm: 'A',
       ab: log.ab,
       browser: browserLabel(),

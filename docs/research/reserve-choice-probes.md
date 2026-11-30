@@ -15,7 +15,9 @@ rule variants SB-T07 builds.
 - Every bot serves a wanted plate first and looks once every 0.33 s; the bots differ only in the one choice under
   test. Each line plays the same 200 levels with every bot.
 - Rule switches for the probes: `src/core/rules.ts` (`reserve`, `seating`, `waitingShown`) and, for stacked
-  plates, `LevelDef.stackSizes`; the default is the game as built in SB-T06.
+  plates, `LevelDef.stackSizes`; the default is the game as built in SB-T06. The switches and the probes of
+  findings 2 and 3 (`stack_probe`, `seat_probe`) left the code in SB-T07 chat 3 (SB-T07-Q14); they are in git at
+  commit `986c562`, and their raw output stays here.
 
 ## Findings
 

@@ -16,7 +16,6 @@ import { FlightsView } from '../view/FlightsView';
 import { HintView } from '../view/HintView';
 import { HudView } from '../view/HudView';
 import { COLOURS, COUNTER, DESIGN_H, DESIGN_W, fitDesign } from '../view/layout';
-import type { StackLook } from '../view/stackLook';
 import { makeTextures } from '../view/textures';
 import { TrayView } from '../view/TrayView';
 
@@ -34,7 +33,6 @@ export interface LevelSetup {
   /** The level to open instead of the first (a round level, SB-T07). */
   level?: LevelDef;
   tuning?: Partial<Tuning>;
-  stackLook?: StackLook;
   levelLog?: LevelLog;
   /** Play time in ms, standing still while the game is paused. */
   clock?: () => number;
@@ -92,10 +90,10 @@ export class LevelScene extends Phaser.Scene {
     wall.fillStyle(COLOURS.counterEdge, 0.25);
     wall.fillRect(0, COUNTER.bottom, DESIGN_W, DESIGN_H - COUNTER.bottom);
 
-    const { stackLook, levelLog, round } = this.setup;
+    const { levelLog, round } = this.setup;
     this.sim = new Sim(this.level, { ...TUNING, ...this.setup.tuning });
-    this.belt = new BeltView(this, this.tex, DEPTH.belt, stackLook);
-    this.chef = new ChefView(this, this.tex, DEPTH.chef, stackLook);
+    this.belt = new BeltView(this, this.tex, DEPTH.belt);
+    this.chef = new ChefView(this, this.tex, DEPTH.chef);
     this.tray = new TrayView(this, this.tex, DEPTH.tray, this.level.traySlots);
     this.customers = new CustomersView(this, this.tex, DEPTH.customers, this.level.seats);
     this.flights = new FlightsView(this, this.tex, DEPTH.flights);

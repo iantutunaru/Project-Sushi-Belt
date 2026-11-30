@@ -24,7 +24,6 @@ Dependencies point down only. `core` imports nothing from the other folders.
 |---|---|
 | `ab=A` or `ab=B` | The A/B version every logged event carries; remembered for later visits; default A (SB-Q21; what differs is SB-T11's) |
 | `level=<key>` | Opens a level of `data/roundLevels.ts` (`built`, `six`, `dig4`, `dig6`) instead of level 1 (SB-T07's rounds) |
-| `stack=a`, `b` or `c` | How a stack of plates is drawn (`view/stackLook.ts`: peek, ring, chip); remembered, so a later link without it keeps the look |
 | `round=<name>` | A guided round: every play's taps go to the PC as a file (`docs/sessions/taps/`, written by the dev and preview servers) and one small status line shows |
 | `test` | The headless check's hook (`window.__sb`) |
 | `dpr=<n>` | Overrides the device pixel ratio |
@@ -43,7 +42,6 @@ the store. Events (rules section 10) logged so far: `session_start`, `session_en
 | `customers.ts` | Seats, door, queue; which seat needs a dish (leftmost first); eating; seating from the door |
 | `tray.ts` | Tray slots (a plate, `'inbound'` while one flies there, or empty) |
 | `level.ts` | `LevelDef` (one level's data, with the optional `stackSizes`) and `validateLevel` |
-| `rules.ts` | `RuleSet`: rule switches measured in SB-T07 (reserve as a stack, the player seats customers); the default is the game as built; what is not picked is removed at SB-T07's pick |
 | `tuning.ts` | Numbers that are not per level (lap time, flight, eating, overflow seconds); never inside logic |
 | `events.ts` | `SimEvent`, every event the core sends |
 | `bot.ts` | A greedy player (`chooseTap`, `playLevel`) for tests and the headless check; SB-T07's checker bot grows here |
@@ -65,8 +63,8 @@ the store. Events (rules section 10) logged so far: `session_start`, `session_en
   `LevelScene`; the core does not change.
 - **An analytics event:** `log.log(name, data)` on the `EventLog` made in `main.ts`; an event of a level goes
   into `analytics/levelLog.ts` (it listens on `sim.on(...)`), an event of a screen is logged by that screen.
-- **How a stack is drawn (SB-T07):** `view/stackLook.ts` (pure, tested) gives each plate of a stack its place;
-  `BeltView` and `ChefView` draw from it.
+- **How a stack is drawn (SB-T07-Q16):** `view/stackLook.ts` (pure, tested) gives each plate of a pile its
+  height; `BeltView` and `ChefView` draw from it.
 - **Art (SB-T15; SB-T10 makes the sprites):** replace the texture keys made in `view/textures.ts` (`plate:<dish>`, `face`, `chef`) with
   sprites; positions stay in `layout.ts`.
 - **The tap hint:** `view/hint.ts` (which plates, when; pure, tested) and `view/HintView.ts` (pulse and hand);
@@ -81,7 +79,8 @@ the store. Events (rules section 10) logged so far: `session_start`, `session_en
 - `npm run probe`: measurement sweeps on the core (`tools/*.probe.ts`, `vitest.probe.config.ts`); they print
   numbers and are not part of `npm test`. Results: `docs/research/difficulty-probe.md`,
   `docs/research/reserve-choice-probes.md` (SB-T07). `tools/tap_read.probe.ts` replays a guided round's tap files
-  on the core and prints the timing numbers; `tools/round_levels.probe.ts` picks and writes the round levels.
+  on the core and prints the timing numbers, `tools/tap_detail.probe.ts` the tap rates, the reserve's use, every
+  move to the reserve and the bots on the same levels; `tools/round_levels.probe.ts` picks and writes the round levels.
 - `node tools/play_check.mjs <url>`: headless Chrome with real touches on the built or dev page (pause and tap,
   win and Play again, overflow fail and Retry); `SB_SHOTS=<folder>` saves screenshots. `node tools/shot.mjs
   <folder> <name>=<url> ...` saves phone-sized screenshots of any link (option sheets).

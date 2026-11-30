@@ -1,6 +1,6 @@
 // Screenshots of the game in headless Chrome on an iPhone-sized screen (390x844 at 3x), for option sheets.
 // Usage: node tools/shot.mjs <out-folder> <name>=<url> [<name>=<url> ...]
-//   e.g. node tools/shot.mjs docs/design/shots peek="http://localhost:5173/?level=dig6&stack=a"
+//   e.g. node tools/shot.mjs docs/design/shots dig6="http://localhost:5173/?level=dig6"
 // A url may end in `#taps=N`: the page's ?test hook then taps the bot's plate N times first (needs ?test).
 // Env: SB_CHROME (path to chrome.exe), SB_WAIT_MS (wait after load, default 800), SB_AFTER_MS (wait after the
 // taps, default 0).

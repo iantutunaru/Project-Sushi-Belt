@@ -6,7 +6,6 @@
 // Run: npx vitest run --config vitest.probe.config.ts tools/tap_detail.probe.ts --reporter=verbose
 // Env: SB_ROUND=<name> reads only that round's files.
 import { test } from 'vitest';
-import { RULES_BUILT } from '../src/core/rules';
 import { Sim } from '../src/core/sim';
 import { TUNING } from '../src/core/tuning';
 import { ROUND_LEVELS } from '../src/data/roundLevels';
@@ -31,7 +30,7 @@ function board(sim: Sim): string {
 /** A masher as a person does it: taps a random top plate every `think` ticks, wanted or not. */
 function humanMasher(key: string, think: number, seed: number) {
   const rl = ROUND_LEVELS[key];
-  const sim = new Sim(rl.level, { ...TUNING, ...rl.tuning }, RULES_BUILT);
+  const sim = new Sim(rl.level, { ...TUNING, ...rl.tuning });
   const r = rng(seed);
   sim.tap(sim.belt.slots.findIndex(Boolean));
   for (let t = 0; t < 60 * 600 && sim.phase === 'playing'; t++) {
@@ -74,7 +73,7 @@ test('tap files: detail and the bots on the same levels', () => {
       if (res === 'tray' && plate) {
         const uncovers = below && sim.customers.seatNeeding(below.dish) >= 0;
         const door = sim.customers.door?.order.includes(plate.dish);
-        const later = sim.customers.pool.some((c) => c.order.includes(plate.dish)) || sim.customers.seats.some((c) => c?.order.includes(plate.dish));
+        const later = !!sim.customers.door?.order.includes(plate.dish) || sim.customers.seats.some((c) => c?.order.includes(plate.dish));
         parks.push(`${(t.tick / TPS).toFixed(1)}s ${sh(plate.dish)}${below ? '/' + sh(below.dish) : ''}${uncovers ? ' dig' : ''}${door ? ' door' : ''}${later ? '' : ' NOBODY-ORDERS-IT'}${wantedTops ? ` (${wantedTops} wanted on top)` : ''}`);
       }
     }
@@ -106,7 +105,7 @@ test('tap files: detail and the bots on the same levels', () => {
       ['bot masher 0.67 s', 'masher', 40],
       ['bot masher 0.2 s', 'masher', 12],
     ] as [string, Park, number][]) {
-      const rs = Array.from({ length: 20 }, (_, i) => play(rl.level, RULES_BUILT, park, 'first', think, i + 1, tuning));
+      const rs = Array.from({ length: 20 }, (_, i) => play(rl.level, park, think, i + 1, tuning));
       row.push(`${name} ${rs.filter((r) => r.won).length}/20 (${med(rs.filter((r) => r.won).map((r) => r.secs))})`);
     }
     for (const think of [12, 18, 30]) {
