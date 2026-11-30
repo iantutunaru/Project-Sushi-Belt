@@ -1,0 +1,364 @@
+{
+  "lib": "pixi",
+  "version": "8.23.0 + sound",
+  "browser": "iOS-Safari-27.2",
+  "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+  "mode": "prod",
+  "iframe": true,
+  "url": "http://192.168.10.18:4173/spikes/pixi/",
+  "referrer": "http://192.168.10.18:4174/",
+  "dpr": 3,
+  "viewport": {
+    "w": 366,
+    "h": 532,
+    "screenW": 390,
+    "screenH": 844
+  },
+  "sentAtMs": 11864,
+  "marks": {
+    "script": 78,
+    "frame1": 448,
+    "soundLoaded": 462,
+    "soundPlay": 860,
+    "audioRunning": 1084,
+    "tap1": 1423
+  },
+  "navigation": {
+    "responseStart": 0,
+    "responseEnd": 12,
+    "domContentLoaded": 83,
+    "load": 123,
+    "transferSize": 0,
+    "type": "navigate"
+  },
+  "fpsRuns": [
+    {
+      "startedAtMs": 2449,
+      "seconds": [
+        60,
+        59,
+        61
+      ],
+      "frames": 212,
+      "durationMs": 3527,
+      "avgFps": 60.11,
+      "minSecond": 59,
+      "longFrames25": 12,
+      "longFrames34": 1,
+      "maxGapMs": 35,
+      "aborted": "paused"
+    }
+  ],
+  "audioStates": [
+    {
+      "t": 333,
+      "state": "suspended"
+    },
+    {
+      "t": 1084,
+      "state": "running"
+    },
+    {
+      "t": 6130,
+      "state": "interrupted"
+    },
+    {
+      "t": 9541,
+      "state": "suspended"
+    },
+    {
+      "t": 10051,
+      "state": "running"
+    }
+  ],
+  "vibrate": {
+    "present": false,
+    "propertyExists": false,
+    "calls": []
+  },
+  "switchSupported": true,
+  "audioSession": "auto",
+  "answers": {
+    "heardLoop": "?",
+    "ringerOff": "?",
+    "feltVibrate": "?",
+    "feltSwitch": "?"
+  },
+  "events": [
+    {
+      "t": 0,
+      "kind": "earlier-load",
+      "detail": "183 load pixi 8.23.0 + sound, iframe=true, iOS-Safari-27.2 | 314 mark frame1 314 ms | 315 intersection ratio=0.94 | 349 mark soundLoaded 349 ms | 434 audio suspended | 1884 pagehide persisted=false | 1884 PAUSE pagehide | 1884 visibilitychange hidden"
+    },
+    {
+      "t": 81,
+      "kind": "load",
+      "detail": "pixi 8.23.0 + sound, iframe=true, iOS-Safari-27.2"
+    },
+    {
+      "t": 333,
+      "kind": "audio",
+      "detail": "suspended"
+    },
+    {
+      "t": 448,
+      "kind": "mark",
+      "detail": "frame1 448 ms"
+    },
+    {
+      "t": 448,
+      "kind": "intersection",
+      "detail": "ratio=0.78"
+    },
+    {
+      "t": 462,
+      "kind": "mark",
+      "detail": "soundLoaded 462 ms"
+    },
+    {
+      "t": 860,
+      "kind": "mark",
+      "detail": "soundPlay 860 ms"
+    },
+    {
+      "t": 977,
+      "kind": "focus"
+    },
+    {
+      "t": 1084,
+      "kind": "audio",
+      "detail": "running"
+    },
+    {
+      "t": 1084,
+      "kind": "mark",
+      "detail": "audioRunning 1084 ms"
+    },
+    {
+      "t": 1423,
+      "kind": "mark",
+      "detail": "tap1 1423 ms"
+    },
+    {
+      "t": 1423,
+      "kind": "tap",
+      "detail": "plate 1"
+    },
+    {
+      "t": 2319,
+      "kind": "intersection",
+      "detail": "ratio=1"
+    },
+    {
+      "t": 2449,
+      "kind": "fps-run",
+      "detail": "start"
+    },
+    {
+      "t": 2803,
+      "kind": "tap",
+      "detail": "plate 1"
+    },
+    {
+      "t": 3275,
+      "kind": "tap",
+      "detail": "plate 2"
+    },
+    {
+      "t": 3405,
+      "kind": "tap",
+      "detail": "plate 3"
+    },
+    {
+      "t": 3588,
+      "kind": "tap",
+      "detail": "plate 1"
+    },
+    {
+      "t": 4075,
+      "kind": "tap",
+      "detail": "plate 0"
+    },
+    {
+      "t": 4121,
+      "kind": "tap",
+      "detail": "plate 2"
+    },
+    {
+      "t": 4274,
+      "kind": "tap",
+      "detail": "plate 11"
+    },
+    {
+      "t": 6114,
+      "kind": "blur"
+    },
+    {
+      "t": 6114,
+      "kind": "PAUSE",
+      "detail": "blur"
+    },
+    {
+      "t": 6115,
+      "kind": "fps-run",
+      "detail": "aborted (paused) after 3527 ms"
+    },
+    {
+      "t": 6119,
+      "kind": "visibilitychange",
+      "detail": "hidden"
+    },
+    {
+      "t": 6130,
+      "kind": "audio",
+      "detail": "interrupted"
+    },
+    {
+      "t": 9429,
+      "kind": "focus"
+    },
+    {
+      "t": 9433,
+      "kind": "focus"
+    },
+    {
+      "t": 9434,
+      "kind": "visibilitychange",
+      "detail": "visible"
+    },
+    {
+      "t": 9541,
+      "kind": "audio",
+      "detail": "suspended"
+    },
+    {
+      "t": 10046,
+      "kind": "tap-gesture",
+      "detail": "touchend userActivation.isActive=true"
+    },
+    {
+      "t": 10046,
+      "kind": "RESUME",
+      "detail": "tap (touchend)"
+    },
+    {
+      "t": 10051,
+      "kind": "audio",
+      "detail": "running"
+    },
+    {
+      "t": 10349,
+      "kind": "ctx-after-300ms",
+      "detail": "running"
+    },
+    {
+      "t": 10559,
+      "kind": "tap",
+      "detail": "plate 11"
+    },
+    {
+      "t": 10794,
+      "kind": "tap",
+      "detail": "plate 10"
+    },
+    {
+      "t": 11078,
+      "kind": "tap",
+      "detail": "plate 9"
+    }
+  ],
+  "resources": [
+    {
+      "name": "/assets/pixi-YU9tIWLz.js",
+      "transferSize": 83893,
+      "encodedBodySize": 83593,
+      "decodedBodySize": 275324,
+      "durationMs": 58
+    },
+    {
+      "name": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+      "transferSize": 970,
+      "encodedBodySize": 670,
+      "decodedBodySize": 670,
+      "durationMs": 14
+    },
+    {
+      "name": "/assets/hud-CeHYHA81.js",
+      "transferSize": 3534,
+      "encodedBodySize": 3234,
+      "decodedBodySize": 8228,
+      "durationMs": 46
+    },
+    {
+      "name": "/assets/loop-DbsHJ-E5.js",
+      "transferSize": 2219,
+      "encodedBodySize": 1919,
+      "decodedBodySize": 4209,
+      "durationMs": 46
+    },
+    {
+      "name": "/assets/hud-BJtc87xr.css",
+      "transferSize": 907,
+      "encodedBodySize": 607,
+      "decodedBodySize": 1148,
+      "durationMs": 47
+    },
+    {
+      "name": "/assets/WebGLRenderer-BoREoe3K.js",
+      "transferSize": 21008,
+      "encodedBodySize": 20708,
+      "decodedBodySize": 75910,
+      "durationMs": 39
+    },
+    {
+      "name": "/assets/getTexelRangeRects-B2eS_8gV.js",
+      "transferSize": 3295,
+      "encodedBodySize": 2995,
+      "decodedBodySize": 11358,
+      "durationMs": 35
+    },
+    {
+      "name": "/assets/CanvasPool-w89CW0J1.js",
+      "transferSize": 1488,
+      "encodedBodySize": 1188,
+      "decodedBodySize": 2686,
+      "durationMs": 35
+    },
+    {
+      "name": "/assets/RenderTargetSystem-CytW6yOh.js",
+      "transferSize": 15179,
+      "encodedBodySize": 14879,
+      "decodedBodySize": 54225,
+      "durationMs": 38
+    },
+    {
+      "name": "/assets/canvasUtils-DvYSQPPh.js",
+      "transferSize": 2256,
+      "encodedBodySize": 1956,
+      "decodedBodySize": 5861,
+      "durationMs": 64
+    },
+    {
+      "name": "/assets/init-By64n-oM.js",
+      "transferSize": 5172,
+      "encodedBodySize": 4872,
+      "decodedBodySize": 15777,
+      "durationMs": 64
+    },
+    {
+      "name": "/assets/browserAll-BkRH8KDK.js",
+      "transferSize": 11558,
+      "encodedBodySize": 11258,
+      "decodedBodySize": 43515,
+      "durationMs": 230
+    },
+    {
+      "name": "/assets/loop-C6eCtvfx.wav",
+      "transferSize": 88544,
+      "encodedBodySize": 88244,
+      "decodedBodySize": 88244,
+      "durationMs": 36
+    }
+  ],
+  "sentBy": "button"
+}

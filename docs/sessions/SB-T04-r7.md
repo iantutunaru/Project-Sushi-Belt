@@ -16,6 +16,25 @@ counted your tap on Paused as a real tap, so **tap Send at the end of each row**
 
 **Reply in one line**, e.g. `R1 yes yes · R2 yes yes · R3 yes yes · R4 yes yes · R5 nothing`.
 
-## Results
+## Results (2026-11-30, the user's reply and 4 files)
 
-(filled in after the round)
+User's reply: `R1 no sound · R2 sound · R3 no sound · R4 sound · R5 just the pixi`. Plates flew in every row (no report
+otherwise; the Phaser touch fix holds).
+
+| Row | Log (ms from load) | Settles |
+|---|---|---|
+| R1 PixiJS, Chrome | 6636 audio `interrupted`, 6795 `blur` (PAUSE), 6796 hidden; 9151 `focus`, 9162 audio `running` (before any tap), 9163 visible; 9847 tap, `userActivation.isActive=true`, RESUME; 10148 context `running` | PixiJS: the context runs again, the loop stays silent |
+| R2 Phaser, Chrome | 4757 `interrupted`, 4912 `blur` (PAUSE); 7027 `focus`, 7374 `running`; 7698 tap, `isActive=true`, RESUME; 8005 `running` | Phaser: sound back |
+| R3 PixiJS, Safari | 6114 `blur` (PAUSE), 6130 `interrupted`; 9429 `focus`, 9541 `suspended`; 10046 tap, `isActive=true`, RESUME, 10051 `running` | PixiJS: context runs, loop silent |
+| R4 Phaser, Safari | 3078 `blur` (PAUSE), 3223 `interrupted`; 6330 `focus`, 6607 `running`; 7117 tap, `isActive=true`, RESUME | Phaser: sound back |
+
+- The round 6 hypothesis is **wrong**: the tap on Paused counts as a user gesture (`isActive=true` in all 4), and the
+  PixiJS AudioContext is `running` after it. What stays silent is `@pixi/sound`'s loop, not the context. [V]
+- In round 2 (PixiJS, Chrome, loop came back) the page paused first and the context went `suspended`, never
+  `interrupted`; here iOS marked the context `interrupted` around the page's own pause. [V] round 2 and 7 logs
+- Likely cause: the iOS interruption ends `@pixi/sound`'s playing instance, so its `resumeAll()` has nothing to
+  restart. [I] Not confirmed: needs the instance's state logged, one more round.
+- `@pixi/sound`'s own focus handling also un-pauses the library on `focus` (`WebAudioContext.onFocus`), before the
+  game's tap, overriding the game's `pauseAll()`; the PixiJS context went `running` at 9162 ms while Paused showed. [V]
+  `node_modules/@pixi/sound/lib/webaudio/WebAudioContext.mjs`, R1 log
+- Phaser came back in all 6 interruption tests of rounds 4, 6 and 7. [V]

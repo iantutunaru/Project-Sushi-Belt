@@ -1,0 +1,309 @@
+{
+  "lib": "phaser",
+  "version": "4.2.1",
+  "browser": "iOS-Chrome-158.0.8127.35",
+  "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/158.0.8127.35 Mobile/15E148 Safari/604.1",
+  "mode": "prod",
+  "iframe": true,
+  "url": "http://192.168.10.18:4173/spikes/phaser/",
+  "referrer": "http://192.168.10.18:4174/",
+  "dpr": 3,
+  "viewport": {
+    "w": 366,
+    "h": 551,
+    "screenW": 390,
+    "screenH": 844
+  },
+  "sentAtMs": 9558,
+  "marks": {
+    "script": 181,
+    "frame1": 274,
+    "soundLoaded": 295,
+    "tap1": 1500,
+    "soundPlay": 1500,
+    "audioRunning": 1722
+  },
+  "navigation": {
+    "responseStart": 0,
+    "responseEnd": 16,
+    "domContentLoaded": 226,
+    "load": 260,
+    "transferSize": 0,
+    "type": "navigate"
+  },
+  "fpsRuns": [
+    {
+      "startedAtMs": 2275,
+      "seconds": [
+        60,
+        59
+      ],
+      "frames": 145,
+      "durationMs": 2426,
+      "avgFps": 59.77,
+      "minSecond": 59,
+      "longFrames25": 4,
+      "longFrames34": 0,
+      "maxGapMs": 27,
+      "aborted": "paused"
+    }
+  ],
+  "audioStates": [
+    {
+      "t": 469,
+      "state": "suspended"
+    },
+    {
+      "t": 1722,
+      "state": "running"
+    },
+    {
+      "t": 4757,
+      "state": "interrupted"
+    },
+    {
+      "t": 7122,
+      "state": "suspended"
+    },
+    {
+      "t": 7374,
+      "state": "running"
+    }
+  ],
+  "vibrate": {
+    "present": false,
+    "propertyExists": true,
+    "calls": []
+  },
+  "switchSupported": true,
+  "audioSession": "auto",
+  "answers": {
+    "heardLoop": "?",
+    "ringerOff": "?",
+    "feltVibrate": "?",
+    "feltSwitch": "?"
+  },
+  "events": [
+    {
+      "t": 0,
+      "kind": "earlier-load",
+      "detail": "8358 audio suspended | 13153 focus  | 13156 focus  | 13162 visibilitychange visible | 13920 audio running | 13945 RESUME tap (touchend) | 14380 tap plate 8 | 15017 tap plate 11 | 15247 tap plate 7 | 15956 fps-run start | 16099 tap plate 6 | 17011 tap plate 5 | 18782 tap plate 4 | 21844 blur  | 21845 PAUSE blur | 21846 fps-run aborted (paused) after 5567 ms | 21857 visibilitychange hidden | 22359 audio suspended | 55137 focus  | 55140 focus  | 55146 visibilitychange visible | 55899 intersection ratio=1 | 55942 audio running | 55961 intersection ratio=0.93 | 56078 intersection ratio=0.74 | 58161 intersection ratio=0.44 | 58200 intersection ratio=0.86 | 58505 blur  | 58507 pagehide persisted=true | 58507 visibilitychange hidden"
+    },
+    {
+      "t": 214,
+      "kind": "load",
+      "detail": "phaser 4.2.1, iframe=true, iOS-Chrome-158.0.8127.35"
+    },
+    {
+      "t": 260,
+      "kind": "focus"
+    },
+    {
+      "t": 261,
+      "kind": "pageshow",
+      "detail": "persisted=false"
+    },
+    {
+      "t": 274,
+      "kind": "mark",
+      "detail": "frame1 274 ms"
+    },
+    {
+      "t": 274,
+      "kind": "intersection",
+      "detail": "ratio=0.86"
+    },
+    {
+      "t": 295,
+      "kind": "mark",
+      "detail": "soundLoaded 295 ms"
+    },
+    {
+      "t": 469,
+      "kind": "audio",
+      "detail": "suspended"
+    },
+    {
+      "t": 1500,
+      "kind": "mark",
+      "detail": "tap1 1500 ms"
+    },
+    {
+      "t": 1500,
+      "kind": "tap",
+      "detail": "plate 1"
+    },
+    {
+      "t": 1500,
+      "kind": "mark",
+      "detail": "soundPlay 1500 ms"
+    },
+    {
+      "t": 1722,
+      "kind": "audio",
+      "detail": "running"
+    },
+    {
+      "t": 1722,
+      "kind": "mark",
+      "detail": "audioRunning 1722 ms"
+    },
+    {
+      "t": 2275,
+      "kind": "fps-run",
+      "detail": "start"
+    },
+    {
+      "t": 2461,
+      "kind": "tap",
+      "detail": "plate 1"
+    },
+    {
+      "t": 2913,
+      "kind": "tap",
+      "detail": "plate 0"
+    },
+    {
+      "t": 3483,
+      "kind": "intersection",
+      "detail": "ratio=1"
+    },
+    {
+      "t": 4757,
+      "kind": "audio",
+      "detail": "interrupted"
+    },
+    {
+      "t": 4912,
+      "kind": "blur"
+    },
+    {
+      "t": 4912,
+      "kind": "PAUSE",
+      "detail": "blur"
+    },
+    {
+      "t": 4912,
+      "kind": "fps-run",
+      "detail": "aborted (paused) after 2426 ms"
+    },
+    {
+      "t": 4913,
+      "kind": "visibilitychange",
+      "detail": "hidden"
+    },
+    {
+      "t": 7022,
+      "kind": "intersection",
+      "detail": "ratio=0.99"
+    },
+    {
+      "t": 7027,
+      "kind": "focus"
+    },
+    {
+      "t": 7028,
+      "kind": "focus"
+    },
+    {
+      "t": 7034,
+      "kind": "visibilitychange",
+      "detail": "visible"
+    },
+    {
+      "t": 7122,
+      "kind": "audio",
+      "detail": "suspended"
+    },
+    {
+      "t": 7374,
+      "kind": "audio",
+      "detail": "running"
+    },
+    {
+      "t": 7698,
+      "kind": "tap-gesture",
+      "detail": "touchend userActivation.isActive=true"
+    },
+    {
+      "t": 7698,
+      "kind": "RESUME",
+      "detail": "tap (touchend)"
+    },
+    {
+      "t": 8005,
+      "kind": "ctx-after-300ms",
+      "detail": "running"
+    },
+    {
+      "t": 8016,
+      "kind": "tap",
+      "detail": "plate 11"
+    },
+    {
+      "t": 8367,
+      "kind": "tap",
+      "detail": "plate 2"
+    },
+    {
+      "t": 8448,
+      "kind": "tap",
+      "detail": "plate 10"
+    },
+    {
+      "t": 8786,
+      "kind": "tap",
+      "detail": "plate 1"
+    },
+    {
+      "t": 8899,
+      "kind": "tap",
+      "detail": "plate 11"
+    }
+  ],
+  "resources": [
+    {
+      "name": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "durationMs": 0
+    },
+    {
+      "name": "/assets/hud-CeHYHA81.js",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "durationMs": 0
+    },
+    {
+      "name": "/assets/loop-DbsHJ-E5.js",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "durationMs": 0
+    },
+    {
+      "name": "/assets/hud-BJtc87xr.css",
+      "transferSize": 907,
+      "encodedBodySize": 607,
+      "decodedBodySize": 1148,
+      "durationMs": 17
+    },
+    {
+      "name": "/assets/phaser-B36r0MjC.js",
+      "transferSize": 357418,
+      "encodedBodySize": 357118,
+      "decodedBodySize": 1370644,
+      "durationMs": 140
+    },
+    {
+      "name": "/assets/loop-C6eCtvfx.wav",
+      "transferSize": 88544,
+      "encodedBodySize": 88244,
+      "decodedBodySize": 88244,
+      "durationMs": 28
+    }
+  ],
+  "sentBy": "button"
+}
