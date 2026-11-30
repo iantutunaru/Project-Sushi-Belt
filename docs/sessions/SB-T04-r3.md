@@ -22,6 +22,16 @@ top; a tapped plate flies up). Then leave the phone alone until the top line end
 
 Round 2 (`SB-T04-r2.md`: the frame, Home Screen, lock, audio unlock and ringer switch) can follow straight after.
 
-## Results
+## Results (2026-11-30)
 
-(filled in after the round)
+User's reply: `R1 yes · R2 yes · R3 yes · R4 yes · R5 yes · R6 all good`. The files in `spikes/results/` show **every
+phone page ran in Chrome** (user agent `CriOS/158.0.8127.35` in all 12 phone files); none came from Safari. Links
+tapped in the chat likely open in the phone's default browser. [I]
+
+| Row | Came back (files) | Settles | Still unknown |
+|---|---|---|---|
+| R1, R3 (PixiJS runs) | loop played (user); **no file arrived** from any PixiJS Private or Incognito run | | PixiJS 30 s runs on the phone; why they did not send |
+| R2, R4 (Phaser runs, Chrome) | 4 auto-sent runs: avg 60.01, 59.92, 59.93, 59.92 fps; min second 60, 59, 59, 59; gaps over 25 ms 3, 9, 6, 23; max gap 26 to 28 ms; first frame 373, 181, 209, 224 ms | Phaser passes the frame rate bar in iOS Chrome with margin | Safari |
+| R5 (PixiJS page, Chrome normal tab, one auto-sent run) | avg 59.83, min second 56, gaps over 25 ms 94, max gap 96 ms; Vibrate tapped (`navigator.vibrate missing`), switch toggled; felt vibrate: yes | no vibrate API on iOS Chrome; a haptic was felt, and the switch is the only source the page has [I] | whether PixiJS's hitches are its own or came from tapping the panel during the run |
+| R6 | "all good" | | |
+| PC (not asked; desktop Chrome 158, auto-sent) | PixiJS 169.96 and 170.00 fps, Phaser 169.99 and 170.03; 0 gaps over 25 ms in all four | PC row for frame rate (170 Hz screen) | |

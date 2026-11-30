@@ -1,0 +1,139 @@
+{
+  "lib": "probe",
+  "version": "webaudio",
+  "browser": "iOS-Chrome-158.0.8127.35",
+  "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/158.0.8127.35 Mobile/15E148 Safari/604.1",
+  "mode": "prod",
+  "iframe": false,
+  "url": "http://192.168.10.18:4173/spikes/probe/",
+  "referrer": "http://192.168.10.18:4173/spikes/probe/",
+  "dpr": 3,
+  "viewport": {
+    "w": 390,
+    "h": 675,
+    "screenW": 390,
+    "screenH": 844
+  },
+  "sentAtMs": 12165,
+  "marks": {
+    "script": 92,
+    "audioRunning": 846
+  },
+  "navigation": {
+    "responseStart": 30,
+    "responseEnd": 30,
+    "domContentLoaded": 92,
+    "load": 93,
+    "transferSize": 1057,
+    "type": "reload"
+  },
+  "fpsRuns": [],
+  "audioStates": [
+    {
+      "t": 343,
+      "state": "none"
+    },
+    {
+      "t": 845,
+      "state": "running"
+    }
+  ],
+  "vibrate": {
+    "present": false,
+    "propertyExists": false,
+    "calls": []
+  },
+  "switchSupported": true,
+  "audioSession": "auto",
+  "answers": {
+    "heardLoop": "?",
+    "ringerOff": "?",
+    "feltVibrate": "?",
+    "feltSwitch": "?"
+  },
+  "events": [
+    {
+      "t": 0,
+      "kind": "earlier-load",
+      "detail": "0 earlier-load 87 load probe webaudio, iframe=false, iOS-Chrome-158.0.8127.35 | 93 pageshow persisted=false, ctx none | 105 focus ctx none | 105 focus ctx none | 339 audio none | 1963 resume-resolved pointerup: running | 1964 ctx-statechange running | 2099 audio running | 2099 mark audioRunning 2099 ms | 2263 gesture-result pointerup: created=true before=suspended after300ms=running | 2588 resume-resolved pointerup: running | 2888 gesture-result pointerup: created=false before=running after300ms=running | 3083 resume-resolved pointerup: running | 3285 resume-resolved pointerup: running | 3384 gesture-result pointerup: created=false before=running after300ms=running | 3586 gesture-result pointerup: created=false before=running after300ms=running | 9090 pagehide persisted=false, ctx running | 9090 visibilitychange hidden, ctx running | 38 load probe webaudio, iframe=false, iOS-Chrome-158.0.8127.35 | 51 pageshow persisted=false, ctx none | 289 audio none | 3043 ctx-statechange running | 3044 resume-resolved touchend: running | 3060 audio running | 3061 mark audioRunning 3061 ms | 3344 gesture-result touchend: created=true before=suspended after300ms=running | 5820 pagehide persisted=false, ctx running | 5820 visibilitychange hidden, ctx running"
+    },
+    {
+      "t": 92,
+      "kind": "load",
+      "detail": "probe webaudio, iframe=false, iOS-Chrome-158.0.8127.35"
+    },
+    {
+      "t": 93,
+      "kind": "pageshow",
+      "detail": "persisted=false, ctx none"
+    },
+    {
+      "t": 343,
+      "kind": "audio",
+      "detail": "none"
+    },
+    {
+      "t": 724,
+      "kind": "resume-resolved",
+      "detail": "click: running"
+    },
+    {
+      "t": 724,
+      "kind": "ctx-statechange",
+      "detail": "running"
+    },
+    {
+      "t": 845,
+      "kind": "audio",
+      "detail": "running"
+    },
+    {
+      "t": 846,
+      "kind": "mark",
+      "detail": "audioRunning 846 ms"
+    },
+    {
+      "t": 1025,
+      "kind": "gesture-result",
+      "detail": "click: created=true before=suspended after300ms=running"
+    }
+  ],
+  "resources": [
+    {
+      "name": "/assets/probe-CXWBkfoh.js",
+      "transferSize": 1134,
+      "encodedBodySize": 834,
+      "decodedBodySize": 1862,
+      "durationMs": 29
+    },
+    {
+      "name": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+      "transferSize": 970,
+      "encodedBodySize": 670,
+      "decodedBodySize": 670,
+      "durationMs": 56
+    },
+    {
+      "name": "/assets/hud-CeHYHA81.js",
+      "transferSize": 3534,
+      "encodedBodySize": 3234,
+      "decodedBodySize": 8228,
+      "durationMs": 56
+    },
+    {
+      "name": "/assets/hud-BJtc87xr.css",
+      "transferSize": 907,
+      "encodedBodySize": 607,
+      "decodedBodySize": 1148,
+      "durationMs": 56
+    },
+    {
+      "name": "/assets/probe-Dp0YIHZA.css",
+      "transferSize": 569,
+      "encodedBodySize": 269,
+      "decodedBodySize": 269,
+      "durationMs": 56
+    }
+  ],
+  "sentBy": "button"
+}

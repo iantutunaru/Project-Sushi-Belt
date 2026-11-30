@@ -1,0 +1,609 @@
+{
+  "lib": "phaser",
+  "version": "4.2.1",
+  "browser": "Chrome-158.0.0.0",
+  "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "mode": "prod",
+  "iframe": false,
+  "url": "http://192.168.10.18:4173/spikes/phaser/",
+  "referrer": "",
+  "dpr": 1.25,
+  "viewport": {
+    "w": 2048,
+    "h": 1018,
+    "screenW": 2048,
+    "screenH": 1152
+  },
+  "sentAtMs": 31302,
+  "marks": {
+    "script": 56,
+    "frame1": 118,
+    "soundLoaded": 122,
+    "audioRunning": 1331,
+    "tap1": 2050,
+    "soundPlay": 2050
+  },
+  "navigation": {
+    "responseStart": 7,
+    "responseEnd": 9,
+    "domContentLoaded": 101,
+    "load": 119,
+    "transferSize": 1006,
+    "type": "navigate"
+  },
+  "fpsRuns": [
+    {
+      "startedAtMs": 1300,
+      "seconds": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        169,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "frames": 5099,
+      "durationMs": 29996,
+      "avgFps": 169.99,
+      "minSecond": 169,
+      "longFrames25": 0,
+      "longFrames34": 0,
+      "maxGapMs": 12
+    }
+  ],
+  "audioStates": [
+    {
+      "t": 330,
+      "state": "suspended"
+    },
+    {
+      "t": 1331,
+      "state": "running"
+    }
+  ],
+  "vibrate": {
+    "present": true,
+    "propertyExists": true,
+    "calls": []
+  },
+  "switchSupported": false,
+  "audioSession": "missing",
+  "answers": {
+    "heardLoop": "?",
+    "ringerOff": "?",
+    "feltVibrate": "?",
+    "feltSwitch": "?"
+  },
+  "events": [
+    {
+      "t": 79,
+      "kind": "load",
+      "detail": "phaser 4.2.1, iframe=false, Chrome-158.0.0.0"
+    },
+    {
+      "t": 118,
+      "kind": "mark",
+      "detail": "frame1 118 ms"
+    },
+    {
+      "t": 119,
+      "kind": "pageshow",
+      "detail": "persisted=false"
+    },
+    {
+      "t": 122,
+      "kind": "mark",
+      "detail": "soundLoaded 122 ms"
+    },
+    {
+      "t": 330,
+      "kind": "audio",
+      "detail": "suspended"
+    },
+    {
+      "t": 1300,
+      "kind": "fps-run",
+      "detail": "start"
+    },
+    {
+      "t": 1331,
+      "kind": "audio",
+      "detail": "running"
+    },
+    {
+      "t": 1331,
+      "kind": "mark",
+      "detail": "audioRunning 1331 ms"
+    },
+    {
+      "t": 2050,
+      "kind": "mark",
+      "detail": "tap1 2050 ms"
+    },
+    {
+      "t": 2050,
+      "kind": "tap",
+      "detail": "plate 6"
+    },
+    {
+      "t": 2050,
+      "kind": "mark",
+      "detail": "soundPlay 2050 ms"
+    },
+    {
+      "t": 2322,
+      "kind": "tap",
+      "detail": "plate 7"
+    },
+    {
+      "t": 2812,
+      "kind": "tap",
+      "detail": "plate 10"
+    },
+    {
+      "t": 3052,
+      "kind": "tap",
+      "detail": "plate 11"
+    },
+    {
+      "t": 3299,
+      "kind": "tap",
+      "detail": "plate 0"
+    },
+    {
+      "t": 3753,
+      "kind": "tap",
+      "detail": "plate 1"
+    },
+    {
+      "t": 4244,
+      "kind": "tap",
+      "detail": "plate 3"
+    },
+    {
+      "t": 4493,
+      "kind": "tap",
+      "detail": "plate 2"
+    },
+    {
+      "t": 4796,
+      "kind": "tap",
+      "detail": "plate 1"
+    },
+    {
+      "t": 5052,
+      "kind": "tap",
+      "detail": "plate 0"
+    },
+    {
+      "t": 5326,
+      "kind": "tap",
+      "detail": "plate 11"
+    },
+    {
+      "t": 5590,
+      "kind": "tap",
+      "detail": "plate 10"
+    },
+    {
+      "t": 5856,
+      "kind": "tap",
+      "detail": "plate 9"
+    },
+    {
+      "t": 6959,
+      "kind": "tap",
+      "detail": "plate 0"
+    },
+    {
+      "t": 7276,
+      "kind": "tap",
+      "detail": "plate 11"
+    },
+    {
+      "t": 7554,
+      "kind": "tap",
+      "detail": "plate 10"
+    },
+    {
+      "t": 7816,
+      "kind": "tap",
+      "detail": "plate 9"
+    },
+    {
+      "t": 8079,
+      "kind": "tap",
+      "detail": "plate 8"
+    },
+    {
+      "t": 8352,
+      "kind": "tap",
+      "detail": "plate 7"
+    },
+    {
+      "t": 8655,
+      "kind": "tap",
+      "detail": "plate 6"
+    },
+    {
+      "t": 9234,
+      "kind": "tap",
+      "detail": "plate 4"
+    },
+    {
+      "t": 9458,
+      "kind": "tap",
+      "detail": "plate 5"
+    },
+    {
+      "t": 9961,
+      "kind": "tap",
+      "detail": "plate 11"
+    },
+    {
+      "t": 10279,
+      "kind": "tap",
+      "detail": "plate 10"
+    },
+    {
+      "t": 10522,
+      "kind": "tap",
+      "detail": "plate 9"
+    },
+    {
+      "t": 10912,
+      "kind": "tap",
+      "detail": "plate 8"
+    },
+    {
+      "t": 11364,
+      "kind": "tap",
+      "detail": "plate 7"
+    },
+    {
+      "t": 11618,
+      "kind": "tap",
+      "detail": "plate 6"
+    },
+    {
+      "t": 11917,
+      "kind": "tap",
+      "detail": "plate 5"
+    },
+    {
+      "t": 12281,
+      "kind": "tap",
+      "detail": "plate 4"
+    },
+    {
+      "t": 12785,
+      "kind": "tap",
+      "detail": "plate 6"
+    },
+    {
+      "t": 12977,
+      "kind": "tap",
+      "detail": "plate 7"
+    },
+    {
+      "t": 13505,
+      "kind": "tap",
+      "detail": "plate 5"
+    },
+    {
+      "t": 13736,
+      "kind": "tap",
+      "detail": "plate 4"
+    },
+    {
+      "t": 14153,
+      "kind": "tap",
+      "detail": "plate 6"
+    },
+    {
+      "t": 14494,
+      "kind": "tap",
+      "detail": "plate 5"
+    },
+    {
+      "t": 14796,
+      "kind": "tap",
+      "detail": "plate 4"
+    },
+    {
+      "t": 15080,
+      "kind": "tap",
+      "detail": "plate 3"
+    },
+    {
+      "t": 15396,
+      "kind": "tap",
+      "detail": "plate 2"
+    },
+    {
+      "t": 15732,
+      "kind": "tap",
+      "detail": "plate 1"
+    },
+    {
+      "t": 16067,
+      "kind": "tap",
+      "detail": "plate 0"
+    },
+    {
+      "t": 16377,
+      "kind": "tap",
+      "detail": "plate 11"
+    },
+    {
+      "t": 16701,
+      "kind": "tap",
+      "detail": "plate 10"
+    },
+    {
+      "t": 17005,
+      "kind": "tap",
+      "detail": "plate 9"
+    },
+    {
+      "t": 17276,
+      "kind": "tap",
+      "detail": "plate 8"
+    },
+    {
+      "t": 17569,
+      "kind": "tap",
+      "detail": "plate 7"
+    },
+    {
+      "t": 17822,
+      "kind": "tap",
+      "detail": "plate 6"
+    },
+    {
+      "t": 18084,
+      "kind": "tap",
+      "detail": "plate 5"
+    },
+    {
+      "t": 18367,
+      "kind": "tap",
+      "detail": "plate 4"
+    },
+    {
+      "t": 18737,
+      "kind": "tap",
+      "detail": "plate 3"
+    },
+    {
+      "t": 19051,
+      "kind": "tap",
+      "detail": "plate 2"
+    },
+    {
+      "t": 19336,
+      "kind": "tap",
+      "detail": "plate 1"
+    },
+    {
+      "t": 19853,
+      "kind": "tap",
+      "detail": "plate 0"
+    },
+    {
+      "t": 20191,
+      "kind": "tap",
+      "detail": "plate 11"
+    },
+    {
+      "t": 20528,
+      "kind": "tap",
+      "detail": "plate 10"
+    },
+    {
+      "t": 21087,
+      "kind": "tap",
+      "detail": "plate 9"
+    },
+    {
+      "t": 21363,
+      "kind": "tap",
+      "detail": "plate 11"
+    },
+    {
+      "t": 21720,
+      "kind": "tap",
+      "detail": "plate 10"
+    },
+    {
+      "t": 22192,
+      "kind": "tap",
+      "detail": "plate 9"
+    },
+    {
+      "t": 22514,
+      "kind": "tap",
+      "detail": "plate 8"
+    },
+    {
+      "t": 22865,
+      "kind": "tap",
+      "detail": "plate 10"
+    },
+    {
+      "t": 23940,
+      "kind": "tap",
+      "detail": "plate 8"
+    },
+    {
+      "t": 24187,
+      "kind": "tap",
+      "detail": "plate 9"
+    },
+    {
+      "t": 24681,
+      "kind": "tap",
+      "detail": "plate 7"
+    },
+    {
+      "t": 24972,
+      "kind": "tap",
+      "detail": "plate 6"
+    },
+    {
+      "t": 25250,
+      "kind": "tap",
+      "detail": "plate 5"
+    },
+    {
+      "t": 26069,
+      "kind": "tap",
+      "detail": "plate 3"
+    },
+    {
+      "t": 26568,
+      "kind": "tap",
+      "detail": "plate 4"
+    },
+    {
+      "t": 26818,
+      "kind": "tap",
+      "detail": "plate 5"
+    },
+    {
+      "t": 27561,
+      "kind": "tap",
+      "detail": "plate 7"
+    },
+    {
+      "t": 27714,
+      "kind": "tap",
+      "detail": "plate 6"
+    },
+    {
+      "t": 28303,
+      "kind": "tap",
+      "detail": "plate 5"
+    },
+    {
+      "t": 28556,
+      "kind": "tap",
+      "detail": "plate 4"
+    },
+    {
+      "t": 28865,
+      "kind": "tap",
+      "detail": "plate 3"
+    },
+    {
+      "t": 29365,
+      "kind": "tap",
+      "detail": "plate 5"
+    },
+    {
+      "t": 29568,
+      "kind": "tap",
+      "detail": "plate 6"
+    },
+    {
+      "t": 29859,
+      "kind": "tap",
+      "detail": "plate 4"
+    },
+    {
+      "t": 30129,
+      "kind": "tap",
+      "detail": "plate 3"
+    },
+    {
+      "t": 30373,
+      "kind": "tap",
+      "detail": "plate 2"
+    },
+    {
+      "t": 30697,
+      "kind": "tap",
+      "detail": "plate 1"
+    },
+    {
+      "t": 31302,
+      "kind": "fps-run",
+      "detail": "avg 169.99, min s 169"
+    }
+  ],
+  "resources": [
+    {
+      "name": "/assets/phaser-CESqOGiP.js",
+      "transferSize": 357023,
+      "encodedBodySize": 356723,
+      "decodedBodySize": 1370416,
+      "durationMs": 41
+    },
+    {
+      "name": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+      "transferSize": 970,
+      "encodedBodySize": 670,
+      "decodedBodySize": 670,
+      "durationMs": 12
+    },
+    {
+      "name": "/assets/hud-BJtc87xr.css",
+      "transferSize": 890,
+      "encodedBodySize": 590,
+      "decodedBodySize": 1148,
+      "durationMs": 13
+    },
+    {
+      "name": "/assets/hud-CeHYHA81.js",
+      "transferSize": 3517,
+      "encodedBodySize": 3217,
+      "decodedBodySize": 8228,
+      "durationMs": 13
+    },
+    {
+      "name": "/assets/loop-DYc4tBPO.js",
+      "transferSize": 2148,
+      "encodedBodySize": 1848,
+      "decodedBodySize": 4096,
+      "durationMs": 14
+    },
+    {
+      "name": "/assets/loop-C6eCtvfx.wav",
+      "transferSize": 88544,
+      "encodedBodySize": 88244,
+      "decodedBodySize": 88244,
+      "durationMs": 5
+    },
+    {
+      "name": "/favicon.ico",
+      "transferSize": 300,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "durationMs": 2
+    }
+  ],
+  "sentBy": "auto"
+}

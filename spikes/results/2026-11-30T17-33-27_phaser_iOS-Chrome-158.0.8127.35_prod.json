@@ -1,0 +1,262 @@
+{
+  "lib": "phaser",
+  "version": "4.2.1",
+  "browser": "iOS-Chrome-158.0.8127.35",
+  "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/158.0.8127.35 Mobile/15E148 Safari/604.1",
+  "mode": "prod",
+  "iframe": false,
+  "url": "http://192.168.10.18:4173/spikes/phaser/",
+  "referrer": "",
+  "dpr": 3,
+  "viewport": {
+    "w": 390,
+    "h": 675,
+    "screenW": 390,
+    "screenH": 844
+  },
+  "sentAtMs": 32390,
+  "marks": {
+    "script": 137,
+    "frame1": 373,
+    "soundLoaded": 487,
+    "audioRunning": 7343,
+    "soundPlay": 24514,
+    "tap1": 26914
+  },
+  "navigation": {
+    "responseStart": 0,
+    "responseEnd": 0,
+    "domContentLoaded": 313,
+    "load": 354,
+    "transferSize": 1018,
+    "type": "navigate"
+  },
+  "fpsRuns": [
+    {
+      "startedAtMs": 2374,
+      "seconds": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+      ],
+      "frames": 1800,
+      "durationMs": 29997,
+      "avgFps": 60.01,
+      "minSecond": 60,
+      "longFrames25": 3,
+      "longFrames34": 0,
+      "maxGapMs": 28
+    }
+  ],
+  "audioStates": [
+    {
+      "t": 511,
+      "state": "interrupted"
+    },
+    {
+      "t": 7343,
+      "state": "running"
+    }
+  ],
+  "vibrate": {
+    "present": false,
+    "propertyExists": true,
+    "calls": []
+  },
+  "switchSupported": true,
+  "audioSession": "auto",
+  "answers": {
+    "heardLoop": "?",
+    "ringerOff": "?",
+    "feltVibrate": "?",
+    "feltSwitch": "?"
+  },
+  "events": [
+    {
+      "t": 261,
+      "kind": "load",
+      "detail": "phaser 4.2.1, iframe=false, iOS-Chrome-158.0.8127.35"
+    },
+    {
+      "t": 355,
+      "kind": "pageshow",
+      "detail": "persisted=false"
+    },
+    {
+      "t": 373,
+      "kind": "mark",
+      "detail": "frame1 373 ms"
+    },
+    {
+      "t": 487,
+      "kind": "mark",
+      "detail": "soundLoaded 487 ms"
+    },
+    {
+      "t": 511,
+      "kind": "audio",
+      "detail": "interrupted"
+    },
+    {
+      "t": 2374,
+      "kind": "fps-run",
+      "detail": "start"
+    },
+    {
+      "t": 7343,
+      "kind": "audio",
+      "detail": "running"
+    },
+    {
+      "t": 7343,
+      "kind": "mark",
+      "detail": "audioRunning 7343 ms"
+    },
+    {
+      "t": 24514,
+      "kind": "mark",
+      "detail": "soundPlay 24514 ms"
+    },
+    {
+      "t": 26914,
+      "kind": "mark",
+      "detail": "tap1 26914 ms"
+    },
+    {
+      "t": 26914,
+      "kind": "tap",
+      "detail": "plate 4"
+    },
+    {
+      "t": 27612,
+      "kind": "tap",
+      "detail": "plate 3"
+    },
+    {
+      "t": 28548,
+      "kind": "tap",
+      "detail": "plate 2"
+    },
+    {
+      "t": 29281,
+      "kind": "tap",
+      "detail": "plate 1"
+    },
+    {
+      "t": 29729,
+      "kind": "tap",
+      "detail": "plate 6"
+    },
+    {
+      "t": 30029,
+      "kind": "tap",
+      "detail": "plate 5"
+    },
+    {
+      "t": 30262,
+      "kind": "tap",
+      "detail": "plate 1"
+    },
+    {
+      "t": 30649,
+      "kind": "tap",
+      "detail": "plate 4"
+    },
+    {
+      "t": 30915,
+      "kind": "tap",
+      "detail": "plate 0"
+    },
+    {
+      "t": 31500,
+      "kind": "tap",
+      "detail": "plate 11"
+    },
+    {
+      "t": 31883,
+      "kind": "tap",
+      "detail": "plate 3"
+    },
+    {
+      "t": 32332,
+      "kind": "tap",
+      "detail": "plate 0"
+    },
+    {
+      "t": 32388,
+      "kind": "fps-run",
+      "detail": "avg 60.01, min s 60"
+    }
+  ],
+  "resources": [
+    {
+      "name": "/assets/phaser-CESqOGiP.js",
+      "transferSize": 357314,
+      "encodedBodySize": 357014,
+      "decodedBodySize": 1370416,
+      "durationMs": 75
+    },
+    {
+      "name": "/assets/hud-CeHYHA81.js",
+      "transferSize": 3534,
+      "encodedBodySize": 3234,
+      "decodedBodySize": 8228,
+      "durationMs": 32
+    },
+    {
+      "name": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+      "transferSize": 970,
+      "encodedBodySize": 670,
+      "decodedBodySize": 670,
+      "durationMs": 32
+    },
+    {
+      "name": "/assets/loop-DYc4tBPO.js",
+      "transferSize": 2165,
+      "encodedBodySize": 1865,
+      "decodedBodySize": 4096,
+      "durationMs": 31
+    },
+    {
+      "name": "/assets/hud-BJtc87xr.css",
+      "transferSize": 907,
+      "encodedBodySize": 607,
+      "decodedBodySize": 1148,
+      "durationMs": 31
+    },
+    {
+      "name": "/assets/loop-C6eCtvfx.wav",
+      "transferSize": 88544,
+      "encodedBodySize": 88244,
+      "decodedBodySize": 88244,
+      "durationMs": 28
+    }
+  ],
+  "sentBy": "auto"
+}

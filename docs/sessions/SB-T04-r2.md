@@ -22,6 +22,20 @@ buttons on top.
 
 **Reply in one line**, e.g. `R1 silent, paused · R2 yes · R3 yes, yes · R4 yes · R5 same · R6 touchend, click · R7 ... · R8 no beep`.
 
-## Results
+## Results (2026-11-30)
 
-(filled in after the round)
+User's reply: R1 to R4 "all worked as expected", R5 "all the same", R6 "all three beeped", R7 "all beeped", R8 "no
+sounds while ringer is off". As in round 3, every file came from **Chrome on the iPhone** (`CriOS/158.0.8127.35`),
+not Safari.
+
+| Row | Came back | Settles | Still unknown |
+|---|---|---|---|
+| R1 to R4 (PixiJS in the cross-origin frame, file 17-41-30) | log: tapping a host button fired `blur` in the frame (paused); scroll-out took the intersection ratio to 0; Hide (display:none) paused by ratio 0 (`offscreen`); Home Screen, lock and tab switch each fired `visibilitychange hidden` (paused, audio `suspended` within about 1 s); every return needed one tap (`touchend`) and audio went back to `running` within 0.2 s | pause, mute and one-tap resume work in a cross-origin frame in iOS Chrome, by the events the design expected | Safari; `pagehide` never fired on these interruptions |
+| R5 (Phaser in the frame, Chrome) | "all the same"; **no file arrived** | user saw the same behaviour | Phaser's event log |
+| R6 (probe, top page) | all three beeped; files show fresh-load unlocks by `pointerup` (created=true, running) and `click` (created=true, running); `touchend` from the user's report only | in iOS Chrome 158 a first `pointerup`, `touchend` or `click` each unlocks Web Audio | |
+| R7 (probe in the frame) | all beeped (user); **no file arrived** | a tap inside the cross-origin frame unlocks its audio (user report) | |
+| R8 (ringer off) | file 17-44-26: AudioContext `running`, beep **not heard** | the ringer switch silences Web Audio with the default audio session in iOS Chrome | |
+
+Facts learned (iOS Chrome 158 on iOS 27.2.1, from file 17-41-30 and the probe files): `blur` fires inside a
+cross-origin frame when the user taps the host page; `visibilitychange` reaches the frame on Home Screen, lock and tab
+switch (so WebKit bug 307112's fix is in this build or not needed here) [V]; `pagehide` did not fire for any of them [V].

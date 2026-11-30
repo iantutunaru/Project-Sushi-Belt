@@ -1,0 +1,179 @@
+{
+  "lib": "probe",
+  "version": "webaudio",
+  "browser": "iOS-Chrome-158.0.8127.35",
+  "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/158.0.8127.35 Mobile/15E148 Safari/604.1",
+  "mode": "prod",
+  "iframe": false,
+  "url": "http://192.168.10.18:4173/spikes/probe/",
+  "referrer": "",
+  "dpr": 3,
+  "viewport": {
+    "w": 390,
+    "h": 675,
+    "screenW": 390,
+    "screenH": 844
+  },
+  "sentAtMs": 15250,
+  "marks": {
+    "script": 95,
+    "audioRunning": 8409
+  },
+  "navigation": {
+    "responseStart": 0,
+    "responseEnd": 0,
+    "domContentLoaded": 99,
+    "load": 100,
+    "transferSize": 1057,
+    "type": "navigate"
+  },
+  "fpsRuns": [],
+  "audioStates": [
+    {
+      "t": 350,
+      "state": "none"
+    },
+    {
+      "t": 8409,
+      "state": "running"
+    }
+  ],
+  "vibrate": {
+    "present": false,
+    "propertyExists": false,
+    "calls": []
+  },
+  "switchSupported": true,
+  "audioSession": "auto",
+  "answers": {
+    "heardLoop": "no",
+    "ringerOff": "yes",
+    "feltVibrate": "?",
+    "feltSwitch": "?"
+  },
+  "events": [
+    {
+      "t": 99,
+      "kind": "load",
+      "detail": "probe webaudio, iframe=false, iOS-Chrome-158.0.8127.35"
+    },
+    {
+      "t": 101,
+      "kind": "pageshow",
+      "detail": "persisted=false, ctx none"
+    },
+    {
+      "t": 122,
+      "kind": "focus",
+      "detail": "ctx none"
+    },
+    {
+      "t": 122,
+      "kind": "focus",
+      "detail": "ctx none"
+    },
+    {
+      "t": 350,
+      "kind": "audio",
+      "detail": "none"
+    },
+    {
+      "t": 3962,
+      "kind": "answer",
+      "detail": "ringerOff=yes"
+    },
+    {
+      "t": 8218,
+      "kind": "resume-resolved",
+      "detail": "pointerup: running"
+    },
+    {
+      "t": 8222,
+      "kind": "ctx-statechange",
+      "detail": "running"
+    },
+    {
+      "t": 8409,
+      "kind": "audio",
+      "detail": "running"
+    },
+    {
+      "t": 8409,
+      "kind": "mark",
+      "detail": "audioRunning 8409 ms"
+    },
+    {
+      "t": 8517,
+      "kind": "gesture-result",
+      "detail": "pointerup: created=true before=suspended after300ms=running"
+    },
+    {
+      "t": 8758,
+      "kind": "resume-resolved",
+      "detail": "touchend: running"
+    },
+    {
+      "t": 9058,
+      "kind": "gesture-result",
+      "detail": "touchend: created=false before=running after300ms=running"
+    },
+    {
+      "t": 9732,
+      "kind": "resume-resolved",
+      "detail": "click: running"
+    },
+    {
+      "t": 10033,
+      "kind": "gesture-result",
+      "detail": "click: created=false before=running after300ms=running"
+    },
+    {
+      "t": 10415,
+      "kind": "answer",
+      "detail": "heardLoop=yes"
+    },
+    {
+      "t": 10898,
+      "kind": "answer",
+      "detail": "heardLoop=no"
+    }
+  ],
+  "resources": [
+    {
+      "name": "/assets/probe-CXWBkfoh.js",
+      "transferSize": 1134,
+      "encodedBodySize": 834,
+      "decodedBodySize": 1862,
+      "durationMs": 11
+    },
+    {
+      "name": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+      "transferSize": 970,
+      "encodedBodySize": 670,
+      "decodedBodySize": 670,
+      "durationMs": 27
+    },
+    {
+      "name": "/assets/hud-CeHYHA81.js",
+      "transferSize": 3534,
+      "encodedBodySize": 3234,
+      "decodedBodySize": 8228,
+      "durationMs": 27
+    },
+    {
+      "name": "/assets/hud-BJtc87xr.css",
+      "transferSize": 907,
+      "encodedBodySize": 607,
+      "decodedBodySize": 1148,
+      "durationMs": 31
+    },
+    {
+      "name": "/assets/probe-Dp0YIHZA.css",
+      "transferSize": 569,
+      "encodedBodySize": 269,
+      "decodedBodySize": 269,
+      "durationMs": 32
+    }
+  ],
+  "sentBy": "button"
+}
