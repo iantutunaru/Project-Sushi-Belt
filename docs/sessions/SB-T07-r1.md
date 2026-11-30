@@ -18,7 +18,7 @@ how long a decision takes, and a 3 s clock would cut the long ones off.
 
 | Row | Where | Do | Bring back |
 |---|---|---|---|
-| R1 | Phone: [look A](http://192.168.10.18:4173/?level=dig6&stack=a), [look B](http://192.168.10.18:4173/?level=dig6&stack=b), [look C](http://192.168.10.18:4173/?level=dig6&stack=c) | Only look, the board stands still until a tap. For each stack: can you name the dish under the top plate at a glance? Then open the link of the look you pick once more (the game remembers the last look opened, and R4 and R5 use it). | The look you pick: A, B or C |
+| R1 | Phone: [look A](http://192.168.10.18:4173/?level=dig6&stack=a), [look B](http://192.168.10.18:4173/?level=dig6&stack=b), [look C](http://192.168.10.18:4173/?level=dig6&stack=c) | Only look, the board stands still until a tap. For each stack: can you name the dish under the top plate at a glance? Then open the link of the look you pick once more (the game remembers the last look opened, and R4 and R5 use it). | Settled: look A (SB-T07-Q16, picked from the sheet). Skip this row; R4, R5 and R7 (a) show whether A reads on the phone |
 | R2 | Phone: [the level as built](http://192.168.10.18:4173/?level=built&round=r1) | Play it 3 times (the button on the result panel starts it again). | The line says `sent 3` or more |
 | R3 | Phone: [6 dishes, no stacks](http://192.168.10.18:4173/?level=six&round=r1) | Play it 2 times. | `sent 2` or more |
 | R4 | Phone: [dig, 4 dishes](http://192.168.10.18:4173/?level=dig4&round=r1) | Play it 3 times, win or lose. The line shows the look in use. | `sent 3` or more |

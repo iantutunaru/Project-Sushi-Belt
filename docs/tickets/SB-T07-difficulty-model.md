@@ -1,7 +1,9 @@
 # SB-T07 Difficulty model: a fail rule with bite, the generator and the checker
 
-**Model:** Fable, high effort, for chats 1 and 2: measure-first work with no known method, and its result can
-change the rules (SB-Q17, SB-T07-Q13). Opus, high effort, for chat 3. **Size:** 2 chats; now 3 (SB-T07-Q13).
+**Model:** Fable, high effort, for chats 1 to 3: measure-first work with no known method, and its result can
+change the rules (SB-Q17, SB-T07-Q13); chat 3 on Fable is proposed by chat 2's hand-over, because SB-T07-Q17
+("every level is a puzzle") reopens what is measured, and the user confirms it by opening the chat so. Opus, high
+effort, for chat 4 (generator and checker). **Size:** 2 chats; now 4 (SB-T07-Q13, chat 2's hand-over).
 **Depends on:** SB-T06. **Settles:** a fail rule and a lever list that measurably make levels harder, picked by the
 user after playing; a bot set to the user's tap speed; the event logger; the seeded level generator and a checker
 with a two-sided bar. The blockers and the 20 levels are SB-T14's.
@@ -118,6 +120,13 @@ Rounds: at most two in a chat (ticket rule 8); the timing plays and the variants
 | SB-T07-Q11 | **Stars only as part of the strikes variant:** markers left at the win are the stars, coins follow them; no extra code. Stars for speed are out (SB-T07-Q1). Pillar 4; Sellers ch. 8, "Determining Attributes". |
 | SB-T07-Q12 | **The decision comes from digging:** some plates on the belt sit under another plate, only the top can be tapped, and the reserve is the space for moving plates out of the way. Chosen for probing after probes 1 to 3 showed the rules as built hold no choice (`docs/research/reserve-choice-probes.md`, findings 1 to 3); probe 4 then showed it bites, and that picking who sits adds nothing on top (finding 4). Pillar 2; Fullerton ch. 3, "Resources"; Sellers ch. 4, "Making Intentional Choices". Not taken: the player seats the customers (a modest effect alone); a bin with strikes (reverses SB-T07-Q3); back to reading speed (reverses SB-T07-Q1). |
 | SB-T07-Q13 | **The ticket grows to 3 chats:** chat 1 (Fable) ends with the measured mechanic and the hand-over; chat 2 (Fable) builds the logger, runs the timing round on the playable new rule, the play round and the pick; chat 3 (Opus) builds the generator and the checker. Not taken: the 2-chat route, which means the speed rules and gives up SB-T07-Q1. |
+| SB-T07-Q14 | **Digging is the rule family.** The two other probe switches (the stacked reserve, the player seating customers) are removed from the code; the removal is on chat 3's list. Basis: findings 2 to 4 of `docs/research/reserve-choice-probes.md`. Pillar 2; Sellers ch. 4, "Making Intentional Choices". |
+| SB-T07-Q15 | **Stacks of two plates only** (the user: "two is enough"). Three is not measured and not offered. Pillar 1; Fullerton ch. 5, "Deconstructing Set". |
+| SB-T07-Q16 | **A stack looks like a pile: the covered plate shows a crescent of its rim under the top plate** (look A, "peek", `docs/design/stack-look-options.png`). Picked from the sheet; rows R4, R5 and R7 of round 1 show whether it reads on the phone, and the fallback is look C (a small tag with the covered dish's colour and shape). Looks B and C leave the code in chat 3's cleanup. Reference photo leads for the final art (SB-T10, SB-T15), from titles only, not opened: three Wikimedia Commons files of stacked conveyor-belt plates (Taiwan, Mk2010, CC BY-SA 4.0; Kanazawa, NevinThompson, CC BY-SA 4.0; Ueno, tjabeljan, CC BY 2.0). Pillar 1; Schell #28 State Machine, ch. 12. Not taken: B, ring; C, chip. |
+| SB-T07-Q17 | **Every level is a puzzle to complete** (the user): once the player has figured out the level's pattern they win easily; without it winning is harder or impossible, so the game makes the player think. Replaces the round's recommendation (few dig decisions on a normal level, many on a Hard one). What it changes: the checker's bar has a second hard side (a player who does not think loses), and "few decisions" is no longer the aim. What "the pattern" is on screen is open (Handoff). In line with SB-T07-Q1 and SB-T01-Q6. |
+| SB-T07-Q18 | **Plates nobody orders are the intended pressure**, and their count is a main lever. **Continue (the ad) empties the reserve**, replacing "clears 4 plates from the belt" (SB-T01-Q18); for SB-T08. Basis: with none of them no bot loses a level (finding 4). Pillar 2; Fullerton ch. 3, "Resources". |
+| SB-T07-Q19 | **Lid and Linked pair are decided in SB-T14**, after its probes: both overlap stacks (a lid is also "remove what covers the plate"). Noted in SB-T14's file. Pillar 1; Sellers ch. 8, "Determining Attributes". |
+| SB-T07-Q20 | **Stacks first appear at level 5**, one teaching level with a single stack, after the reserve (L3) and the first full belt (L4). A start value for SB-T14. Pillar 1; Sellers ch. 4, "Mental Load and the Interactivity Budget". |
 
 ## Run log
 
@@ -129,68 +138,77 @@ Rounds: at most two in a chat (ticket rule 8); the timing plays and the variants
   No user round was run.
 
 - **Chat 2, 2026-11-30** (`64cd5d42`, Fable 5.2, high effort; one helper, a web fetch on Opus, 36k tokens, for
-  reference photo leads). In progress. Built before the question round, since none of it depends on an answer
-  and the look question needs its sheet: stacks drawn in three looks (`docs/design/stack-look-options.png`), the
-  event logger, the tap file and its reader, the round levels (commit `d8968a7`). Found while picking the round
-  levels (200 seeds a line, 14 customers, 8 s countdown, `tools/dig_bots.ts`): the planner moves a median of 1 to
-  4 plates to the reserve in a level (most 5 to 9), and a player who never digs still wins 35% to 84% of the
-  levels, so a level holds few dig decisions at these settings. Round 1 (timing and the look) is written:
-  `docs/sessions/SB-T07-r1.md`. The question round is out; answers and the round's results are not in yet.
+  reference photo leads). Built before the question round, since none of it depends on an answer and the look
+  question needs its sheet: stacks drawn in three looks, the event logger, the tap file and its reader, the round
+  levels (commit `d8968a7`). One question round (SB-T07-Q14 to Q20). Round 1 (timing) is written and the build is
+  served, but not played when the chat ended. Checked: `npm test` (49 pass), `npm run typecheck`, `npm run build`,
+  `node tools/play_check.mjs` on the preview server for the default level and a dig level, two self-test tap files
+  replayed to the same end. Peak context: past the 250k quiet zone at the hand-over (estimate; `npm run usage`
+  gives the number), so the follow-up questions are in the Handoff, not asked. Not done from this chat's list:
+  the bot set to the user, the lever sweep, the option sheet, the play round, the pick.
 
 ## Handoff
 
-For chat 2 (Fable, high effort). Read `docs/research/reserve-choice-probes.md` first; the decisions above stand.
+For chat 3 (Fable, high effort; see the header). The decisions above stand. Read
+`docs/research/reserve-choice-probes.md` and `src/README.md` ("Link parameters and the console") first.
 
-**Done in chat 1**
+**Done in chat 2**
 
-- Measured: the rules as built hold no choice; a stacked reserve does not help; seating choice helps a little;
-  **digging makes the player's choice decide the level** (research file, findings 1 to 4).
-- Core, all behind defaults that leave the game as built: stacked plates (`LevelDef.stackSizes`, `Belt.under`,
-  `Belt.put`, `Kitchen.takeStack`, `plateAdded.covered`; tests in `src/core/stack.test.ts`); the probe switches in
-  `src/core/rules.ts` (`reserve: 'stack'`, `seating: 'choice'`, `waitingShown`), which have no tests.
-- Tools: `tools/probe_gen.ts` (the probes' level generator) and `tools/{reserve,stack,seat,dig}_probe.probe.ts`.
-  The planning bot is `tapChoice(..., 'plan')` in `tools/dig_probe.probe.ts`; `src/core/bot.ts` does not dig.
+- Stacks are drawn (`src/view/stackLook.ts`, `BeltView`, `ChefView`); the event logger (`src/analytics/`, Done-when
+  item 1) is complete for the events that can fire today.
+- Guided rounds: `round=<name>` sends each play's taps to `docs/sessions/taps/`; `tools/tap_read.probe.ts` replays
+  them and prints first-tap time, serve-tap time, and what each move to the reserve was and how long it took.
+  Round levels `built`, `six`, `dig4`, `dig6` in `src/data/roundLevels.ts` (`tools/round_levels.probe.ts`).
+- The bots are in `tools/dig_bots.ts` (`play` returns `won`, `secs`, `parks`; `'serveOnly'` never digs).
+- Finding: with 14 customers and an 8 s countdown the planner moves a median of 1 to 4 plates to the reserve per
+  level (most 5 to 9), and the player who never digs still wins 35% to 84% of generated levels. Levels that are
+  puzzles in the sense of SB-T07-Q17 exist but must be picked: on `dig6` (seed 229651) the planner wins at every
+  look interval, random moves win 13 of 20, the worst move and tapping everything 0 of 20.
 
 **Left, in order**
 
-1. **Question round** (grilling, with `design-lenses`), the open questions below, before anything is built.
-2. **Draw stacks:** `src/view/BeltView.ts` draws the top plate only; a stacked level cannot be read on screen yet.
-3. **Logger and tap file** (Done-when item 1, unchanged; nothing of it is built), the link parameters for the
-   round levels and the fail form.
-4. **Timing round on the playable digging rule** (SB-T07-Q4; `guided-session`, `playtest-plan`): tap times, search
-   time at 3 and 6 dishes, and now also the time a dig decision takes; mouse play on the PC.
-5. **The bot set to the user**, then the lever sweep at the user's speed (`balance-check`): junk, stack share,
-   belt spots, reserve slots, dishes, seats, order size; the two fail forms (SB-T07-Q9); the countdown length
-   (SB-T07-Q10); length against 30 to 50 s and 45 to 90 s.
-6. **Option sheet, play round, the pick**; `docs/design/rules.md` sections 1, 3 and 5 edited in the pick's commit;
-   whatever is not picked removed from the code; the hand-over for chat 3 (generator, checker, what SB-T08 and
-   SB-T14 must know).
+1. **Round 1's results**, if the user has played it (`docs/sessions/SB-T07-r1.md`; files in
+   `docs/sessions/taps/`, round `r1`): read them with the reader, record them under the checklist, check the
+   three predictions. If not played: `npm run build`, start the preview server, and the round runs first. Row R1
+   is settled by SB-T07-Q16; R7 (a) says whether look A reads on the phone.
+2. **Question round** on the open questions below (grilling, `design-lenses`), before the sweep.
+3. **Cleanup the answers allow:** remove `reserve: 'stack'`, `seating: 'choice'` and `waitingShown` from
+   `src/core/rules.ts`, `sim.ts`, `customers.ts` (SB-T07-Q14) with the probes that use them
+   (`tools/{reserve,stack,seat}_probe.probe.ts`, two columns of `dig_probe`; their results stay in the research
+   file); remove looks B and C from `stackLook.ts` once R7 (a) confirms A (SB-T07-Q16).
+4. **The bot set to the user** from the tap files, then **the sweep at the user's speed** (`balance-check`),
+   aimed by SB-T07-Q17: which levers (plates nobody orders, stack share, belt spots, reserve slots, dishes, seats,
+   order size) turn a level into a puzzle, measured as the planner's win rate against the careless bots' (never
+   digs, random move, taps everything); the two fail forms (SB-T07-Q9); the countdown length (SB-T07-Q10); length
+   against 30 to 50 s and 45 to 90 s.
+5. **Option sheet, play round, the pick**; `docs/design/rules.md` sections 1, 3 and 5 in the pick's commit;
+   `src/data/roundLevels.ts` and what is not picked removed; the hand-over for chat 4 (generator, checker, what
+   SB-T08 and SB-T14 must know: Continue empties the reserve, SB-T07-Q18; stars or not).
 
-**Open questions for chat 2's round** (not asked in chat 1: past the quiet zone)
+**Open questions for chat 3's round** (not asked in chat 2: past the quiet zone)
 
 | Question | Recommended |
 |---|---|
-| Is digging adopted as the rule family, and are the stacked reserve and seating choice removed from the code? | Yes: findings 2 to 4. |
-| Stacks of two only, or up to three? | Two first; measure three before offering it. |
-| How does a stack look, so the covered plate reads in under a second (pillar 1)? | An option sheet from the user's plate photos first (ticket rule 8); the lower plate's coloured rim showing under the top plate. |
-| Losses need plates nobody orders (junk): they sit in the reserve for good. Is that the intended pressure, and does the Continue offer clear the reserve (SB-T08)? | Yes to both; the junk count is then the main difficulty lever. |
-| Stacks overlap two planned blockers (Lid: tap twice; Linked pair). Do those stay (SB-T14)? | Raise it with SB-T14's list; a stack with a lid on top is one object, not two. |
-| From which level do stacks appear? | After the reserve is taught (around L4), one teaching level with a single stack. |
-| Tapping everything wins faster and loses more often. Is that trade wanted? | Yes, if the play round shows it feels like a risk taken, not luck. |
+| The user asked whether "tapping everything wins faster and loses more often" goes against SB-T07-Q17. It does where tapping everything wins. Is a level that tapping everything (or never digging) wins rejected by the checker, teaching levels apart? | Yes: the careless bots win at most a small share (a number from the sweep), the planner wins also when slowed. This is the two-sided bar of Done-when item 8 with its second side made hard. |
+| What is "the pattern" of a level, on screen? (a) Planning only: which plates to move and which to leave, the level being fixed, so a retry is the same puzzle. (b) A rule the level's stacks follow that the player can spot ("the plate I need is under the pink ones", "nobody orders red here"), made by the generator. (c) Both. | (a) as the base, since it is measured and the generator and checker can make it; (b) measured in the sweep as a lever before it is offered. Sellers ch. 4, "Making Intentional Choices": the player needs the information before the choice. |
+| A puzzle the player has not figured out is lost on the first try. Which levels may a first-time player lose? The swipe-feed player leaves within seconds (Vision). | Levels 1 to 5 cannot be lost by a player who is present; the puzzle bar starts at level 6; retry is one tap and replays the same level (SB-T01-Q11). |
+| Does the countdown fit a game that asks the player to think (SB-T07-Q10 keeps it)? | Keep it, its length from the measured decision time with a margin; the round's 8 s is the upper end to compare. |
 
 **To watch in the play round** (lens answers only play can settle)
 
 - Does the player see what is under a plate before tapping (Sellers ch. 4, "Making Intentional Choices"; Schell
-  #28 State Machine, ch. 12: things that act differently must look different)?
+  #28 State Machine, ch. 12)?
 - Is the countdown long enough to make a dig decision without panic (Sellers ch. 4, "Arousal and Performance")?
 - After a fail, can the player say what they should have done (Rogers lvl 12)?
+- Does a level feel like a puzzle with something to figure out, or like luck (SB-T07-Q17)?
 
 **Gotchas**
 
-- Junk 0 means no losses for any bot: a level set needs junk before any other lever shows.
-- The planner still loses 4 to 21% on the tightest sets (belt 6, reserve 3, 10 junk): the checker's "the planner
-  wins" bar is what makes a fail fair (SB-T07-Q6).
-- Probe levels are 20 customers ordering 1 to 3 dishes; planned wins take 18 to 44 s at one look every 0.33 s.
-  No human time is measured yet.
+- Plates nobody orders at 0 means no losses for any bot.
+- The round's dig levels run an 8 s countdown (`roundLevels.ts`, `tuning`); the game's is 3 s.
+- A play left mid-way sends a snapshot marked `left`, and the full file when it ends; the reader keeps the last
+  file of a play.
+- The preview server must run for tap files to arrive; the game's line at the bottom left says `sent N` or
+  `NOT SENT`.
+- A Bash heredoc holding TypeScript or many quotes fails here; write such files with the Write tool.
 - Vitest hides a probe's printout without `--reporter=verbose` (`npm run probe` sets it).
-- A Bash heredoc holding TypeScript failed here (quote matching); write such files with the Write tool.

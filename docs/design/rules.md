@@ -10,6 +10,11 @@ changed here points to it.
 re-measured in SB-T07, because under them a player who keeps tapping wanted plates cannot lose
 (`docs/research/difficulty-probe.md`). Until SB-T07 logs its pick, the text below is what the code does.
 Sections 4 and 6 (blockers, Continue) are re-read against that pick by SB-T14 and SB-T08.
+**Decided so far in SB-T07** (the text below changes in the pick's commit): a fail is always "I chose badly"
+(SB-T07-Q1); some plates sit on another plate, only the top one can be tapped, and the tray is the space for
+moving plates out of the way (SB-T07-Q12, Q14), in stacks of two (Q15) drawn as a pile (Q16), from level 5
+(Q20); every level is a puzzle (Q17); plates nobody orders are the pressure and Continue empties the tray
+(Q18).
 
 ## 1. The board
 

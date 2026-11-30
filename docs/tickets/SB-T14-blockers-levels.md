@@ -18,6 +18,9 @@ checker. Split out of the old SB-T07 row by SB-Q16. Criteria 1, 2 and 11 are met
 - Where a blocker goes in the code: `src/README.md`, "Where to add things".
 - The four blockers (SB-T01-Q16): Lid (an opaque cloche, not a clear dome: SB-T06 question round), Frozen plate,
   Linked pair, Impatient customer. Backlog candidates if one falls out: Junk plate, VIP customer.
+- From SB-T07 (Q19, Q20): Lid and Linked pair overlap stacked plates (a lid is also "remove what covers the
+  plate"; a stack with a lid on top is one object, not two), so both are decided here after their probes;
+  stacks first appear at level 5, one teaching level with a single stack (a start value).
 - The first-move hint is built (`LevelDef.hint`); level 1 uses `'always'` (SB-T06-Q14).
 - The six dishes enter at about levels 1, 2, 5, 8, 11, 15 (rules section 8).
 
