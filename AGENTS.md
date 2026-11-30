@@ -31,8 +31,13 @@ This repo and its files are public. Never, without the user's OK:
 - `docs/decisions/`: decision logs, ids `SB-Qnn` (project-wide) and `SB-Txx-Qn` (a ticket's).
 - `docs/research/`: research files, every claim with its source and label.
 - `docs/design/`: Vision, Rules, Backlog and the option sheets.
-- `art/`: art references and their licences (`art/references/SOURCES.md`), later the pipeline files.
-- `tools/`: project scripts (`palette_check.py`: plate colour separation under colour-blind simulation).
+- `art/`: art references and their licences (`art/references/SOURCES.md`, reference photos in
+  `art/references/photos.json`), the art pipeline (`art/pipeline/`: LoRA training config and wrapper, job scripts),
+  sprites with their ComfyUI graphs (`art/sprites/`); `art/work/` is gitignored scratch. How to make a sprite: the
+  SB-T03 handoff in `docs/tickets/closed/SB-T03-art-check.md`.
+- `tools/`: project scripts (`palette_check.py` and `palette_search.py`: plate colour separation under colour-blind
+  simulation; `comfy_gen.py`: FLUX.2 Klein generation through local ComfyUI; `contact_sheet.py`: sprite sheets at game
+  size; `commons_licence_check.py`: re-reads Wikimedia Commons licences).
 - **Game design:**
   - Vision: `docs/design/vision.md` (pillars; a feature that serves none is cut, the idea goes to the backlog)
   - Rules: `docs/design/rules.md`; a rule change is a decision with a new id, edited in the same commit; a measured result is recorded in the ticket that measured it

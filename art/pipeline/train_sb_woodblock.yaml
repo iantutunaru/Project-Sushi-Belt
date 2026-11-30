@@ -1,0 +1,69 @@
+# SB-T03 style LoRA for FLUX.2 Klein base 4B, ai-toolkit 0.13.43, RTX 4060 8 GB.
+# Run with art/pipeline/train_lora.py (points the trainer at the local Qwen3 4B copy; ai-toolkit hard-codes the hub id).
+job: extension
+config:
+  name: "sb_woodblock_v1"
+  process:
+    - type: "sd_trainer"
+      training_folder: "E:/AI/train/sbt03/output"
+      device: cuda:0
+      trigger_word: "sbwb sticker"
+      network:
+        type: "lora"
+        linear: 16
+        linear_alpha: 16
+      save:
+        dtype: float16
+        save_every: 250
+        max_step_saves_to_keep: 6
+        push_to_hub: false
+      datasets:
+        - folder_path: "E:/AI/train/sbt03/dataset"
+          caption_ext: "txt"
+          caption_dropout_rate: 0.05
+          shuffle_tokens: false
+          cache_latents_to_disk: true
+          resolution: [512]
+      train:
+        batch_size: 1
+        steps: 1500
+        gradient_accumulation_steps: 1
+        train_unet: true
+        train_text_encoder: false
+        gradient_checkpointing: true
+        noise_scheduler: "flowmatch"
+        timestep_type: "weighted"
+        optimizer: "adamw8bit"
+        lr: 1e-4
+        dtype: bf16
+        cache_text_embeddings: true
+        unload_text_encoder: false
+      model:
+        arch: "flux2_klein_4b"
+        name_or_path: "E:/AI/train/klein-base-4b"
+        vae_path: "E:/AI/ComfyUI_windows_portable/ComfyUI/models/vae/flux2-vae.safetensors"
+        quantize: true
+        qtype: "qfloat8"
+        quantize_te: true
+        qtype_te: "qfloat8"
+        low_vram: true
+        model_kwargs:
+          match_target_res: false
+      sample:
+        sampler: "flowmatch"
+        sample_every: 250
+        sample_start_step: 0
+        width: 512
+        height: 512
+        prompts:
+          - "sbwb sticker, a salmon nigiri sushi, top-down view"
+          - "sbwb sticker, a red paper lantern, front view"
+          - "sbwb sticker, a dragon roll sushi with green avocado scales, top-down view"
+        neg: ""
+        seed: 42
+        walk_seed: false
+        guidance_scale: 4
+        sample_steps: 20
+meta:
+  name: "[name]"
+  version: "1.0"

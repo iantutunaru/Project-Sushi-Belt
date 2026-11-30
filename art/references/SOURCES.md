@@ -68,3 +68,34 @@ do not mention AI training. Originals in `E:\GameDev Assets\2D\Sprites\Items\Foo
 |---|---|---|---|
 | Free Food Icon Pack (20 icons) | Filwarka | https://filwarka.itch.io/free-food-icon-pack | commercial use and modification allowed; redistributing the files forbidden; credit optional |
 | 400+ Free Food Assets (160x160 px) | YEET | https://2yeet.itch.io/foodassets | commercial use allowed, no attribution required; modification and redistribution not stated; pack disclosed as AI-assisted |
+
+## LoRA seed set (SB-T03)
+
+20 images made by base FLUX.2 Klein 4B for the style LoRA `sb_woodblock_v1` (`art/pipeline/seed_jobs.py`,
+`build_seed_set.py`): 8 from text only, 7 with a CC0 Met print above as the reference image, 5 with a Filwarka pack
+icon as the reference image. The 15 text-only and Met-derived images are committed at 384 px with their captions in
+`seed/`; the 5 pack-derived ones are not (kept out of git with the pack files, SB-T01-Q35).
+
+## Reference photos for the sprites (SB-T03)
+
+Every sprite is drawn from a reference photo of the real object (SB-T03-Q4, Q6): Wikimedia Commons files under CC0,
+public domain or CC BY only, each licence read from the file's Commons metadata and re-checked with
+`tools/commons_licence_check.py photos.json` on 2026-11-30 (all OK) [V]. 512 px copies are committed in `photos/`;
+originals in `E:\GameDev Assets\2D\References\Sushi photos`. CC BY requires the author credit below wherever the
+art is credited (the README credits them in SB-T12).
+
+| Sprite | Commons file | Author | Licence | Copy |
+|---|---|---|---|---|
+| california | [California_Sushi_mit_Kaviar_(26545022496).jpg](https://commons.wikimedia.org/wiki/File:California_Sushi_mit_Kaviar_(26545022496).jpg) | Tim Reckmann from Hamm, Deutschland | CC BY 2.0 | `photos/california--commons-reckmann-kaviar-white.jpg` |
+| salmon_nigiri | [Nigiri_Sushi_(25966163204).jpg](https://commons.wikimedia.org/wiki/File:Nigiri_Sushi_(25966163204).jpg) | Tim Reckmann from Hamm, Deutschland | CC BY 2.0 | `photos/salmon_nigiri--commons-nigiri-white-bg.jpg` |
+| salmon_avocado_maki | [Sushi_(14744409778).jpg](https://commons.wikimedia.org/wiki/File:Sushi_(14744409778).jpg) | Tim Reckmann from Hamm, Deutschland | CC BY 2.0 | `photos/salmon_avocado_maki--commons-hosomaki-slate.jpg` |
+| philadelphia | [Cafe_Sushi_(15012829921).jpg](https://commons.wikimedia.org/wiki/File:Cafe_Sushi_(15012829921).jpg) | Bing from Boston, United States | CC BY 2.0 | `photos/philadelphia--commons-cafe-sushi-salmon-cheese.jpg` |
+| dragon | [2010-365-21_Pretty_(good)_Sushi_(4296833432).jpg](https://commons.wikimedia.org/wiki/File:2010-365-21_Pretty_(good)_Sushi_(4296833432).jpg) | cogdogblog | CC0 | `photos/dragon--commons-dragon-eel-avocado.jpg` |
+| crispy_california | [Smoked_Salmon_Hot_Roll.jpg](https://commons.wikimedia.org/wiki/File:Smoked_Salmon_Hot_Roll.jpg) | FalcãoTKD | CC BY 4.0 | `photos/crispy_california--commons-smoked-salmon-hot-roll.jpg` |
+| plate | [1980_SeseragiKakumoribachi_Masahiro-Mori.jpg](https://commons.wikimedia.org/wiki/File:1980_SeseragiKakumoribachi_Masahiro-Mori.jpg) | 森正洋デザイン研究所 (Mori Masahiro Design Studio, LLC.) | CC BY 3.0 | `photos/plate--commons-mori-seseragi-white-rect-plate.jpg` |
+| lantern | [Red_ramen_lantern_-_Tokyo_area_-_June_2_2015.jpg](https://commons.wikimedia.org/wiki/File:Red_ramen_lantern_-_Tokyo_area_-_June_2_2015.jpg) | nesnad | CC BY 3.0 | `photos/lantern--commons-red-ramen-chochin.jpg` |
+
+**From the user's photos (licence unknown, not committed; SB-T03-Q11, Q15):**
+- **Customer:** no free-licence Commons photo of a man in a green kimono with his face visible was found (searches
+  in the SB-T03 run log); the prompt asks for a generic face, not a likeness.
+- **Shrimp tempura roll:** the user picked the candidate drawn from their own photo over the Commons-based ones.

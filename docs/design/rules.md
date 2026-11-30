@@ -10,6 +10,8 @@ changed here points to it.
 
 - **Portrait.** From top to bottom: HUD, customer row and counter with the tray, the belt loop, the kitchen hatch
   on the belt. On a wide screen the game sits in a centred portrait column; orientation is never locked.
+- **Belt colours** (SB-T03-Q3): the belt surface is washi cream (`#efe3cc`), indigo only for its frame, so no plate
+  colour sits on a belt of nearly its own colour.
 - **Belt:** a loop with a fixed number of plate spots, **12 (tuning)**, and a fill meter. The belt moves at a
   modest, steady speed; difficulty never comes from belt speed (Q6).
 - **Kitchen hatch:** adds the level's next plate to the belt every **few seconds (tuning, the "kitchen rate")**,
@@ -22,9 +24,19 @@ changed here points to it.
 
 - Each dish has **one fixed plate colour and one silhouette**; colour and shape always go together, and an order
   bubble shows both (Q5). At most **6 dishes** in play (Q15).
-- The six silhouettes and colours are listed in section 8 (sprite list). The final colours come from SB-T03: no
-  pair may fall below CIEDE2000 **10** under normal, protan, deutan and tritan simulation
-  (`tools/palette_check.py`; Q28).
+- The six silhouettes and colours are listed in section 8 (sprite list). No pair may fall below CIEDE2000 **10**
+  under normal, protan, deutan and tritan simulation (`tools/palette_check.py`; Q28).
+- **Plate colours** (SB-T03-Q2, Q8), palette P1 Muted woodblock; worst pair 23.5 normal, 17.3 protan, 17.4 deutan,
+  17.4 tritan:
+
+  | Dish | Plate colour |
+  |---|---|
+  | California roll | indigo `#3244a4` |
+  | Salmon nigiri | vermilion `#cf2422` |
+  | Salmon avocado maki | ochre `#e6c957` |
+  | Philadelphia roll | pine `#4e8364` |
+  | Shrimp tempura roll | plum `#5d324b` |
+  | Dragon roll | sakura `#e77ea3` |
 - **Art style: Woodblock Stickers** (Q34): food-icon shapes drawn like a woodblock print (dark ink outline, flat
   colour with a soft print gradient, washi paper, wave patterns), with a white cut edge and a hard drop shadow
   around every piece. Option sheet: `docs/design/style-options-fusion.html`. Held on every screen (criterion 15).
@@ -120,17 +132,23 @@ Introduced one at a time around levels **6, 9, 13, 17 (tuning)**, each followed 
 
 ## 8. Sprite list
 
-**Dishes** (Q26, from `docs/research/sushi-popularity.md`), in the order they enter play. Plate colours are set in
-SB-T03; the colour families below are placeholders.
+**Dishes** (Q26, from `docs/research/sushi-popularity.md`), in the order they enter play. Plate colours: section 2.
 
-| Enters | Dish | Silhouette from above |
+Each dish is drawn in **three-quarter view showing the cut face**, so the fillings tell the rolls apart, and sits on
+the **plain plate: a white rectangular Japanese plate with raised ends**, tinted with the dish's plate colour
+(SB-T03-Q9, Q10). Every dish sprite is drawn from a reference photo of the real dish (SB-T03-Q4, Q6).
+
+| Enters | Dish | Silhouette, three-quarter view |
 |---|---|---|
-| L1 | California roll | a cluster of white inside-out slices with orange flecks |
-| L2 | Salmon nigiri | an oval rice pillow with a striped salmon slice (the only non-round shape) |
-| ~L5 | Salmon avocado maki | a row of small slices with black nori rings |
-| ~L8 | Philadelphia roll | slices under a draped salmon dome |
-| ~L11 | Shrimp tempura roll | slices with a golden shrimp tail sticking out |
-| ~L15 | Dragon roll | a long bar under green avocado scales |
+| L1 | California roll | two inside-out pieces, rice outside covered in orange tobiko, crab, avocado and cucumber in the cut face |
+| L2 | Salmon nigiri | an oval rice pillow under a draped salmon slice with white fat lines |
+| ~L5 | Salmon avocado maki | a few small pieces in dark nori, salmon and avocado in the cut face |
+| ~L8 | Philadelphia roll | pieces with salmon, cream cheese and cucumber in the cut face |
+| ~L11 | Shrimp tempura roll | pieces with a fried shrimp in the cut face and one golden tail sticking out |
+| ~L15 | Dragon roll | a row of pieces under green avocado scales |
+
+**Deluxe versions** keep the plain dish's arrangement and add detail: Crispy California is the California's two
+pieces with a golden fried coating, a mayo zigzag and tobiko on top (SB-T03-Q12).
 
 **AI sprites:** the six dishes and their six deluxe versions (Crispy California first), the plain plate,
 customers, decor items (about 5 slots, 2 or 3 options each), the "new dish" card art, the app icon. **SB-T03's

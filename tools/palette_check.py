@@ -7,6 +7,10 @@ PALETTES = {
     "B Candy Soft": ["#ff8fa3", "#ffd166", "#95e1a4", "#8ecdf5", "#c9a7f5"],
     "C Paper Cut-out": ["#e63946", "#f4a261", "#2a9d8f", "#457b9d", "#8e5fa8"],
     "D Kraft and Ink": ["#d1495b", "#edae49", "#66a182", "#00798c", "#7b5ea7"],
+    # SB-T01 fusion sheet placeholders, in dish order (docs/design/style-options-fusion.html)
+    "F Woodblock placeholder": ["#2e4b8f", "#d9333f", "#e0a526", "#4f7a3a", "#7d3c78", "#e98aa6"],
+    # SB-T03-Q2: the game's plate palette (docs/design/rules.md section 2)
+    "P1 Muted woodblock": ["#3244a4", "#cf2422", "#e6c957", "#4e8364", "#5d324b", "#e77ea3"],
 }
 MACHADO = {
     "protan": [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
@@ -48,13 +52,41 @@ def de2000(l1, l2):
 
 def sim(rl, m): return [clamp(sum(m[i][j] * rl[j] for j in range(3))) for i in range(3)]
 
-print(f"{'palette':18} {'normal':>7} {'protan':>7} {'deutan':>7} {'tritan':>7}   closest pair (deutan)")
-for name, cols in PALETTES.items():
+MODES = ["normal", "protan", "deutan", "tritan"]
+
+
+def closest_pairs(cols):
+    """Per view, the (distance, colour, colour) of the closest pair."""
     rls = [[lin(c) for c in hex2rgb(h)] for h in cols]
     row = []
-    for mode in ["normal", "protan", "deutan", "tritan"]:
+    for mode in MODES:
         labs = [to_lab(r if mode == "normal" else sim(r, MACHADO[mode])) for r in rls]
-        pairs = [(de2000(labs[i], labs[j]), cols[i], cols[j]) for i, j in itertools.combinations(range(5), 2)]
-        best = min(pairs)
-        row.append(best)
-    print(f"{name:18} " + " ".join(f"{r[0]:7.1f}" for r in row) + f"   {row[2][1]} / {row[2][2]}")
+        row.append(min((de2000(labs[i], labs[j]), cols[i], cols[j])
+                       for i, j in itertools.combinations(range(len(cols)), 2)))
+    return row
+
+
+def against(cols, bg):
+    """Per view, the smallest distance between any palette colour and a background colour (e.g. the belt)."""
+    out = []
+    for mode in MODES:
+        f = (lambda h: to_lab([lin(c) for c in hex2rgb(h)])) if mode == "normal" else \
+            (lambda h: to_lab(sim([lin(c) for c in hex2rgb(h)], MACHADO[mode])))
+        out.append(min((de2000(f(c), f(bg)), c) for c in cols))
+    return out
+
+
+def report(palettes):
+    print(f"{'palette':22} {'normal':>7} {'protan':>7} {'deutan':>7} {'tritan':>7}   closest pair overall")
+    for name, cols in palettes.items():
+        row = closest_pairs(cols)
+        worst = min(row)
+        print(f"{name:22} " + " ".join(f"{r[0]:7.1f}" for r in row) + f"   {worst[1]} / {worst[2]}"
+              f" ({MODES[row.index(worst)]})")
+
+
+if __name__ == "__main__":
+    import sys
+    # palette_check.py                 -> the stored palettes
+    # palette_check.py "#aabbcc" ...   -> one palette given on the command line (any number of colours)
+    report({"given": sys.argv[1:]} if len(sys.argv) > 1 else PALETTES)

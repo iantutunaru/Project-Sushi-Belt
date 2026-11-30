@@ -16,3 +16,6 @@ __pycache__/
 .venv/
 
 *.log
+
+# SB-T03 art work files (candidates, cut-outs); kept picks are copied into art/ by the pipeline scripts
+art/work/
