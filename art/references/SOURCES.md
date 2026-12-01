@@ -100,3 +100,70 @@ art is credited (the README credits them in SB-T12).
 - **Customer:** no free-licence Commons photo of a man in a green kimono with his face visible was found (searches
   in the SB-T03 run log); the prompt asks for a generic face, not a likeness.
 - **Shrimp tempura roll:** the user picked the candidate drawn from their own photo over the Commons-based ones.
+
+
+## Reference photos for the sprites (SB-T10)
+
+Found by `tools/commons_search.py` (Commons search, licence filtered to CC0, public domain or CC BY), picked by eye
+from its numbered grids, fetched at 1024 px for the model and re-checked with `tools/commons_licence_check.py` on
+2026-12-01 (all OK, licence matches the record) [V]. 512 px copies are committed in `photos/`; the 1024 px copies in
+`E:\GameDev Assets\2D\References\Sushi photos\<subject>\`. Not used: a photo of a conveyor-belt chain's branded
+plates (CC0, but a brand's plate), dropped before generation.
+
+| Subject | For | Commons file | Author | Licence | Copy |
+|---|---|---|---|---|---|
+| mouse | chef (the mouse) | [House_mouse_(Mus_musculus)_2745.jpg](https://commons.wikimedia.org/wiki/File:House_mouse_(Mus_musculus)_2745.jpg) | Ahunt | CC0 | `photos/mouse--commons-house-mouse-mus-musculus-2745.jpg` |
+| mouse | chef (the mouse) | [Mus_musculus_131536695.jpg](https://commons.wikimedia.org/wiki/File:Mus_musculus_131536695.jpg) | kcthetc1 | CC0 | `photos/mouse--commons-mus-musculus-131536695.jpg` |
+| cat | customer | [Cat_(9652680164).jpg](https://commons.wikimedia.org/wiki/File:Cat_(9652680164).jpg) | Marion Paul Baylado from Dumaguete City, Philippines | CC BY 2.0 | `photos/cat--commons-cat-9652680164.jpg` |
+| cat | customer | [Calico_cat,_Lebanon_8.jpg](https://commons.wikimedia.org/wiki/File:Calico_cat,_Lebanon_8.jpg) | ولاء | Public domain | `photos/cat--commons-calico-cat-lebanon-8.jpg` |
+| tanuki | customer | [Japanese_Raccoon_Dog（Nyctereutes_viverrinus）ホンドタヌキ.jpg](https://commons.wikimedia.org/wiki/File:Japanese_Raccoon_Dog%EF%BC%88Nyctereutes_viverrinus%EF%BC%89%E3%83%9B%E3%83%B3%E3%83%89%E3%82%BF%E3%83%8C%E3%82%AD.jpg) | Ken Ishigaki | CC BY 2.0 | `photos/tanuki--commons-japanese-raccoon-dog-nyctereutes-viverri.jpg` |
+| tanuki | customer | [Nyctereutes_viverrinus.png](https://commons.wikimedia.org/wiki/File:Nyctereutes_viverrinus.png) | Masashi Taomoto | CC BY 3.0 | `photos/tanuki--commons-nyctereutes-viverrinus.jpg` |
+| fox | customer | [Rode_vos_-_red_fox_-_Vulpes_vulpes_4.tif](https://commons.wikimedia.org/wiki/File:Rode_vos_-_red_fox_-_Vulpes_vulpes_4.tif) | Bouke ten Cate | CC BY 4.0 | `photos/fox--commons-rode-vos-red-fox-vulpes-vulpes-4.jpg` |
+| fox | customer | [Vulpes_vulpes_ssp_fulvus_6568085.jpg](https://commons.wikimedia.org/wiki/File:Vulpes_vulpes_ssp_fulvus_6568085.jpg) | Joanne Redwood | CC0 | `photos/fox--commons-vulpes-vulpes-ssp-fulvus-6568085.jpg` |
+| rabbit | customer | [Domestic_white_rabbit_sitting_in_a_meadow.jpg](https://commons.wikimedia.org/wiki/File:Domestic_white_rabbit_sitting_in_a_meadow.jpg) | Niftypen | CC BY 4.0 | `photos/rabbit--commons-domestic-white-rabbit-sitting-in-a-meado.jpg` |
+| bear | customer | [Ursus_thibetanus_ussuricus.JPG](https://commons.wikimedia.org/wiki/File:Ursus_thibetanus_ussuricus.JPG) | ThomasMelle (Ursus_thibetanus_ussuricus_Kaliningrad_Zoo.JPG); derivative work: Mariomassone | CC BY 3.0 | `photos/bear--commons-ursus-thibetanus-ussuricus.jpg` |
+| red_panda | customer | [Red_panda(Ailurus_fulgens).jpg](https://commons.wikimedia.org/wiki/File:Red_panda(Ailurus_fulgens).jpg) | Mathias Appel | CC0 | `photos/red_panda--commons-red-panda-ailurus-fulgens.jpg` |
+| red_panda | customer | [MC_Kleiner_Panda.jpg](https://commons.wikimedia.org/wiki/File:MC_Kleiner_Panda.jpg) | Christian Mehlführer, User:Chmehl. Edit by Böhringer | CC BY 2.5 | `photos/red_panda--commons-mc-kleiner-panda.jpg` |
+| chef | chef (the outfit, image 2) | [Sushi_Chefs_at_work_(12734419843).jpg](https://commons.wikimedia.org/wiki/File:Sushi_Chefs_at_work_(12734419843).jpg) | City Foodsters | CC BY 2.0 | `photos/chef--commons-sushi-chefs-at-work-12734419843.jpg` |
+| chef | chef (the outfit, image 2) | [010_Sushi_master_in_Kyoto,_Japan_-_sushi_chef_寿司職人.jpg](https://commons.wikimedia.org/wiki/File:010_Sushi_master_in_Kyoto,_Japan_-_sushi_chef_%E5%AF%BF%E5%8F%B8%E8%81%B7%E4%BA%BA.jpg) | Marek Ślusarczyk (Tupungato) Photo portfolio | CC BY 3.0 | `photos/chef--commons-010-sushi-master-in-kyoto-japan-sushi-ch.jpg` |
+| plate | round plate | [Kaitenzushi_plates_protected_with_a_plastic_cover_due_to_covid-19.jpg](https://commons.wikimedia.org/wiki/File:Kaitenzushi_plates_protected_with_a_plastic_cover_due_to_covid-19.jpg) | Syced | CC0 | `photos/plate--commons-kaitenzushi-plates-protected-with-a-plas.jpg` |
+| ikura | deluxe topping | [Ikura_gunkan_maki_sushi_by_sunday_driver_in_Kyoto.jpg](https://commons.wikimedia.org/wiki/File:Ikura_gunkan_maki_sushi_by_sunday_driver_in_Kyoto.jpg) | sunday driver from Gion, Kyoto | CC BY 2.0 | `photos/ikura--commons-ikura-gunkan-maki-sushi-by-sunday-driver.jpg` |
+| aburi | deluxe topping | [Yaki_Salmon_(Seared_Salmon)_Pressed_Sushi_(9865132724).jpg](https://commons.wikimedia.org/wiki/File:Yaki_Salmon_(Seared_Salmon)_Pressed_Sushi_(9865132724).jpg) | City Foodsters | CC BY 2.0 | `photos/aburi--commons-yaki-salmon-seared-salmon-pressed-sushi-.jpg` |
+| sauce_roll | deluxe topping | [Sushi_Star_in_Vancouver_(15121445328).jpg](https://commons.wikimedia.org/wiki/File:Sushi_Star_in_Vancouver_(15121445328).jpg) | Geoff Peters from Vancouver, BC, Canada | CC BY 2.0 | `photos/sauce_roll--commons-sushi-star-in-vancouver-15121445328.jpg` |
+
+**From the user's photos (SB-T10-Q10; CC0 by the user's word, no source links, not committed)**, kept on the PC in
+`E:\GameDev Assets\2D\References\Sushi photos\user\t10\`: an indigo noren with waves and birds
+(`decor-noren-indigo-waves.jpg`), a conveyor-belt sushi storefront (`restaurant-kaiten-storefront.jpg`), a
+beckoning-cat statue (`decor-maneki-neko.jpg`), three restaurant interiors (`restaurant-interior-*.jpg`). Guides for
+the decor and the backdrop. The user's example of an animal in clothes (a watermarked stock illustration) is
+described in words only and kept nowhere (SB-T10-Q2).
+
+
+**Decor references (SB-T10 round 2)**, found and checked the same way on 2026-12-01 (all OK) [V]:
+
+| Subject | For | Commons file | Author | Licence | Copy |
+|---|---|---|---|---|---|
+| paper_lantern | decor: Paper lantern | [Takasago-jinja_shinmon_chochin.JPG](https://commons.wikimedia.org/wiki/File:Takasago-jinja_shinmon_chochin.JPG) | 弥 (talk) | Public domain | `photos/paper_lantern--commons-takasago-jinja-shinmon-chochin.jpg` |
+| wave_print | decor: Wave print | [Tsunami_by_hokusai_19th_century.jpg](https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg) | Katsushika Hokusai | Public domain | `photos/wave_print--commons-tsunami-by-hokusai-19th-century.jpg` |
+| fuji_print | decor: Mount Fuji print | [Red_Fuji_southern_wind_clear_morning.jpg](https://commons.wikimedia.org/wiki/File:Red_Fuji_southern_wind_clear_morning.jpg) | Katsushika Hokusai | Public domain | `photos/fuji_print--commons-red-fuji-southern-wind-clear-morning.jpg` |
+| bamboo_pot | decor: Bamboo pot | [Bamboozled_Gillie_(2263207563).jpg](https://commons.wikimedia.org/wiki/File:Bamboozled_Gillie_(2263207563).jpg) | Dwight Sipler from Stow, MA, USA | CC BY 2.0 | `photos/bamboo_pot--commons-bamboozled-gillie-2263207563.jpg` |
+| bonsai | decor: Bonsai | [BBG_-_Carissa_macrocarpa_var._Horizontalis_-_Cascade_by_Frank_Okamura.jpg](https://commons.wikimedia.org/wiki/File:BBG_-_Carissa_macrocarpa_var._Horizontalis_-_Cascade_by_Frank_Okamura.jpg) | PierreSelim | CC BY 3.0 | `photos/bonsai--commons-bbg-carissa-macrocarpa-var-horizontalis-.jpg` |
+| wooden_sign | decor: Wooden sign (a carved fish replaces the lettering) | [中嶋_(Rosanjin).png](https://commons.wikimedia.org/wiki/File:%E4%B8%AD%E5%B6%8B_(Rosanjin).png) | Rosanjin | Public domain | `photos/wooden_sign--commons-rosanjin.jpg` |
+| noren | decor: Indigo curtain | [Noren_(curtain),_Japan,_Meiji_period,_Honolulu_Museum_of_Art.JPG](https://commons.wikimedia.org/wiki/File:Noren_(curtain),_Japan,_Meiji_period,_Honolulu_Museum_of_Art.JPG) | Hiart | CC0 | `photos/noren--commons-noren-curtain-japan-meiji-period-honolul.jpg` |
+
+Decor from the user's photos (SB-T10-Q10, Commons had none): Lit sign (the storefront's sign band, cropped to `restaurant-kaiten-storefront-sign.jpg`; a nigiri icon replaces the lettering) and Wave curtain (`decor-noren-indigo-waves.jpg`). Red lantern is SB-T03's lantern sprite.
+
+**SB-T10 chat 2 references**, found with `tools/commons_search.py` (Commons' text search returns hats for
+"cloche"; the cover came from `Category:Cloches for food`) and re-checked by `tools/commons_licence_check.py` on
+2026-12-01 (all OK) [V]:
+
+| Subject | For | Commons file | Author | Licence | Copy |
+|---|---|---|---|---|---|
+| cloche | Lid blocker: silver cloche (only the dome's shape; asked plain, no engraving) | [Vegetable dish and cover (one of a pair), Paul Storr, London, 1809-1810](https://commons.wikimedia.org/wiki/File:Vegetable_dish_and_cover_(one_of_a_pair),_Paul_Storr,_London,_1809-1810,_silver_-_Fowler_Museum_-_University_of_California,_Los_Angeles_-_DSC02568.jpg) | Daderot | Public domain | `photos/cloche--commons-vegetable-dish-and-cover-one-of-a-pair-p.jpg` |
+| lacquer_lid | Lid blocker: lacquer lid | [MET 1975 268 175ab 211766.jpg](https://commons.wikimedia.org/wiki/File:MET_1975_268_175ab_211766.jpg) | Metropolitan Museum of Art | CC0 | `photos/lacquer_lid--commons-met-1975-268-175ab-211766.jpg` |
+| interior | Backdrop: warm wooden slat wall | [Seats and Table in Ton Sushi 20100808b.jpg](https://commons.wikimedia.org/wiki/File:Seats_and_Table_in_Ton_Sushi_20100808b.jpg) | 玄史生 | CC0 | `photos/interior--commons-seats-and-table-in-ton-sushi-20100808b.jpg` |
+| interior | Backdrop: light wood and plaster wall | [Yamazato Restaurant - Sushi counter.jpg](https://commons.wikimedia.org/wiki/File:Yamazato_Restaurant_-_Sushi_counter.jpg) | Photo Republic | CC0 | `photos/interior--commons-yamazato-restaurant-sushi-counter.jpg` |
+
+No reference for the coin (a game coin; a real coin's design is what it must not copy). The chef's paw, the logo
+sprite and the app icon take the picked chef sprite as image 1; the logo sprite and the icon take the round plate
+with the California roll on it as image 2 (`t10_jobs.py dish_on_plate()`).

@@ -227,12 +227,24 @@ replaced SB-T03-Q10's white rectangular plate; SB-T10 checks that two-piece roll
 **Deluxe versions** keep the plain dish's arrangement and add detail: Crispy California is the California's two
 pieces with a golden fried coating, a mayo zigzag and tobiko on top (SB-T03-Q12).
 
-**AI sprites:** the six dishes and their six deluxe versions (Crispy California first), the plain plate,
-the chef (SB-T06-Q9), customers, decor items (about 5 slots, 2 or 3 options each), the "new dish" card art, the app icon. **SB-T03's
-check makes 10:** the 6 dishes, 1 plain plate, 1 customer, 1 lantern, 1 deluxe dish (Crispy California) (Q27).
+**The cast** (SB-T10-Q1, Q4, Q5, replacing SB-T03-Q16's human customer): anthropomorphic animals in the
+woodblock-sticker style, each drawn from a photo of the real animal. The chef is a mouse in a sushi chef's white coat
+and cap (SB-T10-Q15); the customers are five animals: cat, tanuki, fox, rabbit, bear (SB-T10-Q14), each in a
+kimono, yukata, jinbei or happi coat kept away from the six plate hues. Each character has three moods, one sprite
+each: customers *waiting* (the base sprite), *happy* (a dish arrives, eating), *annoyed* (the Impatient blocker's ring
+runs low), shown with an anger mark drawn in code beside the head (SB-T10-Q16, Q21); the chef *calm*, *alarmed* (the hatch countdown), *happy* (the win).
+Characters are full body; how they show at the seats is SB-T15's question (SB-T10-Q12).
+
+**AI sprites:** the six dishes and their six deluxe versions (Crispy California first), one round plate (its rim
+tinted in code with the dish's plate colour, SB-T10-Q7), the chef and the customers in their moods, the cloche, the
+hint's hand (the chef's paw), the coin, the restaurant backdrop with empty decor slots, decor items (5 slots, 2
+options each, SB-T08-Q3, SB-T10-Q19), the app icon (the chef's face over a plate), the sprite beside the logo (SB-T10-Q6, Q9).
+**SB-T03's check made 10:** the 6 dishes, 1 plain plate, 1 customer, 1 lantern, 1 deluxe dish (Crispy California)
+(Q27).
 
 **Drawn in code** in the same style (ink outline, white cut edge, hard shadow): the belt, panels, buttons, the
-fill meter, the tray, the order bubbles (Q27).
+fill meter, the tray, the order bubbles (Q27), the frost, the linked pair's board, the patience ring, the "new dish"
+card around the dish sprite, the anger mark beside an annoyed customer's head (SB-T10-Q21); the logo's lettering is the game's font (SB-T10-Q6, Q9).
 
 **Art sources** (Q35, Q36): the style LoRA's seed set mixes the two food-icon packs (used with the authors'
 permission, per the user; pack files never in git), CC0 Japanese references (`art/references/SOURCES.md`) and
@@ -246,13 +258,13 @@ tool, never a hosted one (Q29).
 | Event | Feedback |
 |---|---|
 | Tap a plate | squash, arc flight to the customer or tray |
-| Dish arrives | customer bounces and smiles; bubble ticks |
+| Dish arrives | customer bounces and switches to the *happy* face (SB-T10-Q5); bubble ticks |
 | Order complete | eat, coin burst flying to the coin counter |
 | Refused tap | plate shake, soft bonk |
 | Plate to tray | thunk |
-| Hatch warning | glow, shake, tick |
+| Hatch warning | glow, shake, tick; the chef's *alarmed* face (SB-T10-Q5) |
 | Spill (fail) | plates tumble, strong screen shake |
-| Win | paper confetti, jingle |
+| Win | paper confetti, jingle; the chef's *happy* face (SB-T10-Q5) |
 | Haptics | short buzz on a served dish, double buzz on a warning (iOS Safari support checked in SB-T04) |
 
 Sound: about 10 effects and 2 music loops (Home, level), from CC0 packs (licence checked per pack) or, for music,
