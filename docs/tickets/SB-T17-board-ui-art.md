@@ -328,7 +328,66 @@ every plate stays the same size and in the same place, so the tap areas and the 
   - **The top bar's group** (pause at 40 to "335" ending at 475) moves 26 px right for equal margins of 39 (Q41;
     `t17_pop.hud(shift=)`).
 
+- **Chat 8** (2026-12-02, Opus high).
+  - **Found:** the level table uses 3 tray slots (levels 4, 10, 15, 20) and 5 (11, 16), the painted counter had 4
+    holes [V, `src/data/levels.ts`]. Question round: Q47 (holes as sprites, centred), Q48 (counter N8), Q49 (runner
+    ±215).
+  - **Camera in TypeScript:** `src/view/world.ts` (`CAM`, `project`, `scaleAt`, `beltWorld`, `beltScreen`, `trayScreen`
+    centred by slot count, `SEATS_SCREEN`, `CHEF_SCREEN`, `COUNTDOWN_SCREEN`, `WALL_FOOT_Y`); `world.test.ts` against
+    the Blender numbers, 4 pass [V].
+  - **Counter without holes:** `t17_world.py --holes 0` (Blender), `counter_jobs` on `steel_ell_noholes` with the
+    prompt without recesses, 0.65 seeds 1 to 8; `art/pipeline/t17_noholes.py` (`measure`: front edges 0 to -1.5 px from
+    D's; `hole`: `art/sprites/t17/tray_hole.png` + `.json` pivot, cut from D by brightness; `sheet`:
+    `docs/design/sb-t17-noholes.png`).
+  - **Board layers:** `art/pipeline/t17_layers.py` -> `art/sprites/t17/board/` (base 1080x1760 from design y 80,
+    counter at y 273.5, front at 138.5,726, runner0/1 at 78,283; `layers.json`). `tools/build_sprites.py`: a third
+    sheet `board.webp` (2 px per design px, not resampled, 211 KB; frames `board:base|counter|front|hole`,
+    `decor:sign:0|1` are the runners), customers full body with the pivot at the feet, backdrop's left plank covered,
+    decor at the new sizes with pivots at the top middle (plants: bottom middle), short curtains squashed (106x32),
+    `curtainPlain`. Sheets: art1 479 KB, art2 253 KB, board 211 KB, 943 KB in all (SB-T15: 516) [V].
+    `src/view/art.ts`: the sheet's texture key is `boardSheet` (`board` is the pair's code texture), loaded with art1
+    by `queueArt`; `artScale(key)`, `BOARD_LAYERS`, `TRAY_HOLE`, `CURTAIN_PLAIN`.
+  - **Not done:** the views. `src/view/layout.ts`'s rewrite on the camera is a draft in
+    `docs/tickets/sb-t17-chat8-layout.patch` (`git apply` it); the BeltView rewrite was planned, not applied. Stopped at
+    the quiet zone (251k).
+
 ## Handoff
+
+**The game is mid-change:** the sheets hold the new frames (customers full body, decor resized, runners on the board
+sheet) but the views still place them the old way, so the game looks wrong (customers drawn with their feet at the old
+counter line) until item 1 is done. `npm run typecheck` clean, `npm test` 122 pass.
+
+Chat 8 done: Q47 to Q49, the camera in TypeScript, the holeless counter and the hole sprite, the board layers and the
+board sheet. Item 1 of chat 6's hand-over is still open; what is left of it, in order:
+
+1. **`git apply docs/tickets/sb-t17-chat8-layout.patch`** (delete the file after): `SEATS` (xs from the camera, `feet`,
+   `bubbleY`), `DOOR` (x 453, feet 236, scale 0.65, `bubbleY`, `curtainTop` 93), `DOOR_BADGE` (521, 171),
+   `DECOR_LAYOUT` (replaces `DECOR_SPOTS`), `WALL_FOOT`, `CHEF` from `CHEF_SCREEN` (with `s`, `count` placard),
+   `BOARD_DEPTH` and `depthAt(y)` (plates 10.6 far to 13.9 near; chef at `depthAt(CHEF_W.y)`). `BELT`, `TRAY`,
+   `COUNTER` are removed: every user moves to `world.ts`.
+2. **The views** (planned in chat 8):
+   - `BoardView` (new): `board:base` at `BOARD_DEPTH.base`, `board:counter` at `.counter` over the customers,
+     `board:front` at the chef's depth + 0.001, each at its `BOARD_LAYERS` top-left with `artScale`.
+   - `BeltView`: no band sketch; slats are a baked ink line (1.3 px, ink at 0.35), each stretched between its two
+     projected ends (`beltWorld`, `project`); plates at `beltScreen(f)` scaled `s * ART_SCALE`, depth `depthAt`;
+     stack offsets, pair board and offsets, frost and shake times `s`; `slotPoint` returns the `ScreenPoint`; the tap
+     test compares `distance / s` with `HIT_R`; the slide starts at the chef's centre.
+   - `TrayView`: `TRAY_HOLE` per slot at `trayScreen(i, slots)`, plates at `0.72 * s`; `FlightsView` takes the slot
+     count from `sim.tray.slots.length`; a flight's scale from the start's `s` to the end's.
+   - `ChefView`: body at `CHEF` with scale `CHEF.s`, glow under him; the bubble, held plates and "!" at an overlay
+     depth (about 39) so the front layer never covers them; the countdown on a baked wooden placard at `CHEF.count`,
+     shown only while it runs.
+   - `CustomersView`: pivot at the feet (`SEATS.feet`, `DOOR.feet`), bubbles at `bubbleY` per spot, the anger mark's
+     `dy` from the feet (about -159), `seatPoint` y about feet - 130.
+   - `DecorView`: the backdrop at `WALL_FOOT - 172`; the cord (baked line, x 0 to 400 at y 105) and 4 lanterns, the
+     picture, both plants, the runner (`decor:sign:*` at its `BOARD_LAYERS` place, `artScale`), the curtain or
+     `CURTAIN_PLAIN` in the doorway; Home's outlines and zones per copy (`DECOR_LAYOUT` boxes).
+   - `HintView`: rings per plate at `depthAt - 0.003`, sized by `s`. `LevelScene`/`HomeScene`: new depths, the wall
+     fill only the dark floor colour; `main.ts`'s `?test` hooks keep using `slotPoint().x/.y`.
+   - Check with `node tools/board_shot.mjs` and the composed board (`t17_world.py compose`) side by side.
+3. **Still to paint:** the short curtains (Q23: plain, indigo, wave; now the long ones squashed).
+4. Then chat 6's item 1 from **Shop** on (names, Q34), the **kit** (chat 7's list), the every-screen sheet, the phone
+   round, and item 2 (measurements).
 
 Chat 7 done: the kit checked against the design skills and reworked (Q38 to Q45): buttons that pop (go in the game's
 green, lip and shadow, go 72 tall, main lighter and 52 tall), Next leads, the top bar T2 recentred, round buttons R2, the
@@ -404,4 +463,7 @@ Heredoc Python with quotes can break the Bash tool: use a scratchpad `.py` file.
 `"/d/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b -P art/pipeline/t17_world.py -- --station steel --lane ell`
 (4 s). ComfyUI at `E:\AI\ComfyUI_windows_portable` (port 8188).
 
-**Model:** Opus, high effort. Start line: `Read docs/tickets/SB-T17-board-ui-art.md and do ticket SB-T17 (chat 8).`
+Gotcha (chat 8): `cat > file` with no input in a Bash command waits forever on stdin; a heredoc with quotes inside
+a Python triple-quoted string broke again: edits go through a scratchpad `.py` file or the Edit tool.
+
+**Model:** Opus, high effort. Start line: `Read docs/tickets/SB-T17-board-ui-art.md and do ticket SB-T17 (chat 9).`
