@@ -28,8 +28,11 @@ learns it; until then the skill's default holds.
   The file names the browser: `iOS-Chrome-...` is the iPhone, `Chrome-158.0.0.0` the PC.
 - A `round=<name>` link also sends the step split (SB-T18): one line per frame worth reading, to
   `docs/sessions/frames/`, one file per page load; the status line ends in `frames N` once the PC has taken lines.
-  `python tools/frame_read.py <files>` prints where a slow step's time goes. `x=lean` or `x=batch` in the link changes
-  one suspect for that load.
+  `python tools/frame_read.py <files>` prints where a slow step's time goes. (Round t18r1's `x=lean` and `x=batch`
+  switches are gone since the fix.)
+- `node tools/board_shot.mjs <url> <out.png> [ticks]` (SB-T18): a level's opening board, the same on every run;
+  `python tools/board_diff.py <before> <after> [<sheet>]` compares two of them pixel by pixel. For a change to how
+  the board is drawn that must not change its look: shoot, change, build, shoot, compare.
 - A test server started before a change to `vite.config.ts` keeps the old file handling: restart it (SB-T14 chat 3
   found the round 1 preview on 4173 still running the old config, and used 4174).
 

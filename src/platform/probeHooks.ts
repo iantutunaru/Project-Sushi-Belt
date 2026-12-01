@@ -71,8 +71,6 @@ function clockStep() {
 }
 
 export interface ProbeSetup {
-  /** The experiment switches of this load (link parameter `x`). */
-  x: string[];
   scene: () => string;
   /** Sends the lines to the PC with the file's head; resolves true when the PC took them. */
   post: (head: ProbeLine, lines: ProbeLine[]) => Promise<boolean>;
@@ -125,7 +123,6 @@ export function prepareProbe() {
       const info = gl.getExtension('WEBGL_debug_renderer_info');
       const head: ProbeLine = {
         head: 1,
-        x: setup.x.join(','),
         ua: navigator.userAgent,
         dpr: window.devicePixelRatio,
         vw: window.innerWidth,

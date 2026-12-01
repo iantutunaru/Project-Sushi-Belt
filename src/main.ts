@@ -65,10 +65,6 @@ if (levelParam !== null && !picked) console.warn(`[sb] no level ${levelParam}; t
 const levelLabel = `L${(picked ?? LEVELS[0]).id}`;
 const roundName = params.get('round');
 const round = roundName ? new RoundLink(roundName, levelLabel) : null;
-// `x=<name>,<name>`: experiment switches of a guided round (SB-T18): one suspect changed per load, measured by the
-// frame probe. `lean`: an order bubble is redrawn only when what it shows changed; `batch`: Phaser's vertex batch
-// holds 512 quads instead of 16384. Without the parameter the game is as shipped.
-const x = (params.get('x') ?? '').split(',').filter(Boolean);
 // In a round the frame probe (SB-T18) wraps WebGL and two Phaser classes before the game is made.
 const probeHooks = round ? prepareProbe() : null;
 // In a round the event log since this load goes to the PC too (docs/sessions/events/), for the pacing check.
@@ -137,7 +133,7 @@ const game = new Phaser.Game({
   antialias: true,
   // The sprite sheets are power-of-two: mipmaps keep the art smooth where it shows smaller than it was cut (a PC
   // screen at about 1 device pixel per design pixel; SB-T15).
-  render: { mipmapFilter: 'LINEAR_MIPMAP_LINEAR', ...(x.includes('batch') ? { batchSize: 512 } : {}) },
+  render: { mipmapFilter: 'LINEAR_MIPMAP_LINEAR' },
   banner: false,
   scale: {
     mode: Phaser.Scale.NONE,
@@ -150,7 +146,6 @@ const game = new Phaser.Game({
 game.registry.set('dpr', dpr);
 game.registry.set('setup', setup);
 game.registry.set('meta', meta);
-game.registry.set('x', x);
 // In a round, the frame rate goes to the PC with the event log (SB-T15 Done when 6): one `fps` event per 10 s.
 if (round) {
   const fps = new FrameRate(
@@ -175,7 +170,7 @@ if (round) {
   // The step split (SB-T18): each frame worth reading as one line, sent to docs/sessions/frames/ on the PC.
   const sceneName = () => (game.scene.isActive('level') ? 'level' : game.scene.isActive('home') ? 'home' : 'boot');
   const attach = () =>
-    probeHooks?.attach(game, { x, scene: sceneName, post: (head, lines) => round.postFrames(loadedAt, head, lines), sent: (n) => round.framesSent(n) });
+    probeHooks?.attach(game, { scene: sceneName, post: (head, lines) => round.postFrames(loadedAt, head, lines), sent: (n) => round.framesSent(n) });
   if (game.isBooted) attach();
   else game.events.once(Phaser.Core.Events.BOOT, attach);
 }

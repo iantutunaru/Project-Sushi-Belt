@@ -1,19 +1,25 @@
 // The top bar (rules section 7, SB-T08-Q4, Q13): the Pause button, the level number, the strike stars (SB-T07-Q24),
-// the belt fill meter and the coins. The queue count is on the door (CustomersView, SB-T08-Q14).
+// the belt fill meter and the coins. The queue count is on the door (CustomersView, SB-T08-Q14). The meter is baked
+// images, one per belt spot, that switch texture on a core event: nothing is drawn again during play (SB-T18).
 import type * as Phaser from 'phaser';
 import type { Sim } from '../core/sim';
 import { coinImage, kitButton, kitText, TEXT_SIZE, type KitButton } from '../ui/kit';
 import { CHEF, COLOURS, HUD } from './layout';
+import { bakeTexture } from './sketch';
 import { STAR_KEY, STAR_LOST_KEY, STAR_ORIGIN, STAR_R } from './textures';
 
 /** The lost star's flight from the bar to the chef (SB-T07-Q26). */
 const STAR_FLIGHT_MS = 450;
 const STAR_FADE_MS = 220;
+/** The meter's baked parts: a segment filled, filled in danger, empty; the ink frame round them all. */
+const METER_KEY = { on: 'meter:on', warn: 'meter:warn', off: 'meter:off', frame: 'meter:frame' };
 
 export class HudView {
-  /** The belt fill meter, apart so it can pulse near overflow (SB-T06-Q15). */
-  private meter: Phaser.GameObjects.Graphics;
+  /** The belt fill meter, one segment per belt spot; it pulses near overflow (SB-T06-Q15). */
+  private segments: Phaser.GameObjects.Image[] = [];
+  private frame: Phaser.GameObjects.Image;
   private danger = false;
+  private meterAlpha = 1;
   /** One star per strike; none when a level fails at the first countdown (Tuning.strikes 1). */
   private stars: Phaser.GameObjects.Image[] = [];
   private coinText: Phaser.GameObjects.Text;
@@ -25,6 +31,8 @@ export class HudView {
     private depth: number,
     levelId: number,
     strikes: number,
+    /** Spots on the belt: the meter's segments. */
+    spots: number,
     coins: number,
     onPause: () => void,
   ) {
@@ -37,7 +45,21 @@ export class HudView {
             .setScale(HUD.stars.r / STAR_R / tex)
             .setDepth(depth + 0.1),
         );
-    this.meter = scene.add.graphics().setDepth(depth);
+    const { meter } = HUD;
+    const segW = meter.w / spots;
+    const top = HUD.y - meter.h / 2;
+    for (const [key, colour] of [[METER_KEY.on, COLOURS.beltSurface], [METER_KEY.warn, COLOURS.warn], [METER_KEY.off, COLOURS.meterEmpty]] as const)
+      bakeTexture(scene, key, { x: 0, y: 0, w: segW - 2, h: meter.h }, tex, (g) => {
+        g.fillStyle(colour, 1);
+        g.fillRect(0, 0, segW - 2, meter.h);
+      });
+    bakeTexture(scene, METER_KEY.frame, { x: -2, y: -2, w: meter.w + 4, h: meter.h + 4 }, tex, (g) => {
+      g.lineStyle(3, COLOURS.ink, 1);
+      g.strokeRect(0, 0, meter.w, meter.h);
+    });
+    for (let i = 0; i < spots; i++)
+      this.segments.push(scene.add.image(meter.x + i * segW + 1, top, METER_KEY.off).setOrigin(0).setScale(1 / tex).setDepth(depth));
+    this.frame = scene.add.image(meter.x - 2, top - 2, METER_KEY.frame).setOrigin(0).setScale(1 / tex).setDepth(depth + 0.05);
     this.pause = kitButton(scene, tex, { id: 'pause', x: HUD.pause.x, y: HUD.y, w: HUD.pause.d, h: HUD.pause.d, round: true, icon: 'pause', depth: depth + 0.2, onTap: onPause });
     kitText(scene, tex, HUD.level.x, HUD.y, String(levelId), TEXT_SIZE.body + 6).setDepth(depth + 0.1);
     coinImage(scene, HUD.coins.iconX, HUD.y, HUD.coins.r).setDepth(depth + 0.1);
@@ -57,21 +79,15 @@ export class HudView {
   refresh(sim: Sim) {
     const left = sim.kitchen.strikesLeft;
     this.stars.forEach((s, i) => s.setTexture(i < left ? STAR_KEY : STAR_LOST_KEY));
-    const { meter } = HUD;
-    const n = sim.belt.spots;
+    const n = this.segments.length;
     const used = sim.belt.count;
-    const segW = meter.w / n;
     // Danger from 10 of 12 spots (n - 2).
     this.danger = used >= n - 2 && sim.phase === 'playing';
-    const m = this.meter;
-    m.clear();
+    const filled = this.danger ? METER_KEY.warn : METER_KEY.on;
     for (let i = 0; i < n; i++) {
-      const x = meter.x + i * segW;
-      m.fillStyle(i < used ? (this.danger ? COLOURS.warn : COLOURS.beltSurface) : COLOURS.meterEmpty, 1);
-      m.fillRect(x + 1, HUD.y - meter.h / 2, segW - 2, meter.h);
+      const key = i < used ? filled : METER_KEY.off;
+      if (this.segments[i].texture.key !== key) this.segments[i].setTexture(key);
     }
-    m.lineStyle(3, COLOURS.ink, 1);
-    m.strokeRect(meter.x, HUD.y - meter.h / 2, meter.w, meter.h);
   }
 
   /** A strike (SB-T07-Q26): the lost star leaves the bar, flies to the chef and fades; the bar keeps a grey one. */
@@ -98,6 +114,10 @@ export class HudView {
 
   /** Per-frame motion: the meter pulses while in danger. */
   render(time: number) {
-    this.meter.setAlpha(this.danger ? 0.55 + 0.45 * Math.abs(Math.sin(time / 140)) : 1);
+    const alpha = this.danger ? 0.55 + 0.45 * Math.abs(Math.sin(time / 140)) : 1;
+    if (alpha === this.meterAlpha) return;
+    this.meterAlpha = alpha;
+    for (const s of this.segments) s.setAlpha(alpha);
+    this.frame.setAlpha(alpha);
   }
 }

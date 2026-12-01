@@ -108,38 +108,78 @@ half waiting on the graphics chip; work started by a tap (tweens, objects made a
     to 0.34 a second; `x=batch` changes nothing; the phone cool. The probe did not change the picture (R1 against
     round 3). Not fixed yet.
 
+- **Chat 2** (2026-12-01, Fable high, peak context about 290k, one helper: the round-checker): the fix built and
+  checked headless, the look measured unchanged, round 2's checklist written. Not played yet.
+  - **Built (Done when 3, the fix).** `src/view/CustomersView.ts`: no render into a texture on a core event. The
+    bubbles are baked when the scene starts, one per order size the level has, for a seat and for the door
+    (`bubble:seat:<n>`, `bubble:door:<n>`), the tick once (`tick`, shown scaled at the door); a spot keeps its bubble,
+    icon and tick images and `refresh` only switches texture, place, alpha and visibility, and only for a spot whose
+    order or delivered dishes changed (compared without making a string). The door count's pill is a baked texture
+    per width in whole design pixels (`doorBadge:<w>`), baked the first time a width shows in a scene.
+    `src/view/HudView.ts`: the belt meter is baked images, one per belt spot and a frame, that switch texture; it was
+    a live Graphics, cleared and drawn again on every core event and rebuilt by Phaser every frame. The switches
+    `x=lean` and `x=batch` are removed with the link parameter `x`. Left as they are: the wall behind the board (a
+    live Graphics of three rectangles; a full-screen texture would cost more memory than it saves time) and the
+    bakes at each scene start (the scene's start is not play).
+  - **Measured headless** (preview build, port 4175, `node tools/play_check.mjs` in a round, the frames files read
+    and deleted): 79 renders into textures in 80 s of levels on one play-through (as shipped 302, with `x=lean` 67).
+    Of the frames with a core event, one holds a render (the door count's pill at a new width, at
+    `customerLeft,customerSeated`); every other render is at a scene's start (18 to 30 in one frame) or when a panel
+    opens (1 to 6: the kit's buttons). A tap's and a landing's frames hold none.
+  - **The look, measured** (`tools/board_shot.mjs`, `tools/board_diff.py`, new): the opening boards of levels 12 and
+    7 with a tick on every seat with more than one dish, shot on the build before the fix and after it at 1170x2532:
+    2083 and 2081 pixels (0.07%) differ by more than 8 of 255, 492 and 423 by more than 48, all on the edge lines of
+    the ticks, the door's bubble and the meter's frame; the seats' bubbles do not differ at all
+    (`docs/sessions/SB-T18-shots/bubbles-before-after-l12.png`). The pill is up to 1 design pixel wider than before
+    (its width is rounded up).
+  - **Read, as facts.** (1) A touch's handling took at most 3 ms in round 1's R3 (`python tools/fps_read.py` on its
+    events file: "input max 3.0 ms" over 70 touches), so the long frames on a tap with a fast step (9 of 35
+    `plateSent` frames there) are not the game's touch handler. (2) Phaser 4.2.1 links one shader program per number
+    of textures in a batch, the first time that number is drawn: in level 1 on the PC the variants `1TexCount`,
+    `2TexCount`, `4TexCount`, `14TexCount` and `15TexCount` were linked during play (a hook on
+    `shaderProgramFactory.getShaderProgram` in the Browser pane), one link 17 ms headless when not cached. On a
+    device that is not a desktop it draws one texture per batch (`RenderNodeManager.js` line 140:
+    `game.config.autoMobileTextures && !game.device.os.desktop`, default on), which fits round 1's phone files (one
+    step with 6 `getProgramParameter` calls in 181 s of levels). **[I]** that iOS Chrome counts as not a desktop is
+    read from the code and the phone's numbers, not checked on the phone itself. The fix does not change it on the
+    PC (39 `getProgramParameter` calls on a play-through before, 36 after). For SB-T11: a hitch of about 17 ms on a
+    desktop browser the first time each number of textures is drawn; not measured as a problem.
+  - **Checked.** `npm test` 118 pass, `npm run typecheck` clean, `node tools/play_check.mjs` on the preview build
+    (4175) through every screen with no error and no placeholder, as a round and without; `npm run size` rerun
+    (`docs/research/build-size-game.json`). `src/core/checker.test.ts` ("re-rolls with the next seed") timed out at
+    its 5 s limit in 3 of 6 runs while the PC was busy (2.8 to 6.4 s on the same code, with and without this chat's
+    change): noted in the index, not this ticket's.
+
 ## Handoff
 
-**Done:** Done when 1 and 2, and the first half of 3: the cause is named from round 1's numbers
-(`docs/sessions/SB-T18-r1.md`, Results). It is in the game.
+**Done:** Done when 1 and 2, and of 3 the cause named and the fix built, checked headless and by a pixel comparison
+of the look. Round 2's checklist is ready and checked: `docs/sessions/SB-T18-r2.md`.
 
-**Left:** the fix, round 2, docs, close.
-- **The fix (recommended, not built):** order bubbles that need no render into a texture during play: the bubble baked
-  once per order size and spot scale at the scene's start (as the chef's bubble is, `bakeTexture`), the icons kept and
-  shown, hidden or dimmed, the tick one baked image per icon; `CustomersView.refresh` then only sets textures and
-  visibility, and only for a spot whose content changed. `x=lean` is the proof, not the fix: it leaves 21 ms steps
-  on every frame where a bubble really changes (R3: 15 of them in 53 s). The look does not change, so no question
-  for the user. Then look at what else renders into a texture or redraws a Graphics on a core event: the door badge
-  (`Sketch` and a Text), the top bar's fill meter (a live Graphics redrawn on every core event).
-- **After the fix:** remove or keep the switches (`lean` goes with the fix; `batch` proved nothing and can go), the
-  play check, then **round 2**: a whole first visit, levels 1 to 15, against SB-T04's bar, with the frames files
-  (target: no slow step on a tap or a plate landing). Check the bubbles by eye on a screenshot first.
-- **Open, for the close or for SB-T16 and SB-T11:** about 0.17 long frames a second on a tap with a fast step (time
-  outside the game's step, R3); the phone's plain script speed (number loop 75 to 80 ms against 3.3 to 3.6 ms on the
-  PC), cause not known.
+**Left:** round 2 on the phone (the user), its results read and recorded, then the close (Done when 4).
+- **Reading round 2** (the rules are set in the checklist, "How the numbers will be read"): load the `guided-session`
+  skill; `python tools/fps_read.py docs/sessions/events/*t18r2*` for the bar (R1's file is the first by time, R3's
+  the second); `python tools/frame_read.py docs/sessions/frames/*t18r2*` for the slow steps by core event and the
+  renders into textures. The still part: `frame_read.py`'s row "no touch in the last 2 s" counts only frames with a
+  render, of which there should be none now; read the `plateAdded` row and, if needed, the lines with `"ev"` and a
+  `"touch"` over 2000 in R3's frames file.
+- **If the bar is met and a tap's, a landing's and the chef's plate's frames are no longer slow:** record the
+  results under the checklist, write the ticket's Result, the items for SB-T16 and SB-T11 (the long frames on a tap
+  with a fast step, the phone's plain script speed, the desktop's shader links, a long frame at a level's start),
+  `src/README.md` if anything moved, close by the ticket rules (index, `git mv` to `closed/`, the cleanup dry run).
+- **If not:** what the frames files show is the next cause; a fix list to the user as a grilling round, in a fresh
+  chat (this one is past its quiet zone).
 
 **Gotchas:**
-- The round needs a preview server started **after** this chat's `vite.config.ts` change: the older ones on 4173 and
-  4174 would write the frames into `spikes/results/`. This chat's runs on **4177** (launch entry `preview-4175`; the
-  app moved it to 4177). If nothing listens on 4177, start `preview-4175` again and put its port into the checklist's
-  links before the user plays.
-- The checklist was written in round 3's format without loading the `guided-session` skill (the chat was past its
-  quiet zone); load it before reading the results.
-- `frame_read.py`'s "redraw without texture renders" can read below zero on frames where a scene is built (its
-  renders happen outside the redraw); read it on the slow steps of play.
-- A Browser pane tab left on a `round=` link keeps sending files; this chat's headless files are deleted.
+- The round runs on this chat's preview server, port **4175** (launch entry `preview-4175`, started in chat 2 after
+  the fix was built). If nothing listens there: `npm run build`, start `preview-4175` again, and put its port into
+  the checklist's links before the user plays. A preview server serves `dist/` as it is on disk, so a build made
+  while the user plays changes what the phone loads.
+- The step split still runs in every `round=` link; without `round` the probe is off.
+- `frame_read.py`'s "redraw without texture renders" can read below zero on frames where a scene is built.
+- A Browser pane tab left on a `round=` link keeps sending files.
 
-**Start line:** **Model:** Fable, high effort.
+**Start line:** **Model:** Fable, high effort (the ticket's header; reading the round and closing is Opus work if
+the bar is met, but the header stands until the user changes it).
 
 ```
 Read docs/tickets/SB-T18-frame-stalls.md and do ticket SB-T18.

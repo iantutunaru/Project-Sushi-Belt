@@ -29,7 +29,6 @@ Dependencies point down only. `core` imports nothing from the other folders.
 | `round=<name>` | A guided round: every play's taps go to the PC as a file (`docs/sessions/taps/`, written by the dev and preview servers; the file names the level as `L<n>`; a play left from Pause or by hiding the page is sent as `left`), the event log since the page loaded goes too (`docs/sessions/events/`, one file per load, read by `tools/pacing_read.mjs`), and one small status line shows |
 | `test` | The headless check's hook (`window.__sb`: `state()` with the scene and the progress, `taps()` every tappable on screen by id, `page(x, y)`, `botTarget()`, `anyPlate()`; SB-T15: `textures()` every texture key an image on screen shows, `placeholders()` those that are neither a sprite sheet nor a code-drawn style part, `game` the Phaser game for `tools/frame_profile.mjs`) |
 | `dpr=<n>` | Overrides the device pixel ratio |
-| `x=<name>,<name>` | SB-T18's experiment switches for a round: `lean` (an order bubble redrawn only when what it shows changed), `batch` (Phaser's vertex batch at 512 quads); without it the game is as shipped |
 
 In the browser console: `sbLog()` gives every stored event, `sbLog.json()` the same as text, `sbLog.clear()` empties
 the store. Events (rules section 10) logged so far: `session_start`, `session_end`, `first_tap`, `level_start`,
@@ -114,6 +113,14 @@ phase back to `ready`; the view puts the spilled plates back.
   or bake it once with `bakeTexture` and show it as an image, never a Graphics left on screen: Phaser 4 rebuilds every
   Graphics object's triangles every frame, which was over 90% of the frame's work on the board
   (`tools/frame_profile.mjs`). Redraw only when the shape changes. A new baked key goes into `CODE_TEXTURES`.
+- **Nothing renders into a texture during play (SB-T18, the phone's frame stalls):** on the iPhone 13 one render
+  into a texture (a `Sketch.commit()` or `clear()`, a `bakeTexture`) costs about 1.2 ms of script, and a dozen of
+  them on a core event missed the screen's refresh (`docs/sessions/SB-T18-r1.md`). A part that changes on a core
+  event is images of textures baked when the scene starts, switched with `setTexture`, shown or hidden: the order
+  bubbles (one per order size, seat and door), their icons and ticks (`CustomersView`), the belt meter's segments
+  (`HudView`). A spot is touched only when what it shows changed. The one bake left in play is the door count's
+  pill at a width not yet seen in the scene. A `Sketch` is for what is drawn when a scene or a panel opens.
+  `python tools/frame_read.py` on a round's frames files counts the renders into textures by trigger.
 - **The tap hint:** `view/hint.ts` (which plates, when; pure, tested) and `view/HintView.ts` (pulse and hand);
   switched per level by `LevelDef.hint` (`'firstMove'` or `'always'`). `HintView.onShown` is the hook for the
   `hint_shown` analytics event.
@@ -143,4 +150,6 @@ phase back to `ready`; the view puts the spilled plates back.
   time goes, in headless Chrome at phone size (SB-T15). `npm run size` (after `npm run build`): the game's bytes
   before the first tap and behind play. `npx vitest run --config vitest.probe.config.ts --reporter=verbose
   tools/price_table.probe.ts`: SB-T08's price table. `node tools/shot.mjs
-  <folder> <name>=<url> ...` saves phone-sized screenshots of any link (option sheets).
+  <folder> <name>=<url> ...` saves phone-sized screenshots of any link (option sheets). `node tools/board_shot.mjs
+  <url> <out.png> [ticks]` and `python tools/board_diff.py`: a level's opening board before and after a change to
+  how it is drawn, compared pixel by pixel (SB-T18).

@@ -1,21 +1,21 @@
 {
   "game": {
     "static": {
-      "raw": 1843638,
-      "gzip": 767539,
-      "brotli": 692903,
+      "raw": 1852349,
+      "gzip": 770693,
+      "brotli": 695785,
       "files": [
         {
           "file": "index.html",
           "raw": 430,
-          "gzip": 280,
-          "brotli": 189
+          "gzip": 279,
+          "brotli": 184
         },
         {
-          "file": "assets/game-B0qIeQC-.js",
-          "raw": 1458230,
-          "gzip": 382706,
-          "brotli": 308179
+          "file": "assets/game-DiS119ar.js",
+          "raw": 1466941,
+          "gzip": 385861,
+          "brotli": 311066
         },
         {
           "file": "assets/game-BvKmL1hJ.css",

@@ -127,12 +127,10 @@ export class LevelScene extends Phaser.Scene {
     this.belt = new BeltView(this, tex, DEPTH.belt);
     this.chef = new ChefView(this, tex, DEPTH.chef);
     this.tray = new TrayView(this, tex, DEPTH.tray, this.level.traySlots);
-    this.customers = new CustomersView(this, tex, DEPTH.customers, DEPTH.customerBody, this.level.seats);
-    // SB-T18's experiment switch `x=lean` (src/main.ts).
-    this.customers.lean = ((this.game.registry.get('x') as string[] | undefined) ?? []).includes('lean');
+    this.customers = new CustomersView(this, tex, DEPTH.customers, DEPTH.customerBody, this.level.seats, this.level.customers.map((o) => o.length));
     this.flights = new FlightsView(this, DEPTH.flights);
     this.shownCoins = meta.coins;
-    this.hud = new HudView(this, tex, DEPTH.hud, this.level.id, this.sim.tuning.strikes, meta.coins, () => this.openPause());
+    this.hud = new HudView(this, tex, DEPTH.hud, this.level.id, this.sim.tuning.strikes, this.sim.belt.spots, meta.coins, () => this.openPause());
     this.hint = new HintView(this, tex, DEPTH.hintRing, DEPTH.hintHand);
     this.sim.on((e) => this.onEvent(e));
     levelLog?.attach(this.sim);
