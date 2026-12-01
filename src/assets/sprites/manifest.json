@@ -3,18 +3,23 @@
  "quality": 90,
  "sheets": {
   "art1": {
-   "frames": 24,
-   "size": "2048x1024",
-   "bytes": 373520
+   "frames": 25,
+   "size": "2048x2048",
+   "bytes": 490542
   },
   "art2": {
-   "frames": 27,
+   "frames": 25,
    "size": "2048x1024",
-   "bytes": 235880
+   "bytes": 258930
+  },
+  "board": {
+   "frames": 6,
+   "size": "2048x2048",
+   "bytes": 216102
   }
  },
  "inputs": {
-  "script": "ba0603bc1d6e1310",
+  "script": "edd6f0f21b01734e",
   "art/sprites/sbt03/california.png": "20ee8f4639b680e7",
   "art/sprites/sbt03/crispy_california.png": "6477bce8ee6cb250",
   "art/sprites/sbt03/dragon.png": "1abd6f83514cb20c",
@@ -47,11 +52,9 @@
   "art/sprites/t10/decor_bonsai.png": "75a679704afb7b53",
   "art/sprites/t10/decor_fuji_print.png": "14650a94e94ff111",
   "art/sprites/t10/decor_indigo_curtain.png": "6f6036f1d2e9a56d",
-  "art/sprites/t10/decor_lit_sign.png": "126732c828db774a",
   "art/sprites/t10/decor_paper_lantern.png": "7b7ad45f4a56ed67",
   "art/sprites/t10/decor_wave_curtain.png": "6d460c495866cc2c",
   "art/sprites/t10/decor_wave_print.png": "af0f2ba270108129",
-  "art/sprites/t10/decor_wooden_sign.png": "2008db7bdfb1e29f",
   "art/sprites/t10/deluxe_dragon.png": "45023b45bb4923ad",
   "art/sprites/t10/deluxe_philadelphia.png": "904a0474bd5642fa",
   "art/sprites/t10/deluxe_salmon_avocado_maki.png": "c88131a789784e48",
@@ -59,6 +62,12 @@
   "art/sprites/t10/deluxe_shrimp_tempura.png": "b788e9e8894bb079",
   "art/sprites/t10/logo_chef.png": "b4fc5ccf5045cfb5",
   "art/sprites/t10/paw.png": "b7ac954c9207634f",
-  "art/sprites/t10/plate_round.png": "23115f19bae29e4a"
+  "art/sprites/t10/plate_round.png": "23115f19bae29e4a",
+  "art/sprites/t17/board/base.png": "d4b371bbe541f7f9",
+  "art/sprites/t17/board/counter.png": "0023548d2ac1c470",
+  "art/sprites/t17/board/front.png": "1d34fcf2753b024e",
+  "art/sprites/t17/board/runner0.png": "44aaf9cd89886bd2",
+  "art/sprites/t17/board/runner1.png": "db9a15e5ba858c5c",
+  "art/sprites/t17/tray_hole.png": "c0610eda4e8754c8"
  }
 }

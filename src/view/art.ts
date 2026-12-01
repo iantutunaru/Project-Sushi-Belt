@@ -9,19 +9,43 @@ import art1Atlas from '../assets/sprites/art1.json';
 import art1Url from '../assets/sprites/art1.webp?url';
 import art2Atlas from '../assets/sprites/art2.json';
 import art2Url from '../assets/sprites/art2.webp?url';
+import boardAtlas from '../assets/sprites/board.json';
+import boardUrl from '../assets/sprites/board.webp?url';
 
 export const ART_DENSITY = art1Atlas.meta.density;
 /** Scale that shows an art frame at its design size. */
 export const ART_SCALE = 1 / ART_DENSITY;
 
-export type ArtGroup = 'art1' | 'art2';
-const SHEETS: Record<ArtGroup, { url: string; atlas: typeof art1Atlas | typeof art2Atlas }> = {
+/**
+ * The sheets: `art1` and `art2` (the two load groups), and `boardSheet` (SB-T17): the painted board's layers, the tray
+ * hole and the runners at the render's own density (2 device px per design px); it loads with `art1`.
+ */
+export type ArtGroup = 'art1' | 'art2' | 'boardSheet';
+interface Atlas {
+  frames: Record<string, unknown>;
+  meta: { density: number };
+}
+const SHEETS: Record<ArtGroup, { url: string; atlas: Atlas }> = {
   art1: { url: art1Url, atlas: art1Atlas },
   art2: { url: art2Url, atlas: art2Atlas },
+  boardSheet: { url: boardUrl, atlas: boardAtlas },
 };
 /** Frame name -> the sheet that holds it. */
 const SHEET_OF = new Map<string, ArtGroup>();
-for (const g of ['art1', 'art2'] as const) for (const f of Object.keys(SHEETS[g].atlas.frames)) SHEET_OF.set(f, g);
+for (const g of ['art1', 'art2', 'boardSheet'] as const) for (const f of Object.keys(SHEETS[g].atlas.frames)) SHEET_OF.set(f, g);
+
+/** Scale that shows a frame at its design size (its sheet's density; `ART_SCALE` for art1 and art2). */
+export const artScale = (key: string) => 1 / SHEETS[SHEET_OF.get(key) ?? 'art1'].atlas.meta.density;
+
+/** The painted board's layers (SB-T17, art/pipeline/t17_layers.py): frame name and its top-left in design px. */
+export const BOARD_LAYERS = boardAtlas.meta.layers;
+export const BOARD_BASE = 'board:base';
+export const BOARD_COUNTER = 'board:counter';
+export const BOARD_FRONT = 'board:front';
+/** A tray hole (SB-T17-Q47), placed by its centre. */
+export const TRAY_HOLE = 'board:hole';
+/** The plain short curtain always in the doorway (SB-T17-Q12, Q23); a bought curtain replaces it. */
+export const CURTAIN_PLAIN = 'curtainPlain';
 
 /** Every frame name in the sheets (the tests check the code's names against it). */
 export const artFrames = (): ReadonlyMap<string, ArtGroup> => SHEET_OF;
@@ -74,12 +98,13 @@ export function setLook(img: Phaser.GameObjects.Image, key: string): Phaser.Game
   return img;
 }
 
-/** Queue a group's sheet on a scene's loader (the atlas data is in the bundle). */
-export function queueArt(load: Phaser.Loader.LoaderPlugin, group: ArtGroup) {
-  if (!load.scene.textures.exists(group)) load.atlas(group, SHEETS[group].url, SHEETS[group].atlas);
+/** Queue a group's sheet on a scene's loader (the atlas data is in the bundle); `art1` brings the board sheet. */
+export function queueArt(load: Phaser.Loader.LoaderPlugin, group: 'art1' | 'art2') {
+  for (const g of group === 'art1' ? (['art1', 'boardSheet'] as const) : ([group] as const))
+    if (!load.scene.textures.exists(g)) load.atlas(g, SHEETS[g].url, SHEETS[g].atlas);
 }
 
-export const artReady = (scene: Phaser.Scene, group: ArtGroup = 'art2') => scene.textures.exists(group);
+export const artReady = (scene: Phaser.Scene, group: 'art1' | 'art2' = 'art2') => scene.textures.exists(group);
 
 /** The coin frame's coin diameter in design pixels (tools/build_sprites.py COIN_D). */
 const COIN_D = 60;
@@ -94,7 +119,7 @@ export const CODE_TEXTURES: readonly string[] = ['star', 'starLost', 'frost:1', 
 /** Baked by size: a Sketch, an order bubble (seat or door, 1 to 3 dishes), the door badge's pill by its width. */
 const SIZED_TEXTURE = /^(sketch:\d+|bubble:(seat|door):[123]|doorBadge:\d+)$/;
 /** The texture keys an image may show: the two sheets and the code-drawn style parts (the placeholder check). */
-export const allowedTexture = (key: string) => key === 'art1' || key === 'art2' || CODE_TEXTURES.includes(key) || SIZED_TEXTURE.test(key);
+export const allowedTexture = (key: string) => key === 'art1' || key === 'art2' || key === 'boardSheet' || CODE_TEXTURES.includes(key) || SIZED_TEXTURE.test(key);
 
 /** Game event sent once `art2` has loaded. */
 export const ART2_READY = 'art2-ready';

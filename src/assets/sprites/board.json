@@ -1,0 +1,189 @@
+{
+ "frames": {
+  "board:base": {
+   "frame": {
+    "x": 6,
+    "y": 6,
+    "w": 1080,
+    "h": 1760
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 1080,
+    "h": 1760
+   },
+   "sourceSize": {
+    "w": 1080,
+    "h": 1760
+   },
+   "pivot": {
+    "x": 0.0,
+    "y": 0.0
+   }
+  },
+  "board:counter": {
+   "frame": {
+    "x": 6,
+    "y": 1772,
+    "w": 1080,
+    "h": 239
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 1080,
+    "h": 239
+   },
+   "sourceSize": {
+    "w": 1080,
+    "h": 239
+   },
+   "pivot": {
+    "x": 0.0,
+    "y": 0.0
+   }
+  },
+  "board:front": {
+   "frame": {
+    "x": 1092,
+    "y": 6,
+    "w": 526,
+    "h": 195
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 526,
+    "h": 195
+   },
+   "sourceSize": {
+    "w": 526,
+    "h": 195
+   },
+   "pivot": {
+    "x": 0.0,
+    "y": 0.0
+   }
+  },
+  "board:hole": {
+   "frame": {
+    "x": 1624,
+    "y": 6,
+    "w": 160,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 128
+   },
+   "pivot": {
+    "x": 0.50206,
+    "y": 0.50258
+   }
+  },
+  "decor:sign:0": {
+   "frame": {
+    "x": 1092,
+    "y": 207,
+    "w": 768,
+    "h": 117
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 768,
+    "h": 117
+   },
+   "sourceSize": {
+    "w": 768,
+    "h": 117
+   },
+   "pivot": {
+    "x": 0.0,
+    "y": 0.0
+   }
+  },
+  "decor:sign:1": {
+   "frame": {
+    "x": 1092,
+    "y": 330,
+    "w": 768,
+    "h": 117
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 768,
+    "h": 117
+   },
+   "sourceSize": {
+    "w": 768,
+    "h": 117
+   },
+   "pivot": {
+    "x": 0.0,
+    "y": 0.0
+   }
+  }
+ },
+ "meta": {
+  "image": "board.webp",
+  "size": {
+   "w": 2048,
+   "h": 2048
+  },
+  "scale": 1,
+  "density": 2.0,
+  "layers": {
+   "base": {
+    "x": 0.0,
+    "y": 80.0,
+    "w": 540.0,
+    "h": 880.0
+   },
+   "counter": {
+    "x": 0.0,
+    "y": 273.5,
+    "w": 540.0,
+    "h": 119.5
+   },
+   "front": {
+    "x": 138.5,
+    "y": 726.0,
+    "w": 263.0,
+    "h": 97.5
+   },
+   "runner0": {
+    "x": 78.0,
+    "y": 283.0,
+    "w": 384.0,
+    "h": 58.5
+   },
+   "runner1": {
+    "x": 78.0,
+    "y": 283.0,
+    "w": 384.0,
+    "h": 58.5
+   }
+  }
+ }
+}
