@@ -129,6 +129,10 @@ every plate stays the same size and in the same place, so the tap areas and the 
 | SB-T17-Q45 | **The icons: set A1 of `docs/design/sb-t17-icons.png`**, all 9 (white symbols, ink outline), as recommended. The user also: **every icon centred inside its button, and transparent where it is not drawn**, so the button's colour shows through (the restart ring kept the painted cream inside it, which covered the blue with tan). Not taken: A1 with B2's sushi book for Collection, B1, B2. |
 | SB-T17-Q46 | **The pressed look: the face sinks onto its lip** while pressed (Q38's lip shrinks to about 1 design px, the shadow tightens), in code, replacing the scale to 0.94; no new art. The release bounce, panels popping and screen transitions stay SB-T16's (SB-T16-Q5). As recommended. Not taken: B the scale kept, C both. |
 
+| SB-T17-Q47 | **The tray holes are their own sprites, centred, as many as the level's slots, on a customers' counter painted without holes** (the level table has 3 slots on levels 4, 10, 15, 20 and 5 on 11 and 16 [V], the painted counter 4). The counter is rendered without holes and passed again (Q27's method), its seeds beside counter D on a sheet for the user's pick; one hole with its rim cut from counter D is the sprite; the runner lies under the holes uncut. As recommended. Not taken: B five painted holes with lids on the unused ones, C four holes (changes the levels). |
+| SB-T17-Q48 | **The holeless counter: N8** of `docs/design/sb-t17-noholes.png` (0.65, seed 8, counter D's seed: its grain, knot and front planks kept; front edge 0.0 px from D's). As recommended. Not taken: N1, N5, N7 (broader grain, fewer planks), N2, N3 (stripes); N4, N6 drew a box round the top. |
+| SB-T17-Q49 | **The runner wider, world x -215 to 215** (about x 83 to 457 on screen), the same on every level, so 5 holes (to ±194) lie on it. As recommended. Not taken: B the width by the slot count, C leaving it (the end holes overhang on levels 11 and 16). |
+
 ## Run log
 
 - **Chat 1** (2026-12-01, Opus high; opened on Fable, switched to Opus before any work). Branch `sb-t17` from `main`

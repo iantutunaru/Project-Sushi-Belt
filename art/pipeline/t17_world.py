@@ -190,7 +190,7 @@ def blender_main():
     import t17_board as tb
 
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    opt = {"--station": "steel", "--px": "2", "--out": None, "--lane": "none"}
+    opt = {"--station": "steel", "--px": "2", "--out": None, "--lane": "none", "--holes": "1"}
     for i in range(0, len(argv), 2):
         opt[argv[i]] = argv[i + 1]
     st = opt["--station"]
@@ -394,7 +394,9 @@ def blender_main():
     # sheet paints them).
     C = COUNTER
     obj("counter", lambda bm: box(bm, -C["x"], C["x"], C["y0"], C["y1"], 0, C["h"]), "hinoki", "counter")
-    for i, x in enumerate(TRAY["xs"]):
+    # SB-T17-Q47: --holes 0 renders the counter without them (the game draws each hole as a sprite, centred, as many as
+    # the level's slots).
+    for i, x in enumerate(TRAY["xs"] if opt["--holes"] != "0" else []):
         obj(f"tray{i}", lambda bm, x=x: cylinder(bm, x, TRAY["y"], TRAY["r"], C["h"], C["h"] + 0.4, 40), "tray_hole", "counter")
 
     # The station.
@@ -1328,6 +1330,9 @@ CTR_PROMPT = ("a long pale hinoki wood sushi counter seen from above at an angle
               "front")
 
 
+CTR_PROMPT_NOHOLES = CTR_PROMPT.replace("four round shallow dark lacquer tray recesses set in the top, ", "")  # SB-T17-Q47
+
+
 def counter_jobs(st, seeds=(1, 2, 3), denoises=(0.70, 0.80), steps=16):
     from PIL import Image
     bd = os.path.join(WORK, st)
@@ -1357,7 +1362,7 @@ def counter_jobs(st, seeds=(1, 2, 3), denoises=(0.70, 0.80), steps=16):
     path = os.path.join(bd, "ctr_in.png")
     crop.save(path)
     jobs = [{"name": f"ctr_d{int(dn * 100)}_s{seed}", "init": path, "denoise": dn, "steps": steps, "seed": seed,
-             "w": PASS_W, "h": CTR_ROWS[1] - CTR_ROWS[0], "prompt": f"{TRIGGER}, {CTR_PROMPT}. {LOOK}"}
+             "w": PASS_W, "h": CTR_ROWS[1] - CTR_ROWS[0], "prompt": f"{TRIGGER}, {CTR_PROMPT_NOHOLES if st.endswith('noholes') else CTR_PROMPT}. {LOOK}"}
             for dn in denoises for seed in seeds]
     out = os.path.join(bd, "ctr_jobs.json")
     json.dump(jobs, open(out, "w", encoding="utf-8"), indent=1)
