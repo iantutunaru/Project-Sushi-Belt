@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SB-T08 Home and decor slot options</title>
+<!-- Option sheet for SB-T08: Home's layout and the five decor slots. Placeholder shapes at half the game's
+     540x960 design size; the top half uses the level's real coordinates (src/view/layout.ts), so the slots sit
+     where they will sit behind the customers in a level. -->
+<style>
+  body { margin: 0; background: #1d2a33; font: 700 11px system-ui, sans-serif; color: #f3e9d8; }
+  .sheet { display: flex; gap: 8px; padding: 8px; flex-wrap: wrap; justify-content: center; }
+  .col { width: 182px; }
+  .cap { margin: 2px 0 4px; line-height: 1.25; }
+  .cap b { color: #ffb4a8; }
+  .ph { position: relative; width: 180px; height: 320px; background: #f3e9d8; border: 1px solid #000; overflow: hidden; }
+  /* everything below in design px divided by 3 (540 -> 180) */
+  .abs { position: absolute; }
+  .hud { left: 0; top: 0; width: 180px; height: 27px; background: #2b3a67; }
+  .counter { left: 0; top: 84px; width: 180px; height: 29px; background: #c79a62; }
+  .face { width: 25px; height: 25px; border-radius: 50%; background: #f2d2b0; border: 2px solid #1b1d2a; }
+  .door { left: 141px; top: 44px; width: 30px; height: 42px; background: #8a6238; border: 2px solid #1b1d2a; }
+  .slot { border: 2px dashed #d8342c; color: #d8342c; font-size: 10px; display: flex; align-items: center; justify-content: center; background: rgba(216,52,44,.08); }
+  .belt { left: 7px; top: 121px; width: 166px; height: 188px; border: 18px solid #2b3a67; border-radius: 30px; box-sizing: border-box; background: transparent; }
+  .belt.rest { border-color: #2b3a67; }
+  .btn { color: #fff; background: #2f8f4e; border: 2px solid #1b1d2a; border-radius: 8px; box-shadow: 0 0 0 2px #fff, 2px 3px 0 2px #1b1d2a;
+         display: flex; align-items: center; justify-content: center; font: 400 15px 'Lilita One', system-ui, sans-serif; }
+  .icon { background: #2b3a67; font-size: 9px; border-radius: 50%; }
+  .logo { color: #1b1d2a; font: 400 22px 'Lilita One', system-ui, sans-serif; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+  .chef { width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 2px solid #1b1d2a; }
+  .strip { width: 180px; height: 27px; background: #2b3a67; position: relative; margin-bottom: 6px; }
+  .strip span { position: absolute; top: 6px; color: #fff; font-size: 10px; }
+  .key { width: 182px; line-height: 1.35; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=block">
+</head>
+<body>
+<div class="sheet">
+
+  <div class="col">
+    <div class="cap">A. Board at rest <b>(recommended)</b>: Home is the level with no plates; the Level button sits where the chef stands</div>
+    <div class="ph">
+      <div class="abs hud"></div>
+      <div class="abs logo" style="left:30px;top:2px">Sushi Belt</div>
+      <!-- decor slots, behind the seats -->
+      <div class="abs slot" style="left:3px;top:31px;width:18px;height:30px">1</div>
+      <div class="abs slot" style="left:44px;top:34px;width:20px;height:24px">2</div>
+      <div class="abs slot" style="left:89px;top:56px;width:16px;height:26px">3</div>
+      <div class="abs slot" style="left:137px;top:29px;width:38px;height:12px">4</div>
+      <div class="abs slot" style="left:141px;top:44px;width:34px;height:14px;z-index:3">5</div>
+      <div class="abs door"></div>
+      <div class="abs face" style="left:18px;top:51px;opacity:.25"></div>
+      <div class="abs face" style="left:61px;top:51px;opacity:.25"></div>
+      <div class="abs face" style="left:105px;top:51px;opacity:.25"></div>
+      <div class="abs counter"></div>
+      <div class="abs belt"></div>
+      <div class="abs btn" style="left:42px;top:178px;width:96px;height:34px">Level 12</div>
+      <div class="abs btn icon" style="left:38px;top:232px;width:28px;height:28px">Shop</div>
+      <div class="abs btn icon" style="left:76px;top:232px;width:28px;height:28px">Coll.</div>
+      <div class="abs btn icon" style="left:114px;top:232px;width:28px;height:28px">Set.</div>
+      <div class="abs" style="left:126px;top:8px;color:#fff">● 340</div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="cap">B. Restaurant on top: the same top half, no belt; the lower half is a plain panel with the buttons</div>
+    <div class="ph">
+      <div class="abs hud"></div>
+      <div class="abs slot" style="left:3px;top:31px;width:18px;height:30px">1</div>
+      <div class="abs slot" style="left:44px;top:34px;width:20px;height:24px">2</div>
+      <div class="abs slot" style="left:89px;top:56px;width:16px;height:26px">3</div>
+      <div class="abs slot" style="left:137px;top:29px;width:38px;height:12px">4</div>
+      <div class="abs slot" style="left:141px;top:44px;width:34px;height:14px;z-index:3">5</div>
+      <div class="abs door"></div>
+      <div class="abs face" style="left:18px;top:51px;opacity:.25"></div>
+      <div class="abs face" style="left:61px;top:51px;opacity:.25"></div>
+      <div class="abs face" style="left:105px;top:51px;opacity:.25"></div>
+      <div class="abs counter"></div>
+      <div class="abs" style="left:0;top:113px;width:180px;height:207px;background:#e8dcc4"></div>
+      <div class="abs logo" style="left:36px;top:128px;font-size:26px">Sushi Belt</div>
+      <div class="abs btn" style="left:30px;top:180px;width:120px;height:40px;font-size:18px">Level 12</div>
+      <div class="abs btn" style="left:30px;top:236px;width:56px;height:24px;background:#2b3a67;font-size:11px">Shop</div>
+      <div class="abs btn" style="left:94px;top:236px;width:56px;height:24px;background:#2b3a67;font-size:11px">Collection</div>
+      <div class="abs btn" style="left:62px;top:274px;width:56px;height:24px;background:#2b3a67;font-size:11px">Settings</div>
+      <div class="abs" style="left:126px;top:8px;color:#fff">● 340</div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="cap">C. The in-level top bar with a Pause button (each caption is under its bar; the bar today: level circle, faces, stars, meter)</div>
+    <div class="strip"><span style="left:4px">[II]</span><span style="left:24px">12</span><span style="left:40px">☺☺☺☺☺☺+4</span><span style="left:98px;color:#f6c13b">★★★</span><span style="left:128px">▮▮▮▯▯</span></div>
+    <div class="cap">C1 <b>(recommended)</b>: Pause at the left edge, the level number beside it, no coin counter in a level (coins show on Win and Home)</div>
+    <div class="strip"><span style="left:4px">[II]</span><span style="left:22px">12</span><span style="left:36px">☺☺☺☺+4</span><span style="left:80px;color:#f6c13b">★★★</span><span style="left:106px">▮▮▯▯</span><span style="left:146px;color:#f6c13b">●340</span></div>
+    <div class="cap">C2: as C1 plus a coin counter at the right; fewer faces (4) and a shorter meter</div>
+    <div class="key">Decor slots (behind the customers in every level, the same spots on Home):<br>1 lantern, hanging at the left edge<br>2 wall art, between seats 1 and 2<br>3 plant, between seats 2 and 3<br>4 sign, above the door<br>5 door curtain, over the top of the door</div>
+  </div>
+
+</div>
+</body>
+</html>

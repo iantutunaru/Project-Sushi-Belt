@@ -202,6 +202,43 @@ describe('Sim: strikes (SB-T07-Q9, fail form B)', () => {
     expect(sim.belt.count).toBe(sim.belt.spots);
   });
 
+  it('Continue empties the tray, gives one strike back, restarts the countdown and waits for a tap (SB-T08-Q6)', () => {
+    // Nobody orders N: two N plates go to the tray, then the belt fills and three countdowns fail the level.
+    const sim = new Sim(mk({ beltSpots: 3, startPlates: 3, traySlots: 2, kitchenSeconds: 0.5, plates: [N, N, N, N, N, C], customers: [[C]], seats: 1 }));
+    const log: SimEvent[] = [];
+    sim.on((e) => log.push(e));
+    expect(sim.continueAfterFail()).toBe(false); // only after a fail
+    sim.tap(slotOf(sim, N));
+    sim.tap(slotOf(sim, N));
+    run(sim, flight + 1);
+    expect(sim.tray.used).toBe(2);
+    while (sim.phase === 'playing' && sim.tick < 20000) sim.step();
+    expect(sim.phase).toBe('failed');
+    const trayBefore = sim.tray.used;
+    expect(trayBefore).toBeGreaterThan(0);
+    expect(sim.canContinue).toBe(true);
+    expect(sim.continueAfterFail()).toBe(true);
+    const ev = log.at(-1)!;
+    expect(ev.type).toBe('continued');
+    if (ev.type === 'continued') expect(ev.cleared.length).toBe(trayBefore);
+    expect(sim.tray.used).toBe(0);
+    expect(sim.kitchen.strikesLeft).toBe(1);
+    expect(sim.kitchen.warning).toBeNull();
+    expect(sim.phase).toBe('ready');
+    // Frozen until the next tap on a plate.
+    const tick = sim.tick;
+    for (let i = 0; i < 300; i++) sim.step();
+    expect(sim.tick).toBe(tick);
+    sim.tap(sim.belt.slots.findIndex(Boolean));
+    expect(sim.phase).toBe('playing');
+    // Once per attempt: a second fail offers no Continue.
+    while (sim.phase === 'playing' && sim.tick < 40000) sim.step();
+    if (sim.phase === 'failed') {
+      expect(sim.canContinue).toBe(false);
+      expect(sim.continueAfterFail()).toBe(false);
+    }
+  });
+
   it('with one strike (fail form A) the first countdown fails the level', () => {
     const sim = new Sim(LEVEL_FULL_LOOP, { ...TUNING, strikes: 1 });
     const log: SimEvent[] = [];

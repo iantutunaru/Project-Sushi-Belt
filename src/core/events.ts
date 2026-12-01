@@ -26,7 +26,12 @@ export type SimEvent =
   /** A countdown ran out with strikes left (fail form B): `fallen` left the belt, `left` strikes remain. */
   | { type: 'strike'; tick: number; fallen: Plate[]; left: number; slot: number }
   | { type: 'won'; tick: number }
-  | { type: 'failed'; tick: number; cause: FailCause };
+  | { type: 'failed'; tick: number; cause: FailCause }
+  /**
+   * Continue after a fail (the ad, SB-T08-Q6): `cleared` left the tray, one strike is back, the countdown starts
+   * again from the top, and the board waits for the next tap.
+   */
+  | { type: 'continued'; tick: number; cleared: Plate[] };
 
 export type SimEventType = SimEvent['type'];
 export type Listener = (e: SimEvent) => void;

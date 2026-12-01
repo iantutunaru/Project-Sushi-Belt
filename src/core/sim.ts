@@ -20,6 +20,8 @@ export class Sim {
   phase: Phase = 'ready';
   /** Ticks since the first tap. */
   tick = 0;
+  /** Continue was used in this attempt (once per attempt, SB-T08-Q6). */
+  continued = false;
 
   private emitter = new Emitter();
   private plateIds = 0;
@@ -96,6 +98,36 @@ export class Sim {
     }
     this.emit({ type: 'tapRefused', tick: this.tick, plate, slot });
     return 'refused';
+  }
+
+  /** Continue is offered: the level failed and Continue was not used in this attempt. */
+  get canContinue(): boolean {
+    return this.phase === 'failed' && !this.continued;
+  }
+
+  /**
+   * Continue after a fail (the rewarded ad, SB-T08-Q6, SB-T07-Q18): the tray is emptied (plates flying there too),
+   * one strike comes back, the countdown starts again from the top, and the level waits frozen for the next tap, as
+   * at its start. Once per attempt; false when not offered.
+   */
+  continueAfterFail(): boolean {
+    if (!this.canContinue) return false;
+    const cleared: Plate[] = [];
+    this.tray.slots.forEach((s, t) => {
+      if (s && s !== 'inbound') cleared.push(s);
+      this.tray.slots[t] = null;
+    });
+    for (let i = this.flights.length - 1; i >= 0; i--) {
+      if (this.flights[i].to.kind !== 'tray') continue;
+      cleared.push(this.flights[i].plate);
+      this.flights.splice(i, 1);
+    }
+    this.kitchen.strikesLeft = 1;
+    this.kitchen.warning = null;
+    this.continued = true;
+    this.phase = 'ready';
+    this.emit({ type: 'continued', tick: this.tick, cleared });
+    return true;
   }
 
   private launch(plate: Plate, from: FlightFrom, to: FlightTo) {
