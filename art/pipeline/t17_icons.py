@@ -5,6 +5,8 @@
 
   python art/pipeline/t17_icons.py jobs     -> art/work/t17/icons/jobs.json (then tools/comfy_gen.py, see the handoff)
   python art/pipeline/t17_icons.py sheet    -> docs/design/sb-t17-icons.png
+  python art/pipeline/t17_icons.py masters  -> art/sprites/t17/icon_*.png, kit_round.png (SB-T17-Q42, Q45)
+  python art/pipeline/t17_icons.py final    -> docs/design/sb-t17-icons-final.png
 """
 import json
 import os
@@ -57,12 +59,50 @@ def jobs():
     print(len(out), "jobs ->", os.path.join(ICONS, "jobs.json"))
 
 
-def icon_img(look, name, seed, px):
-    """The cut icon fitted in a px square (at the canvas scale)."""
+PICK = {n: ("A", 1) for n in ICON}  # SB-T17-Q45: set A1
+
+
+def clean(look, name, seed):
+    """The icon cut out, and transparent where it is not drawn (SB-T17-Q45): the flood fill of tk.cut stops at the ink,
+    so background trapped inside a shape (the restart ring, the gear's hole) stayed; every pixel near the painted
+    background's colour (the median of the four corners) is cleared, with a soft ramp so the ink's edge stays smooth.
+    The icon's white fill (about 254,254,252) is 40 or more away from the warm cream (about 251,239,211) and its grey
+    washi shading further, so neither is touched."""
+    import numpy as np
     from PIL import Image
-    im = tk.cut(os.path.join(ICONS, f"{look}_{name}__{seed}.png"))
+    path = os.path.join(ICONS, f"{look}_{name}__{seed}.png")
+    raw = Image.open(path).convert("RGB")
+    W, H = raw.size
+    bg = np.median(np.array([raw.getpixel(p) for p in ((2, 2), (W - 3, 2), (2, H - 3), (W - 3, H - 3))]), 0)
+    im = tk.cut(path)
+    a = np.asarray(im).astype(float)
+    dist = np.sqrt(((a[..., :3] - bg) ** 2).sum(-1))
+    keep = np.clip((dist - 14) / (30 - 14), 0, 1)
+    # the painted rim outside the white sticker edge (a warm beige, like a shadow, though the prompt says none):
+    # bright and warm, where the white fill is neutral and the ink dark
+    r, b = a[..., 0], a[..., 2]
+    keep = keep * np.clip(1 - ((r - b) - 14) / (24 - 14), 0, 1) ** (r > 160)
+    a[..., 3] = a[..., 3] * keep
+    out = Image.fromarray(a.astype("uint8"), "RGBA")
+    return out.crop(out.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox())
+
+
+def weight_centre(im):
+    """The icon's centre of mass by opacity (its optical centre: a play triangle's sits left of its box's centre)."""
+    import numpy as np
+    al = np.asarray(im.getchannel("A")).astype(float)
+    ys, xs = np.indices(al.shape)
+    t = al.sum()
+    return (xs * al).sum() / t, (ys * al).sum() / t
+
+
+def icon_img(look, name, seed, px):
+    """The clean icon fitted in a px square (at the canvas scale), and its weight centre in that image."""
+    from PIL import Image
+    im = clean(look, name, seed)
     k = px / max(im.size)
-    return im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
+    im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
+    return im, weight_centre(im)
 
 
 # Where each icon sits in the game (role colour of its button, button size in design px)
@@ -79,10 +119,16 @@ def cell(look, name, seed):
     tile = Image.new("RGBA", (190 * S, 96 * S), (246, 240, 228, 255))
     b = tp.round_img("R2", d, ROLE[role])
     tile.alpha_composite(b, ((48 - d // 2) * S, (46 - d // 2) * S))
-    ic = icon_img(look, name, seed, round(d * 0.6 * S))
-    tile.alpha_composite(ic, (48 * S - ic.width // 2, 46 * S - ic.height // 2))
-    big = icon_img(look, name, seed, 80 * S)
-    tile.alpha_composite(big, (140 * S - big.width // 2, 46 * S - big.height // 2))
+    ic, (cx, cy) = icon_img(look, name, seed, round(d * 0.6 * S))
+    tile.alpha_composite(ic, (round(48 * S - cx), round(46 * S - cy)))
+    big, _ = icon_img(look, name, seed, 80 * S)
+    chk = Image.new("RGBA", big.size, (0, 0, 0, 0))
+    for yy in range(0, big.height, 8 * S):  # a checker behind the zoom: transparency shows as squares
+        for xx in range(0, big.width, 8 * S):
+            if (xx // (8 * S) + yy // (8 * S)) % 2:
+                chk.paste((205, 200, 190, 255), (xx, yy, xx + 8 * S, yy + 8 * S))
+    chk.alpha_composite(big)
+    tile.alpha_composite(chk, (140 * S - big.width // 2, 46 * S - big.height // 2))
     return tile.resize((190, 96), Image.LANCZOS)
 
 
@@ -123,6 +169,77 @@ def sheet():
     print(out, sh.size)
 
 
+MASTERS = tk.MASTERS
+
+
+def masters():
+    """art/sprites/t17/icon_<name>.png (SB-T17-Q45): each A1 icon cleaned, on a square canvas whose centre is its weight
+    centre, so the game only centres the image on the button; and kit_round.png (SB-T17-Q42, R2, seed 4); graphs
+    beside them. Prints each icon's shift from its box centre and the background-coloured pixels left."""
+    import shutil
+    import numpy as np
+    from PIL import Image
+    for n, (look, seed) in PICK.items():
+        im = clean(look, n, seed)
+        cx, cy = weight_centre(im)
+        half = int(np.ceil(max(cx, im.width - cx, cy, im.height - cy))) + 2
+        sq = Image.new("RGBA", (2 * half, 2 * half), (0, 0, 0, 0))
+        sq.alpha_composite(im, (round(half - cx), round(half - cy)))
+        sq.save(os.path.join(MASTERS, f"icon_{n}.png"))
+        shutil.copy(os.path.join(ICONS, f"{look}_{n}__{seed}.workflow.json"),
+                    os.path.join(MASTERS, f"icon_{n}.workflow.json"))
+        a = np.asarray(sq).astype(float)
+        warm = (a[..., 3] > 128) & (a[..., 0] - a[..., 2] > 25) & (a[..., 0] > 200)
+        print(f"icon_{n}: {sq.size}, weight centre off the box centre by "
+              f"{cx - im.width / 2:+.1f}, {cy - im.height / 2:+.1f} px; cream pixels left {int(warm.sum())}")
+    src = os.path.join(ROOT, "art", "work", "t17", "kit_round", "K3_round__4")
+    tk.cut(src + ".png").save(os.path.join(MASTERS, "kit_round.png"))
+    shutil.copy(src + ".workflow.json", os.path.join(MASTERS, "kit_round.workflow.json"))
+    print("kit_round.png")
+
+
+def final():
+    """docs/design/sb-t17-icons-final.png: the A1 icons from their masters, centred on their buttons at game size, on
+    every role colour they appear on, and at 80 px over a checker (transparency shows as squares)."""
+    from PIL import Image, ImageDraw
+    import t17_sheet as ts
+    S = tp.S
+    names = list(ICON)
+    roles = [("main", tp.MAIN_LIGHT), ("go", tp.GO), ("ad", 0xD98A1F), ("danger", tp.CLOSE)]
+    pad, cw, ch = 16, 96, 96
+    W = 110 + len(roles) * cw + 120 + pad
+    H = 60 + 30 + len(names) * ch + pad
+    sh = Image.new("RGB", (W, H), (246, 240, 228))
+    d = ImageDraw.Draw(sh)
+    d.text((pad, 14), "SB-T17: icons A1 (Q45), centred, transparent", font=ts.font(20), fill=ts.INK)
+    for j, (r, _) in enumerate(roles):
+        d.text((110 + j * cw + cw // 2, 70), r, font=ts.font(15), fill=ts.INK, anchor="mm")
+    d.text((110 + len(roles) * cw + 60, 70), "80 px", font=ts.font(15), fill=ts.INK, anchor="mm")
+    for i, n in enumerate(names):
+        y = 90 + i * ch
+        d.text((pad, y + ch // 2), n, font=ts.font(17), fill=ts.INK, anchor="lm")
+        ic0 = Image.open(os.path.join(MASTERS, f"icon_{n}.png")).convert("RGBA")
+        dsz = ON[n][1]
+        for j, (r, col) in enumerate(roles):
+            tile = Image.new("RGBA", (cw * S, ch * S), (246, 240, 228, 255))
+            tile.alpha_composite(tp.round_img("R2", dsz, col), ((cw // 2 - dsz // 2) * S, (ch // 2 - dsz // 2) * S))
+            px = round(dsz * 0.6 * S * ic0.width / max(ic0.getchannel("A").getbbox()[2:]))  # the drawn part at 0.6 d
+            ic = ic0.resize((px, px), Image.LANCZOS)
+            tile.alpha_composite(ic, (cw // 2 * S - px // 2, ch // 2 * S - px // 2))
+            sh.paste(tile.resize((cw, ch), Image.LANCZOS).convert("RGB"), (110 + j * cw, y))
+        big = ic0.resize((80, 80), Image.LANCZOS)
+        chk = Image.new("RGBA", (80, 80), (246, 240, 228, 255))
+        for yy in range(0, 80, 8):
+            for xx in range(0, 80, 8):
+                if (xx // 8 + yy // 8) % 2:
+                    chk.paste((190, 185, 175, 255), (xx, yy, xx + 8, yy + 8))
+        chk.alpha_composite(big)
+        sh.paste(chk.convert("RGB"), (110 + len(roles) * cw + 20, y + 8))
+    out = os.path.join(ROOT, "docs", "design", "sb-t17-icons-final.png")
+    sh.save(out, optimize=True)
+    print(out, sh.size)
+
+
 # The bar's group runs from the pause button's left edge (40 - 27 = 13) to the end of "335"; recentring (Q41) moves it
 # so both margins are equal on the 540 bar.
 def _shift():
@@ -137,6 +254,10 @@ if __name__ == "__main__":
     SHIFT, SPAN = _shift()
     if sys.argv[1:] == ["jobs"]:
         jobs()
+    elif sys.argv[1:] == ["masters"]:
+        masters()
+    elif sys.argv[1:] == ["final"]:
+        final()
     elif sys.argv[1:] == ["sheet"]:
         print("bar group", SPAN, "shift", SHIFT)
         sheet()

@@ -126,6 +126,7 @@ every plate stays the same size and in the same place, so the tap areas and the 
 | SB-T17-Q42 | **The round buttons: R2**, the painted circle with the long buttons' top band (`art/work/t17/kit_round/K3_round__4.png`), recoloured by role: main lighter indigo (Q38), close red (`BUTTON_FILL.danger`), with Q38's lip and shadow. As recommended. Not taken: R1 gloss, R3 rounded square. |
 | SB-T17-Q43 | **The home menu on the washi panel (H1)**: the panel behind the Level button and the round buttons, the restaurant in full colour round it (the user, chat 7: the menu blended into the station). As recommended. Not taken: H0 nothing, H2 the board dimmed. |
 | SB-T17-Q44 | **The icons are painted** (the user, chat 7; replaces SB-T15-Q15 for the 9 button icons: pause, home, shop, collection, settings, close, restart, play, ad; stars, ticks and the spinner stay in code): A, white symbols with the ink outline, and B, small full-colour pictures, both on an icon sheet at their real size, the pick made there; A leads. As recommended. |
+| SB-T17-Q45 | **The icons: set A1 of `docs/design/sb-t17-icons.png`**, all 9 (white symbols, ink outline), as recommended. The user also: **every icon centred inside its button, and transparent where it is not drawn**, so the button's colour shows through (the restart ring kept the painted cream inside it, which covered the blue with tan). Not taken: A1 with B2's sushi book for Collection, B1, B2. |
 
 ## Run log
 
