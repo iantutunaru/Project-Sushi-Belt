@@ -137,3 +137,18 @@ plates (CC0, but a brand's plate), dropped before generation.
 beckoning-cat statue (`decor-maneki-neko.jpg`), three restaurant interiors (`restaurant-interior-*.jpg`). Guides for
 the decor and the backdrop. The user's example of an animal in clothes (a watermarked stock illustration) is
 described in words only and kept nowhere (SB-T10-Q2).
+
+
+**Decor references (SB-T10 round 2)**, found and checked the same way on 2026-12-01 (all OK) [V]:
+
+| Subject | For | Commons file | Author | Licence | Copy |
+|---|---|---|---|---|---|
+| paper_lantern | decor: Paper lantern | [Takasago-jinja_shinmon_chochin.JPG](https://commons.wikimedia.org/wiki/File:Takasago-jinja_shinmon_chochin.JPG) | 弥 (talk) | Public domain | `photos/paper_lantern--commons-takasago-jinja-shinmon-chochin.jpg` |
+| wave_print | decor: Wave print | [Tsunami_by_hokusai_19th_century.jpg](https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg) | Katsushika Hokusai | Public domain | `photos/wave_print--commons-tsunami-by-hokusai-19th-century.jpg` |
+| fuji_print | decor: Mount Fuji print | [Red_Fuji_southern_wind_clear_morning.jpg](https://commons.wikimedia.org/wiki/File:Red_Fuji_southern_wind_clear_morning.jpg) | Katsushika Hokusai | Public domain | `photos/fuji_print--commons-red-fuji-southern-wind-clear-morning.jpg` |
+| bamboo_pot | decor: Bamboo pot | [Bamboozled_Gillie_(2263207563).jpg](https://commons.wikimedia.org/wiki/File:Bamboozled_Gillie_(2263207563).jpg) | Dwight Sipler from Stow, MA, USA | CC BY 2.0 | `photos/bamboo_pot--commons-bamboozled-gillie-2263207563.jpg` |
+| bonsai | decor: Bonsai | [BBG_-_Carissa_macrocarpa_var._Horizontalis_-_Cascade_by_Frank_Okamura.jpg](https://commons.wikimedia.org/wiki/File:BBG_-_Carissa_macrocarpa_var._Horizontalis_-_Cascade_by_Frank_Okamura.jpg) | PierreSelim | CC BY 3.0 | `photos/bonsai--commons-bbg-carissa-macrocarpa-var-horizontalis-.jpg` |
+| wooden_sign | decor: Wooden sign (a carved fish replaces the lettering) | [中嶋_(Rosanjin).png](https://commons.wikimedia.org/wiki/File:%E4%B8%AD%E5%B6%8B_(Rosanjin).png) | Rosanjin | Public domain | `photos/wooden_sign--commons-rosanjin.jpg` |
+| noren | decor: Indigo curtain | [Noren_(curtain),_Japan,_Meiji_period,_Honolulu_Museum_of_Art.JPG](https://commons.wikimedia.org/wiki/File:Noren_(curtain),_Japan,_Meiji_period,_Honolulu_Museum_of_Art.JPG) | Hiart | CC0 | `photos/noren--commons-noren-curtain-japan-meiji-period-honolul.jpg` |
+
+Decor from the user's photos (SB-T10-Q10, Commons had none): Lit sign (the storefront's sign band, cropped to `restaurant-kaiten-storefront-sign.jpg`; a nigiri icon replaces the lettering) and Wave curtain (`decor-noren-indigo-waves.jpg`). Red lantern is SB-T03's lantern sprite.

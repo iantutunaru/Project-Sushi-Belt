@@ -1,7 +1,7 @@
 """Writes SB-T10's sprite jobs for tools/comfy_gen.py (with the sb_woodblock_v1 LoRA and --cutout).
 
   python art/pipeline/t10_jobs.py round1 > art/work/t10/round1_jobs.json
-  python art/pipeline/t10_jobs.py moods <base sprite.png> <customer|chef> <name> [seeds] > jobs.json
+  python art/pipeline/t10_jobs.py moods <base sprite.png> <customer|chef> <name> [seeds] [mood,mood] > jobs.json
 
 round1 (SB-T10-Q3, the test sheet): the animal cast drawn from CC0 / CC BY Commons photos of the real animals
 (SB-T10-Q1, Q4; references in art/references/photos/, listed in photos.json), the mouse chef in the sushi chef's
@@ -120,13 +120,57 @@ def round1(seeds=3):
 
 FOOD_ONLY = " Only the food: no plate, no chopsticks, no sauce bowl, no table."
 
+# SB-T10-Q19 (SB-T08-Q3, Q16): 5 slots x 2 options, SB-T08's names. Sizes follow the slot shapes on the 540x960
+# design (lantern and plant tall, prints a little taller than wide, sign and curtain wide). Red lantern = SB-T03's
+# lantern sprite, already made. Two refs are the user's photos (SB-T10-Q10: Commons had no lit sign and no wave
+# noren): <user dir>/restaurant-kaiten-storefront-sign.jpg (the sign band cropped) and decor-noren-indigo-waves.jpg.
+NO_TEXT = " No letters, no kanji, no writing anywhere."
+DECOR = {
+    "paper_lantern": ("paper_lantern", 768, 1024, "one white Japanese paper chochin lantern like image 1, hanging, "
+                      "with one pink cherry blossom flower painted on it and dark wooden top and bottom rims, front "
+                      "view"),  # round 2: a plain red circle read as the Japanese flag
+    "wave_print": ("wave_print", 832, 1024, "a small framed Japanese woodblock print on a wall, the picture in the "
+                   "frame a simplified great blue wave like image 1, a thin dark wooden frame, front view"),
+    "fuji_print": ("fuji_print", 832, 1024, "a small framed Japanese woodblock print on a wall, the picture in the "
+                   "frame a simplified red Mount Fuji under a blue sky with white clouds like image 1, a thin dark "
+                   "wooden frame, front view"),
+    "bamboo_pot": ("bamboo_pot", 768, 1024, "a potted lucky bamboo plant like the one in image 1: three bright green "
+                   "segmented bamboo stalks with lush bright green leaves, in a round glazed indigo pot, only the "
+                   "plant and pot, no animal, front view"),  # round 2: the first wording gave dry, pale stalks
+    "bonsai": ("bonsai", 768, 1024, "a small bonsai tree in a shallow brown ceramic pot like image 1, front view"),
+    "wooden_sign": ("wooden_sign", 1024, 512, "a wide horizontal carved wooden shop sign board like image 1, warm "
+                    "brown wood grain, with a carved simple fish emblem in the middle instead of writing, front "
+                    "view"),
+    "lit_sign": ("USER:restaurant-kaiten-storefront-sign.jpg", 1024, 512, "a wide horizontal glowing lightbox shop "
+                 "sign like the top sign in image 1, a cream glowing panel in a dark frame, with a simple sushi "
+                 "nigiri icon in the middle instead of writing, front view"),
+    "indigo_curtain": ("noren", 1024, 576, "a short wide indigo noren curtain like image 1, split into four panels "
+                       "hanging from a wooden rod, a white round crest in the middle, front view"),
+    "wave_curtain": ("USER:decor-noren-indigo-waves.jpg", 1024, 576, "a short wide indigo noren curtain like image "
+                     "1, split into four panels hanging from a wooden rod, white wave pattern along the bottom, front "
+                     "view"),
+}
+
+
+def decor(user_dir, seeds=4, only=None, seed0=5000):
+    out, seed = [], seed0
+    for name, (ref, w, h, what) in DECOR.items():
+        if only and name not in only:
+            continue
+        ph = os.path.join(user_dir, ref[5:]) if ref.startswith("USER:") else photos(ref)[0]
+        for n in range(seeds):
+            seed += 1
+            out.append({"name": f"decor_{name}__{n}", "seed": seed, "refs": [ph], "w": w, "h": h,
+                        "prompt": f"{TRIGGER}, {what}, as a game decoration icon, simplified.{NO_TEXT}{TAIL}"})
+    return out
+
 MOODS = {
     "customer": {
         "waiting": "a calm patient expectant face, looking ahead, mouth closed in a small neutral smile",
         "happy": "a delighted happy face, eyes closed in joyful upturned arcs, mouth wide open in a big smile, rosy "
                  "cheeks",
         "annoyed": "an annoyed impatient face, eyebrows angled down in a frown, eyes narrowed, mouth a tight wavy "
-                   "line, a small anger vein mark beside the head",
+                   "line, a clear red anger vein mark beside the head",
     },
     "chef": {
         "calm": "a calm friendly focused face, a small smile",
@@ -137,9 +181,11 @@ MOODS = {
 }
 
 
-def moods(base_png, kind, name, seeds=3):
+def moods(base_png, kind, name, seeds=3, only=None):
     base, out, seed = flat(base_png), [], 4000
     for mood, face in MOODS[kind].items():
+        if only and mood not in only:
+            continue
         for n in range(seeds):
             seed += 1
             out.append({"name": f"{name}_{mood}_{n}", "seed": seed, "refs": [base],
@@ -152,6 +198,14 @@ def moods(base_png, kind, name, seeds=3):
 if __name__ == "__main__":
     if sys.argv[1] == "round1":
         print(json.dumps(round1(), indent=1))
+    elif sys.argv[1] == "decor":
+        # decor <user photo dir> [name,name seed0]  (round 2 re-made two items from seed 5100)
+        if len(sys.argv) > 3:
+            print(json.dumps(decor(sys.argv[2], 4, sys.argv[3].split(","), int(sys.argv[4])), indent=1))
+        else:
+            print(json.dumps(decor(sys.argv[2]), indent=1))
     elif sys.argv[1] == "moods":
-        print(json.dumps(moods(sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5]) if len(sys.argv) > 5 else 3),
-                         indent=1))
+        # moods <base> <kind> <name> [seeds] [mood,mood]  (SB-T10-Q16: the waiting face is the base sprite)
+        only = sys.argv[6].split(",") if len(sys.argv) > 6 else None
+        print(json.dumps(moods(sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5]) if len(sys.argv) > 5 else 3,
+                               only), indent=1))

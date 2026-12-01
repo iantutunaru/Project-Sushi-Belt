@@ -206,15 +206,16 @@ pieces with a golden fried coating, a mayo zigzag and tobiko on top (SB-T03-Q12)
 
 **The cast** (SB-T10-Q1, Q4, Q5, replacing SB-T03-Q16's human customer): anthropomorphic animals in the
 woodblock-sticker style, each drawn from a photo of the real animal. The chef is a mouse in a sushi chef's white coat
-and cap; the customers are 4 or 5 animals (candidates: cat, tanuki, fox, rabbit, bear, red panda; the pick is
-SB-T10's option sheet). Each character has three moods, one sprite each: customers *waiting*, *happy* (a dish
-arrives, eating), *annoyed* (the Impatient blocker's ring runs low); the chef *calm*, *alarmed* (the hatch countdown),
-*happy* (the win).
+and cap (SB-T10-Q15); the customers are five animals: cat, tanuki, fox, rabbit, bear (SB-T10-Q14), each in a
+kimono, yukata, jinbei or happi coat kept away from the six plate hues. Each character has three moods, one sprite
+each: customers *waiting* (the base sprite), *happy* (a dish arrives, eating), *annoyed* with an anger mark (the
+Impatient blocker's ring runs low; SB-T10-Q16); the chef *calm*, *alarmed* (the hatch countdown), *happy* (the win).
+Characters are full body; how they show at the seats is SB-T15's question (SB-T10-Q12).
 
 **AI sprites:** the six dishes and their six deluxe versions (Crispy California first), one round plate (its rim
 tinted in code with the dish's plate colour, SB-T10-Q7), the chef and the customers in their moods, the cloche, the
-hint's hand (the chef's paw), the coin, the restaurant backdrop with empty decor slots, decor items (5 slots, 3
-options each, SB-T10-Q8), the app icon (the chef's face over a plate), the sprite beside the logo (SB-T10-Q6, Q9).
+hint's hand (the chef's paw), the coin, the restaurant backdrop with empty decor slots, decor items (5 slots, 2
+options each, SB-T08-Q3, SB-T10-Q19), the app icon (the chef's face over a plate), the sprite beside the logo (SB-T10-Q6, Q9).
 **SB-T03's check made 10:** the 6 dishes, 1 plain plate, 1 customer, 1 lantern, 1 deluxe dish (Crispy California)
 (Q27).
 

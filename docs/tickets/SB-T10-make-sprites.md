@@ -81,10 +81,18 @@ Rounds: at most two in a chat (ticket rule 8).
 | SB-T10-Q5 | **Moods:** customers *waiting*, *happy* (a dish arrives, eating), *annoyed* (the Impatient blocker's ring runs low); the chef *calm*, *alarmed* (the hatch countdown), *happy* (the win). Made by giving the picked base sprite back to the model and changing only the face. About 15 character sprites instead of 5. As recommended; the extra (seated customers annoyed during the hatch countdown too) left open. |
 | SB-T10-Q6 | **AI sprite or code:** AI for the cloche, the hint's hand (drawn as the chef's paw), the coin, the restaurant backdrop (decor slots left empty); code for the frost, the linked pair's board, the patience ring. As recommended. |
 | SB-T10-Q7 | **One round plate, its rim tinted in code** with the six plate colours; not six drawn plates. As recommended. |
-| SB-T10-Q8 | **Decor: 5 slots x 3 options** (15 sprites). As recommended. |
+| SB-T10-Q8 | **Decor: 5 slots x 3 options** (15 sprites). As recommended. **Withdrawn by Q19** (SB-T08-Q3's 5 x 2 stands). |
 | SB-T10-Q9 | **Logo:** the game's font (SB-T08's pick) with an AI sprite beside it (the mouse chef with a plate). **"New dish" card:** the dish sprite on a card drawn in code, no new art. **App icon:** the chef's face over a plate. As recommended. |
 | SB-T10-Q10 | **The user's six photos** (an indigo noren with waves and birds, a conveyor-belt sushi storefront, a beckoning-cat statue, three restaurant interiors), CC0 by the user's word; no source links given, so they are handled as the user's photos (SB-T03-Q11): kept on the PC in `E:\GameDev Assets\2D\References\Sushi photos\user\t10\`, never committed, a guide for decor and the backdrop and the model's reference only where Commons has nothing usable. |
 | SB-T10-Q12 | **Characters are made full body** (standing, head to feet), as the first candidates came out. The seats' 76 px face circles in the prototype layout are not a decision (the user): how customers show at the seats is re-evaluated in its own chat, noted on SB-T15. Full-body masters can be cropped to any framing later; a bust cannot be extended. The user's call. |
+| SB-T10-Q13 | **The animal cast stays** (Q1's condition met): the user judges round 1's sheet `docs/design/sb-t10-sheet-r1.png` one set with the dishes. As recommended. |
+| SB-T10-Q14 | **Five customers:** cat C1, tanuki T1, fox F1, rabbit R1, bear B1 (each a different colour block: calico, brown mask, orange, white, black). Red panda dropped (too close to the fox in colour). As recommended. Not taken: four without the bear. |
+| SB-T10-Q15 | **Chef M3:** the mouse in the Japanese crossed sushi coat and white cap (`chef_mouse__p1o1_0`). As recommended. Not taken: the Western button jackets (M1, M2), M4. |
+| SB-T10-Q16 | **The annoyed face carries the anger mark** for every customer: at 64 px the plain annoyed face is hard to tell from waiting (pillar 1). The *waiting* face is the base sprite. As recommended. |
+| SB-T10-Q17 | **Deluxe toppings:** salmon nigiri torched (A), salmon avocado maki roe (A), Philadelphia torched salmon draped on top (A), shrimp tempura eel sauce (B), dragon roe (B), **renamed "Ruby dragon"** from SB-T08-Q16's "Golden dragon" (one line in `src/meta/economy.ts`, told to SB-T08). As recommended. |
+| SB-T10-Q18 | **Plate P2:** the thick rim, so more plate colour shows (`plate_round__p0_2`). As recommended. Not taken: P1's thin rim. |
+| SB-T10-Q19 | **Decor: 5 slots x 2 options (10 sprites), as SB-T08-Q3 decided; SB-T10-Q8's 3 options is withdrawn.** SB-T08's slots, names and prices stand. As recommended. |
+| SB-T10-Q20 | **This chat's round 2:** the picked cast with all three moods (5 customers and the chef, 18 sprites) and the 10 decor items. **Chat 2:** the cloche, the chef's paw, the coin, the backdrop, the app icon, the logo sprite, then the final whole-set sheet. As recommended. Not taken: everything in round 2 here (about 35 sprites, past this chat's planned size). |
 | SB-T10-Q11 | **Size: 2 to 3 chats** instead of 1 to 2: moods triple the character sprites and the test sheet takes round 1 (ticket rule 8: two rounds a chat). |
 
 ## Run log
@@ -107,6 +115,24 @@ candidates (`t10_jobs.py moods`: the picked cat and chef as image 1, only the fa
 generation, 9.5 to 19.6 s each. Seen: the animals hold the style (brown ink outline, white cut edge, washi); the model
 drew full body although asked for head and shoulders (Q12); moods keep body, clothes and pose; the deluxe dishes keep
 the plain dish's arrangement; two of four plates lost their white centre in the BiRefNet cut-out (not shortlisted).
+
+**Question round 2** (SB-T10-Q13 to Q20, all as recommended). SB-T08 changed "Golden dragon" to "Ruby dragon" in
+`src/meta/economy.ts` and confirmed 5 x 2 decor (its message).
+
+**Round 2 generation:** customer moods (`t10_jobs.py moods ... happy,annoyed`, 4 seeds; the cat's annoyed re-made with
+the anger mark): 36 images; decor (`t10_jobs.py decor`, slot-shaped sizes, 4 seeds): 36, then the paper lantern and
+the bamboo again with new wording (the red disc read as the Japanese flag; the bamboo came out dry and pale): 8.
+Decor references: 7 Commons files (all OK) plus two of the user's photos where Commons had none (lit sign, wave
+noren), `art/references/SOURCES.md`.
+
+**Checks (`tools/sprite_check.py`, new):** body kept in every mood: lower-body colour difference at 48 px tall 4.9 to
+14.3 for the picked moods, against 30.8 for another cat candidate and 79.7 for another species. Deluxe dish against
+plate colour (CIEDE2000, median dish colour): nigiri 33.1, maki 24.1, Philadelphia 35.2, shrimp tempura 55.0, dragon
+26.1, all above 15. Cut-outs: 1.2 to 2.4 % of visible pixels partly transparent (bamboo the most), the outer ring at
+64 px white (the sticker edge) on all 33, no cream halo. All 33 Commons references re-checked OK.
+
+**Picks** copied with their graphs to `art/sprites/t10/` by `art/pipeline/t10_picks.py copy` (33 sprites); round 2
+sheet `docs/design/sb-t10-sheet-r2.png` (`t10_picks.py sheet`).
 
 **Round 1 sheet:** `docs/design/sb-t10-sheet-r1.png` (`art/pipeline/t10_sheet_r1.py`, `tools/option_sheet.py` new:
 rows at game size on washi cream, the round plate's light-grey rim tinted with each plate colour).
