@@ -62,6 +62,7 @@ half waiting on the graphics chip; work started by a tap (tweens, objects made a
 
 | Id | Decision |
 |---|---|
+| SB-T18-Q1 | The door count's pill: one width per number of characters ("0", "+N", "+NN"), the widest count of that length the level can show, baked when the level opens; no bake during play, only the count's text is drawn again (option b of chat 2's hand-over; the user, chat 3: "I agree"). Measured after the answer: the font's digits differ in width, so a pill is up to 7 design px wider than its text needs (level 18: "+11" 44 to 51), not the "pixel or two" the question estimated; at iPhone size the number only gets a little more room in its pill (`docs/sessions/SB-T18-shots/door-pill.png`). |
 
 ## Run log
 
@@ -156,38 +157,66 @@ half waiting on the graphics chip; work started by a tap (tweens, objects made a
     frames a second (0.92 as shipped); the looks right, the phone warm after 13 minutes. Missed: under 10% slow on a
     customer leaving and sitting down (16% and 18%, the door count's text and pill), with 2 long frames in the visit.
 
+- **Chat 3** (2026-12-01, Opus high, peak context about 110k, estimated from the chat; no helpers): the door count
+  question asked and built, the close.
+  - **Read first, as facts** (round 2's R1 frames file, the 207 frames with a customer leaving or sitting down): the
+    91 where the pill was baked averaged a step of 8.4 ms, 20 at most, 33 slow and both long frames; the 93 where
+    only the count's text was drawn again averaged 3.8 ms, 7 at most, none slow (text 0.8 ms on average). So every
+    slow door-count frame was the pill's bake, and drawing the digits as images (option c) would save nothing.
+  - **Built (SB-T18-Q1).** `src/view/CustomersView.ts`: from the level's number of customers and seats, the counts
+    the door can show (0 to customers less seats less 1); each count's width measured as Phaser's `GetTextSize`
+    does (stroke plus `measureText`, rounded up, plus padding) without drawing it; the widest per number of
+    characters baked with the scene (at most 3 pills; none on Home). `refresh` takes the pill by the count's
+    length.
+  - **Checked.** In the Browser pane on the dev server: the measured width equals the live text's width for every
+    count from 0 to +20; on level 18 every count from +20 to 0 uses one of the 3 pills baked at the start, no new
+    bake. `node tools/play_check.mjs` as a round on the preview build: 0 renders into a texture on the 4
+    door-count frames (levels 1 and 2 only have 3 and 5 customers); the round's files deleted after reading.
+    The look: `tools/door_pill_shot.mjs` (new), every count of level 18 at iPhone size, as wide as its text against
+    the width now baked (`docs/sessions/SB-T18-shots/door-pill.png`). `tools/board_shot.mjs` and `board_diff.py`
+    were not run: the opening board shows a single count, the pill sheet shows them all. No phone round (the kind
+    of cost was measured in rounds 1 and 2). `npm test` 118 pass, `npm run typecheck` clean,
+    `node tools/play_check.mjs` against the preview (4173, the new build) through every screen with no error and no
+    placeholder.
+
+## Result
+
+**The cause:** the order bubbles were drawn again on every core event (a tap, a landing, the chef's plate every
+2 s, a customer coming or going): every bubble, every frame with an event, by rendering into off-screen textures.
+On the iPhone 13 one such render costs about 1.2 ms of script, and a frame with an event held about 12 of them: a
+slow step averaged 22.0 ms, 17.0 ms of it in those renders and only 1.3 ms inside WebGL calls (round 1, R2,
+`docs/sessions/SB-T18-r1.md`). It did not show on the PC, which runs plain script 10 to 25 times faster (a number
+loop 79 to 87 ms on the phone, 3.3 to 8.6 ms on the PC; the step 3.1 to 4.2 ms against 0.39 ms).
+
+**The fix:** nothing renders into a texture during play. The bubbles (one per order size, at a seat and at the
+door), their icons and ticks, the belt meter's segments and the door count's pill are textures baked when the
+scene starts, switched and shown or hidden; a spot changes only when what it shows changed (chat 2, SB-T18-Q1).
+Rule in `src/README.md`, "Nothing renders into a texture during play".
+
+**The numbers, a first visit on the iPhone 13 in iOS Chrome 158:**
+
+| | SB-T15 round 3 (before) | SB-T18 round 2 (after) |
+|---|---|---|
+| Average frame rate | 58.2 | 59.9 |
+| Worst second | 48 | 52 |
+| Frames over 34 ms | 764 in 10.2 min (about 1.25 a second) | 38 in 671 s (0.06 a second) |
+| Step average | 3.1 to 4.2 ms per window | 2.8 ms |
+| Level 12, long frames a second | 0.92 (round 1, as shipped) | 0.07 |
+| SB-T04's bar (average 58, no second under 50) | missed narrowly | met on every level |
+
+The door-count pill's bakes (the last renders in play, 2 long frames in round 2) are gone since chat 3, measured
+headless; not measured again on the phone.
+
+**For later tickets** (written into their files):
+- **SB-T16** (motion and feedback): a new effect follows the same rule (no render into a texture on an event);
+  a long frame where a level opens (82 ms on average, the scene is built) and where the Win panel opens (43 ms)
+  remain, both builds of a scene, not play; re-measure the frame rate in a round with the effects on
+  (`tools/frame_read.py`).
+- **SB-T11** (release check): the phone runs plain script 10 to 25 times slower than the PC; the phone warm
+  after 13 minutes of play (round 2); on a desktop browser Phaser links a shader the first time a batch draws a
+  new number of textures (about 17 ms each, headless, not measured as a problem); the frame-rate bar to re-check
+  on the itch.io page.
+
 ## Handoff
 
-**Done:** Done when 1, 2 and 3. Round 2 is played and read (`docs/sessions/SB-T18-r2.md`, Results): SB-T04's bar is
-met on a whole first visit (average 59.9, worst second 52, every level), a tap, a landing and the chef's plate no
-longer slow.
-
-**Left:** one small question for the user, then the close (Done when 4).
-- **The question (not asked: chat 2 was past its quiet zone), as a grilling round with a recommendation:** the count
-  on the door. When a customer sits down the count changes, and the game draws the new number and, the first time a
-  pill of that width is needed in a level, the pill behind it: about 6 times a level, a step of 10 to 20 ms on 16 to
-  18% of those frames, 2 dropped frames in an 11-minute visit. Options: (a) leave it, the bar is met and nothing is
-  felt; (b) one pill width for every count of the same number of characters, baked when the level opens: no bake in
-  play, the pill up to a few pixels wider on a narrow digit such as 1; (c) as (b) and the digits as images too
-  (no text drawn in play), the most work. Recommendation: (b), it is small and removes the last render into a
-  texture during play; measure headless with `tools/board_shot.mjs` and `tools/board_diff.py`, no phone round needed
-  for it (the kind of cost is known from rounds 1 and 2).
-- **The close:** the ticket's Result (the cause, the fix, the numbers before and after), the decision above under
-  `SB-T18-Q1`, the items for SB-T16 and SB-T11 (a long frame where a level opens, 82 ms, and where the Win panel
-  opens, 43 ms, both builds of a scene; the phone's plain script speed; the desktop's shader links; the phone warm
-  after 13 minutes), `src/README.md` if (b) is built, the checks (`npm test`, `npm run typecheck`,
-  `node tools/play_check.mjs` against the preview), the index, `git mv` to `closed/`, the cleanup dry run.
-
-**Gotchas:**
-- This chat's preview server runs on port **4175** (launch entry `preview-4175`); it serves `dist/` as it is on
-  disk. The step split still runs in every `round=` link; without `round` the probe is off.
-- `frame_read.py`'s "redraw without texture renders" reads below zero on frames where a scene is built, and its row
-  "no touch in the last 2 s" counts only frames with a render: for a still part read the `plateAdded` row.
-- A Browser pane tab left on a `round=` link keeps sending files.
-
-**Start line:** **Model:** Opus, high effort (the header's reason for Fable, a cause not known, no longer holds: what
-is left is one small decision and the close).
-
-```
-Read docs/tickets/SB-T18-frame-stalls.md and do ticket SB-T18.
-```
+None: the ticket is closed. Next: SB-T17, from its file.

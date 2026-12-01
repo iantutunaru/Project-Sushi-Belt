@@ -184,5 +184,5 @@ Done when, one by one:
 
 ## Handoff
 
-Closed 2026-12-01. Open from here: the frame stalls on the phone, [SB-T18](../SB-T18-frame-stalls.md) (SB-T15-Q24);
+Closed 2026-12-01. Open from here: the frame stalls on the phone, [SB-T18](SB-T18-frame-stalls.md) (SB-T15-Q24);
 the board, the UI kit and the decor layout, [SB-T17](../SB-T17-board-ui-art.md) (SB-T15-Q11, Q16, Q17).

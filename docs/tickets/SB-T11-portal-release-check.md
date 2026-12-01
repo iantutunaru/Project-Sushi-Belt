@@ -24,6 +24,11 @@ leave a table of the 15 acceptance criteria (`docs/brief.md`) with evidence for 
 - Unknown, found out here: whether a save survives in Safari inside itch.io's frame (SB-T04's Handoff;
   `docs/research/itchio-html5.md`).
 - The first-play test: two people who have never seen the game (SB-Q22), run with the `usability-test` skill.
+- **From SB-T18 (`closed/SB-T18-frame-stalls.md`, Result):** SB-T04's frame-rate bar met on a first visit on the
+  iPhone 13 in iOS Chrome (average 59.9, worst second 52), on the local server; to re-check on the itch.io page.
+  The phone runs plain script 10 to 25 times slower than the PC (a number loop 79 to 87 ms against 3.3 to 8.6
+  ms); the phone warm after 13 minutes of play. On a desktop browser Phaser 4.2.1 links a shader the first time a
+  batch draws a new number of textures: about 17 ms each, headless, not measured as a problem.
 
 ## Done when
 
