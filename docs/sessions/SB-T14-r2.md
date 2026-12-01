@@ -30,3 +30,33 @@ Reply in one line, for example: `R1 none · R2 yes, yes · R3 skipped, wanted to
 **Automatic (done).** `npm test` (102 pass), `npm run typecheck`, `npm run levels` (all 20 rows pass the checker),
 `npm run build`, `node tools/play_check.mjs` on this build with `round` on (every screen, no errors; the tap files now
 name the level played, and one event-log file arrives per page load, read by `tools/pacing_read.mjs`).
+
+## Results
+
+Played 2026-12-01 on the iPhone 13, iOS Chrome 158; 11 tap files and one event-log file
+(`docs/sessions/events/2026-12-01T10-45-44_t14r2_iOS-Chrome-158.0.8127.35.json`, read with
+`node tools/pacing_read.mjs t14r2`). The user played straight on from level 1 through level 10 in the round's flow
+(level 10 came at 3:58, so the separate level 10 link was not needed).
+
+| Row | Reply | Settles |
+|---|---|---|
+| R1 | all good | No dead moment or confusion felt in the first 5 minutes |
+| R2 | yes, all good | The detour to Home after level 3 reads; the first purchase happened (decor lantern, 40 coins) |
+| R3 | no, not needed | The x2 ad was offered after every win (first at 0:20) and skipped every time |
+| R4 | best was when everything fit into place and I was in a state of flow. Game drags when I have to wait for the chef to deposit a dish cause he is waiting for a free space on the conveyor | Flow felt; a drag in the drop rule, measured below; open for chat 4 |
+| R5 | thaw was good, but had to restart once | The 1.5-lap thaw (SB-T14-Q17) feels right; level 10 restarted once from Pause |
+| R6 | all good | Nothing odd |
+
+**The pacing check (Done when 7), minutes from the page load** (the first tap came at 0:14: the checklist asked the
+user to note the clock when level 1 showed): core loop (level 1 won) 0:18; mechanics met: the tray 0:26, full belt
+0:40, stack 0:54, digging 1:06, linked pair 1:48, frozen plate 3:14; first coin reward 0:18; first purchase 0:39; the
+rewarded-ad moment (x2 offer on screen) 0:20, never opened. All five moments inside 5 minutes; level 10 won at 5:47.
+
+**Level 10's restart:** the first play was left from Pause after 56 s with no strike lost; its last taps were 4
+misses and 2 refused taps (`tools/tap_read.probe.ts`, `SB_ROUND=t14r2`). Why the user restarted is not in the files.
+
+**R4 measured** (`tools/chef_wait.probe.ts`): the chef puts a plate only into the spot passing the drop point, so a spot
+freed elsewhere takes up to a lap (16 s) to reach him. From level 7, on both rounds' plays, the chef held a plate while
+a spot was free for 41% to 58% of the level, and in 7% to 43% of the level (mostly 18% to 33%) the player also had
+no plate to send to a customer: nothing to do but wait. The length planner at 1.0 s sees about the same (37% to 54%,
+17% to 46%).

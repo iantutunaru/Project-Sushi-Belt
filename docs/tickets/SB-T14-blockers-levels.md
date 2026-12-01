@@ -1,6 +1,6 @@
 # SB-T14 Blockers and the 20 levels
 
-**Model:** Opus, high effort. **Size:** 2 chats (blockers; the level table and the play rounds). **Status:** active, chat 3 (round 1 read, table re-checked; round 2, the pacing check, next).
+**Model:** Opus, high effort. **Size:** 2 chats (blockers; the level table and the play rounds). **Status:** active, chat 3 done (both rounds played; the drop-rule question and the close are chat 4's).
 **Depends on:** SB-T07 (the fail rule, generator, checker, the bot at the user's speed), SB-T08 (the level flow,
 coins, the screens the pacing check needs). **Settles:** the four blockers, the teaching levels, 20 or more levels
 that pass the checker, the difficulty curve shown in numbers, the 5-minute pacing check passed by the user.
@@ -134,6 +134,13 @@ Rounds: at most two in a chat (ticket rule 8); both play rounds are chat 2's.
   need a change), `npm run build`, `node tools/play_check.mjs` on the preview build (ok, no errors), shots of levels
   1, 3, 11. Peak context about 265k by the chat-size hook (`npm run usage` listed no chat of 2026-12-01; unknown
   why, and it warned of an unlabelled chat `93f5e022`): past the 250k quiet zone, so the play rounds go to chat 3.
+- **Chat 3, 2026-12-01** (Opus 5.5, high effort; no helpers). Read round 1's tap files (each file's level found by
+  replay), one question round (SB-T14-Q16 to Q18), applied them (length planner 1.0 s, thaw 1.5 laps in two equal
+  steps, rows 10, 13, 15, 18, 19 re-rolled, SB-T15 and SB-T11 edited); round logging (a play left from Pause sends its
+  file; the event log goes to `docs/sessions/events/`); round 2, the pacing check, played and read; the drag the user
+  felt in R4 measured. Checked: `npm test` (102 pass), `npm run typecheck`, `npm run levels` (0 of 20), fresh curve,
+  `npm run build`, `node tools/play_check.mjs` on the preview build with `round` on (no errors). Peak context about
+  255k by the chat-size hook: past the 250k quiet zone during round 2's reading, so R4's question goes to chat 4.
 
 ## Result (chat 1)
 
@@ -246,26 +253,36 @@ Items 3, 4 and 5 are met; 8 is drafted; 6, 7 and 9's close wait for the play rou
   against 0% to 9%), and on 15 and 20 the slower share sits above the level before (both inside their bands), as in
   chat 2. Lengths: 36 to 49 s on 6 to 10 (target 30 to 50), 51 to 63 s from 11 (target 45 to 90); the user's own
   times in round 1 were 28 to 57 s and 51 to 92 s.
+- **Item 7 met, the 5-minute pacing check** (`docs/sessions/SB-T14-r2.md`, the logger's events): core loop and first
+  coin reward 0:18, the x2 ad offer 0:20 (never opened: "not needed"), first purchase 0:39, mechanics from 0:26
+  (tray) to 3:14 (frozen plate), six met; level 10 won at 5:47.
 
 ## Handoff
 
-For chat 3 (the play rounds and the close; Opus, high effort). Open: items 6, 7, 9 (8 is drafted in Result chat 2).
+For chat 4 (Opus, high effort). Open: R4's question, then item 9's close. Items 1 to 8 are met (8 drafted in Result
+chat 2).
 
-- **Round 1 is played (2026-12-01), every row passed:** results in `docs/sessions/SB-T14-r1.md`. Left for chat 3: read its 22 tap files (all labelled `L1` by a logger bug, fixed after the round: tell the plays apart by replay); R5 felt the 2-lap thaw as long; the user retried levels to keep three stars; R8 heat and below 60 FPS (a different problem: ask the user where the performance check goes, SB-T15 or SB-T11; noted in the index). The round was (levels 1 to 10 and Hard level 15 on the phone, tap files to
-  `docs/sessions/taps/` under round `t14r1`). If the user has played it, record the reply and read the tap files
-  (`SB_ROUND=t14r1`, `tools/tap_read.probe.ts`, `tools/tap_detail.probe.ts`; the round levels are now table rows, so
-  check those probes find `L<n>` levels in `LEVELS`, not only `tools/rounds/`). Numbers the play contradicts go into
-  the bot first, then the table is re-checked (ticket rule 8; Q33's 20% to 50% and the slower player as a stand-in
-  for a newer player [I] are the two the round tests).
-- **Round 2, the 5-minute pacing check** (item 7), the last round: from a fresh save; the logger's events give the
-  minute of each of: core loop, two mechanics, a coin reward, a purchase, the x2 or Continue ad. The price table says
-  the first purchase comes after level 3 at about 1:01 of play.
-- **Watch-list** (chat 1's, in round 1's rows R4, R5): the pair as one object; frost readable; a frost strike
-  explainable.
+- **First, one question round on round 2's R4** (the user: "game drags when I have to wait for the chef to deposit a
+  dish cause he is waiting for a free space on the conveyor"). The fact: the chef puts a plate only into the spot
+  passing the drop point (`src/core/kitchen.ts`), so a spot freed elsewhere takes up to a lap (16 s) to arrive. From
+  level 7 the chef waits with a free spot elsewhere for 41% to 58% of a level, and 7% to 43% of a level (mostly 18% to
+  33%) the player has nothing to send either (`tools/chef_wait.probe.ts`, numbers in `docs/sessions/SB-T14-r2.md`).
+  Not yet measured, to measure before asking: what each option does to the curve and the checker (the probe pattern of
+  `tools/t14r1_fixes.probe.ts`). Options to weigh (with design-lenses, pillar 1 and the flow the user named as the best
+  moment): a faster belt (`lapSeconds` 16 now; every level and the drop spacing change); the chef places into the
+  nearest free spot with a short slide (a rule change, the hatch warning and strikes re-read); a faster belt only
+  while the chef waits (a visible speed-up); keep the rule, since the wait is also the pressure the full-belt
+  warning is built on (rules section 3), and add only a look (SB-T09); or a new ticket. Any rule change re-rolls the
+  table (`npm run levels`, then `tools/fresh_reroll.probe.ts` for a row whose fresh slower share leaves its band) and
+  needs a play round (the next chat's first, ticket rule 8).
 - **Then the close** (item 9): `npm test`, `npm run typecheck`, `tools/play_check.mjs` on the preview build;
-  `src/README.md` and rules sections 4 and 5 are already updated; the README path-to-100 text goes to SB-T12; move the
-  ticket to `closed/`, Size "2 chats; ran 3", the index row.
-- **Gotchas:** the checker keeps seeds whose own bot runs land in a band, some by luck: publish fresh-run numbers
-  (`tools/table_draft.probe.ts`), never the checker's. Hard rows take up to a minute to re-roll (level 20: 2,895
-  seeds). Level 11's and 16's 5th tray slot sits under the door (SB-T15's layout pass). Vitest hides `console.log`
-  in probes unless run with `--silent=false`. Files here have mixed line ends; keep each file's.
+  `src/README.md` and rules sections 4 and 5 are up to date; the README path-to-100 text (Result chat 2, item 8) goes
+  to SB-T12; move the ticket to `closed/`, Size "2 chats; ran 4" (or more), the index row and Next line.
+- **Gotchas:** publish fresh-run numbers (`tools/table_draft.probe.ts`), never the checker's: level 13's first seed
+  for the new thaw passed at 68 of 100 and won 81% fresh. Round 1's tap files for rows 10, 13, 15, 18, 19 no longer
+  replay (their levels changed): `tools/t14r1_read.probe.ts`'s numbers were measured before the change and are
+  recorded in Result chat 3; a later rule change stops the rest replaying too. The preview server on 4173 belongs to
+  an older chat and runs the old `vite.config.ts` (event logs would land in `spikes/results/`): restart it, or use
+  4174 as round 2 did. Hard rows take up to a minute to re-roll (level 15: 2,362 seeds). Vitest hides `console.log`
+  in probes unless run with `--silent=false`; `-t <name>` keeps an imported probe's own test from running. Files
+  here have mixed line ends; keep each file's.

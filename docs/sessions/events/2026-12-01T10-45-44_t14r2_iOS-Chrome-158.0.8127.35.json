@@ -1,0 +1,355 @@
+{
+  "kind": "events",
+  "round": "t14r2",
+  "browser": "iOS-Chrome-158.0.8127.35",
+  "loadedAt": "2026-12-01T10:45:44.607Z",
+  "events": [
+    {
+      "name": "session_start",
+      "at": "2026-12-01T10:45:44.608Z",
+      "ab": "A"
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-01T10:45:44.781Z",
+      "ab": "A",
+      "data": {
+        "level": 1,
+        "attempt": 1
+      }
+    },
+    {
+      "name": "hint_shown",
+      "at": "2026-12-01T10:45:46.134Z",
+      "ab": "A",
+      "data": {
+        "level": 1
+      }
+    },
+    {
+      "name": "first_tap",
+      "at": "2026-12-01T10:45:58.928Z",
+      "ab": "A",
+      "data": {
+        "ms": 14822
+      }
+    },
+    {
+      "name": "hint_shown",
+      "at": "2026-12-01T10:46:01.935Z",
+      "ab": "A",
+      "data": {
+        "level": 1
+      }
+    },
+    {
+      "name": "level_complete",
+      "at": "2026-12-01T10:46:02.788Z",
+      "ab": "A",
+      "data": {
+        "level": 1,
+        "seconds": 3.9,
+        "attempts": 1
+      }
+    },
+    {
+      "name": "ad_offer",
+      "at": "2026-12-01T10:46:04.779Z",
+      "ab": "A",
+      "data": {
+        "placement": "x2",
+        "shown": false,
+        "watched": false
+      }
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-01T10:46:04.814Z",
+      "ab": "A",
+      "data": {
+        "level": 2,
+        "attempt": 1
+      }
+    },
+    {
+      "name": "level_complete",
+      "at": "2026-12-01T10:46:09.569Z",
+      "ab": "A",
+      "data": {
+        "level": 2,
+        "seconds": 3.4,
+        "attempts": 1
+      }
+    },
+    {
+      "name": "ad_offer",
+      "at": "2026-12-01T10:46:11.203Z",
+      "ab": "A",
+      "data": {
+        "placement": "x2",
+        "shown": false,
+        "watched": false
+      }
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-01T10:46:11.240Z",
+      "ab": "A",
+      "data": {
+        "level": 3,
+        "attempt": 1
+      }
+    },
+    {
+      "name": "level_complete",
+      "at": "2026-12-01T10:46:20.331Z",
+      "ab": "A",
+      "data": {
+        "level": 3,
+        "seconds": 8.3,
+        "attempts": 1
+      }
+    },
+    {
+      "name": "ad_offer",
+      "at": "2026-12-01T10:46:22.069Z",
+      "ab": "A",
+      "data": {
+        "placement": "x2",
+        "shown": false,
+        "watched": false
+      }
+    },
+    {
+      "name": "item_buy",
+      "at": "2026-12-01T10:46:24.158Z",
+      "ab": "A",
+      "data": {
+        "kind": "decor",
+        "id": "decor:lantern:0",
+        "price": 40
+      }
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-01T10:46:24.931Z",
+      "ab": "A",
+      "data": {
+        "level": 4,
+        "attempt": 1
+      }
+    },
+    {
+      "name": "level_complete",
+      "at": "2026-12-01T10:46:37.625Z",
+      "ab": "A",
+      "data": {
+        "level": 4,
+        "seconds": 11.7,
+        "attempts": 1
+      }
+    },
+    {
+      "name": "ad_offer",
+      "at": "2026-12-01T10:46:39.094Z",
+      "ab": "A",
+      "data": {
+        "placement": "x2",
+        "shown": false,
+        "watched": false
+      }
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-01T10:46:39.132Z",
+      "ab": "A",
+      "data": {
+        "level": 5,
+        "attempt": 1
+      }
+    },
+    {
+      "name": "level_complete",
+      "at": "2026-12-01T10:46:49.379Z",
+      "ab": "A",
+      "data": {
+        "level": 5,
+        "seconds": 9,
+        "attempts": 1
+      }
+    },
+    {
+      "name": "ad_offer",
+      "at": "2026-12-01T10:46:50.831Z",
+      "ab": "A",
+      "data": {
+        "placement": "x2",
+        "shown": false,
+        "watched": false
+      }
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-01T10:46:50.871Z",
+      "ab": "A",
+      "data": {
+        "level": 6,
+        "attempt": 1
+      }
+    },
+    {
+      "name": "level_complete",
+      "at": "2026-12-01T10:47:31.550Z",
+      "ab": "A",
+      "data": {
+        "level": 6,
+        "seconds": 38,
+        "attempts": 1
+      }
+    },
+    {
+      "name": "ad_offer",
+      "at": "2026-12-01T10:47:33.032Z",
+      "ab": "A",
+      "data": {
+        "placement": "x2",
+        "shown": false,
+        "watched": false
+      }
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-01T10:47:33.079Z",
+      "ab": "A",
+      "data": {
+        "level": 7,
+        "attempt": 1
+      }
+    },
+    {
+      "name": "level_complete",
+      "at": "2026-12-01T10:48:17.349Z",
+      "ab": "A",
+      "data": {
+        "level": 7,
+        "seconds": 41.6,
+        "attempts": 1
+      }
+    },
+    {
+      "name": "ad_offer",
+      "at": "2026-12-01T10:48:18.848Z",
+      "ab": "A",
+      "data": {
+        "placement": "x2",
+        "shown": false,
+        "watched": false
+      }
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-01T10:48:18.894Z",
+      "ab": "A",
+      "data": {
+        "level": 8,
+        "attempt": 1
+      }
+    },
+    {
+      "name": "level_complete",
+      "at": "2026-12-01T10:48:57.645Z",
+      "ab": "A",
+      "data": {
+        "level": 8,
+        "seconds": 37.4,
+        "attempts": 1
+      }
+    },
+    {
+      "name": "ad_offer",
+      "at": "2026-12-01T10:48:59.431Z",
+      "ab": "A",
+      "data": {
+        "placement": "x2",
+        "shown": false,
+        "watched": false
+      }
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-01T10:48:59.478Z",
+      "ab": "A",
+      "data": {
+        "level": 9,
+        "attempt": 1
+      }
+    },
+    {
+      "name": "level_complete",
+      "at": "2026-12-01T10:49:41.611Z",
+      "ab": "A",
+      "data": {
+        "level": 9,
+        "seconds": 40.9,
+        "attempts": 1
+      }
+    },
+    {
+      "name": "ad_offer",
+      "at": "2026-12-01T10:49:43.115Z",
+      "ab": "A",
+      "data": {
+        "placement": "x2",
+        "shown": false,
+        "watched": false
+      }
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-01T10:49:43.161Z",
+      "ab": "A",
+      "data": {
+        "level": 10,
+        "attempt": 1
+      }
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-01T10:50:41.092Z",
+      "ab": "A",
+      "data": {
+        "level": 10,
+        "attempt": 2
+      }
+    },
+    {
+      "name": "level_complete",
+      "at": "2026-12-01T10:51:32.234Z",
+      "ab": "A",
+      "data": {
+        "level": 10,
+        "seconds": 46.7,
+        "attempts": 2
+      }
+    },
+    {
+      "name": "ad_offer",
+      "at": "2026-12-01T10:51:34.064Z",
+      "ab": "A",
+      "data": {
+        "placement": "x2",
+        "shown": false,
+        "watched": false
+      }
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-01T10:51:34.111Z",
+      "ab": "A",
+      "data": {
+        "level": 11,
+        "attempt": 1
+      }
+    }
+  ]
+}
