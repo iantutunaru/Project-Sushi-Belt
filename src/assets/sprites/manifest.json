@@ -8,13 +8,13 @@
    "bytes": 374402
   },
   "art2": {
-   "frames": 21,
-   "size": "2048x512",
-   "bytes": 154444
+   "frames": 27,
+   "size": "2048x1024",
+   "bytes": 255060
   }
  },
  "inputs": {
-  "script": "5080d507ae2b87c1",
+  "script": "b6061e27875e6e19",
   "art/sprites/sbt03/california.png": "20ee8f4639b680e7",
   "art/sprites/sbt03/crispy_california.png": "6477bce8ee6cb250",
   "art/sprites/sbt03/dragon.png": "1abd6f83514cb20c",

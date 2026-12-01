@@ -38,6 +38,8 @@ export const BACKDROP = 'backdrop';
 export const UNKNOWN_PLATE = 'plate:unknown';
 export const plainPlate = (dish: DishId) => `plate:${dish}:plain`;
 export const deluxePlate = (dish: DishId) => `plate:${dish}:deluxe`;
+/** The new-dish card's plate, cut at 1.5x a belt plate so it is sharp at that size (SB-T15-Q10); always plain. */
+export const cardPlate = (dish: DishId) => `card:${dish}`;
 export const customerFrame = (animal: Animal, mood: CustomerMood) => `cust:${animal}:${mood}`;
 export const chefFrame = (mood: ChefMood) => `chef:${mood}`;
 /** A decor item's frame is its id (`decor:<slot>:<option>`, src/meta/economy.ts). */

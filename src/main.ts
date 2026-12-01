@@ -206,6 +206,8 @@ if (params.has('test')) {
     return [...keys].sort();
   };
   (window as unknown as Record<string, unknown>).__sb = {
+    /** The Phaser game, for profiling in the console (SB-T15: where the frame time goes). */
+    game,
     /** Which scene shows, the Sim's state in a level, and the progress. */
     state: () => {
       const p = meta.progress;

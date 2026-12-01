@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { DISH_IDS } from '../data/dishes';
 import { DECOR } from '../meta/economy';
 import manifest from '../assets/sprites/manifest.json';
-import { allowedTexture, ANIMALS, artFrames, BACKDROP, chefFrame, COIN, customerFrame, decorFrame, deluxePlate, LOGO_CHEF, PAW, plainPlate, UNKNOWN_PLATE } from './art';
+import { allowedTexture, ANIMALS, artFrames, BACKDROP, cardPlate, chefFrame, COIN, customerFrame, decorFrame, deluxePlate, LOGO_CHEF, PAW, plainPlate, UNKNOWN_PLATE } from './art';
 
 const ROOT = resolve(__dirname, '../..');
 
@@ -25,7 +25,7 @@ describe('sprite sheets', () => {
 
   it('hold every frame the game names', () => {
     const names = [
-      ...DISH_IDS.flatMap((d) => [plainPlate(d), deluxePlate(d)]),
+      ...DISH_IDS.flatMap((d) => [plainPlate(d), deluxePlate(d), cardPlate(d)]),
       UNKNOWN_PLATE,
       ...ANIMALS.flatMap((a) => (['waiting', 'happy', 'annoyed'] as const).map((m) => customerFrame(a, m))),
       ...(['calm', 'alarmed', 'happy'] as const).map(chefFrame),

@@ -48,6 +48,7 @@ ANIMALS = ["cat", "tanuki", "fox", "rabbit", "bear"]
 MOODS = {"waiting": "", "happy": "_happy", "annoyed": "_annoyed"}
 CHEF_MOODS = {"calm": "", "alarmed": "_alarmed", "happy": "_happy"}
 PLATE_D = 88      # layout.ts PLATE_R 44
+CARD_SCALE = 1.5  # the new-dish card's plate (src/screens/LevelCards.ts), its own frames (SB-T15-Q10)
 CUSTOMER_H = 165  # SB-T15-Q1
 CUSTOMER_HIDDEN = 0.36
 CHEF_H = 150  # layout.ts CHEF.h
@@ -109,8 +110,8 @@ def frame(im, pivot, shadow=True):
     return (with_shadow(im) if shadow else im), pivot
 
 
-def plate_frame(food_name, colour, silhouette=False):
-    s = px(PLATE_D)
+def plate_frame(food_name, colour, silhouette=False, scale=1.0):
+    s = px(PLATE_D * scale)
     plate = fit(tint_plate(master("plate_round"), colour), s)
     food = fit(master(food_name), round(s * 0.72))
     if silhouette:
@@ -118,7 +119,7 @@ def plate_frame(food_name, colour, silhouette=False):
         ink.putalpha(food.getchannel("A").point(lambda v: int(v * 0.55)))
         food = ink
     # As SB-T10's final sheet (t10_sheet_c2.plated): the dish's foot 4 px below the plate's centre.
-    top = plate.height // 2 - food.height + 4
+    top = plate.height // 2 - food.height + round(4 * scale)
     lift = max(0, -top)
     im = Image.new("RGBA", (plate.width, plate.height + lift), (0, 0, 0, 0))
     im.alpha_composite(plate, (0, lift))
@@ -133,6 +134,8 @@ def frames():
         g = 1 if dish in LEVEL1_DISHES else 2
         f[f"plate:{dish}:plain"] = (g, *plate_frame(plain, colour))
         f[f"plate:{dish}:deluxe"] = (2, *plate_frame(deluxe, colour))
+        # The card shows a dish the player has not met, so always plain; level 1 has no card (src/meta/flow.ts).
+        f[f"card:{dish}"] = (2, *plate_frame(plain, colour, scale=CARD_SCALE))
     f["plate:unknown"] = (2, *plate_frame("california", UNKNOWN_RIM, silhouette=True))
     for a in ANIMALS:
         for mood, suffix in MOODS.items():
