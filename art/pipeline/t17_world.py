@@ -701,12 +701,44 @@ def compose(st, board_dir=None):
     paste("board.png")
     d = ImageDraw.Draw(cv)
 
-    # Customers, busts behind the counter; the door customer in the doorway.
+    # Customers behind the counter; the door customer in the doorway. Drawn full body from the masters (the game's
+    # frames are cut at the old counter line, tools/build_sprites.py): the counter layer hides what it covers.
+    # SB_CUST_RAISE: design px the seated customers are drawn higher (the user, chat 5: more of them visible).
+    # SB_DOOR: "cut" (today: the game's cut frame at 0.8) or "full:<scale>" (feet on the doorway's floor).
+    # SB_NOREN: "none" or "short:<height>" (the indigo curtain squashed to a short one across the doorway's top).
+    raise_ = float(os.environ.get("SB_CUST_RAISE", "45"))  # SB-T17-Q22
+    door_mode = os.environ.get("SB_DOOR", "full:0.65")  # SB-T17-Q23
+    noren = os.environ.get("SB_NOREN", "short:32")  # SB-T17-Q23
+
+    def full_cust(animal, mood, x, feet, scale):
+        suffix = {"waiting": "", "annoyed": "_annoyed", "happy": "_happy"}[mood]
+        m = Image.open(os.path.join(ROOT, "art", "sprites", "t10", f"cust_{animal}{suffix}.png")).convert("RGBA")
+        m = m.crop(m.getchannel("A").point(lambda a: 255 if a > 16 else 0).getbbox())
+        h = CUST_H * scale * Sx
+        m = m.resize((max(1, round(m.width * h / m.height)), round(h)), Image.LANCZOS)
+        cv.alpha_composite(m, (round(x * Sx - m.width / 2), round(feet * Sx - m.height)))
+
+    seat_tops = []
     for x, animal, mood in zip(SEATS["xs"], ("fox", "bear", "cat"), ("waiting", "annoyed", "happy")):
-        sx, sy = project(x, SEATS["y"], SEATS["z"])
-        atlas.place(cv, f"cust:{animal}:{mood}", sx, sy, CUST_SCALE)
+        sx, sy = project(x, SEATS["y"], SEATS["z"])  # today's cut line: 64% down the figure
+        feet = sy + CUST_H * CUST_HIDDEN * CUST_SCALE - raise_
+        full_cust(animal, mood, sx, feet, CUST_SCALE)
+        seat_tops.append(feet - CUST_H * CUST_SCALE)
     door_sx = 453  # the doorway's centre in the backdrop as drawn across the screen
-    atlas.place(cv, "cust:tanuki:waiting", door_sx, foot - 4, CUST_SCALE * 0.8)
+    if door_mode == "cut":
+        atlas.place(cv, "cust:tanuki:waiting", door_sx, foot - 4, CUST_SCALE * 0.8)
+        door_top = foot - 4 - 110 * CUST_SCALE * 0.8 * 0.95
+    else:
+        ds = float(door_mode.split(":")[1])
+        full_cust("tanuki", "waiting", door_sx, DOOR_FLOOR, ds)
+        door_top = DOOR_FLOOR - CUST_H * ds
+    if noren.startswith("short"):
+        nh = float(noren.split(":")[1])
+        m = Image.open(os.path.join(ROOT, "art", "sprites", "t10", "decor_indigo_curtain.png")).convert("RGBA")
+        m = m.crop(m.getchannel("A").point(lambda a: 255 if a > 16 else 0).getbbox())
+        nw = (DOOR_FX1 - DOOR_FX0 + 6) * Sx  # across the door frame, so it shows either side of the bubble
+        m = m.resize((round(nw), round(nh * Sx)), Image.LANCZOS)
+        cv.alpha_composite(m, (round(door_sx * Sx - m.width / 2), round((DOOR_TOP - 10) * Sx)))
     paste("counter.png")
 
     # Slats: thin ink lines across the band, 36 a lap, projected from the world.
@@ -769,13 +801,13 @@ def compose(st, board_dir=None):
         draw_chef()
 
     # Order bubbles over the customers (placeholder look, full size, flat).
-    for x, n in zip(SEATS["xs"] + [None], (3, 2, 1, 1)):
+    for i_, (x, n) in enumerate(zip(SEATS["xs"] + [None], (3, 2, 1, 1))):
         if x is None:
-            sx, top_y = door_sx, foot - 4 - 110 * CUST_SCALE * 0.8 * 0.95
+            sx, top_y = door_sx, door_top
             kk = 0.8
         else:
-            sx, sy = project(x, SEATS["y"], SEATS["z"])
-            top_y = sy - 110 * CUST_SCALE * 0.95
+            sx, _ = project(x, SEATS["y"], SEATS["z"])
+            top_y = seat_tops[i_]
             kk = 1.0
         w, h = (n * 38 + 14) * kk, (2 * 16 + 18) * kk
         y = top_y - h / 2 - 8
@@ -793,6 +825,65 @@ def compose(st, board_dir=None):
 
 
 IX_SIGN = 74
+CUST_H, CUST_HIDDEN = 165, 0.36  # tools/build_sprites.py: a customer's full height in design px, the share cut off
+# The doorway in the backdrop as compose draws it (master 1536 x 512 across the screen, foot at sy 244): its light
+# opening x 414 to 489, the lintel's underside at master row 90 (sy 103), the floor's light strip rows 455 to 500
+# (sy 225 to 240); the door customer's feet a little inside it.
+DOOR_X0, DOOR_X1, DOOR_TOP, DOOR_FLOOR = 414, 489, 103, 236
+DOOR_FX0, DOOR_FX1 = 403, 503  # the door frame's outer edges
+
+
+def raise_sheet():
+    """docs/design/sb-t17-raise.png: the seated customers raised (the user, chat 5) and the door customer full body,
+    composed on the 0.55 pass of steel_ell (seed 3); the top of the board at game size, the doorway also at 2x."""
+    from PIL import Image, ImageDraw
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import t17_sheet as ts
+    bd = os.path.join(WORK, "steel_ell")
+    door_full = "full:0.65"
+
+    def comp(raise_, door, noren, tag):
+        os.environ.update({"SB_PASS": "steel_ell_d55_s3.png", "SB_CUST_RAISE": str(raise_), "SB_DOOR": door,
+                           "SB_NOREN": noren, "SB_COMPOSED": f"raise_{tag}.png"})
+        return compose("steel", bd)
+
+    top = (0, 0, 540, 420)
+    raises = [("Today", 0, "cut", "none", "busts cut at the counter line"),
+              ("R1  +30 px", 30, door_full, "short:32", "to the chest"),
+              ("R2  +45 px", 45, door_full, "short:32", "to the sash; bubble tops at y 94"),
+              ("R3  +55 px", 55, door_full, "short:32", "to the hips; bubble tops at y 84, 4 px under the bar")]
+    doors = [("D1  short curtain over the door", 45, door_full, "short:32",
+              "full body at 0.65; curtain across the frame's top, bubble over it"),
+             ("D2  no curtain in the doorway", 45, door_full, "none",
+              "full body at 0.65; a bought curtain would need another place"),
+             ("Today's door", 0, "cut", "none", "cut frame at 0.8")]
+    pad, head = 24, 64
+    cw = 540
+    W = pad + len(raises) * (cw + pad)
+    door_crop = (380, 70, 540, 290)
+    dw, dh = (door_crop[2] - door_crop[0]) * 2, (door_crop[3] - door_crop[1]) * 2
+    H = 70 + head + (top[3] - top[1]) + 40 + head + dh + pad
+    sh = Image.new("RGB", (W, H), (246, 240, 228))
+    d = ImageDraw.Draw(sh)
+    d.text((pad, 18), "SB-T17 chat 5: customers raised, the door customer full body (game size; doorway 2x)",
+           font=ts.font(26), fill=ts.INK)
+    y0 = 70
+    for i, (label, r, door, nor, note) in enumerate(raises):
+        im = comp(r, door, nor, f"r{i}").crop(top)
+        x = pad + i * (cw + pad)
+        d.text((x, y0 + 6), label, font=ts.font(22), fill=ts.INK)
+        d.text((x, y0 + 34), note, font=ts.font(16), fill=(110, 90, 70))
+        sh.paste(im, (x, y0 + head))
+    y1 = y0 + head + (top[3] - top[1]) + 40
+    for i, (label, r, door, nor, note) in enumerate(doors):
+        im = comp(r, door, nor, f"d{i}").crop(door_crop).resize((dw, dh), Image.LANCZOS)
+        x = pad + i * (cw + pad)
+        d.text((x, y1 + 6), label, font=ts.font(22), fill=ts.INK)
+        d.text((x, y1 + 34), note, font=ts.font(16), fill=(110, 90, 70))
+        sh.paste(im, (x, y1 + head))
+    out = os.path.join(ROOT, "docs", "design", "sb-t17-raise.png")
+    sh.save(out, optimize=True)
+    print(out)
 RAISED_D = 200  # the raised box's depth (the near part of the island)
 CUST_SCALE = float(os.environ.get("SB_CUST_SCALE", "1.0"))  # the customers at their natural size (true perspective would be 0.84: too small, the user, Q8)  # the countdown placard's x on the station's front edge (right of the cutting board)
 
@@ -956,6 +1047,8 @@ except ImportError:
             sheet()
         elif cmd == "customers":
             cust_sheet()
+        elif cmd == "raise":
+            raise_sheet()
         elif cmd == "passjobs":
             pass_jobs(sys.argv[2])
         elif cmd == "passmeasure":
