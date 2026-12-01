@@ -17,21 +17,23 @@ import { AdScreen, PauseMenu } from '../screens/Sheets';
 import { coinImage } from '../ui/kit';
 import { setDeluxe } from '../view/art';
 import { BeltView } from '../view/BeltView';
+import { BoardView } from '../view/BoardView';
 import { ChefView } from '../view/ChefView';
 import { CustomersView } from '../view/CustomersView';
 import { DecorView } from '../view/DecorView';
 import { FlightsView } from '../view/FlightsView';
 import { HintView } from '../view/HintView';
 import { HudView } from '../view/HudView';
-import { COLOURS, COUNTER, DESIGN_H, DESIGN_W, HUD } from '../view/layout';
+import { BOARD_DEPTH, COLOURS, DESIGN_H, DESIGN_W, HUD } from '../view/layout';
 import { makeTextures } from '../view/textures';
 import { TrayView } from '../view/TrayView';
 import { whenArt2 } from './artGate';
 import { fitCamera, textureScale } from './camera';
 import type { HomeSceneData } from './HomeScene';
 
-/** Draw order, back to front. */
-const DEPTH = { wall: 0, decor: 5, belt: 10, hintRing: 10.15, chef: 20, customerBody: 29, tray: 30, decorFront: 39.95, customers: 40, flights: 50, hud: 60, hintHand: 70, banner: 90, panel: 100, coins: 150 };
+/** Draw order, back to front: the floor colour, the board (src/view/layout.ts BOARD_DEPTH, the plates and the chef by
+ * their depth), then the overlays: the chef's bubble, the order bubbles, flights, the top bar, the screens. */
+const DEPTH = { wall: 0, chef: 39, customers: 40, flights: 50, hud: 60, hintHand: 70, banner: 90, panel: 100, coins: 150 };
 /** Pause before a panel shows, so the last bite or the spill can be seen. */
 const PANEL_DELAY_MS = { won: 900, failed: 900 };
 /** Coins that fly from the Win panel to the top bar (SB-T08-Q13). */
@@ -113,25 +115,22 @@ export class LevelScene extends Phaser.Scene {
     const { tex, meta } = this;
     makeTextures(this, tex);
     setDeluxe(meta.deluxe);
-    const wall = this.add.graphics().setDepth(DEPTH.wall);
-    wall.fillStyle(COLOURS.wall, 1);
-    wall.fillRect(0, 0, DESIGN_W, DESIGN_H);
-    wall.fillStyle(COLOURS.beltFrame, 1);
-    wall.fillRect(0, 0, DESIGN_W, HUD.h);
-    wall.fillStyle(COLOURS.counterEdge, 0.25);
-    wall.fillRect(0, COUNTER.bottom, DESIGN_W, DESIGN_H - COUNTER.bottom);
+    // Behind the painted board only the floor's dark colour.
+    this.add.rectangle(0, 0, DESIGN_W, DESIGN_H, COLOURS.floor).setOrigin(0).setDepth(DEPTH.wall);
+    this.add.rectangle(0, 0, DESIGN_W, HUD.h, COLOURS.beltFrame).setOrigin(0).setDepth(DEPTH.hud - 1);
 
     const { levelLog, round } = this.setup;
     this.sim = new Sim(this.level, { ...TUNING, ...this.setup.tuning });
-    this.decor = new DecorView(this, DEPTH.decor, DEPTH.decorFront, meta.progress.placed);
-    this.belt = new BeltView(this, tex, DEPTH.belt);
+    new BoardView(this);
+    this.decor = new DecorView(this, tex, meta.progress.placed);
+    this.belt = new BeltView(this, tex);
     this.chef = new ChefView(this, tex, DEPTH.chef);
-    this.tray = new TrayView(this, tex, DEPTH.tray, this.level.traySlots);
-    this.customers = new CustomersView(this, tex, DEPTH.customers, DEPTH.customerBody, this.level.seats, this.level.customers.map((o) => o.length));
+    this.tray = new TrayView(this, this.level.traySlots);
+    this.customers = new CustomersView(this, tex, DEPTH.customers, BOARD_DEPTH.customers, this.level.seats, this.level.customers.map((o) => o.length));
     this.flights = new FlightsView(this, DEPTH.flights);
     this.shownCoins = meta.coins;
     this.hud = new HudView(this, tex, DEPTH.hud, this.level.id, this.sim.tuning.strikes, this.sim.belt.spots, meta.coins, () => this.openPause());
-    this.hint = new HintView(this, tex, DEPTH.hintRing, DEPTH.hintHand);
+    this.hint = new HintView(this, tex, DEPTH.hintHand);
     this.sim.on((e) => this.onEvent(e));
     levelLog?.attach(this.sim);
     this.hint.onShown(() => levelLog?.hintShown(this.level.id));

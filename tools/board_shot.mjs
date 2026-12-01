@@ -3,7 +3,7 @@
 // (nothing tapped); with `ticks` the first dish of every seated order is marked delivered, so the ticks and the
 // dimmed icons show too. The game loop is put to sleep before the shot.
 //
-//   node tools/board_shot.mjs <url> <out.png> [ticks] [chrome.exe]
+//   node tools/board_shot.mjs <url> <out.png> [ticks] [decor=0|1] [chrome.exe]
 //   e.g. node tools/board_shot.mjs "http://localhost:4175/?level=12" shots/l12.png ticks
 // Compare two shots with tools/board_diff.py.
 import { spawn } from 'node:child_process';
@@ -46,8 +46,15 @@ try {
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 3, mobile: true });
   await send('Page.navigate', { url });
   for (let i = 0; i < 100 && !(await evaluate("!!window.__sb && __sb.state().scene === 'level'")); i++) await sleep(100);
-  // The new-dish card, if the level opens with one, is tapped away.
+  // The new-dish card, if the level opens with one: the level is opened again (the card is now seen).
   await sleep(500);
+  // `decor=0` or `decor=1`: every decor slot filled with that shop option (SB-T17's board check), the level reopened.
+  const decor = args.find((a) => /^decor=[01]$/.test(a))?.slice(6);
+  if (decor) await evaluate(`(() => { const m = __sb.game.registry.get('meta'); for (const k of Object.keys(m.progress.placed)) m.progress.placed[k] = 'decor:' + k + ':${decor}'; })()`);
+  if (decor || (await evaluate("__sb.game.scene.getScene('level').blockers > 0"))) {
+    await evaluate("(() => { const s = __sb.game.scene.getScene('level'); s.scene.restart({ level: s.level }); })()");
+    await sleep(800);
+  }
   const state = await evaluate(`(async () => {
     const scene = __sb.game.scene.getScene('level');
     const frames = (n) => new Promise((r) => { const f = () => (n-- > 0 ? requestAnimationFrame(f) : r()); f(); });

@@ -115,7 +115,9 @@ export const coinScale = (r: number) => ((2 * r) / COIN_D) * ART_SCALE;
 export const CODE_TEXTURES: readonly string[] = ['star', 'starLost', 'frost:1', 'frost:2', 'board', '__DEFAULT', '__WHITE', '__NORMAL',
   // Code-drawn shapes baked into textures (src/view/sketch.ts): the slat, the anger mark, the chef's glow and bubbles, the hint's rings,
   // the order bubbles' tick, the top bar's meter.
-  'slat', 'anger', 'chefGlow', 'chefBubble', 'chefBubble:warn', 'hintDisc', 'hintRing', 'tick', 'meter:on', 'meter:warn', 'meter:off', 'meter:frame'];
+  'slat', 'anger', 'chefGlow', 'chefBubble', 'chefBubble:warn', 'hintDisc', 'hintRing', 'tick', 'meter:on', 'meter:warn', 'meter:off', 'meter:frame',
+  // SB-T17: the countdown's placard, the lanterns' cord.
+  'chefCount', 'decorCord'];
 /** Baked by size: a Sketch, an order bubble (seat or door, 1 to 3 dishes), the door badge's pill by its width. */
 const SIZED_TEXTURE = /^(sketch:\d+|bubble:(seat|door):[123]|doorBadge:\d+)$/;
 /** The texture keys an image may show: the two sheets and the code-drawn style parts (the placeholder check). */

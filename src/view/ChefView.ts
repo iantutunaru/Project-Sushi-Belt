@@ -1,21 +1,42 @@
-// The chef inside the belt loop (SB-T06-Q9) and the two-stage kitchen warning (SB-T06-Q15), icons only:
+// The chef in his lane behind the station's front (SB-T06-Q9, SB-T17-Q14), drawn among the plates by his depth, and
+// the two-stage kitchen warning (SB-T06-Q15), icons only:
 //  - waiting: a plate is ready but the spot in front of the chef is taken; the plate shows in a speech bubble;
 //  - overflow: the belt is full; the bubble turns red with a "!", the chef glows and shakes, a countdown ticks
-//    (rules section 3; the countdown still starts only on a full belt).
+//    (rules section 3; the countdown still starts only on a full belt) on a small wooden placard standing on the
+//    station's front edge (SB-T17-Q14), shown only while it runs.
+// The bubble, the held plates and the "!" sit at an overlay depth, so the station's front never covers them.
 import type * as Phaser from 'phaser';
 import type { Sim } from '../core/sim';
 import { addLook, ART_SCALE, chefFrame, plateKey, setLook, type ChefMood } from './art';
-import { CHEF, COLOURS, PAIR } from './layout';
+import { CHEF, COLOURS, depthAt, PAIR } from './layout';
 import { bakeTexture } from './sketch';
 import { stackOffsetY } from './stackLook';
 import { frostKey } from './textures';
+import { CHEF_W } from './world';
 
 /** The plate in the chef's bubble, against a plate on the belt. */
 const HELD_SCALE = 0.62;
 const GLOW_KEY = 'chefGlow';
+const COUNT_KEY = 'chefCount';
 const bubbleKey = (warn: boolean) => (warn ? 'chefBubble:warn' : 'chefBubble');
 /** The bubble's baked area round the chef's x and the bubble's y: the bubble, its shadow, its tail. */
 const BUBBLE_BOX = { x: CHEF.x - CHEF.bubbleW / 2 - 4, y: CHEF.bubbleY - CHEF.bubbleH / 2 - 4, w: CHEF.bubbleW + 12, h: CHEF.bubbleH + 26 };
+
+/** The countdown's placard round (0, 0): a wooden board with an ink edge on two short legs. */
+function drawPlacard(g: Phaser.GameObjects.Graphics) {
+  const { w, h } = CHEF.count;
+  g.fillStyle(COLOURS.ink, 1);
+  g.fillRect(-w / 2 + 6, h / 2 - 2, 4, 8);
+  g.fillRect(w / 2 - 10, h / 2 - 2, 4, 8);
+  g.fillStyle(COLOURS.ink, 0.3);
+  g.fillRoundedRect(-w / 2 + 3, -h / 2 + 3, w, h, 6);
+  g.fillStyle(COLOURS.counterEdge, 1);
+  g.fillRoundedRect(-w / 2, -h / 2, w, h, 6);
+  g.fillStyle(COLOURS.counter, 1);
+  g.fillRoundedRect(-w / 2 + 3, -h / 2 + 3, w - 6, h - 6, 4);
+  g.lineStyle(2.5, COLOURS.ink, 1);
+  g.strokeRoundedRect(-w / 2, -h / 2, w, h, 6);
+}
 
 /** The chef's speech bubble at `x`, filled `fill` (white, or red in the countdown). */
 function drawBubble(g: Phaser.GameObjects.Graphics, x: number, fill: number) {
@@ -42,12 +63,15 @@ export class ChefView {
   private frost: Phaser.GameObjects.Image;
   private bang: Phaser.GameObjects.Text;
   private count: Phaser.GameObjects.Text;
+  private placard: Phaser.GameObjects.Image;
 
+  /** `depth` is the overlay's (the bubble and what is in it); the body's comes from his place on the board. */
   constructor(
     scene: Phaser.Scene,
     tex: number,
     depth: number,
   ) {
+    const body = depthAt(CHEF_W.y);
     const gw = CHEF.w + 52;
     const gh = CHEF.h + 40;
     bakeTexture(scene, GLOW_KEY, { x: -gw / 2 - 2, y: -gh / 2 - 2, w: gw + 4, h: gh + 4 }, tex, (g) => {
@@ -55,8 +79,10 @@ export class ChefView {
       g.fillEllipse(0, 0, gw, gh);
     });
     for (const warn of [false, true]) bakeTexture(scene, bubbleKey(warn), BUBBLE_BOX, tex, (g) => drawBubble(g, CHEF.x, warn ? COLOURS.warn : COLOURS.white));
-    this.glow = scene.add.image(CHEF.x, CHEF.y, GLOW_KEY).setScale(1 / tex).setDepth(depth).setVisible(false);
-    this.chef = addLook(scene, CHEF.x, CHEF.y, chefFrame('calm')).setScale(ART_SCALE).setDepth(depth + 0.1);
+    const { w: cw, h: ch } = CHEF.count;
+    bakeTexture(scene, COUNT_KEY, { x: -cw / 2 - 2, y: -ch / 2 - 2, w: cw + 7, h: ch + 12 }, tex, drawPlacard);
+    this.glow = scene.add.image(CHEF.x, CHEF.y, GLOW_KEY).setScale(CHEF.s / tex).setDepth(body - 0.0005).setVisible(false);
+    this.chef = addLook(scene, CHEF.x, CHEF.y, chefFrame('calm')).setScale(CHEF.s * ART_SCALE).setDepth(body);
     this.bubble = scene.add.image(0, BUBBLE_BOX.y, bubbleKey(false)).setOrigin(0).setScale(1 / tex).setDepth(depth + 0.2).setVisible(false);
     const held = (z: number) =>
       addLook(scene, CHEF.x, CHEF.bubbleY, plateKey('california'))
@@ -79,7 +105,9 @@ export class ChefView {
       .text(CHEF.x + CHEF.bubbleW / 2, CHEF.bubbleY - CHEF.bubbleH / 2, '!', text(40))
       .setOrigin(0.5)
       .setDepth(depth + 0.4);
-    this.count = scene.add.text(CHEF.x, CHEF.countY, '', text(56)).setOrigin(0.5).setDepth(depth + 0.4);
+    // On the station's front edge, over the front layer (body + 0.001).
+    this.placard = scene.add.image(CHEF.count.x, CHEF.count.y, COUNT_KEY).setScale(1 / tex).setDepth(body + 0.002).setVisible(false);
+    this.count = scene.add.text(CHEF.count.x, CHEF.count.y, '', { ...text(26), strokeThickness: 5 }).setOrigin(0.5).setDepth(body + 0.003);
   }
 
   private showBubble(x: number, warn: boolean) {
@@ -105,6 +133,7 @@ export class ChefView {
       this.frost.setVisible(false);
       this.bang.setVisible(false);
       this.count.setText('');
+      this.placard.setVisible(false);
       return;
     }
     this.showBubble(CHEF.x + dx, overflow);
@@ -134,8 +163,10 @@ export class ChefView {
       const pulse = 0.35 + 0.3 * Math.abs(Math.sin(time / 120));
       this.glow.setVisible(true).setAlpha(pulse);
       this.count.setText(String(Math.ceil(k.warning! / sim.tuning.ticksPerSecond)));
+      this.placard.setVisible(true);
     } else {
       this.count.setText('');
+      this.placard.setVisible(false);
     }
   }
 }

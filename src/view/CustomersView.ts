@@ -1,5 +1,6 @@
 // The seated customers with their order bubbles, the door customer, and the queue count on the door (SB-T08-Q14).
-// Each customer is an animal shown waist up behind the counter (SB-T15-Q1), its animal fixed by its place in the
+// Each customer is an animal, a full-body frame standing on its feet behind the counter, whose layer hides the lower
+// half (SB-T15-Q1, SB-T17-Q22); the door customer full body in the doorway (SB-T17-Q23). Its animal fixed by its place in the
 // queue; moods (SB-T10-Q5): happy while eating, annoyed on every seated customer while the chef's countdown runs
 // (SB-T15-Q2) with the anger mark drawn in code beside the head (SB-T10-Q21), else waiting.
 //
@@ -13,13 +14,13 @@ import type { Sim } from '../core/sim';
 import type { Customer, DishId } from '../core/types';
 import { kitText, TEXT_SIZE } from '../ui/kit';
 import { addLook, animalOf, ART_SCALE, customerFrame, plateKey, setLook, type CustomerMood } from './art';
-import { COLOURS, COUNTER, DOOR, DOOR_BADGE, PLATE_R, SEATS } from './layout';
+import { COLOURS, DOOR, DOOR_BADGE, PLATE_R, SEATS } from './layout';
 import { bakeTexture, type Box } from './sketch';
 
-/** The customer's pivot (the counter line in the frame) sits this far below the counter's top edge, hidden by it. */
-const BODY_Y = COUNTER.top + 2;
-/** The anger mark beside the head: offset from the pivot at scale 1, and its size. */
-const ANGER = { dx: 46, dy: -100, s: 13 };
+/** The anger mark beside the head: offset from the feet (the frame's pivot) at scale 1, and its size. */
+const ANGER = { dx: 46, dy: -159, s: 13 };
+/** Where a plate lands at a seat: this far above the feet. */
+const SEAT_POINT_DY = 130;
 const ANGER_KEY = 'anger';
 /** An order holds 1 to 3 dishes (`validateLevel`, src/core/level.ts). */
 const ORDER_SIZES = [1, 2, 3] as const;
@@ -36,6 +37,9 @@ const badgeLabel = (behind: number) => (behind > 0 ? `+${behind}` : '0');
 
 interface Spot {
   x: number;
+  /** The feet (the frame's pivot) and the order bubble's centre. */
+  feet: number;
+  bubbleY: number;
   scale: number;
   door: boolean;
   body: Phaser.GameObjects.Image;
@@ -141,8 +145,8 @@ export class CustomersView {
       this.bakeBubble(true, n);
     }
     if (sizes.size) this.bake(TICK_KEY, TICK_BOX, drawTick);
-    for (let s = 0; s < seats; s++) this.spots.push(this.makeSpot(SEATS.xs[s], 1, false));
-    this.door = this.makeSpot(DOOR.x, DOOR.faceScale, true);
+    for (let s = 0; s < seats; s++) this.spots.push(this.makeSpot(SEATS.xs[s], SEATS.feet, SEATS.bubbleY, 1, false));
+    this.door = this.makeSpot(DOOR.x, DOOR.feet, DOOR.bubbleY, DOOR.faceScale, true);
     this.all = [...this.spots, this.door];
     this.badgeText = kitText(scene, tex, DOOR_BADGE.x, DOOR_BADGE.y, '', TEXT_SIZE.small).setDepth(depth + 0.5);
     // The most customers behind the door: everyone not seated at the start, less the door customer.
@@ -192,12 +196,14 @@ export class CustomersView {
     this.bake(bubbleKey(door, n), bubbleShape(n, k).box, (g) => drawBubble(g, n, k));
   }
 
-  private makeSpot(x: number, scale: number, door: boolean): Spot {
+  private makeSpot(x: number, feet: number, bubbleY: number, scale: number, door: boolean): Spot {
     return {
       x,
+      feet,
+      bubbleY,
       scale,
       door,
-      body: addLook(this.scene, x, BODY_Y, customerFrame('cat', 'waiting')).setScale(scale * ART_SCALE).setDepth(this.bodyDepth).setVisible(false),
+      body: addLook(this.scene, x, feet, customerFrame('cat', 'waiting')).setScale(scale * ART_SCALE).setDepth(this.bodyDepth).setVisible(false),
       anger: this.scene.add.image(0, 0, ANGER_KEY).setDepth(this.bodyDepth + 0.01).setVisible(false),
       bubble: null,
       icons: [],
@@ -218,7 +224,7 @@ export class CustomersView {
 
   /** Seat centre, where plates land. */
   static seatPoint(seat: number) {
-    return { x: SEATS.xs[seat], y: SEATS.y };
+    return { x: SEATS.xs[seat], y: SEATS.feet - SEAT_POINT_DY };
   }
 
   /** Bring the bubbles and the queue count in line with the core's state; a spot that shows the same is not touched. */
@@ -269,7 +275,7 @@ export class CustomersView {
     if (!order) return;
 
     const k = spot.scale;
-    const by = SEATS.bubbleY;
+    const by = spot.bubbleY;
     const key = bubbleKey(spot.door, n);
     const { box } = bubbleShape(n, k);
     // A size the scene was not told of (`orderSizes`) is baked here, once.
@@ -313,7 +319,7 @@ export class CustomersView {
       s.anger.setVisible(angry);
       if (angry) {
         const pulse = 1 + 0.18 * Math.abs(Math.sin(time / 150));
-        s.anger.setPosition(s.x + ANGER.dx * s.scale, BODY_Y + ANGER.dy * s.scale).setScale(pulse / this.tex);
+        s.anger.setPosition(s.x + ANGER.dx * s.scale, s.feet + ANGER.dy * s.scale).setScale(pulse / this.tex);
       }
     }
   }
