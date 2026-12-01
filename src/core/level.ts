@@ -29,16 +29,14 @@ export interface LevelDef {
   stackSizes?: number[];
   /**
    * Optional blockers (rules section 4, SB-T14), one entry per drop, cycling with the drops like `stackSizes`:
-   * 'lid' or 'frost' on the drop's top plate; 'pair' makes a drop of two plates a linked pair (side by side on one
+   * 'frost' on the drop's top plate; 'pair' makes a drop of two plates a linked pair (side by side on one
    * board, in one spot) instead of a stack. Absent or null: a plain drop.
    */
   dropMods?: (DropMod | null)[];
   /** The customer queue, in arrival order; each entry is one customer's order (1 to 3 dishes). */
   customers: DishId[][];
-  /** Optional Impatient customers (rules section 4): indexes in `customers`. */
-  impatient?: number[];
-  /** Seconds of patience of an Impatient customer; absent: `Tuning.patienceSeconds`. */
-  patienceSeconds?: number;
+  /** Optional VIP customers (rules section 4, SB-T14-Q3): indexes in `customers`; their orders may hold 4 or 5 dishes. */
+  vip?: number[];
   /** Every 5th level is Hard (rules section 5). */
   hard?: boolean;
   /**
@@ -60,17 +58,18 @@ export function validateLevel(l: LevelDef): string[] {
   if (l.stackSizes && (l.stackSizes.length === 0 || l.stackSizes.some((n) => n < 1 || n > 3)))
     errs.push('stackSizes must be 1 to 3 each');
   if (l.customers.length === 0) errs.push('no customers');
+  const vip = new Set(l.vip ?? []);
   l.customers.forEach((o, i) => {
-    if (o.length < 1 || o.length > 3) errs.push(`customer ${i}: order of ${o.length}, must be 1 to 3`);
+    const max = vip.has(i) ? 5 : 3;
+    if (o.length < 1 || o.length > max) errs.push(`customer ${i}: order of ${o.length}, must be 1 to ${max}`);
   });
   const drops = l.stackSizes ?? l.plates.map(() => 1);
   l.dropMods?.forEach((m, i) => {
     if (m === 'pair' && drops[i % drops.length] !== 2) errs.push(`drop ${i}: a linked pair needs a drop of 2 plates`);
   });
-  l.impatient?.forEach((i) => {
-    if (i < 0 || i >= l.customers.length) errs.push(`impatient customer ${i}: no such customer`);
+  l.vip?.forEach((i) => {
+    if (i < 0 || i >= l.customers.length) errs.push(`VIP customer ${i}: no such customer`);
   });
-  if (l.patienceSeconds !== undefined && l.patienceSeconds <= 0) errs.push('patienceSeconds must be above 0');
   const inList = new Set(l.plates);
   const wanted = new Set(l.customers.flat());
   for (const d of wanted) if (!inList.has(d)) errs.push(`dish ${d} is ordered but never comes from the kitchen`);

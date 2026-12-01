@@ -1,4 +1,4 @@
-// The four blockers (rules section 4, SB-T14): Lid, Frozen plate, Linked pair, Impatient customer.
+// The blockers (rules section 4, SB-T14-Q1 to Q4): Frozen plate, Linked pair, VIP customer.
 import { describe, expect, it } from 'vitest';
 import type { SimEvent } from './events';
 import { buildLevel, generateLevel, rowSpec, type LevelRow } from './generator';
@@ -32,28 +32,6 @@ const events = (sim: Sim) => {
 const run = (sim: Sim, ticks: number) => {
   for (let t = 0; t < ticks; t++) sim.step();
 };
-
-describe('Lid', () => {
-  it('the first tap lifts the lid and the plate stays; the second sends it', () => {
-    const sim = new Sim(level({ dropMods: ['lid', null, null, null] }));
-    const ev = events(sim);
-    expect(sim.belt.slots[0]?.lid).toBe(true);
-    expect(sim.preview(0)).toBe('lift');
-    expect(sim.tap(0)).toBe('lifted');
-    expect(ev.map((e) => e.type)).toEqual(['started', 'lidLifted']);
-    expect(sim.belt.slots[0]?.lid).toBe(false);
-    expect(sim.preview(0)).toBe('serve');
-    expect(sim.tap(0)).toBe('seat');
-    expect(sim.belt.slots[0]).toBeNull();
-  });
-
-  it('a lid on the top of a stack hides only the top plate', () => {
-    const sim = new Sim(level({ plates: [C, A, N, N], stackSizes: [2, 1, 1], dropMods: ['lid', null, null] }));
-    expect(sim.belt.slots[0]?.dish).toBe(A);
-    expect(sim.belt.slots[0]?.lid).toBe(true);
-    expect(sim.belt.under[0][0].lid).toBeUndefined();
-  });
-});
 
 describe('Frozen plate', () => {
   it('refuses taps until it has gone round the belt twice, melting in two steps', () => {
@@ -139,46 +117,21 @@ describe('Linked pair', () => {
   });
 });
 
-describe('Impatient customer', () => {
-  const impatient = (over: Partial<LevelDef> = {}) =>
-    level({ plates: [A, A, A, C, N], startPlates: 2, impatient: [0], patienceSeconds: 2, kitchenSeconds: 30, ...over });
-
-  it('patience drains while seated and waiting, warns three times, and the level fails when it empties', () => {
-    const sim = new Sim(impatient());
-    const ev = events(sim);
-    sim.tap(0); // A to the tray, starts the clock
-    expect(sim.customers.seats[0]!.patience).toEqual({ total: 120, left: 120 });
-    run(sim, 119);
-    expect(ev.filter((e) => e.type === 'patienceWarning').map((e) => (e as { step: number }).step)).toEqual([1, 2, 3]);
-    expect(sim.phase).toBe('playing');
-    run(sim, 1);
-    expect(sim.phase).toBe('failed');
-    expect(ev[ev.length - 1]).toMatchObject({ type: 'failed', cause: 'patience' });
+describe('VIP customer', () => {
+  it('a VIP order holds up to 5 dishes; others stay at 3', () => {
+    const big = level({ customers: [[C, C, N, N, A], [N]], vip: [0] });
+    expect(validateLevel(big)).toEqual([]);
+    expect(validateLevel({ ...big, vip: [] })).toContain('customer 0: order of 5, must be 1 to 3');
+    expect(validateLevel({ ...big, customers: [[C, C, N, N, A, A]] })).toContain('customer 0: order of 6, must be 1 to 5');
   });
 
-  it('stops draining once every line has arrived or is flying', () => {
-    const sim = new Sim(impatient({ plates: [C, A, A, N], startPlates: 1 }));
-    sim.tap(0); // C flies to the impatient customer
-    const left = sim.customers.seats[0]!.patience!.left;
-    run(sim, 5);
-    expect(sim.customers.seats[0]!.patience!.left).toBe(left);
-  });
-
-  it('only the listed customers are impatient; the door customer waits without draining', () => {
-    const sim = new Sim(impatient({ impatient: [1] }));
-    sim.tap(0);
-    run(sim, 30);
-    expect(sim.customers.seats[0]!.patience).toBeUndefined();
-    expect(sim.customers.door!.patience).toEqual({ total: 120, left: 120 });
-  });
-
-  it('Continue after a patience fail gives the ring back full', () => {
-    const sim = new Sim(impatient());
-    sim.tap(0);
-    run(sim, 120);
-    expect(sim.phase).toBe('failed');
-    expect(sim.continueAfterFail()).toBe(true);
-    expect(sim.customers.seats[0]!.patience!.left).toBe(120);
+  it('the VIP is marked on the customer and is served like any other', () => {
+    const sim = new Sim(level({ plates: [C, C, N, A], customers: [[C, C, N, A], [N]], vip: [0], startPlates: 4, beltSpots: 4 }));
+    expect(sim.customers.seats[0]!.vip).toBe(true);
+    expect(sim.customers.door!.vip).toBeUndefined();
+    for (let s = 0; s < 4; s++) expect(sim.tap(s)).toBe('seat');
+    run(sim, 120); // flight 0.35 s, eating 1.2 s: then the door customer sits
+    expect(sim.customers.seats[0]!.index).toBe(1);
   });
 });
 
@@ -187,20 +140,20 @@ describe('the generator puts blockers on a level', () => {
 
   it('without changing its plates or customers', () => {
     const plain = generateLevel(row);
-    const blocked = generateLevel({ ...row, lids: 3, frozen: 2, pairs: 2, impatient: 3 });
+    const blocked = generateLevel({ ...row, frozen: 2, pairs: 2 });
     expect(blocked.plates).toEqual(plain.plates);
     expect(blocked.customers).toEqual(plain.customers);
     expect(plain.dropMods).toBeUndefined();
-    expect(plain.impatient).toBeUndefined();
+    expect(plain.vip).toBeUndefined();
   });
 
   it('places the counts asked, one blocker a drop, and the level is valid', () => {
-    const l = generateLevel({ ...row, lids: 3, frozen: 2, pairs: 2, impatient: 3, patienceSeconds: 12 });
+    const l = generateLevel({ ...row, frozen: 3, pairs: 2, vip: 2 });
     const count = (m: string) => l.dropMods!.filter((x) => x === m).length;
-    expect([count('lid'), count('frost'), count('pair')]).toEqual([3, 2, 2]);
+    expect([count('frost'), count('pair')]).toEqual([3, 2]);
     expect(l.stackSizes!.reduce((a, b) => a + b, 0)).toBe(l.plates.length);
-    expect(l.impatient).toHaveLength(3);
-    expect(l.patienceSeconds).toBe(12);
+    expect(l.vip).toHaveLength(2);
+    for (const i of l.vip!) expect(l.customers[i]).toHaveLength(5);
     expect(validateLevel(l)).toEqual([]);
   });
 
@@ -211,7 +164,7 @@ describe('the generator puts blockers on a level', () => {
   });
 
   it('the same row and seed give the same blockers', () => {
-    const r2 = { ...row, lids: 2, frozen: 2, pairs: 1, impatient: 2 };
+    const r2 = { ...row, frozen: 2, pairs: 1, vip: 1, vipOrder: 4 };
     expect(generateLevel(r2)).toEqual(generateLevel(r2));
   });
 });

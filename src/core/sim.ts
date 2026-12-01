@@ -9,7 +9,7 @@ import { Tray } from './tray';
 import { TUNING, toTicks, type Tuning } from './tuning';
 import type { Flight, FlightFrom, FlightTo, Phase, Plate } from './types';
 
-export type TapResult = 'seat' | 'tray' | 'lifted' | 'refused' | 'empty' | 'ignored';
+export type TapResult = 'seat' | 'tray' | 'refused' | 'empty' | 'ignored';
 
 export class Sim {
   readonly belt: Belt;
@@ -50,10 +50,7 @@ export class Sim {
       level.dropMods ?? null,
       tuning.frostLaps * this.belt.loopLen,
     );
-    const patience = level.impatient?.length
-      ? { indexes: new Set(level.impatient), ticks: toTicks(level.patienceSeconds ?? tuning.patienceSeconds, tuning) }
-      : null;
-    this.customers = new Customers(level.customers, level.seats, toTicks(tuning.eatSeconds, tuning), patience);
+    this.customers = new Customers(level.customers, level.seats, toTicks(tuning.eatSeconds, tuning), new Set(level.vip ?? []));
     this.tray = new Tray(level.traySlots);
     // Start plates spread evenly over the belt (SB-T06-Q6).
     const n = level.startPlates;
@@ -79,8 +76,7 @@ export class Sim {
 
   /**
    * Tap the plate in a belt spot. The first tap on a plate starts the clock (rules section 3). Blockers (section 4):
-   * a frozen plate refuses the tap; a lid is lifted by the first tap; a linked pair leaves only if both plates have
-   * a place.
+   * a frozen plate refuses the tap; a linked pair leaves only if both plates have a place.
    */
   tap(slot: number): TapResult {
     if (this.phase === 'won' || this.phase === 'failed') return 'ignored';
@@ -93,11 +89,6 @@ export class Sim {
     if (plate.frost) {
       this.emit({ type: 'tapRefused', tick: this.tick, plate, slot, why: 'frozen' });
       return 'refused';
-    }
-    if (plate.lid) {
-      plate.lid = false;
-      this.emit({ type: 'lidLifted', tick: this.tick, plate, slot });
-      if (this.tuning.lidLift) return 'lifted';
     }
     const from: FlightFrom = { kind: 'belt', lapFraction: this.belt.fractionOf(slot) };
     if (plate.pair) return this.tapPair(slot, plate, from);
@@ -149,15 +140,12 @@ export class Sim {
 
   /**
    * What a tap on this spot would do now, as far as the player can tell (the bots and the hint read this):
-   * 'serve', a plate goes to a seated customer; 'park', to the tray only; 'lift', a lid comes off (its dish is not
-   * known); 'blind', a lidded plate leaves unseen (the probe variant `Tuning.lidLift` false); 'refused'; null for an
-   * empty spot.
+   * 'serve', a plate goes to a seated customer; 'park', to the tray only; 'refused'; null for an empty spot.
    */
-  preview(slot: number): 'serve' | 'park' | 'lift' | 'blind' | 'refused' | null {
+  preview(slot: number): 'serve' | 'park' | 'refused' | null {
     const p = this.belt.slots[slot];
     if (!p) return null;
     if (p.frost) return 'refused';
-    if (p.lid) return this.tuning.lidLift ? 'lift' : 'blind';
     const free = this.tray.slots.filter((s) => s === null).length;
     if (!p.pair) return this.customers.seatNeeding(p.dish) >= 0 ? 'serve' : free > 0 ? 'park' : 'refused';
     const q = p.pair;
@@ -202,8 +190,6 @@ export class Sim {
     }
     this.kitchen.strikesLeft = 1;
     this.kitchen.warning = null;
-    // A patience fail: the customer whose ring ran out gets it back full.
-    for (const c of this.customers.seats) if (c?.patience && c.patience.left <= 0) c.patience.left = c.patience.total;
     this.continued = true;
     this.phase = 'ready';
     this.emit({ type: 'continued', tick: this.tick, cleared });
@@ -225,7 +211,6 @@ export class Sim {
     this.stepFlights();
     if (this.phase !== 'playing') return;
     this.stepCustomers();
-    if (this.phase !== 'playing') return;
     this.stepTray();
     this.stepKitchen();
   }
@@ -276,12 +261,6 @@ export class Sim {
       this.emit({ type: 'customerLeft', tick: this.tick, customer, seat });
       const sat = this.customers.seatFromDoor(seat);
       if (sat) this.emit({ type: 'customerSeated', tick: this.tick, customer: sat, seat });
-    }
-    const { warnings, emptied } = this.customers.stepPatience(this.tuning.patienceWarnings);
-    for (const w of warnings) this.emit({ type: 'patienceWarning', tick: this.tick, ...w });
-    if (emptied >= 0) {
-      this.phase = 'failed';
-      this.emit({ type: 'failed', tick: this.tick, cause: 'patience' });
     }
   }
 

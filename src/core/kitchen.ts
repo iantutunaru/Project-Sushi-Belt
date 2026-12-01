@@ -56,8 +56,8 @@ export class Kitchen {
   }
 
   /**
-   * The chef's next drop: one plate, or a stack where the level says so (bottom first), with the drop's blocker: a
-   * lid or frost on the top plate, or a linked pair (the first plate in the spot, carrying the second).
+   * The chef's next drop: one plate, or a stack where the level says so (bottom first), with the drop's blocker:
+   * frost on the top plate, or a linked pair (the first plate in the spot, carrying the second).
    */
   takeStack(): Plate[] {
     const n = this.sizes ? this.sizes[this.sizeCursor++ % this.sizes.length] : 1;
@@ -68,9 +68,7 @@ export class Kitchen {
       stack[0].pair = stack[1];
       return [stack[0]];
     }
-    const top = stack[stack.length - 1];
-    if (mod === 'lid') top.lid = true;
-    if (mod === 'frost') top.frost = this.frostTicks;
+    if (mod === 'frost') stack[stack.length - 1].frost = this.frostTicks;
     return stack;
   }
 

@@ -17,17 +17,8 @@ export interface Tuning {
    * the chef pushes his plates in, the plates in that spot fall off and a strike is lost; the third fails.
    */
   strikes: number;
-  /**
-   * Lid blocker: true, the rule of section 4 (the first tap lifts the lid, the second sends); false, a probe variant
-   * (SB-T14): a tap sends the lidded plate at once, unseen, and the lid comes off as it leaves.
-   */
-  lidLift: boolean;
   /** Frozen plate blocker: laps of the belt a frozen plate needs to thaw (rules section 4). */
   frostLaps: number;
-  /** Impatient customer blocker: seconds of patience when the level gives none of its own. */
-  patienceSeconds: number;
-  /** Impatient customer: the shares of patience left at which the ring warns (three warnings, rules section 4). */
-  patienceWarnings: readonly number[];
 }
 
 export const TUNING: Tuning = {
@@ -37,10 +28,7 @@ export const TUNING: Tuning = {
   eatSeconds: 1.2,
   overflowSeconds: 6,
   strikes: 3,
-  lidLift: true,
   frostLaps: 2,
-  patienceSeconds: 15,
-  patienceWarnings: [0.5, 0.25, 0.1],
 };
 
 export const toTicks = (seconds: number, t: Tuning) => Math.max(1, Math.round(seconds * t.ticksPerSecond));

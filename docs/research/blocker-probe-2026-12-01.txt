@@ -40,3 +40,37 @@ impatient 4, 15 s      |  49 |  44 |  11 |  27 |  66 |   9 |  48/121 | 171/193 |
 impatient 2, 10 s      |  51 |  45 |  11 |  35 |  63 |  11 |  52/109 | 155/180 |   1 |  73 s
 impatient 2, 20 s      |  57 |  69 |  17 |  57 |  78 |  18 |   30/72 |  68/111 |   4 |  74 s
 
+
+Second run, after SB-T14-Q3 and Q4 (Lid and Impatient removed, VIP added; the lines above reproduce at commit 45c0911):
+Blocker probe, 150 seeds a line (seed i x 7919), tapping everything 5 plays a seed.
+
+Base L8: {"id":8,"seed":0,"seats":3,"dishes":5,"customers":16,"order":[1,3],"plates":12,"stackShare":1,"beltSpots":6,"traySlots":4}
+line                   | tap all % | careful % | careful lost a star % | slowed % | fast % | never digs % | dead ends / careful or slowed lost | checker fair sides pass % | careful median
+none                   |  78 |  97 |   3 |  96 |  97 |  47 |     4/8 |  27 |  54 s
+frozen 1               |  77 |  95 |   7 |  94 |  93 |  41 |    7/11 |  29 |  58 s
+frozen 2               |  72 |  91 |   9 |  93 |  85 |  35 |   13/16 |  19 |  60 s
+frozen 4               |  69 |  86 |  15 |  87 |  80 |  29 |   19/25 |  16 |  66 s
+frozen 2, thaw 1 lap   |  80 |  95 |   8 |  93 |  91 |  41 |    8/11 |  25 |  58 s
+pairs 2                |  75 |  95 |   2 |  96 |  95 |  43 |    6/10 |  31 |  51 s
+pairs 4                |  74 |  95 |   3 |  95 |  95 |  40 |     6/9 |  30 |  49 s
+pairs 6                |  72 |  95 |   3 |  96 |  93 |  35 |     7/9 |  37 |  47 s
+vip 1, order 5         |  83 |  95 |   9 |  97 |  94 |  47 |     8/8 |  23 |  62 s
+vip 2, order 5         |  78 |  97 |  12 |  93 |  95 |  42 |    5/12 |  23 |  63 s
+vip 3, order 5         |  80 |  96 |   5 |  94 |  94 |  48 |    4/10 |  15 |  69 s
+vip 2, order 4         |  78 |  94 |   4 |  92 |  93 |  47 |    8/16 |  19 |  61 s
+
+Base L11: {"id":11,"seed":0,"seats":3,"dishes":6,"customers":20,"order":[1,3],"plates":14,"stackShare":1,"beltSpots":6,"traySlots":3}
+line                   | tap all % | careful % | careful lost a star % | slowed % | fast % | never digs % | dead ends / careful or slowed lost | checker fair sides pass % | careful median
+none                   |  61 |  80 |  19 |  77 |  81 |  25 |   27/45 |  13 |  76 s
+frozen 1               |  56 |  78 |  18 |  71 |  77 |  23 |   32/50 |  13 |  76 s
+frozen 2               |  54 |  75 |  25 |  71 |  75 |  21 |   33/53 |   8 |  83 s
+frozen 4               |  47 |  65 |  21 |  62 |  63 |  15 |   48/67 |   9 |  86 s
+frozen 2, thaw 1 lap   |  60 |  79 |  20 |  71 |  79 |  25 |   27/50 |  11 |  78 s
+pairs 2                |  58 |  80 |  23 |  72 |  77 |  23 |   29/46 |  15 |  73 s
+pairs 4                |  51 |  80 |  18 |  77 |  79 |  18 |   28/42 |  18 |  69 s
+pairs 6                |  49 |  77 |  22 |  77 |  77 |  17 |   28/43 |  19 |  65 s
+vip 1, order 5         |  58 |  81 |  22 |  78 |  77 |  25 |   27/42 |  14 |  79 s
+vip 2, order 5         |  54 |  84 |  21 |  77 |  83 |  21 |   20/38 |  17 |  83 s
+vip 3, order 5         |  63 |  83 |  22 |  80 |  82 |  18 |   23/42 |  18 |  88 s
+vip 2, order 4         |  56 |  78 |  19 |  73 |  80 |  23 |   28/48 |  11 |  80 s
+

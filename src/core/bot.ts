@@ -8,16 +8,13 @@ import type { DishId, FailCause } from './types';
 
 /**
  * The belt spot the greedy bot would tap now, or null to wait. It never digs, so it cannot win a level with stacks.
- * Blockers: it lifts a lid when nothing is wanted, never taps a frozen plate, and parks a linked pair only with room
- * for both.
+ * Blockers: it never taps a frozen plate and parks a linked pair only with room for both.
  */
 export function chooseTap(sim: Sim): number | null {
   const { belt, customers, tray, kitchen } = sim;
   // 1. A plate a seated customer needs goes straight to them.
   for (let s = 0; s < belt.spots; s++) if (sim.preview(s) === 'serve') return s;
-  // 2. A lid hides a dish: lift it.
-  for (let s = 0; s < belt.spots; s++) if (sim.preview(s) === 'lift') return s;
-  // 3. Near overflow, park a plate in the tray: first one the door customer wants, else any.
+  // 2. Near overflow, park a plate in the tray: first one the door customer wants, else any.
   const crowded = belt.count >= belt.spots - 1 || kitchen.warning !== null;
   if (!crowded || tray.freeSlot() < 0) return null;
   const parkable = (s: number) => sim.preview(s) === 'park';
@@ -29,7 +26,6 @@ export function chooseTap(sim: Sim): number | null {
     }
   }
   for (let s = 0; s < belt.spots; s++) if (parkable(s)) return s;
-  for (let s = 0; s < belt.spots; s++) if (sim.preview(s) === 'blind') return s;
   return null;
 }
 
@@ -106,24 +102,8 @@ const crowded = (sim: Sim) => sim.belt.count >= sim.belt.spots - 1 || sim.kitche
 const wait = (sim: Sim, dish: DishId) => (sim.customers.door?.order.includes(dish) ? 0 : UNKNOWN);
 
 /**
- * How urgent serving the plate in a spot is: the share of patience left of the Impatient customer it would go to
- * (rules section 4), else Infinity. The planner serves the most urgent first; with no Impatient customer every
- * plate ties and it serves the first, as before the blockers.
- */
-function urgency(sim: Sim, s: number): number {
-  const p = sim.belt.slots[s]!;
-  let u = Infinity;
-  for (const d of p.pair ? [p.dish, p.pair.dish] : [p.dish]) {
-    const c = sim.customers.seats[sim.customers.seatNeeding(d)];
-    if (c?.patience) u = Math.min(u, c.patience.left / c.patience.total);
-  }
-  return u;
-}
-
-/**
  * The belt spot a checker player taps now, or null to wait. `r` is used only by 'human'. Blockers: the planners
- * see what the player sees (a lidded dish is unknown, so they lift a lid when nothing is wanted; a frozen plate
- * cannot be moved; a linked pair needs room for both), and 'plan' serves an Impatient customer first.
+ * see what the player sees: a frozen plate cannot be moved; a linked pair needs room for both.
  */
 export function planTap(sim: Sim, policy: Policy, r: Rng): number | null {
   const { belt, tray } = sim;
@@ -140,14 +120,10 @@ export function planTap(sim: Sim, policy: Policy, r: Rng): number | null {
     };
     const w = wanted.find(both);
     if (w !== undefined) return w;
-  } else if (wanted.length) return wanted.reduce((m, s) => (urgency(sim, s) < urgency(sim, m) ? s : m));
-  const lid = occ.find((s) => sim.preview(s) === 'lift');
-  if (lid !== undefined) return lid;
+  } else if (wanted.length) return wanted[0];
   const movable = occ.filter((s) => sim.preview(s) === 'park');
-  if (policy === 'serveOnly' || tray.freeSlot() < 0) return null;
+  if (policy === 'serveOnly' || tray.freeSlot() < 0 || !movable.length) return null;
   const isCrowded = crowded(sim);
-  // A lidded plate that leaves unseen (the probe variant): a gamble, taken only on a crowded belt with nothing else.
-  if (!movable.length) return isCrowded ? (occ.find((s) => sim.preview(s) === 'blind') ?? null) : null;
   // What a move would uncover, and how soon the moved plate itself is wanted.
   const scored = movable.map((s) => {
     const p = belt.slots[s]!;
@@ -170,7 +146,7 @@ export interface Run {
   parks: number;
   /** Stars lost to `strike` events; the countdown that fails the level is the `failed` event and is not counted. */
   strikes: number;
-  /** Why a lost run failed (overflow, or an Impatient customer's patience); null when won or out of time. */
+  /** Why a lost run failed; null when won or out of time. */
   cause: FailCause | null;
 }
 

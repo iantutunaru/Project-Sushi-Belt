@@ -16,12 +16,8 @@ export type SimEvent =
    * room for both); 'frozen', the plate has not thawed (rules section 4).
    */
   | { type: 'tapRefused'; tick: number; plate: Plate; slot: number; why: 'full' | 'frozen' }
-  /** Lid blocker: a first tap lifted the lid; the dish shows and the plate stays on the belt. */
-  | { type: 'lidLifted'; tick: number; plate: Plate; slot: number }
   /** Frozen plate blocker: the frost melted one step; `stepsLeft` 0 means thawed, it can be tapped now. */
   | { type: 'frostMelted'; tick: number; plate: Plate; slot: number; stepsLeft: number }
-  /** Impatient customer blocker: the patience ring crossed warning `step` (1 to 3) as it runs low. */
-  | { type: 'patienceWarning'; tick: number; customer: Customer; seat: number; step: number }
   /** A customer's order is complete; they start eating. */
   | { type: 'orderComplete'; tick: number; customer: Customer; seat: number }
   /** A customer finished eating and left the seat. */

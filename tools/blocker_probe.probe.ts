@@ -32,11 +32,6 @@ interface Line {
 
 const LINES: Line[] = [
   { name: 'none', add: {} },
-  { name: 'lids 2', add: { lids: 2 } },
-  { name: 'lids 4', add: { lids: 4 } },
-  { name: 'lids 8', add: { lids: 8 } },
-  { name: 'lids 4, blind tap', add: { lids: 4 }, tuning: { lidLift: false } },
-  { name: 'lids 8, blind tap', add: { lids: 8 }, tuning: { lidLift: false } },
   { name: 'frozen 1', add: { frozen: 1 } },
   { name: 'frozen 2', add: { frozen: 2 } },
   { name: 'frozen 4', add: { frozen: 4 } },
@@ -44,10 +39,10 @@ const LINES: Line[] = [
   { name: 'pairs 2', add: { pairs: 2 } },
   { name: 'pairs 4', add: { pairs: 4 } },
   { name: 'pairs 6', add: { pairs: 6 } },
-  { name: 'impatient 2, 15 s', add: { impatient: 2 } },
-  { name: 'impatient 4, 15 s', add: { impatient: 4 } },
-  { name: 'impatient 2, 10 s', add: { impatient: 2, patienceSeconds: 10 } },
-  { name: 'impatient 2, 20 s', add: { impatient: 2, patienceSeconds: 20 } },
+  { name: 'vip 1, order 5', add: { vip: 1 } },
+  { name: 'vip 2, order 5', add: { vip: 2 } },
+  { name: 'vip 3, order 5', add: { vip: 3 } },
+  { name: 'vip 2, order 4', add: { vip: 2, vipOrder: 4 } },
 ];
 
 const pct = (n: number, of: number) => `${Math.round((100 * n) / of)}`.padStart(3);
@@ -56,7 +51,7 @@ const med = (xs: number[]) => (xs.length ? [...xs].sort((a, b) => a - b)[Math.fl
 function measure(base: LevelRow, line: Line) {
   const tuning: Tuning = { ...TUNING, ...line.tuning };
   let careful = 0, starLoss = 0, slowed = 0, fast = 0, never = 0, mash = 0, pass = 0;
-  let unfair = 0, carefulLost = 0, patienceFails = 0, lostRuns = 0;
+  let unfair = 0, carefulLost = 0;
   const secs: number[] = [];
   for (let i = 1; i <= SEEDS; i++) {
     const seed = i * 7919;
@@ -72,11 +67,6 @@ function measure(base: LevelRow, line: Line) {
     fast += +f.won;
     never += +n.won;
     if (c.won) secs.push(c.secs);
-    for (const r of [c, s]) {
-      if (r.won) continue;
-      lostRuns++;
-      if (r.cause === 'patience') patienceFails++;
-    }
     // A careful or slowed loss on a level the fast planner wins had a better line of play: a fail the player
     // could have avoided. A level the fast planner loses is a dead end.
     if (!c.won || !s.won) {
@@ -96,7 +86,6 @@ function measure(base: LevelRow, line: Line) {
     pct(fast, SEEDS),
     pct(never, SEEDS),
     `${unfair}/${carefulLost}`.padStart(7),
-    `${patienceFails}/${lostRuns}`.padStart(7),
     pct(pass, SEEDS),
     `${med(secs).toFixed(0)} s`.padStart(5),
   ].join(' | ');
@@ -112,7 +101,6 @@ test('blocker probe', () => {
     'fast %',
     'never digs %',
     'dead ends / careful or slowed lost',
-    'patience / lost runs',
     'checker fair sides pass %',
     'careful median',
   ].join(' | ');

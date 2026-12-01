@@ -13,8 +13,8 @@ export class Customers {
     private orders: readonly (readonly DishId[])[],
     seatCount: number,
     private eatTicks: number,
-    /** Impatient customers (LevelDef.impatient) and their patience in ticks; null for none. */
-    private patience: { indexes: ReadonlySet<number>; ticks: number } | null = null,
+    /** VIP customers (LevelDef.vip), by queue index. */
+    private vip: ReadonlySet<number> = new Set(),
   ) {
     this.seats = new Array<Customer | null>(seatCount).fill(null);
     for (let s = 0; s < seatCount; s++) this.seats[s] = this.make();
@@ -32,7 +32,7 @@ export class Customers {
       state: 'ordering',
       eatLeft: 0,
     };
-    if (this.patience?.indexes.has(this.nextIndex)) c.patience = { total: this.patience.ticks, left: this.patience.ticks };
+    if (this.vip.has(this.nextIndex)) c.vip = true;
     this.nextIndex++;
     return c;
   }
@@ -79,33 +79,6 @@ export class Customers {
         return;
       }
     }
-  }
-
-  /** Some line of the order has neither arrived nor a plate flying to it. */
-  static waitingFor(c: Customer): boolean {
-    return c.state === 'ordering' && c.order.some((_, i) => !c.delivered[i] && !c.inbound[i]);
-  }
-
-  /**
-   * One tick of patience (Impatient customer, rules section 4): each seated Impatient customer still waiting for a
-   * dish loses a tick. Returns the warnings crossed (1 to 3, at the shares in `warnAt`) and the seat whose patience
-   * ran out, if any.
-   */
-  stepPatience(warnAt: readonly number[]): { warnings: { seat: number; customer: Customer; step: number }[]; emptied: number } {
-    const warnings: { seat: number; customer: Customer; step: number }[] = [];
-    let emptied = -1;
-    for (let s = 0; s < this.seats.length; s++) {
-      const c = this.seats[s];
-      if (!c?.patience || !Customers.waitingFor(c) || c.patience.left <= 0) continue;
-      const before = c.patience.left / c.patience.total;
-      c.patience.left--;
-      const after = c.patience.left / c.patience.total;
-      warnAt.forEach((w, i) => {
-        if (before > w && after <= w) warnings.push({ seat: s, customer: c, step: i + 1 });
-      });
-      if (c.patience.left <= 0 && emptied < 0) emptied = s;
-    }
-    return { warnings, emptied };
   }
 
   /** A plate landed; returns true when that completed the order. */

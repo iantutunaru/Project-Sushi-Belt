@@ -11,7 +11,8 @@ Bots only; the user's play checks them in chat 2.
 
 ## Method
 
-- `tools/blocker_probe.probe.ts`; raw output `blocker-probe-2026-12-01.txt`. 150 levels a line (seeds i x 7919, i =
+- `tools/blocker_probe.probe.ts`; raw output `blocker-probe-2026-12-01.txt` (two runs: the four blockers of section
+  4, reproducible at commit `45c0911`; then, after SB-T14-Q3 and Q4, the VIP customer in place of Lid and Impatient). 150 levels a line (seeds i x 7919, i =
   1 to 150), every line on the same seeds and the same base row, one blocker added. Blockers are placed by their
   own random source, so a line's plates and customers are the base's, seed for seed (`src/core/blockers.test.ts`).
 - Two base rows, both hard enough for a blocker's effect to show (with the sample rows' levers the plays tapping
@@ -57,6 +58,14 @@ Wins in % (tapping everything: of 750 plays). [V] all.
 | impatient 2, 10 s | 71 | 56 | 1 | 44 | 85 | 18 | 5 | 51 | 45 | 35 | 63 | 11 | 1 |
 | impatient 2, 20 s | 77 | 85 | 1 | 73 | 95 | 36 | 14 | 57 | 69 | 57 | 78 | 18 | 4 |
 
+| vip 1, order 5 | 83 | 95 | 9 | 97 | 94 | 47 | 23 | 58 | 81 | 78 | 77 | 25 | 14 |
+| vip 2, order 5 | 78 | 97 | 12 | 93 | 95 | 42 | 23 | 54 | 84 | 77 | 83 | 21 | 17 |
+| vip 3, order 5 | 80 | 96 | 5 | 94 | 94 | 48 | 15 | 63 | 83 | 80 | 82 | 18 | 18 |
+| vip 2, order 4 | 78 | 94 | 4 | 92 | 93 | 47 | 19 | 56 | 78 | 73 | 80 | 23 | 11 |
+
+The VIP customer (SB-T14-Q3): a customer whose order is grown to 4 or 5 dishes from the blockers' own random source;
+the kitchen's list follows the orders, so a VIP level has more plates than its base.
+
 Why the careful and slowed runs lost, on the Impatient lines: patience in 82 of 90, 142 of 147, 146 of 150 and 53 of
 64 lost runs (L8), 109 of 144, 171 of 193, 155 of 180 and 68 of 111 (L11); every other line's losses are overflow.
 
@@ -85,6 +94,12 @@ Why the careful and slowed runs lost, on the Impatient lines: patience in 82 of 
 5. **A blind lid is luck.** [V] With the plate sent unseen, careful, slowed and fast collapse together (97 to 33%,
    80 to 15%) and nearly every loss is a level the fast planner also loses: the result depends on what is under the
    lid, not on the choice. Not a fair fail (SB-T07-Q6).
+
+6. **VIP customer adds nothing consistent.** [V] Tapping everything moves 78 to 83, 78, 80, 78% (L8) and 61 to 58,
+   54, 63, 56% (L11) for 1, 2, 3 VIPs and 2 VIPs of 4: up and down with the count, within noise on L8; the careful
+   player is unchanged; levels get longer (more plates). [I] A plate goes to the leftmost customer who needs it,
+   so a big order is just more wanted plates at one seat: more of the careless taps land on a customer, which
+   offsets the seat it holds.
 
 ## Known gaps
 
