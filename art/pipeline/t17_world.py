@@ -87,6 +87,10 @@ SEATS = {"xs": [-205, -50, 105], "y": COUNTER["y1"] + 22, "z": COUNTER["h"] - 48
 WALL_Y = COUNTER["y1"] + 130
 ISLAND = {"x": BELT_WH - BAND / 2 - 12, "y0": YN + BAND / 2 + 12, "y1": YF - BAND / 2 - 12}
 CHEF_WAIST = 47  # px above his feet in the sprite at scale 1
+# SB-T17-Q20, Q21: the chef's lane turns right at the back and goes down steps into a passage under the right run:
+# its span along the run (y0, y1), the band's underside over it, the passage floor (a crouched chef, 95 px, fits under
+# the band), the kitchen-side steps' end (x).
+GAP = {"y0": YF - BAND / 2 - 162, "y1": YF - BAND / 2 - 70, "under": 28, "pit": -67, "kx1": BELT_WH + BAND / 2 + 55}
 
 STATIONS = {
     # top: the work surface's height; floor: where the chef's feet are; chef_y: his depth (just behind the front strip)
@@ -186,14 +190,14 @@ def blender_main():
     import t17_board as tb
 
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    opt = {"--station": "steel", "--px": "2", "--out": None, "--entrance": "none"}
+    opt = {"--station": "steel", "--px": "2", "--out": None, "--lane": "none"}
     for i in range(0, len(argv), 2):
         opt[argv[i]] = argv[i + 1]
     st = opt["--station"]
     S = STATIONS[st]
     px = float(opt["--px"])
-    ent = opt["--entrance"]
-    out_dir = os.path.join(ROOT, opt["--out"]) if opt["--out"] else os.path.join(WORK, st + ("" if ent == "none" else "_" + ent))
+    lane = opt["--lane"] if st == "steel" else "none"
+    out_dir = os.path.join(ROOT, opt["--out"]) if opt["--out"] else os.path.join(WORK, st + ("" if lane == "none" else "_" + lane))
     os.makedirs(out_dir, exist_ok=True)
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -328,12 +332,38 @@ def blender_main():
     hx_, hy0_, hy1_ = BELT_WH - BAND / 2, YN + BAND / 2, YF - BAND / 2
 
     def floor(bm):
-        for x0, x1, y0, y1 in ((-1400, 1400, YN - 900, hy0_), (-1400, 1400, hy1_, WALL_Y), (-1400, -hx_, hy0_, hy1_), (hx_, 1400, hy0_, hy1_)):
+        right = [(hx_, 1400, hy0_, hy1_)]
+        if lane == "ell":
+            # A hole where the passage under the right run comes out on the kitchen side (SB-T17-Q21).
+            right = [(hx_, 1400, hy0_, GAP["y0"]), (hx_, 1400, GAP["y1"], hy1_), (GAP["kx1"], 1400, GAP["y0"], GAP["y1"])]
+        for x0, x1, y0, y1 in [(-1400, 1400, YN - 900, hy0_), (-1400, 1400, hy1_, WALL_Y), (-1400, -hx_, hy0_, hy1_)] + right:
             top_face(bm, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], 0)
     obj("floor", floor, "floor")
 
     # The belt: the band between two rails, its body down to the floor.
     hb = BAND / 2
+
+    def belt_walls(bm, pts, z0, z1, outward):
+        """walls() for the belt's body, with the right run's straight side split at the passage and the wall open
+        below the band there (lane ell)."""
+        n = len(pts)
+        flat = []
+        for i in range(n):
+            a, b = pts[i], pts[(i + 1) % n]
+            flat.append(a)
+            if lane == "ell" and a[0] > 0 and abs(a[0] - b[0]) < 1e-6:
+                cuts = sorted([y for y in (GAP["y0"], GAP["y1"]) if min(a[1], b[1]) < y < max(a[1], b[1])], reverse=b[1] < a[1])
+                flat += [(a[0], y) for y in cuts]
+        cx = sum(p[0] for p in pts) / n
+        cy = sum(p[1] for p in pts) / n
+        m = len(flat)
+        for i in range(m):
+            p, q = flat[i], flat[(i + 1) % m]
+            ym = (p[1] + q[1]) / 2
+            gap = lane == "ell" and p[0] > 0 and abs(p[0] - q[0]) < 1e-6 and GAP["y0"] <= ym <= GAP["y1"]
+            mx, my = (p[0] + q[0]) / 2 - cx, ym - cy
+            want = (mx, my, 0) if outward else (-mx, -my, 0)
+            quad(bm, [(*p, z1), (*q, z1), (*q, GAP["under"] if gap else z0), (*p, GAP["under"] if gap else z0)], want)
 
     def belt_line(d, steps=16):
         return outline(-BELT_WH - d, BELT_WH + d, YN - d, YF + d, BELT_R + d, steps)
@@ -346,7 +376,7 @@ def blender_main():
             walls(bm, belt_line(i), BELT_H, BELT_H + RAIL_H, outward=(o < 0))
             walls(bm, belt_line(o), BELT_H, BELT_H + RAIL_H, outward=(o > 0))
     obj("rails", rails, "rail")
-    obj("belt_body", lambda bm: (walls(bm, belt_line(hb), 0, BELT_H), walls(bm, belt_line(-hb), 0, BELT_H, outward=False)), "belt_side")
+    obj("belt_body", lambda bm: (belt_walls(bm, belt_line(hb), 0, BELT_H, True), belt_walls(bm, belt_line(-hb), 0, BELT_H, False)), "belt_side")
 
     # The customers' counter: a hinoki top, its front face to the floor, tray holes (placeholder discs, the kit
     # sheet paints them).
@@ -361,11 +391,90 @@ def blender_main():
     cy = chef_y(st)
     wx = 50  # the well's half width (the chef is about 110 px wide)
     wy0, wy1 = IY0 + front, IY0 + front + 92
-    if st == "steel" and ent != "none":
-        # The chef's lane runs back to the far end (the user on the steel render, chat 3): a thin lip at the back, or
-        # none where steps go down.
-        wy1 = YF - BAND / 2 - (2 if ent == "steps" else 8)
-    if st in ("steel", "wood", "case"):
+    if lane == "ell":
+        # SB-T17-Q20, Q21: the lane runs back from the well, turns right and goes down steps into a passage under the
+        # right run, out to the kitchen off screen right. The station's top is one polygon with the lane notched in.
+        xr = BELT_WH - hb
+        out_pts = belt_line(-hb, 16)
+        notch = [(xr, GAP["y0"]), (wx, GAP["y0"]), (wx, wy0), (-wx, wy0), (-wx, GAP["y1"]), (xr, GAP["y1"])]
+        top_pts = []
+        for i in range(len(out_pts)):
+            a, b = out_pts[i], out_pts[(i + 1) % len(out_pts)]
+            top_pts.append(a)
+            if a[0] > 0 and abs(a[0] - b[0]) < 1e-6 and a[1] < GAP["y0"] < b[1]:
+                top_pts += notch
+        obj("station_top", lambda bm: top_face(bm, top_pts, top), "steel")
+        strip = [p for p in out_pts if p[1] < wy0] + [(xr, wy0), (-xr, wy0)]
+        scx = sum(p[0] for p in strip) / len(strip)
+        scy = sum(p[1] for p in strip) / len(strip)
+        strip.sort(key=lambda p: math.atan2(p[1] - scy, p[0] - scx))
+        proxy = obj("front_proxy", lambda bm: top_face(bm, strip, top + 0.1), "steel", "front")
+        proxy["mask_only"] = True
+
+        def station_walls(bm):
+            # Outward walls from the rail's top to the work top, none across the lane's mouth.
+            n = len(top_pts)
+            for i in range(n):
+                p, q = top_pts[i], top_pts[(i + 1) % n]
+                if p in notch and q in notch:
+                    continue
+                mx, my = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2 - (YN + YF) / 2
+                quad(bm, [(*p, top), (*q, top), (*q, BELT_H + RAIL_H), (*p, BELT_H + RAIL_H)], (mx, my, 0))
+        obj("station_walls", station_walls, "dark_wood", "front")
+        zb = GAP["pit"] - 14  # the lane's walls and steps reach below the passage floor
+
+        def lane_walls(bm):
+            faces = [(notch[0], notch[1], (0, 1, 0)), (notch[1], notch[2], (-1, 0, 0)), (notch[2], notch[3], (0, 1, 0)),
+                     (notch[3], notch[4], (1, 0, 0)), (notch[4], notch[5], (0, -1, 0))]
+            for p, q, want in faces:
+                quad(bm, [(*p, top), (*q, top), (*q, zb), (*p, zb)], want)
+        obj("lane_walls", lane_walls, "steel_dark")
+        # The mat on the lane floor, then 6 steps down from x 53 to the rail's inner edge, the passage floor under the
+        # belt, 5 steps up on the kitchen side to the floor.
+        sx0 = wx + 3
+        obj("mat", lambda bm: (top_face(bm, [(-wx, wy0), (wx, wy0), (wx, GAP["y1"]), (-wx, GAP["y1"])], S["floor"]),
+                               top_face(bm, [(wx - 1, GAP["y0"]), (sx0, GAP["y0"]), (sx0, GAP["y1"]), (wx - 1, GAP["y1"])], S["floor"])),
+            mats["rubber"])
+        dz = (S["floor"] - GAP["pit"]) / 6
+        dx = (xr - sx0) / 6
+        for k in range(6):
+            obj(f"step_dn{k}", lambda bm, k=k: box(bm, sx0 + k * dx, sx0 + (k + 1) * dx, GAP["y0"], GAP["y1"], zb, S["floor"] - (k + 1) * dz), "duckboard")
+        obj("passage_floor", lambda bm: box(bm, xr, BELT_WH + hb, GAP["y0"], GAP["y1"], zb, GAP["pit"]), "duckboard")
+        ux = (GAP["kx1"] - (BELT_WH + hb)) / 5
+        for k in range(5):
+            obj(f"step_up{k}", lambda bm, k=k: box(bm, BELT_WH + hb + k * ux, BELT_WH + hb + (k + 1) * ux, GAP["y0"], GAP["y1"], zb,
+                                                    GAP["pit"] + (k + 1) * (-GAP["pit"]) / 6), "duckboard")
+
+        def tunnel(bm):
+            # The passage's sides under the belt (up to the band's underside) and on the kitchen side (up to the floor),
+            # the band's underside over it.
+            for y, want in ((GAP["y0"], (0, 1, 0)), (GAP["y1"], (0, -1, 0))):
+                quad(bm, [(xr, y, GAP["under"]), (BELT_WH + hb, y, GAP["under"]), (BELT_WH + hb, y, zb), (xr, y, zb)], want)
+                quad(bm, [(BELT_WH + hb, y, 0), (GAP["kx1"], y, 0), (GAP["kx1"], y, zb), (BELT_WH + hb, y, zb)], want)
+            quad(bm, [(xr, GAP["y0"], GAP["under"]), (BELT_WH + hb, GAP["y0"], GAP["under"]), (BELT_WH + hb, GAP["y1"], GAP["under"]),
+                      (xr, GAP["y1"], GAP["under"])], (0, 0, -1))
+        obj("tunnel", tunnel, "belt_side")
+        # Props: a sink left of the chef, a rice tub right, plate stacks at the back (the right one past the lane's turn),
+        # a cutting board on the front strip.
+        psx0, psx1, psy0, psy1 = -IX + 14, -wx - 10, wy0 + 6, wy0 + 70
+        obj("sink", lambda bm: box(bm, psx0, psx1, psy0, psy1, top, top + 2.5), "steel_dark")
+        obj("sink_hole", lambda bm: top_face(bm, [(psx0 + 4, psy0 + 4), (psx1 - 4, psy0 + 4), (psx1 - 4, psy1 - 4), (psx0 + 4, psy1 - 4)], top + 2.7), "well")
+        tapx = (psx0 + psx1) / 2
+
+        def tap(bm):
+            cylinder(bm, tapx, psy1 + 10, 3.2, top, top + 30, 12)
+            box(bm, tapx - 2.6, tapx + 2.6, psy1 - 22, psy1 + 12, top + 26, top + 31, bottom=True)
+        obj("tap", tap, "steel_dark")
+        tub_x = (IX + wx) / 2 + 2
+        obj("rice_tub", lambda bm: cylinder(bm, tub_x, wy0 + 40, 26, top, top + 18), "rice_tub")
+        obj("rice_tub_band", lambda bm: cylinder(bm, tub_x, wy0 + 40, 26.6, top + 12, top + 15, top=False), "copper")
+        obj("rice", lambda bm: cylinder(bm, tub_x, wy0 + 40, 23, top + 18, top + 18.5), "rice")
+        for kk, (x, y) in enumerate([(-IX + 30, IY1 - 70), (-IX + 30, IY1 - 120), (IX - 30, IY1 - 34)]):
+            for j in range((6, 4, 7)[kk]):
+                obj(f"plates{kk}_{j}", lambda bm, x=x, y=y, j=j: cylinder(bm, x, y, 19, top + j * 3.2, top + j * 3.2 + 2.6, 24),
+                    "plate_indigo" if j % 3 == 2 else "plate_cream")
+        obj("cutting_board", lambda bm: box(bm, -44, 44, IY0 + 22, IY0 + 64, top, top + 5), "board", "front")
+    elif st in ("steel", "wood", "case"):
         surf = "steel" if st == "steel" else "hinoki"
         side = "dark_wood" if st in ("steel", "wood") else "hinoki_v"
         if st in ("steel", "wood"):
@@ -395,25 +504,7 @@ def blender_main():
         proxy = obj("front_proxy", lambda bm: top_face(bm, strip, top + 0.1), surf, "front")
         proxy["mask_only"] = True
         obj("station_walls", lambda bm: walls(bm, out_pts, wall_z0, top), side, "front")
-        if st == "steel" and ent != "none":
-            # The lane's walls, an anti-slip rubber mat on its floor (dark, a grid of holes).
-            obj("well", lambda bm: walls(bm, well_pts, S["floor"] - (60 if ent == "steps" else 0), top, outward=False), "steel_dark")
-            mat_end = wy1 - (108 if ent == "steps" else 0)
-            obj("mat", lambda bm: top_face(bm, [(-wx, wy0), (wx, wy0), (wx, mat_end), (-wx, mat_end)], S["floor"]), mats["rubber"])
-            if ent == "steps":
-                # Steps down at the lane's back end into a passage under the far run: 6 steps 18 deep and 9 high, a
-                # slope of 27 degrees, under the view's 40, so every tread shows (steeper steps hid behind their edge).
-                for k in range(6):
-                    y0_ = mat_end + k * 18
-                    obj(f"step{k}", lambda bm, y0_=y0_, k=k: box(bm, -wx, wx, y0_, y0_ + 18, S["floor"] - 60, S["floor"] - 9 * (k + 1)), "duckboard")
-            else:
-                # A hinged lift-up section of the belt right behind the lane: seams across the band and rails, two
-                # hinge knuckles on the outer rail.
-                for sx_ in (-wx, wx):
-                    obj(f"seam{sx_}", lambda bm, sx_=sx_: box(bm, sx_ - 1.2, sx_ + 1.2, YF - BAND / 2, YF + BAND / 2, BELT_H, BELT_H + RAIL_H + 0.6), "steel_dark")
-                for hx in (-wx + 14, wx - 14):
-                    obj(f"hinge{hx}", lambda bm, hx=hx: cylinder(bm, hx, YF + BAND / 2 + 2, 4, BELT_H + RAIL_H, BELT_H + RAIL_H + 5, 12), "steel_dark")
-        else:
+        if True:
             obj("well", lambda bm: (walls(bm, well_pts, S["floor"], top, outward=False), top_face(bm, well_pts, S["floor"])), "duckboard")
         if st in ("steel", "wood"):
             # A sink left of the chef (a raised steel basin, its hole darker, a tap), a rice tub right, plate stacks at the
@@ -770,10 +861,10 @@ def pass_input(st):
     return path
 
 
-def pass_jobs(st, seeds=(1, 2, 3), denoise=0.65, steps=16):
+def pass_jobs(st, seeds=(1, 2, 3), denoise=0.55, steps=16):  # SB-T17-Q19: 0.55
     src = pass_input(st)
     jobs = [{"name": f"{st}_d{int(denoise * 100)}_s{seed}", "init": src, "denoise": denoise, "steps": steps, "seed": seed,
-             "w": PASS_W, "h": 1760, "prompt": f"{TRIGGER}, {SCENE[st]}. {LOOK}"} for seed in seeds]
+             "w": PASS_W, "h": 1760, "prompt": f"{TRIGGER}, {SCENE[st.split('_')[0]]}. {LOOK}"} for seed in seeds]
     path = os.path.join(WORK, st, "jobs.json")
     json.dump(jobs, open(path, "w", encoding="utf-8"), indent=1)
     print(len(jobs), "jobs ->", path)
@@ -859,8 +950,8 @@ except ImportError:
         cmd = sys.argv[1]
         if cmd == "fit":
             report()
-        elif cmd == "compose":
-            compose(sys.argv[2])
+        elif cmd == "compose":  # compose <station> [<render dir under art/work/t17/world>]
+            compose(sys.argv[2], os.path.join(WORK, sys.argv[3]) if len(sys.argv) > 3 else None)
         elif cmd == "sheet":
             sheet()
         elif cmd == "customers":

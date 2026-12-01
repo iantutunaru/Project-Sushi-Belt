@@ -101,6 +101,8 @@ every plate stays the same size and in the same place, so the tap areas and the 
 | SB-T17-Q17 | **Today's closed loop stays, with room for the chef to duck under it** where his lane meets the belt; replaces Q16's "not closed in by the belt" (the user reopened it in chat 4, after the U layouts were measured: `docs/design/sb-t17-ubelt.png`, draft). Plates 86 to 112 px, lap and on-screen speed as today, the belt path code as chat 3 planned. The lane longer with a mat (Q16) stands. As recommended. Not taken: C, the U open to the player with two lanes a side (4 lanes and the chef's lane need 536 world px where 434 fit: drawn at 0.81, plates 69 to 91 px under Q8's 85, plates 1.6 times faster on screen); A/B, the U open to a side (fits at full size, lap 1.23 times, plates 1.23 times faster); D, one narrower lane with the chef outside it. |
 | SB-T17-Q18 | **A 2D sketch before the 3D model:** a top-down plan at game scale (belt, lane, station props, chef, the duck-under gap, plates at real size, numbers on it) beside a flat screen view drawn with the same camera maths; both from one script, and the Blender model is built from the approved sketch. As recommended (the user: sketch in 2D, then 3D). |
 | SB-T17-Q19 | **The style pass at 0.55** (16 steps, no reference image, LoRA step 1000; Q10's method at a lower strength): the rails stay indigo and the tray holes even, grain and paper still painted; 0.65 turned the rails brown and the sink into a paddle (`docs/design/sb-t17-lane.png`, A and B). Both within the 2 px bar, measured chat 3. As recommended. |
+| SB-T17-Q20 | **The chef's lane runs back from his well, then turns right and ducks under the right run near the back** (option 3 of `docs/design/sb-t17-sketch.png`): 100 wide, 372 long with the turn, out to a kitchen off screen right; nothing on the top half of the screen moves. As recommended. Not taken: 1, under the far run (the far run is 22 px from the customers' counter, so the counter and customers would move about 49 px up); 2, a short lane (163) straight to the right run (drops the long lane of Q16). |
+| SB-T17-Q21 | **Steps down into a passage under the belt:** the lane floor drops 67 px under the right run so the chef crouches under the band (28 px off the floor), steps up again on the kitchen side. As recommended. Not taken: the belt on legs with 36 px to crawl through. |
 
 ## Run log
 
@@ -198,30 +200,46 @@ every plate stays the same size and in the same place, so the tap areas and the 
   - **The lane** (the user mid-chat): `--entrance steps|flap` renders the lane run back to the far end with a rubber
     mat (a checker of 8 px squares); both entrances are dropped by Q16. Stopped at the quiet zone (250k).
 
+- **Chat 4** (2026-12-01, Opus high).
+  - **The U belt measured** (`art/pipeline/t17_ubelt.py measure`, draft sheet `docs/design/sb-t17-ubelt.png`, schematic
+    on chat 3's camera): A/B kitchen right/left, one loop folded into two lanes: plates 86 to 112 px, lap 1969 (1.23
+    times), plates 113 to 148 px/s on screen (today 92 to 120), closest plates 10 px apart [V]. C kitchen on the
+    player's side: 4 lanes and the chef's lane need 536 world px where 434 fit, drawn at 0.81: plates 69 to 91, lap 2572,
+    147 to 194 px/s [V]. D one lane narrowed, chef outside: plates as today, lap 1395. The sheet's drawing has seams on
+    the curves (a plan-view warp was started in `draw` and stopped unfinished; the sheet is a record, not used further).
+  - **Question round 4** (SB-T17-Q17 to Q19, as recommended): today's loop with room to duck under it (the user's own
+    idea), a 2D sketch before 3D, the pass at 0.55.
+  - **The 2D sketch** `art/pipeline/t17_sketch.py` (`measure`, `sheet` -> `docs/design/sb-t17-sketch.png`): plan at game
+    scale and a flat screen view (`project()`), three lanes (far run, right run, back then right), two side cuts (steps
+    down, belt on legs). Measured: far run to the customers' counter 22 px; moving the counter 80 back raises its front
+    from sy 347 to 298; a crouched chef (95) under a band 28 off the floor needs the floor 67 lower [V].
+  - **Question round 5** (SB-T17-Q20, Q21): lane 3 (back, then right under the right run), steps down.
+  - **The lane in 3D** (`t17_world.py --lane ell`, `--entrance` removed; `GAP` holds the passage's numbers): the station
+    top one polygon with the L notched in, lane walls, the rubber mat, 6 steps down to the passage floor at -67 under
+    the right run, the belt body open below the band (28) there, 5 steps up on the kitchen side through a hole in the
+    floor, the props moved off the lane. Projection check 0.0 px [V]. Renders in `art/work/t17/world/steel_ell/`.
+    `compose <station> <dir>` composes from any render folder.
+  - **The pass at 0.55** (Q19, now `pass_jobs`' default) on `steel_ell`, seeds 1 to 3: worst drift 0.75 px on all
+    three, all within 2 px [V]; render beside pass seed 3: `docs/design/sb-t17-lane-ell.png`. Seen: rails stay indigo,
+    tray holes even; the sink still comes out as a wooden paddle, the kitchen-side steps as a box; the lane's turn
+    shows only as a grey wall right of the chef's bubble. Stopped at the quiet zone (250k).
+
 ## Handoff
 
-Chat 3 done: the perspective refit (`art/pipeline/t17_world.py`), round 3 (Q14 steel station, Q15 customers at natural
-size), the user's render fixes, the style pass measured on the new board, Q16 (no closed loop round the chef). Done
-when 3 (the board sheet) is not met yet. Open, in order:
+Chat 4 done: the belt layout reopened and settled (Q17: today's loop, the chef ducks under it; Q20 lane back then
+right; Q21 steps down), the 2D sketch (Q18), the pass strength (Q19: 0.55), the L lane modelled, rendered and passed
+(within 2 px). Done when 3 (the board sheet) is not met yet. Open, in order:
 
-1. **Chat 4's question round first** (asked early, with pictures, tickets README rule 8), all from Q16 and the pass:
-   - **Which side joins the kitchen**, so the chef stands there: the near side (the player's; the chef faces the
-     customers across the belt), the far side, or a left or right side. Each changes where the chef and his bubble
-     sit on screen.
-   - **How the belt maps**: the core is one closed loop of spots (`src/core/belt.ts`, rules section 1); the user's
-     photo shows two lanes along three sides. Options to draw: (a) one loop folded into a U (out along one lane, back
-     along the other, turning at the kitchen ends), plates on both lanes, the lap as long as now; (b) the outer lane
-     carries the plates, the inner lane drawn but empty; (c) other. (a) changes the path on screen most (plates pass
-     the customers twice a lap; check the tap areas do not overlap with lanes about 104 apart). Measure each option's
-     plate sizes and fit with `t17_world.py fit` before showing it.
-   - **The pass strength**: 0.55 (keeps the indigo rails and even tray holes; recommended) or Q10's 0.65
-     (`docs/design/sb-t17-lane.png` A, B).
-   - The lane longer with a mat is the user's instruction, not a question: keep it in whatever layout comes.
-2. **Rebuild the station and belt in `t17_world.py`** to the answers (the `steel` station; `--entrance` goes), render,
-   pass (`passjobs`/`passmeasure`, the runs generalised to the new path), the counter on its own per Q13.
-3. **Decor** (chat 2's hand-over item 4: Q7, Q11, Q12, and the curtain centring numbers in that item, see git
-   `b8b9e30`), then **the board sheet** (Done when 3), the kit sheet (Done when 4), into the game (Done when 5: the
-   view code from `project()`, `scale_at()`, `lap_point()`), measurements (Done when 6).
+1. **Judge the lane render with the user** (`docs/design/sb-t17-lane-ell.png`): this chat ended before showing it.
+   Fix first what the pass breaks: the sink (a paddle at 0.55 too: model a deeper basin with a visible rim and a
+   taller tap, or paint it on the pass afterwards from a sprite) and the kitchen-side steps (a box: give the treads
+   ink edges or lighter tops). The lane's turn reads only as a grey wall; if the user wants it read better, lighter
+   lane walls or a lamp in the passage. Then re-run `passjobs steel_ell` and `passmeasure steel_ell`.
+2. **The customers' counter on its own with a stronger pass** (Q13), from the wooden-counter photos; only the tray
+   holes must line up (2 px); a crop sheet.
+3. **Decor** (Q7, Q11, Q12 and the curtain numbers kept below), then **the board sheet** (Done when 3), the kit sheet
+   (Done when 4), into the game (Done when 5: the view code from `project()`, `scale_at()`, `lap_point()`; the belt
+   path is today's loop, so `src/view/beltPath.ts` keeps its maths on the world rect), measurements (Done when 6).
 
 Chat 2's item 4, kept: the wall picture about 140 design px wide (Q11); the default indigo curtain in the doorway with
 the next customer behind it in the shade, his bubble on top (Q12); the queue count right of the doorway, centred on it
@@ -231,12 +249,15 @@ from frame 886 to 1106 px (design x 403 to 503, centre 453), its light opening 9
 451); centre the cloth's non-shadow pixels on the opening, not the frame's opaque box. In the new view the backdrop is
 drawn across the screen on the wall plane (`compose`), so these design x values hold.
 
-Gotchas: `t17_world.py` renders go to `art/work/t17/world/<station>[_<entrance>]/` (gitignored): `board.png` (RGBA,
-transparent above the floor's far edge, where the backdrop goes), `counter_mask.png`, `front_mask.png`; `compose`
-reads them; `SB_PASS=<file>` composes from a pass in `<dir>/pass/`; `SB_CUST_SCALE` and `SB_COMPOSED` for variants.
-Blender 5.2.2 at `D:\Program Files\Blender Foundation\Blender 5.2\blender.exe`; ComfyUI was running
-(`E:\AI\ComfyUI_windows_portable`). The sink comes out of the pass as a wooden paddle at both strengths: model it more
-clearly. The countdown sign stands on the counter's front edge (Q14). Customers are drawn at 1.0 (Q15), not f / y.
-Multi-line Python goes in a scratchpad file (a Bash heredoc broke on this hand-over).
+Gotchas: renders go to `art/work/t17/world/<station>[_<lane>]/` (gitignored): `board.png` (RGBA, transparent above the
+floor's far edge, where the backdrop goes), `counter_mask.png`, `front_mask.png`; `compose <station> [<dir>]` reads
+them; `SB_PASS=<file>` composes from a pass in `<dir>/pass/`, `SB_COMPOSED` names the output. The pass:
+`python tools/comfy_gen.py art/work/t17/world/steel_ell/jobs.json --out art/work/t17/world/steel_ell/pass --tag t17world
+--lora "sbt03\sb_woodblock_v1_000001000.safetensors"` (about 17 s an image; ComfyUI at `E:\AI\ComfyUI_windows_portable`
+was running). Blender 5.2.2 at `D:\Program Files\Blender Foundation\Blender 5.2lender.exe`, run as
+`blender -b -P art/pipeline/t17_world.py -- --station steel --lane ell`. The station top with the lane is one concave
+polygon (Blender tessellates it); walls of the old well code still run for `--lane none`. The countdown sign stands on
+the counter's front edge (Q14). Customers are drawn at 1.0 (Q15). Multi-line Python goes in a scratchpad file.
+`t17_ubelt.py one <option>` did not finish within 2 minutes after its unfinished plan-view warp was added (stopped, cause not checked; the sheet was made before the warp); not needed again.
 
-**Model:** Opus, high effort. Start line: `Read docs/tickets/SB-T17-board-ui-art.md and do ticket SB-T17 (chat 4).`
+**Model:** Opus, high effort. Start line: `Read docs/tickets/SB-T17-board-ui-art.md and do ticket SB-T17 (chat 5).`
