@@ -123,6 +123,14 @@ Rounds: at most two in a chat (ticket rule 8); both play rounds are chat 2's.
   `node tools/play_check.mjs` on the preview server for level 1, `?level=7` and `?level=9` (every screen, no errors),
   the looks on the dev server at phone size (pair board; frost with the dish readable, after a first frost hid it).
   Peak context 330k by `npm run usage`, past the 320k planned size: the hand-over below, no question left open.
+- **Chat 2, 2026-12-01** (`7e347232`, Opus 5.5, high effort; no helpers). Drafted the 20 rows and measured them
+  (`tools/table_draft.probe.ts`); three question rounds (SB-T14-Q7 to Q11; Q12, Q13 the bands; Q14, Q15 after fresh
+  runs showed the checker keeping lucky seeds). Built: the table, the `stacks` lever, the checker's slower-player
+  score and its bands, Hard on 60 runs, 20 careful runs on other levels; docs; round 1's checklist
+  (`docs/sessions/SB-T14-r1.md`). Checked: `npm test` (102 pass), `npm run typecheck`, `npm run levels` (0 of 20
+  need a change), `npm run build`, `node tools/play_check.mjs` on the preview build (ok, no errors), shots of levels
+  1, 3, 11. Peak context about 265k by the chat-size hook (`npm run usage` listed no chat of 2026-12-01; unknown
+  why, and it warned of an unlabelled chat `93f5e022`): past the 250k quiet zone, so the play rounds go to chat 3.
 
 ## Result (chat 1)
 
@@ -192,22 +200,23 @@ Items 3, 4 and 5 are met; 8 is drafted; 6, 7 and 9's close wait for the play rou
 
 ## Handoff
 
-For chat 2 (the level table, the play rounds; Opus, high effort). Done when items 3 to 9 are open.
+For chat 3 (the play rounds and the close; Opus, high effort). Open: items 6, 7, 9 (8 is drafted in Result chat 2).
 
-- **Blockers available:** `LevelRow.pairs` and `LevelRow.frozen` (counts). Teach the pair first, then frost (SB-T14-Q1,
-  Q2), each with a rest level after; rules section 4 no longer fixes their levels (was 6, 9, 13, 17). Frost: 1 or 2 a
-  level is the start value. Sample rows 7 (3 pairs) and 9 (1 frozen) in `src/data/levels.ts` are placeholders for
-  the table.
-- **Open questions for chat 2's round** (the ticket's "question round covers"): the level each blocker and dish
-  enters, from the curve; whether a Hard level may be lost on the first try by a careful player; whether the
-  no-strike special level (backlog) goes into the table (SB-T14-Q6).
-- **Watch-list for the play round** (design-lenses step 6): does a pair read as one object on the phone; after a
-  strike involving frost, can the player say what they should have done (Rogers lvl 12, hazards); is the dish under
-  the thick frost readable at a glance.
-- **If the curve looks thin:** the first candidate is the genre's hidden-until-a-neighbour-leaves form (backlog, Lid
-  line), probed with `tools/blocker_probe.probe.ts` first.
-- **Gotchas:** levels with frost need more seeds to pass (the checker throws out dead ends; fair sides pass 19% at 2
-  frozen against 27% with none on the L8 base). The player who taps everything taps frozen plates as often as any
-  other (a bot limit; frost's effect on careless play is if anything understated). Synthetic pointer events do not
-  reach Phaser in the browser pane; play with real clicks or `tools/play_check.mjs`. The frozen plate in level 9 is
-  the chef's first drop after the start plates. Files here have mixed line ends; the edit helper kept each file's.
+- **Round 1 is written:** `docs/sessions/SB-T14-r1.md` (levels 1 to 10 and Hard level 15 on the phone, tap files to
+  `docs/sessions/taps/` under round `t14r1`). If the user has played it, record the reply and read the tap files
+  (`SB_ROUND=t14r1`, `tools/tap_read.probe.ts`, `tools/tap_detail.probe.ts`; the round levels are now table rows, so
+  check those probes find `L<n>` levels in `LEVELS`, not only `tools/rounds/`). Numbers the play contradicts go into
+  the bot first, then the table is re-checked (ticket rule 8; Q33's 20% to 50% and the slower player as a stand-in
+  for a newer player [I] are the two the round tests).
+- **Round 2, the 5-minute pacing check** (item 7), the last round: from a fresh save; the logger's events give the
+  minute of each of: core loop, two mechanics, a coin reward, a purchase, the x2 or Continue ad. The price table says
+  the first purchase comes after level 3 at about 1:01 of play.
+- **Watch-list** (chat 1's, in round 1's rows R4, R5): the pair as one object; frost readable; a frost strike
+  explainable.
+- **Then the close** (item 9): `npm test`, `npm run typecheck`, `tools/play_check.mjs` on the preview build;
+  `src/README.md` and rules sections 4 and 5 are already updated; the README path-to-100 text goes to SB-T12; move the
+  ticket to `closed/`, Size "2 chats; ran 3", the index row.
+- **Gotchas:** the checker keeps seeds whose own bot runs land in a band, some by luck: publish fresh-run numbers
+  (`tools/table_draft.probe.ts`), never the checker's. Hard rows take up to a minute to re-roll (level 20: 2,895
+  seeds). Level 11's and 16's 5th tray slot sits under the door (SB-T15's layout pass). Vitest hides `console.log`
+  in probes unless run with `--silent=false`. Files here have mixed line ends; keep each file's.
