@@ -299,7 +299,57 @@ every plate stays the same size and in the same place, so the tap areas and the 
     `kit_bubble`, graphs beside the painted ones); final sheet `docs/design/sb-t17-kit-final.png`. Stopped at the quiet
     zone (250k).
 
+- **Chat 7** (2026-12-01 to 02, Opus high).
+  - **The kit checked** against the web rulebook (`web-check`, 26 entries) and the readability lenses (`design-lenses`),
+    at the user's request ("the buttons need to pop"): `docs/design/sb-t17-kit-check.md`. Measured on the masters: the
+    painted go was the palest button on the panel (2.78:1 against main's 10.27, saturation 0.21) and as dull as off
+    (2.82, 0.12; CIEDE2000 8.3 under tritan simulation); chat 6 had recoloured ad, danger and off to `BUTTON_FILL` but
+    not go. The painted bar is lighter than the old flat one: the lost star 1.91:1 (3.41 before) [V].
+  - **Sheets** from `art/pipeline/t17_pop.py` (`sheet`: button pop P0 to P3, `docs/design/sb-t17-buttons-pop.png`;
+    `round`: top bar T1 to T3 with the real stars, meter and coins, round buttons R1 to R3, the home menu's backing H0
+    to H2, `docs/design/sb-t17-bar-round.png`) and `art/pipeline/t17_icons.py` (`jobs`, `sheet`: icons A and B,
+    `docs/design/sb-t17-icons.png`; `masters`; `final`: `docs/design/sb-t17-icons-final.png`). Rounds: Q38 to Q40, Q41 to
+    Q44, Q45, all as recommended plus the user's notes (bar recentred, home menu on a panel, icons painted, icons
+    centred and transparent).
+  - **Painted:** round button, 4 seeds (`art/work/t17/kit_round/`, prompt in the run's `jobs.json`); icons, 9 x 2 looks
+    x 2 seeds (`art/work/t17/icons/`); the first A close came out as a six-armed asterisk, repainted with "exactly two
+    thick rounded bars crossed diagonally". LoRA `sbt03\sb_woodblock_v1_000001000.safetensors`, 4 steps, 512 px.
+  - **Icon masters** `art/sprites/t17/icon_<name>.png` (A1): `tk.cut`'s flood fill stops at the ink, so background
+    trapped inside a shape (the restart ring, the gear's hole) stayed; `clean()` clears every pixel near the corners'
+    colour, and the warm beige rim outside the white sticker edge; 0 background-coloured pixels left in all 9 [V]. Each
+    is stored on a square canvas centred on its weight centre (home and shop sit 22.5 px of about 400 high, play 6.9 px
+    left), so the code only centres it. `kit_round.png` is R2 (seed 4), recoloured by role at build time like the long
+    buttons (`t17_kit.recolour`).
+  - **The top bar's group** (pause at 40 to "335" ending at 475) moves 26 px right for equal margins of 39 (Q41;
+    `t17_pop.hud(shift=)`).
+
 ## Handoff
+
+Chat 7 done: the kit checked against the design skills and reworked (Q38 to Q45): buttons that pop (go in the game's
+green, lip and shadow, go 72 tall, main lighter and 52 tall), Next leads, the top bar T2 recentred, round buttons R2, the
+home menu on the washi panel, the 9 icons painted (A1) with their masters. Item 1 below gains these; everything else in
+chat 6's hand-over stands.
+
+**Open question for chat 8's first round** (the user asked at the end of chat 7, not yet answered): the pressed look.
+Recommended: in this ticket, in code, the button's face sinks onto its lip while pressed (the lip of Q38 shrinks to 1
+px, the shadow tightens), replacing today's scale to 0.94; no new art. The release bounce, panels popping in and out and
+the screen transitions stay SB-T16's (SB-T16-Q5). Disabled stays the off role; tabs and toggles per Q40.
+
+**Kit changes for item 1** (from chat 7):
+- `src/ui/kit.ts`: `KitButton` draws the nine-slice button of its role with Q38's lip (5 design px, the face at 0.55
+  brightness) and soft shadow (ink at 0.45, blur 2.5, offset 3 below the lip); go recoloured to `BUTTON_FILL.go`
+  (`t17_kit.recolour`, done in `tools/build_sprites.py` so the sheet holds a frame per role), main to 0x4F67A8; button
+  sizes by role (go 72 high and wider, main 52; every screen's call sites); Next and Retry lead, x2 and Continue second
+  (Q39). Round buttons from `kit_round.png` by role (main 0x4F67A8, close `BUTTON_FILL.danger`), same lip and shadow.
+  Tabs, toggles and price tags as the button frames (active and On go, inactive and Off off).
+- Icons: `drawIcon` replaced by the icon frames (`art/sprites/t17/icon_*.png`) drawn centred on the button at about
+  0.6 of its diameter (the drawn part, not the padded canvas; `t17_icons.final` shows the size); the coin stays the
+  sprite.
+- `src/view/HudView.ts`: the bar frame darkened per Q41 (blue pixels scaled by 43,58,103 over 65,99,141; do it in the
+  build), every element 26 design px right (`HUD` in `src/view/layout.ts`: pause 66, level 122, stars 174/206/238,
+  meter x 266, coins iconX 436 and textX 454); check the queue count and the lost-star flight start from the new places.
+- `src/scenes/HomeScene.ts`: the washi panel (`kit_panel`, corners 46) behind the play button and the round row, about
+  360 x 300 from x 90, y 525 (`t17_pop.home_row`, H1).
 
 Chat 6 done: the decor on the new wall and counter (Q29 to Q34, the sign slot is now a runner under the tray holes), the
 board approved (Q35, Done when 3 met: `docs/design/sb-t17-board-final.png`), the kit picked and its masters made (Q36,
@@ -352,4 +402,4 @@ Heredoc Python with quotes can break the Bash tool: use a scratchpad `.py` file.
 `"/d/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b -P art/pipeline/t17_world.py -- --station steel --lane ell`
 (4 s). ComfyUI at `E:\AI\ComfyUI_windows_portable` (port 8188).
 
-**Model:** Opus, high effort. Start line: `Read docs/tickets/SB-T17-board-ui-art.md and do ticket SB-T17 (chat 7).`
+**Model:** Opus, high effort. Start line: `Read docs/tickets/SB-T17-board-ui-art.md and do ticket SB-T17 (chat 8).`
