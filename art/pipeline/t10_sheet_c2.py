@@ -3,8 +3,8 @@
   python art/pipeline/t10_sheet_c2.py items <out.png>      # cloche, coin, paw, logo sprite, app icon
   python art/pipeline/t10_sheet_c2.py backdrops <out.png>  # each backdrop as the strip behind the customers
 
-The backdrop sheet puts each candidate where it would sit on the 540x960 design (src/view/layout.ts on
-sb-t08-meta-screens): the strip from the top bar (y 80) to the counter (y 252), the A decor picks in their five slots
+The backdrop sheet puts each candidate where it would sit on the 540x960 design (src/view/layout.ts from
+SB-T08): the strip from the top bar (y 80) to the counter (y 252), the A decor picks in their five slots
 (DECOR_SPOTS), three customers at the seats and one at the door, the counter band drawn in its colours. A mock-up
 for judging, not the game's code.
 """
@@ -20,7 +20,7 @@ T10 = os.path.join(ROOT, "art", "sprites", "t10")
 SBT03 = os.path.join(ROOT, "art", "sprites", "sbt03")
 WASHI, INK = (239, 227, 204), (27, 29, 42)
 INDIGO, COUNTER, COUNTER_EDGE, HUD = (43, 58, 103), (199, 154, 98), (138, 98, 56), (22, 32, 61)
-# layout.ts (sb-t08-meta-screens), design pixels
+# layout.ts (SB-T08), design pixels
 STRIP_TOP, COUNTER_TOP, COUNTER_BOTTOM = 80, 252, 340
 DECOR_SPOTS = {"lantern": (28, 140, 36, 76), "wallArt": (160, 142, 56, 66), "plant": (290, 210, 46, 84),
                "sign": (468, 108, 104, 34), "curtain": (470, 154, 88, 40)}

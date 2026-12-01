@@ -171,8 +171,8 @@ tinted indigo with the California roll as image 2, `dish_on_plate()`), backdrop 
 no sticker border asked (`BACKDROP_TAIL`). Seen: the backdrops hold the woodblock look full bleed, two of six wood
 ones still drew a white sticker edge; the paw prompt drew the whole chef in 4 of 6. Sheets
 `docs/design/sb-t10-sheet-c2-items.png` and `sb-t10-sheet-c2-backdrops.png` (`art/pipeline/t10_sheet_c2.py`: the
-backdrops as the strip behind seated customers with the decor in its slots, positions from `src/view/layout.ts` on
-`sb-t08-meta-screens`).
+backdrops as the strip behind seated customers with the decor in its slots, positions from SB-T08's
+`src/view/layout.ts`, now on `main`).
 
 **Round 1 answers** (SB-T10-Q24 to Q29): five as recommended; the paw redone (Q26). **Paw redo:** three tries of 8
 (about 125 s each): a pose guide drawn in code (`art/pipeline/t10_hand_guide.py`), then a colour-coded guide (pink
@@ -195,7 +195,7 @@ Peak context of chat 2: not measured here (`npm run usage` reads it from the tra
 ## Result: the masters for SB-T15 (Done when 6)
 
 Every master is 1024 px on its longer side (the backdrop 1536x512) with its `.workflow.json` beside it. Sizes on
-screen are design pixels of the 540x960 board (`src/view/layout.ts` on `sb-t08-meta-screens`); the design is scaled
+screen are design pixels of the 540x960 board (`src/view/layout.ts` (SB-T08, now on `main`)); the design is scaled
 to fit the window (`fitDesign`), so a texture's pixels are these times that scale times the device pixel ratio, which
 SB-T15 measures.
 
