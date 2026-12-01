@@ -1,0 +1,672 @@
+"""SB-T17 chat 3: the board in one-point perspective seen from about 40 degrees (SB-T17-Q8), in a world with real
+proportions, and the chef station options from the reference photos (Q8, Q9).
+
+  python art/pipeline/t17_world.py fit                       # the camera and the world's numbers, printed
+  blender -b -P art/pipeline/t17_world.py -- --station steel|case|raised [--px 2] [--out art/work/t17/world/<station>]
+  python art/pipeline/t17_world.py compose <station>          # the board with the game's sprites, 1 px per design px
+  python art/pipeline/t17_world.py sheet                      # docs/design/sb-t17-stations.png
+
+The world. One world unit is one design px at scale 1 (Blender: 100 per metre-unit). x to the right, y away from the
+camera, z up, the floor at z 0. The camera is level (verticals stay upright) at (0, 0, CAM.cz), looking along +y, its
+picture shifted down onto the board (lens shift), so the point seen at the belt's centre lies ELEV degrees below the
+horizon. A point projects to the design screen as
+
+  sx = 270 + f * x / y        sy = H0 + f * (cz - z) / y
+
+and a sprite standing at depth y is drawn at scale f / y (its natural size at 1). So the game needs only f, cz, H0
+and the world positions; `project` below is the code it will copy.
+
+The fit (`fit`): a plate on the far run is drawn at S_FAR (86 px wide), on the near run at S_NEAR (112 px), the near
+run's outer edge fills the screen's width with a few px to spare, the lap is as long as today's (12 spots about
+134 world px apart; levels have 4 to 12 spots), and the near run's centre sits at design y NEAR_SY. Everything else
+(the counter, the customers, the wall) is placed behind the far run in world units and lands where it lands.
+
+Heights are real against the characters (not against the plates, which are drawn large on purpose): the chef sprite
+is 155 px tall, his waist (the coat's belt) 47 px above his feet; the belt's top is at his hip (BELT_H 40), the work
+surface a little higher. The customers are busts seated behind their counter.
+
+Stations (`--station`), each from the reference photos (art/references/photos/chef_island--*, kaiten_belt--*):
+  steel   the inner work counter at about belt height, stainless steel top with a sink, a rice tub, plate stacks and a
+          cutting board, the chef in a well in its middle (chef_island 5843970284, kaiten_belt Seoul).
+  case    a wooden island top with a glass fish case (neta case) along its front edge, the chef behind it placing the
+          plates on its top shelf (chef_island tokyo-kaiten-sushi-japan-2010).
+  raised  the user's sketch remade: a hinoki box whose rim stands well above the belt, its front wall showing, the
+          chef on a raised floor inside; the rim dressed like a real station (cutting board, rice tub, plates).
+The renders: <out>/board.png (everything), <out>/counter.png and <out>/front.png (that layer's objects only, RGBA, the
+rest held out): the counter goes over the customers, the front over the chef.
+"""
+import json, math, os, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+WORK = os.path.join(ROOT, "art", "work", "t17", "world")
+FRAMES = os.path.join(ROOT, "art", "work", "t17", "persp", "frames")
+
+# ---- the fit ---------------------------------------------------------------------------------------------------
+ELEV = 40.0
+S_FAR, S_NEAR = 0.92, 1.20
+BELT_D = 540  # the centre line's depth (far run to near run), world px
+BELT_WH = 165  # the centre line's half width
+BELT_R = 80
+BAND = 104
+BELT_H = 40  # the band's top above the floor
+RAIL_H, RAIL_W = 4, 7
+NEAR_SY = 885
+SCREEN_W, TOP_Y, SCREEN_H = 540, 80, 960  # the render covers design y 80 (under the top bar) to 960
+
+
+def fit():
+    ratio = S_FAR / S_NEAR
+    yf = BELT_D / (1 - ratio)
+    yn = yf - BELT_D
+    f = S_FAR * yf
+    yc = (yn + yf) / 2
+    cz = BELT_H + yc * math.tan(math.radians(ELEV))
+    h0 = NEAR_SY - f * (cz - BELT_H) / yn
+    return {"f": f, "cz": cz, "H0": h0, "Yn": yn, "Yf": yf}
+
+
+CAM = fit()
+YN, YF = CAM["Yn"], CAM["Yf"]
+
+
+def project(x, y, z):
+    """World point -> design screen point."""
+    return 270 + CAM["f"] * x / y, CAM["H0"] + CAM["f"] * (CAM["cz"] - z) / y
+
+
+def scale_at(y):
+    return CAM["f"] / y
+
+
+# The rest of the world, behind the far run (y grows away from the camera).
+COUNTER = {"y0": YF + BAND / 2 + 22, "d": 118, "h": 50, "x": 420}  # front edge, depth, top height, half width
+COUNTER["y1"] = COUNTER["y0"] + COUNTER["d"]
+TRAY = {"xs": [-120, -40, 40, 120], "r": 34}
+TRAY["y"] = COUNTER["y0"] + COUNTER["d"] * 0.48
+SEATS = {"xs": [-205, -50, 105], "y": COUNTER["y1"] + 22, "z": COUNTER["h"] - 48}
+WALL_Y = COUNTER["y1"] + 130
+ISLAND = {"x": BELT_WH - BAND / 2 - 12, "y0": YN + BAND / 2 + 12, "y1": YF - BAND / 2 - 12}
+CHEF_WAIST = 47  # px above his feet in the sprite at scale 1
+
+STATIONS = {
+    # top: the work surface's height; floor: where the chef's feet are; chef_y: his depth (just behind the front strip)
+    "steel": {"top": 56, "floor": 0, "front": 74},
+    "wood": {"top": 56, "floor": 0, "front": 74},  # steel's layout with a hinoki top (steel only in the sink)
+    "case": {"top": 50, "floor": 22, "front": 78, "cut": 81},  # cut: the case's top shelf, not the island top
+    "raised": {"top": 96, "floor": 40, "front": 40},
+}
+
+
+def chef_y(st):
+    # Just behind the well's front edge: looking down at 40 degrees the edge cuts him about at the waist only when he
+    # stands close to it (the cut drops about 0.87 px for every px he stands back).
+    return ISLAND["y0"] + STATIONS[st]["front"] + 10
+
+
+def lap_point(frac):
+    """The belt's centre line at a lap fraction, in world (x, y): fraction 0 at the near run's middle, in front of the
+    chef; clockwise on screen (left along the near run, away up the left side, right along the far run, back down).
+    The same maths as src/view/beltPath.ts pointAt on the rect {left -WH, right WH, top -YF, bottom -YN}, y = -v."""
+    left, right, top, bottom, r = -BELT_WH, BELT_WH, -YF, -YN, BELT_R
+    w, h = right - left - 2 * r, bottom - top - 2 * r
+    arc = math.pi * r / 2
+    d = (frac % 1) * (2 * w + 2 * h + 2 * math.pi * r)
+    cx = (left + right) / 2
+
+    def corner(ccx, ccy, a):
+        return ccx + r * math.cos(a), ccy + r * math.sin(a)
+
+    segs = [(w / 2, lambda d: (cx - d, bottom)),
+            (arc, lambda d: corner(left + r, bottom - r, math.pi / 2 + d / r)),
+            (h, lambda d: (left, bottom - r - d)),
+            (arc, lambda d: corner(left + r, top + r, math.pi + d / r)),
+            (w, lambda d: (left + r + d, top)),
+            (arc, lambda d: corner(right - r, top + r, -math.pi / 2 + d / r)),
+            (h, lambda d: (right, top + r + d)),
+            (arc, lambda d: corner(right - r, bottom - r, d / r)),
+            (w / 2, lambda d: (right - r - d, bottom))]
+    for length, fn in segs:
+        if d <= length:
+            x, v = fn(d)
+            return x, -v
+        d -= length
+    x, v = segs[-1][1](segs[-1][0])
+    return x, -v
+
+
+def lap_length():
+    w, h = 2 * BELT_WH - 2 * BELT_R, BELT_D - 2 * BELT_R
+    return 2 * w + 2 * h + 2 * math.pi * BELT_R
+
+
+def report():
+    c = CAM
+    print(f"camera: f {c['f']:.1f}  cz {c['cz']:.1f}  H0 {c['H0']:.1f}  near run y {YN:.1f}  far run y {YF:.1f}")
+    print(f"  vertical view {2 * math.degrees(math.atan((SCREEN_H - TOP_Y) / 2 / c['f'])):.1f} deg; "
+          f"view at the belt centre {math.degrees(math.atan((c['cz'] - BELT_H) / ((YN + YF) / 2))):.1f} deg down")
+    L = lap_length()
+    print(f"lap {L:.0f} world px, {L / 12:.0f} between 12 spots")
+    ws = []
+    for i in range(48):
+        x, y = lap_point(i / 48)
+        ws.append(93.2 * scale_at(y))
+    print(f"plate width on screen {min(ws):.1f} to {max(ws):.1f} px")
+    for name, (x, y, z) in {"near run centre": (0, YN, BELT_H), "near outer edge": (0, YN - BAND / 2, BELT_H),
+                            "near outer edge, floor": (0, YN - BAND / 2, 0),
+                            "near corner outer x": (-BELT_WH - BAND / 2, YN + BELT_R, BELT_H),
+                            "far run centre": (0, YF, BELT_H), "far inner edge": (0, YF - BAND / 2, BELT_H),
+                            "far outer edge": (0, YF + BAND / 2, BELT_H),
+                            "counter front top": (0, COUNTER["y0"], COUNTER["h"]),
+                            "counter back top": (0, COUNTER["y1"], COUNTER["h"]),
+                            "tray hole 0": (TRAY["xs"][0], TRAY["y"], COUNTER["h"]),
+                            "seat 0 card bottom": (SEATS["xs"][0], SEATS["y"], SEATS["z"]),
+                            "wall foot": (0, WALL_Y, 0)}.items():
+        sx, sy = project(x, y, z)
+        print(f"  {name:24s} world ({x:7.1f} {y:7.1f} {z:5.1f})  screen ({sx:6.1f} {sy:6.1f})  scale {scale_at(y):.3f}")
+    for st, v in STATIONS.items():
+        y = chef_y(st)
+        s = scale_at(y)
+        hx, hy = project(0, y, v["floor"] + 155)
+        wx, wy = project(0, y, v["floor"] + CHEF_WAIST)
+        _, rim = project(0, ISLAND["y0"] + v["front"], v.get("cut", v["top"]))
+        cut = CAM["cz"] - (rim - CAM["H0"]) * y / CAM["f"]
+        _, far_in = project(0, YF - BAND / 2, BELT_H)
+        print(f"  {st:7s} chef y {y:.0f} scale {s:.3f}: hat top sy {hy:.0f}, waist {wy:.0f}, front rim {rim:.0f} (cuts him {cut - v['floor']:.0f} px above his feet); "
+              f"far run inner edge {far_in:.0f} (gap {hy - far_in:.0f})")
+
+
+# ---- Blender ----------------------------------------------------------------------------------------------------
+
+def blender_main():
+    import bpy
+    import bmesh
+    from mathutils import Vector
+    from bpy_extras.object_utils import world_to_camera_view
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import t17_board as tb
+
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    opt = {"--station": "steel", "--px": "2", "--out": None}
+    for i in range(0, len(argv), 2):
+        opt[argv[i]] = argv[i + 1]
+    st = opt["--station"]
+    S = STATIONS[st]
+    px = float(opt["--px"])
+    out_dir = os.path.join(ROOT, opt["--out"]) if opt["--out"] else os.path.join(WORK, st)
+    os.makedirs(out_dir, exist_ok=True)
+
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    tb.LOOK = "toon"
+    U = 100.0
+    layer_of = {}
+    M = tb.material
+    mats = {
+        "band": M("band", (234, 221, 196), (246, 237, 218), "paper", 40.0),
+        "rail": M("rail", (43, 58, 103)),
+        "belt_side": M("belt_side", (40, 52, 88), (56, 68, 104), "paper", 20.0),
+        "floor": M("floor", (104, 70, 46), (122, 84, 56), "grain", 0.45),
+        "hinoki": M("hinoki", (226, 196, 150), (238, 212, 170), "grain", 0.9),
+        "hinoki_v": M("hinoki_v", (204, 168, 120), (218, 184, 136), "vgrain", 1.4),
+        "dark_wood": M("dark_wood", (92, 58, 38), (108, 70, 46), "vgrain", 1.2),
+        "steel": M("steel", (196, 202, 206), (214, 220, 224), "paper", 6.0),
+        "steel_dark": M("steel_dark", (150, 158, 166)),
+        "well": M("well", (120, 86, 58)),
+        "duckboard": M("duckboard", (170, 130, 86), (186, 146, 100), "grain", 3.0),
+        "tray_hole": M("tray_hole", (142, 100, 62)),
+        "rice_tub": M("rice_tub", (214, 176, 122), (226, 190, 138), "vgrain", 2.0),
+        "copper": M("copper", (176, 104, 60)),
+        "rice": M("rice", (246, 244, 236)),
+        "plate_cream": M("plate_cream", (240, 232, 214)),
+        "plate_indigo": M("plate_indigo", (52, 70, 120)),
+        "board": M("board", (232, 214, 176), (240, 224, 190), "grain", 2.5),
+        "salmon": M("salmon", (240, 128, 92)),
+        "tuna": M("tuna", (196, 52, 60)),
+        "white_fish": M("white_fish", (242, 236, 226)),
+        "leaf": M("leaf", (92, 150, 76)),
+    }
+    glass = bpy.data.materials.new("glass")
+    glass.use_nodes = True
+    nt = glass.node_tree
+    for n in list(nt.nodes):
+        if n.type != "OUTPUT_MATERIAL":
+            nt.nodes.remove(n)
+    em, tr, mix = nt.nodes.new("ShaderNodeEmission"), nt.nodes.new("ShaderNodeBsdfTransparent"), nt.nodes.new("ShaderNodeMixShader")
+    em.inputs["Color"].default_value = tb.srgb((214, 236, 240))
+    mix.inputs["Fac"].default_value = 0.28
+    nt.links.new(tr.outputs["BSDF"], mix.inputs[1])
+    nt.links.new(em.outputs["Emission"], mix.inputs[2])
+    nt.links.new(mix.outputs["Shader"], [n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"][0].inputs["Surface"])
+    try:
+        glass.surface_render_method = "BLENDED"
+    except AttributeError:
+        glass.blend_method = "BLEND"
+    mats["glass"] = glass
+
+    def V(x, y, z):
+        return (x / U, y / U, z / U)
+
+    def obj(name, build, mat, layer="base"):
+        me = bpy.data.meshes.new(name)
+        bm = bmesh.new()
+        build(bm)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+        bm.normal_update()
+        bm.to_mesh(me)
+        bm.free()
+        ob = bpy.data.objects.new(name, me)
+        ob.data.materials.append(mats[mat] if isinstance(mat, str) else mat)
+        sc.collection.objects.link(ob)
+        layer_of[name] = layer
+        return ob
+
+    def quad(bm, pts, want):
+        """A face from world points, wound so its normal points along `want` (a direction)."""
+        vs = [bm.verts.new(V(*p)) for p in pts]
+        f = bm.faces.new(vs)
+        f.normal_update()
+        if f.normal.dot(Vector(want)) < 0:
+            f.normal_flip()
+        return f
+
+    def outline(left, right, near, far, r, steps=16):
+        """A rounded rectangle in world (x, y), the same point count for the same steps."""
+        return tb.rounded_rect(left, right, near, far, r, steps)
+
+    def top_face(bm, pts, z):
+        quad(bm, [(x, y, z) for x, y in pts], (0, 0, 1))
+
+    def ring(bm, outer, inner, z):
+        n = len(outer)
+        for i in range(n):
+            j = (i + 1) % n
+            quad(bm, [(*outer[i], z), (*outer[j], z), (*inner[j], z), (*inner[i], z)], (0, 0, 1))
+
+    def walls(bm, pts, z0, z1, outward=True):
+        cx = sum(p[0] for p in pts) / len(pts)
+        cy = sum(p[1] for p in pts) / len(pts)
+        n = len(pts)
+        for i in range(n):
+            j = (i + 1) % n
+            mx, my = (pts[i][0] + pts[j][0]) / 2 - cx, (pts[i][1] + pts[j][1]) / 2 - cy
+            want = (mx, my, 0) if outward else (-mx, -my, 0)
+            quad(bm, [(*pts[i], z1), (*pts[j], z1), (*pts[j], z0), (*pts[i], z0)], want)
+
+    def box(bm, x0, x1, y0, y1, z0, z1, bottom=False):
+        p = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+        top_face(bm, p, z1)
+        walls(bm, p, z0, z1)
+        if bottom:
+            quad(bm, [(x, y, z0) for x, y in p], (0, 0, -1))
+
+    def cylinder(bm, cx, cy, r, z0, z1, n=28, top=True):
+        pts = [(cx + r * math.cos(2 * math.pi * i / n), cy + r * math.sin(2 * math.pi * i / n)) for i in range(n)]
+        walls(bm, pts, z0, z1)
+        if top:
+            top_face(bm, pts, z1)
+
+    # The floor.
+    obj("floor", lambda bm: top_face(bm, [(-1400, YN - 900), (1400, YN - 900), (1400, WALL_Y), (-1400, WALL_Y)], 0), "floor")
+
+    # The belt: the band between two rails, its body down to the floor.
+    hb = BAND / 2
+
+    def belt_line(d, steps=16):
+        return outline(-BELT_WH - d, BELT_WH + d, YN - d, YF + d, BELT_R + d, steps)
+
+    obj("band", lambda bm: ring(bm, belt_line(hb - RAIL_W), belt_line(-hb + RAIL_W), BELT_H), "band")
+
+    def rails(bm):
+        for o, i in ((hb, hb - RAIL_W), (-hb + RAIL_W, -hb)):
+            ring(bm, belt_line(o), belt_line(i), BELT_H + RAIL_H)
+            walls(bm, belt_line(i), BELT_H, BELT_H + RAIL_H, outward=(o < 0))
+            walls(bm, belt_line(o), BELT_H, BELT_H + RAIL_H, outward=(o > 0))
+    obj("rails", rails, "rail")
+    obj("belt_body", lambda bm: (walls(bm, belt_line(hb), 0, BELT_H), walls(bm, belt_line(-hb), 0, BELT_H, outward=False)), "belt_side")
+
+    # The customers' counter: a hinoki top, its front face to the floor, tray holes (placeholder discs, the kit
+    # sheet paints them).
+    C = COUNTER
+    obj("counter", lambda bm: box(bm, -C["x"], C["x"], C["y0"], C["y1"], 0, C["h"]), "hinoki", "counter")
+    for i, x in enumerate(TRAY["xs"]):
+        obj(f"tray{i}", lambda bm, x=x: cylinder(bm, x, TRAY["y"], TRAY["r"], C["h"], C["h"] + 0.4, 40), "tray_hole", "counter")
+
+    # The station.
+    IX, IY0, IY1 = ISLAND["x"], ISLAND["y0"], ISLAND["y1"]
+    top, front = S["top"], S["front"]
+    cy = chef_y(st)
+    wx = 50  # the well's half width (the chef is about 110 px wide)
+    wy0, wy1 = IY0 + front, IY0 + front + 92
+    if st in ("steel", "wood", "case"):
+        surf = "steel" if st == "steel" else "hinoki"
+        side = "dark_wood" if st in ("steel", "wood") else "hinoki_v"
+        out_pts = outline(-IX, IX, IY0, IY1, 18)
+        # The top round the well: back part (behind the chef's front) is base; the strip in front of the well is front.
+        def top_back(bm):
+            top_face(bm, [(-IX + 18, wy0), (-wx, wy0), (-wx, wy1), (wx, wy1), (wx, wy0), (IX - 18, wy0), (IX, wy0 + 18),
+                          (IX, IY1 - 18), (IX - 18, IY1), (-IX + 18, IY1), (-IX, IY1 - 18), (-IX, wy0 + 18)][::1], top)
+        obj("station_top", top_back, surf)
+        obj("station_top_front", lambda bm: top_face(bm, [(-IX, IY0 + 18), (-IX + 18, IY0), (IX - 18, IY0), (IX, IY0 + 18),
+                                                             (IX, wy0), (-IX, wy0)], top + 0.2), surf, "front")
+        obj("station_walls", lambda bm: walls(bm, out_pts, 0, top), side, "front")
+        obj("well", lambda bm: (walls(bm, [(-wx, wy0), (wx, wy0), (wx, wy1), (-wx, wy1)], S["floor"], top, outward=False),
+                                top_face(bm, [(-wx, wy0), (wx, wy0), (wx, wy1), (-wx, wy1)], S["floor"])), "duckboard")
+        if st in ("steel", "wood"):
+            # A sink left of the chef (a recess with a tap), a rice tub right, plate stacks at the back corners, a
+            # cutting board on the front strip.
+            obj("sink", lambda bm: (walls(bm, [(-IX + 14, wy0 + 6), (-wx - 10, wy0 + 6), (-wx - 10, wy0 + 70), (-IX + 14, wy0 + 70)],
+                                          top - 14, top + 0.3, outward=False),
+                                    top_face(bm, [(-IX + 14, wy0 + 6), (-wx - 10, wy0 + 6), (-wx - 10, wy0 + 70), (-IX + 14, wy0 + 70)], top - 14)),
+                "steel_dark")
+            tapx = (-IX - wx) / 2
+
+            def tap(bm):
+                cylinder(bm, tapx, wy0 + 80, 3.2, top, top + 30, 12)
+                box(bm, tapx - 2.6, tapx + 2.6, wy0 + 52, wy0 + 82, top + 26, top + 31, bottom=True)
+            obj("tap", tap, "steel_dark")
+            obj("rice_tub", lambda bm: cylinder(bm, (IX + wx) / 2 + 2, wy0 + 40, 26, top, top + 18), "rice_tub")
+            obj("rice_tub_band", lambda bm: cylinder(bm, (IX + wx) / 2 + 2, wy0 + 40, 26.6, top + 12, top + 15, top=False), "copper")
+            obj("rice", lambda bm: cylinder(bm, (IX + wx) / 2 + 2, wy0 + 40, 23, top + 18, top + 18.5), "rice")
+            for k, (x, y) in enumerate([(-IX + 30, IY1 - 70), (-IX + 30, IY1 - 120), (IX - 30, IY1 - 70)]):
+                n = (6, 4, 7)[k]
+                for j in range(n):
+                    obj(f"plates{k}_{j}", lambda bm, x=x, y=y, j=j: cylinder(bm, x, y, 19, top + j * 3.2, top + j * 3.2 + 2.6, 24),
+                        "plate_indigo" if j % 3 == 2 else "plate_cream")
+            obj("cutting_board", lambda bm: box(bm, -44, 44, IY0 + 22, IY0 + 64, top, top + 5), "board", "front")
+        else:
+            # The glass case along the front strip: a wooden base and ends, a glass front leaning back, a wooden top shelf;
+            # fish blocks inside on a bed of leaves.
+            cx0, cx1, cy0, cy1, h = -IX + 8, IX - 8, IY0 + 10, IY0 + front - 6, 26
+
+            def case_wood(bm):
+                box(bm, cx0, cx1, cy0, cy1, top, top + 4)
+                box(bm, cx0, cx0 + 5, cy0 + 6, cy1, top + 4, top + h)
+                box(bm, cx1 - 5, cx1, cy0 + 6, cy1, top + 4, top + h)
+                box(bm, cx0 - 4, cx1 + 4, cy0 + 4, cy1 + 10, top + h, top + h + 5, bottom=True)
+            obj("case_wood", case_wood, "hinoki", "front")
+
+            def case_glass(bm):
+                quad(bm, [(cx0 + 5, cy0, top + 4), (cx1 - 5, cy0, top + 4), (cx1 - 5, cy0 + 10, top + h), (cx0 + 5, cy0 + 10, top + h)], (0, -1, 0.3))
+                quad(bm, [(cx0 + 5, cy1, top + 4), (cx1 - 5, cy1, top + 4), (cx1 - 5, cy1, top + h), (cx0 + 5, cy1, top + h)], (0, 1, 0))
+            obj("case_glass", case_glass, "glass", "front")
+            obj("case_leaves", lambda bm: box(bm, cx0 + 8, cx1 - 8, cy0 + 8, cy1 - 6, top + 4, top + 6), "leaf", "front")
+            for k, (x, matn) in enumerate([(-58, "salmon"), (-22, "tuna"), (14, "white_fish"), (50, "salmon")]):
+                obj(f"fish{k}", lambda bm, x=x: box(bm, x - 14, x + 14, cy0 + 16, cy1 - 14, top + 6, top + 14), matn, "front")
+            for k, (x, y) in enumerate([(-IX + 30, IY1 - 70), (IX - 30, IY1 - 70)]):
+                for j in range((5, 7)[k]):
+                    obj(f"plates{k}_{j}", lambda bm, x=x, y=y, j=j: cylinder(bm, x, y, 19, top + j * 3.2, top + j * 3.2 + 2.6, 24),
+                        "plate_indigo" if j % 3 == 2 else "plate_cream")
+            obj("rice_tub", lambda bm: cylinder(bm, IX - 34, wy0 + 50, 22, top, top + 16), "rice_tub")
+            obj("rice_tub_band", lambda bm: cylinder(bm, IX - 34, wy0 + 50, 22.6, top + 10, top + 13, top=False), "copper")
+    else:
+        # raised: a hinoki box with rounded corners, the rim well above the belt, a well with a raised floor inside.
+        rim_s, rim_b = 34, 44
+        # The box covers the island's near part only, so its back wall stays clear of the far run; behind it a low
+        # back counter at the belt's height with the plates and the rice tub.
+        by1 = IY0 + RAISED_D
+        out_pts = outline(-IX, IX, IY0, by1, 28)
+        in_pts = outline(-IX + rim_s, IX - rim_s, IY0 + front, by1 - rim_b, 12)
+        obj("back_counter", lambda bm: box(bm, -IX, IX, by1, IY1, 0, 48), "hinoki")
+        obj("rim", lambda bm: ring(bm, out_pts, in_pts, top), "hinoki")
+        obj("rim_front", lambda bm: top_face(bm, [(-IX + 10, IY0 + 2), (IX - 10, IY0 + 2), (IX - rim_s, IY0 + front), (-IX + rim_s, IY0 + front)], top + 0.2), "hinoki", "front")
+        obj("station_walls", lambda bm: walls(bm, out_pts, 0, top), "hinoki_v", "front")
+        obj("well", lambda bm: (walls(bm, in_pts, S["floor"], top, outward=False), top_face(bm, in_pts, S["floor"])), "well")
+        obj("cutting_board", lambda bm: box(bm, -40, 40, IY0 + 6, IY0 + front - 4, top, top + 5), "board", "front")
+        obj("rice_tub", lambda bm: cylinder(bm, -IX + 40, by1 + 50, 24, 48, 64), "rice_tub")
+        obj("rice_tub_band", lambda bm: cylinder(bm, -IX + 40, by1 + 50, 24.6, 57, 60, top=False), "copper")
+        for j in range(6):
+            obj(f"plates_{j}", lambda bm, j=j: cylinder(bm, IX - 34, by1 + 50, 19, 48 + j * 3.2, 48 + j * 3.2 + 2.6, 24),
+                "plate_indigo" if j % 3 == 2 else "plate_cream")
+
+    # Light and world, as t17_board.
+    sun = bpy.data.objects.new("key", bpy.data.lights.new("key", "SUN"))
+    sun.data.energy = 3.0
+    sun.rotation_euler = (math.radians(40), math.radians(-25), math.radians(-20))
+    sc.collection.objects.link(sun)
+    w = bpy.data.worlds.new("world")
+    w.use_nodes = True
+    w.node_tree.nodes["Background"].inputs["Color"].default_value = (0.09, 0.06, 0.045, 1)
+    sc.world = w
+
+    # The camera: level at (0, 0, cz), looking along +y; the picture is design x 0..540, y 80..960.
+    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+    W, H = SCREEN_W, SCREEN_H - TOP_Y
+    sc.render.resolution_x, sc.render.resolution_y = round(W * px), round(H * px)
+    sc.render.resolution_percentage = 100
+    sc.render.engine = "BLENDER_EEVEE"
+    sc.view_settings.view_transform = "Standard"
+    cam.data.type = "PERSP"
+    cam.data.sensor_fit = "VERTICAL"
+    cam.data.sensor_height = 36.0
+    cam.data.lens = 36.0 * CAM["f"] / H
+    cam.location = (0, 0, CAM["cz"] / U)
+    cam.rotation_euler = (math.radians(90), 0, 0)
+    # Shift is in units of the picture's longer side (here its height): the picture's centre (design y 520) lies
+    # (520 - H0) px below the horizon.
+    cam.data.shift_y = -((TOP_Y + H / 2) - CAM["H0"]) / H
+    cam.data.clip_start, cam.data.clip_end = 1, 200
+    bpy.context.view_layer.update()
+    # Check the projection against project() on a few points.
+    worst = 0.0
+    for p in [(0, YN, BELT_H), (-BELT_WH, YF, BELT_H), (BELT_WH, (YN + YF) / 2, 0), (100, COUNTER["y1"], COUNTER["h"])]:
+        c = world_to_camera_view(sc, cam, Vector(V(*p)))
+        bx, by = c.x * W, TOP_Y + (1 - c.y) * H
+        sx, sy = project(*p)
+        worst = max(worst, abs(bx - sx), abs(by - sy))
+    print("PROJECTION CHECK worst", round(worst, 3), "design px")
+
+    tb.ink(sc, px)
+    sc.render.image_settings.file_format = "PNG"
+    # Transparent where nothing is (above the floor's far edge): the backdrop goes there.
+    sc.render.film_transparent = True
+    sc.render.image_settings.color_mode = "RGBA"
+    sc.render.filepath = os.path.join(out_dir, "board.png")
+    bpy.ops.render.render(write_still=True)
+    print("RENDERED", sc.render.filepath)
+    # Each layer alone: its objects drawn, every other object held out, transparent elsewhere.
+    for layer in ("counter", "front"):
+        for ob in sc.objects:
+            if ob.type == "MESH":
+                ob.is_holdout = layer_of.get(ob.name, "base") != layer
+        sc.render.filepath = os.path.join(out_dir, f"{layer}.png")
+        bpy.ops.render.render(write_still=True)
+        print("LAYER", sc.render.filepath)
+
+
+# ---- compose ----------------------------------------------------------------------------------------------------
+
+def compose(st, board_dir=None):
+    """The board with the game's sprites at 1 px per design px (540 x 960), as the game would draw it: the render,
+    customers, the counter layer, plates (far run first), the chef, the front layer, the countdown, bubbles (flat
+    placeholders), the top bar (placeholder)."""
+    from PIL import Image, ImageDraw
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import t17_sheet as ts
+    Sx = ts.S
+    atlas = ts.Atlas()
+    bd = board_dir or os.path.join(WORK, st)
+    W, H = SCREEN_W, SCREEN_H
+    cv = Image.new("RGBA", (W * Sx, H * Sx), (23, 15, 11, 255))
+    d = ImageDraw.Draw(cv)
+
+    def paste(name):
+        im = Image.open(os.path.join(bd, name)).convert("RGBA")
+        im = im.resize((W * Sx, (H - TOP_Y) * Sx), Image.LANCZOS)
+        cv.alpha_composite(im, (0, TOP_Y * Sx))
+
+    # The back wall: the backdrop sprite on the wall plane, wide enough to fill the screen, its foot on the floor.
+    s_wall = scale_at(WALL_Y)
+    bw, bh = atlas.size("backdrop")
+    _, foot = project(0, WALL_Y, 0)
+    # The board render has no wall: the backdrop goes first (the screen's width, its foot on the floor's far edge) and
+    # the render's background (near black) is keyed out over it.
+    cv2 = Image.new("RGBA", cv.size, (23, 15, 11, 255))
+    atlas.place(cv2, "backdrop", 0, foot - bh * W / bw, W / bw)
+    cv = cv2
+    paste("board.png")
+    d = ImageDraw.Draw(cv)
+
+    # Customers, busts behind the counter; the door customer in the doorway.
+    for x, animal, mood in zip(SEATS["xs"], ("fox", "bear", "cat"), ("waiting", "annoyed", "happy")):
+        sx, sy = project(x, SEATS["y"], SEATS["z"])
+        atlas.place(cv, f"cust:{animal}:{mood}", sx, sy, CUST_SCALE)
+    door_sx = 453  # the doorway's centre in the backdrop as drawn across the screen
+    atlas.place(cv, "cust:tanuki:waiting", door_sx, foot - 4, CUST_SCALE * 0.8)
+    paste("counter.png")
+
+    # Slats: thin ink lines across the band, 36 a lap, projected from the world.
+    for i in range(36):
+        f = i / 36 + 0.013
+        ax, ay = lap_point(f)
+        bx, by = lap_point(f + 0.002)
+        a = math.atan2(by - ay, bx - ax) + math.pi / 2
+        half = BAND * 0.42
+        p0 = project(ax - math.cos(a) * half, ay - math.sin(a) * half, BELT_H)
+        p1 = project(ax + math.cos(a) * half, ay + math.sin(a) * half, BELT_H)
+        line = Image.new("RGBA", cv.size, (0, 0, 0, 0))
+        ImageDraw.Draw(line).line([(p0[0] * Sx, p0[1] * Sx), (p1[0] * Sx, p1[1] * Sx)], fill=(*ts.INK, 90), width=round(1.2 * Sx))
+        cv.alpha_composite(line)
+
+    # Plates: 12 spots, 9 filled; far ones first.
+    dishes = ["salmonNigiri", "california", "dragon", "philadelphia", "shrimpTempura", "salmonAvocado"]
+    spots = []
+    for i in range(12):
+        if i in (3, 7, 10):
+            continue
+        x, y = lap_point(i / 12 + 0.03)
+        spots.append((y, x, i))
+    widths = []
+    chef_drawn = False
+    cyw = chef_y(st)
+    STn = STATIONS[st]
+
+    def draw_chef():
+        sx, sy = project(0, cyw, STn["floor"])
+        atlas.place(cv, "chef:calm", sx, sy - 155 * scale_at(cyw) * (1 - 0.48387), scale_at(cyw))
+        paste("front.png")
+        # The countdown: a small wooden placard standing on the front edge (steel, case) or hung on the wall (raised).
+        if st == "raised":
+            cx_, cy_ = project(0, ISLAND["y0"], STn["top"] * 0.55)
+        elif st == "case":
+            cx_, cy_ = project(IX_SIGN, ISLAND["y0"] + 30, STn["top"] + 45 + 16)
+        else:
+            cx_, cy_ = project(IX_SIGN, ISLAND["y0"] + 20, STn["top"] + 16)
+        ts.rrect(d, (cx_ - 18, cy_ - 17, cx_ + 18, cy_ + 17), 5, fill=(110, 70, 42, 255))
+        d.text((cx_ * Sx, cy_ * Sx), "6", font=ts.font(28 * Sx), fill=(246, 237, 218), anchor="mm")
+        # The chef's bubble over his head (placeholder look).
+        hx, hy = project(0, cyw, STn["floor"] + 155)
+        bw_, bh_ = 92, 72
+        by_ = hy - bh_ / 2 - 10
+        d.polygon([((hx - 8) * Sx, (by_ + bh_ / 2 - 2) * Sx), ((hx + 8) * Sx, (by_ + bh_ / 2 - 2) * Sx), (hx * Sx, (by_ + bh_ / 2 + 12) * Sx)],
+                  fill="white", outline=ts.INK)
+        ts.rrect(d, (hx - bw_ / 2, by_ - bh_ / 2, hx + bw_ / 2, by_ + bh_ / 2), 14, fill="white")
+        atlas.place(cv, "plate:california:plain", hx, by_, 0.62)
+
+    for y, x, i in sorted(spots, reverse=True):
+        if not chef_drawn and y < cyw:
+            draw_chef()
+            chef_drawn = True
+        sx, sy = project(x, y, BELT_H)
+        s = scale_at(y)
+        widths.append(93.2 * s)
+        atlas.place(cv, f"plate:{dishes[i % len(dishes)]}:plain", sx, sy, s)
+    if not chef_drawn:
+        draw_chef()
+
+    # Order bubbles over the customers (placeholder look, full size, flat).
+    for x, n in zip(SEATS["xs"] + [None], (3, 2, 1, 1)):
+        if x is None:
+            sx, top_y = door_sx, foot - 4 - 110 * CUST_SCALE * 0.8 * 0.95
+            kk = 0.8
+        else:
+            sx, sy = project(x, SEATS["y"], SEATS["z"])
+            top_y = sy - 110 * CUST_SCALE * 0.95
+            kk = 1.0
+        w, h = (n * 38 + 14) * kk, (2 * 16 + 18) * kk
+        y = top_y - h / 2 - 8
+        d.polygon([((sx - 6) * Sx, (y + h / 2 - 2) * Sx), ((sx + 6) * Sx, (y + h / 2 - 2) * Sx), (sx * Sx, (y + h / 2 + 9) * Sx)],
+                  fill="white", outline=ts.INK)
+        ts.rrect(d, (sx - w / 2, y - h / 2, sx + w / 2, y + h / 2), 10 * kk, fill="white")
+        for j in range(n):
+            ix = sx + (j - (n - 1) / 2) * 38 * kk
+            atlas.place(cv, "plate:salmonNigiri:plain", ix, y, 16 * kk / 44)
+    d.rectangle([0, 0, W * Sx, TOP_Y * Sx], fill=(43, 58, 103, 255))
+    out = cv.resize((W, H), Image.LANCZOS)
+    out.save(os.path.join(bd, os.environ.get("SB_COMPOSED", "composed.png")))
+    print(st, "plates", round(min(widths), 1), "to", round(max(widths), 1), "px ->", os.path.join(bd, "composed.png"))
+    return out
+
+
+IX_SIGN = 74
+RAISED_D = 200  # the raised box's depth (the near part of the island)
+CUST_SCALE = float(os.environ.get("SB_CUST_SCALE", "1.0"))  # the customers at their natural size (true perspective would be 0.84: too small, the user, Q8)  # the countdown placard's x on the station's front edge (right of the cutting board)
+
+
+def sheet():
+    from PIL import Image, ImageDraw
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import t17_sheet as ts
+    refs = os.path.join(ROOT, "art", "references", "photos")
+    tiles = [
+        ("1  Steel work counter", "sink, rice tub, plate stacks; chef in a well", "steel",
+         "chef_island--commons-5843970284.jpg"),
+        ("2  Same, hinoki top",  "as 1, warm wood; steel only in the sink", "wood",
+         "kaiten_belt--commons-conveyor-belt-in-seoul-korea-dsc00733.jpg"),
+        ("3  Glass fish case", "wooden top, a neta case on the front edge", "case",
+         "chef_island--commons-tokyo-kaiten-sushi-japan-2010.jpg"),
+        ("4  Raised wooden island", "your sketch: tall rim, front wall, raised floor", "raised",
+         "chef_island--commons-sushi-3558702821.jpg"),
+    ]
+    gap, head, ref_h = 20, 70, 300
+    Wt = 540
+    sh = Image.new("RGB", (len(tiles) * (Wt + gap) + gap, head + 960 + 16 + ref_h + 60), (243, 233, 216))
+    d = ImageDraw.Draw(sh)
+    f1, f2 = ts.font(24), ts.font(18)
+    for i, (t1, t2, st, ref) in enumerate(tiles):
+        x = gap + i * (Wt + gap)
+        d.text((x, 10), t1, font=f1, fill=(40, 30, 25))
+        d.text((x, 40), t2, font=f2, fill=(90, 70, 60))
+        sh.paste(Image.open(os.path.join(WORK, st, "composed.png")).convert("RGB"), (x, head))
+        r = Image.open(os.path.join(refs, ref)).convert("RGB")
+        r.thumbnail((Wt, ref_h))
+        sh.paste(r, (x, head + 960 + 16))
+        d.text((x, head + 960 + 20 + r.size[1]), "reference: " + ref.split("--")[1][:-4], font=ts.font(14), fill=(90, 70, 60))
+    out = os.path.join(ROOT, "docs", "design", "sb-t17-stations.png")
+    sh.save(out, optimize=True)
+    print(out, sh.size)
+
+
+def cust_sheet():
+    """docs/design/sb-t17-customers.png: the customers' row at true perspective (0.84) and at natural size (1.0)."""
+    from PIL import Image, ImageDraw
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import t17_sheet as ts
+    a = Image.open(os.path.join(WORK, "wood", "composed_cust084.png")).convert("RGB").crop((0, 80, 540, 420))
+    b = Image.open(os.path.join(WORK, "wood", "composed.png")).convert("RGB").crop((0, 80, 540, 420))
+    sh = Image.new("RGB", (2 * 540 + 60, 340 + 60), (243, 233, 216))
+    d = ImageDraw.Draw(sh)
+    for i, (im, t) in enumerate(((a, "A  True perspective: 0.84 (faces about 90 px)"), (b, "B  Natural size: 1.0 (faces 108 px, as now)"))):
+        x = 20 + i * 560
+        d.text((x, 14), t, font=ts.font(20), fill=(40, 30, 25))
+        sh.paste(im, (x, 48))
+    out = os.path.join(ROOT, "docs", "design", "sb-t17-customers.png")
+    sh.save(out, optimize=True)
+    print(out)
+
+
+try:
+    import bpy  # noqa: F401
+    blender_main()
+except ImportError:
+    if __name__ == "__main__":
+        cmd = sys.argv[1]
+        if cmd == "fit":
+            report()
+        elif cmd == "compose":
+            compose(sys.argv[2])
+        elif cmd == "sheet":
+            sheet()
+        elif cmd == "customers":
+            cust_sheet()
