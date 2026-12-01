@@ -119,4 +119,42 @@ every plate stays the same size and in the same place, so the tap areas and the 
     soft rather than carved; LoRA strength 1.3 looks much the same. Sheet `docs/design/sb-t17-shape.png` (the game's
     plates laid on the centre line).
 
+  - **Question round 1** (SB-T17-Q1 to Q6, all as recommended); the user's island sketch kept as
+    `docs/design/sb-t17-user-sketch.png` (a raised island, a tall front wall, a rim, the chef inside waist up: A).
+  - **The whole board in Blender** (`art/pipeline/t17_board.py`, rewritten): every top face placed by `land()` so it
+    lands on the layout at its own height, walls dropped straight down; `--island A|B|C`, `--look toon|textured`,
+    `--masks` (alpha masks for the `counter` and `front` layers). Rendered for A, B and C at region -10,240 to 550,960,
+    2 px per design px (1120x1440) into `art/work/t17/board/<A|B|C>/` (gitignored), about 3 s each. Seen: the toon
+    shading and the carved grain work; the Freestyle ink lines barely show; no style pass run on the boards yet.
+    Stopped at the quiet zone (260k).
+
 ## Handoff
+
+Chat 1 done: Done when 1 and 2 met (photos, shape test), round 1 answered (SB-T17-Q1 to Q6). Open, in order:
+
+1. **Ink lines:** the Freestyle lines in `art/pipeline/t17_board.py` (`ink()`) barely show on the board renders.
+   Check that Freestyle runs under EEVEE in Blender 5.2 headless (look at a crop at full size); if not, use Cycles for
+   the line pass or an inverted-hull outline. The sprites' outlines are about 1.5 design px, dark brown.
+2. **Island A's height:** its rim lands from y 479 to 690 and its front wall 690 to 811 (`WAIST_Y` 672); the chef
+   (y 577 to 727) shows about 95 px above the rim. Check it against the chef sprite on the sheet.
+3. **Style pass on each board** (SB-T17-Q3: edit with the render as reference plus 0.70 repaint, 8 steps, 1120x1440;
+   job keys `init`, `denoise`, `steps` in `tools/comfy_gen.py`); measure the band's centre on the four straight runs
+   (generalise `art/pipeline/t17_shape.py measure`), throw out a seed over 2 px.
+4. **Layers:** cut the passed image by the masks (`counter_mask.png` over the customers, `front_mask.png` over the
+   chef, the rest the base under the plates), each mask grown about 2 px for the outline.
+5. **The board option sheet** (Done when 3, 4's decor part): A, B, C side by side at 1 px per design px, composed in
+   Python from the atlas frames (`src/assets/sprites/art1.json`, `art2.json`, frames at 2.2 px per design px): the
+   backdrop (y 80 to 252), customers waist up (SB-T15-Q1), the counter layer over them, the base, plates on the belt,
+   the moving slats as thin ink lines (SB-T17-Q6), the chef, the island's front over him, the countdown as a small
+   sign on the wall's face (CHEF.countY 770), the order bubble over his head. Decor with every slot filled per
+   SB-T15-Q16 and Q17: 3 or 4 lanterns in a row from a beam or cord, a plant at each end of the counter, the curtain
+   over the doorway (centred at x 455 in the backdrop), the sign larger and centred; the backdrop's light plank at its
+   left edge fixed. Mind the order bubbles (y about 77 to 147 over the seats) and the customers (y about 107 to 272):
+   the free wall is the gaps between them and the door area.
+6. Then the kit sheet (Done when 4), into the game (5), measurements (6), per the ticket.
+
+Gotchas: `art/work/` is gitignored (renders, grids, passes); the ComfyUI server was started from this chat
+(`E:\AI\ComfyUI_windows_portable`, log `E:\AI\comfyui-sbt17.log`); the dev server on 5173 belonged to another chat
+(the app allows 5 per folder). At 8 steps, denoise 0.70, 0.75 and 0.80 give the same images.
+
+**Model:** Opus, high effort. Start line: `Read docs/tickets/SB-T17-board-ui-art.md and do ticket SB-T17 (chat 2).`

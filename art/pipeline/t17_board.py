@@ -2,17 +2,23 @@
 (SB-T15-Q12, Q13). Run headless:
 
   "D:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b -P art/pipeline/t17_board.py -- \
-      --region 0 752 560 960 --px 2 --out art/work/t17/shape/render.png [--save art/work/t17/shape/board.blend]
+      --region -10 240 550 960 --px 2 --island A --look toon --out art/work/t17/board/A/render.png [--masks]
 
 --region x0 y0 x1 y1: the part of the 540x960 design to render, in design px; --px: image pixels per design px (the
-image size must come out a multiple of 16 for the style pass). The positions are read from src/view/layout.ts (BELT,
-CHEF, COUNTER), so the model follows the layout and nothing is copied by hand.
+image size must come out a multiple of 16 for the style pass). --island A | B | C (SB-T17-Q5: A a raised island with
+a tall front wall and a rim, the chef in a well inside it, the user's sketch; B a low work counter in front of the
+chef on the island's floor; C the island's top flush with the belt, the chef in a sunken well). --look textured |
+toon (SB-T17-Q4: toon = two-tone flat shading, ink outlines by Freestyle, carved grain). --masks also writes one
+alpha mask per layer next to the render (<layer>_mask.png): `counter` (drawn over the customers), `front` (the
+island's front, over the chef); the rest is `base` (under the plates). The positions are read from src/view/layout.ts
+(BELT, CHEF, COUNTER), so the model follows the layout and nothing is copied by hand.
 
 How the view works: an orthographic camera looks down at ELEV degrees. A ground length along the view projects to
-L * sin(ELEV), a height H to H * cos(ELEV). So the model's ground is the design's screen layout stretched in depth by
-1 / sin(ELEV): every top face lands exactly where the game draws it, every plate is the same size everywhere, and
-walls that face the viewer show as front faces (the design px of a wall = its height * cos(ELEV)). 1 world unit = 100
-design px.
+L * sin(ELEV), a height H to H * cos(ELEV). Every top face is placed so that it lands exactly where the design has it
+(`land`), and its walls drop straight down from it, showing `height * cos(ELEV)` design px below its front edge. So
+every plate is the same size everywhere and the plates' plane (the belt's top, z 0) matches the layout. 1 world unit
+= 100 design px. The shape test (Done when 2) ran on the first version of this file (git 6f37daa), whose rails' tops
+showed 2.6 px higher.
 """
 import math, os, re, sys
 
@@ -35,147 +41,240 @@ def layout():
 
 
 L = layout()
-BELT = L["BELT"]
+BELT, CHEF, COUNTER = L["BELT"], L["CHEF"], L["COUNTER"]
 SIN, COS = math.sin(math.radians(ELEV)), math.cos(math.radians(ELEV))
+HB = BELT["band"] / 2
 
-# Heights in design px of the model (world height = px / U). The belt's top is the plates' plane, z 0.
+# Heights in design px (world height = px / U). The belt's top is the plates' plane, z 0.
 RAIL_H = 4  # the side rails stand this far above the band
 BAND_EDGE = 7  # rail width across the band, at each edge
-BELT_H = 26  # the belt's body below its top, down to the floor
+FLOOR_Z = -26  # the floor the belt and the islands stand on
+COUNTER_FRONT = 22  # design px of the customers' counter's front face (below COUNTER.bottom - this)
+# The chef's waist: where the island's front edge cuts him (SB-T15-Q14); about 63% of him shows above it.
+WAIST_Y = 672
 
 
-def world(x, y, z_px=0.0):
-    """A design point (screen px, y down) on a surface z_px high -> world coordinates. The ground is stretched in
-    depth so the top faces project onto the layout; a raised point keeps its ground position (it shows higher)."""
-    return ((x - 270.0) / U, -(y - 480.0) / U / SIN, z_px / U)
+def land(x, y, z_px=0.0):
+    """World point at height z_px (design px) that projects onto design point (x, y): its top faces land on the layout."""
+    z = z_px / U
+    return ((x - 270.0) / U, (-(y - 480.0) / U - z * COS) / SIN, z)
 
 
 def rounded_rect(left, right, top, bottom, r, steps=24):
-    """Points of a rounded rectangle (design px), clockwise on screen from the top edge's left end. The same count
-    and order for every offset, so rings can be bridged point to point."""
+    """Points of a rounded rectangle (design px), clockwise on screen from the top edge's right end. The same count and
+    order for every call with the same steps, so rings can be bridged point to point."""
+    r = max(0.0, min(r, (right - left) / 2, (bottom - top) / 2))
     pts = []
-    corners = [  # centre, start angle (screen angles, y down)
-        ((right - r, top + r), -90), ((right - r, bottom - r), 0), ((left + r, bottom - r), 90), ((left + r, top + r), 180)]
-    for (cx, cy), a0 in corners:
+    for (cx, cy), a0 in (((right - r, top + r), -90), ((right - r, bottom - r), 0), ((left + r, bottom - r), 90),
+                         ((left + r, top + r), 180)):
         for i in range(steps + 1):
             a = math.radians(a0 + 90.0 * i / steps)
             pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
     return pts
 
 
-def offset(d):
+def belt_line(d):
     """The belt's centre line moved outward by d design px (inward if negative)."""
     return rounded_rect(BELT["left"] - d, BELT["right"] + d, BELT["top"] - d, BELT["bottom"] + d, BELT["r"] + d)
 
 
-def material(name, rgb, rough=0.6, metal=0.0):
+# ---- materials -------------------------------------------------------------------------------------------------
+
+LOOK = "toon"
+INK = (58, 38, 28)
+
+
+def srgb(rgb):
+    return (*[(c / 255.0) ** 2.2 for c in rgb], 1.0)
+
+
+def material(name, rgb_a, rgb_b=None, pattern=None, scale=1.0, rough=0.6, metal=0.0):
+    """A surface: one colour, or two colours by a procedural pattern ("grain": wood bands along x, planks across the
+    screen; "vgrain": bands along y, upright planks; "paper": fine noise). Toon look: the light is cut into two tones
+    (lit, shade) and the pattern into hard bands (carved grain); textured look: Principled BSDF."""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
-    b = m.node_tree.nodes["Principled BSDF"]
-    b.inputs["Base Color"].default_value = (*[(c / 255.0) ** 2.2 for c in rgb], 1.0)
-    b.inputs["Roughness"].default_value = rough
-    b.inputs["Metallic"].default_value = metal
-    return m
-
-
-def textured(name, rgb_a, rgb_b, kind, scale, rough=0.6, metal=0.0):
-    """A material whose colour runs between two colours by a procedural pattern: "grain" (wood: bands along x with
-    distortion, so planks run across the screen) or "paper" (fine noise, the washi band)."""
-    m = material(name, rgb_a, rough, metal)
     nt = m.node_tree
-    b = nt.nodes["Principled BSDF"]
-    coord = nt.nodes.new("ShaderNodeTexCoord")
-    if kind == "grain":
-        tex = nt.nodes.new("ShaderNodeTexWave")
-        tex.wave_type = "BANDS"
-        tex.bands_direction = "Y"
-        tex.inputs["Scale"].default_value = scale
-        tex.inputs["Distortion"].default_value = 2.5
-        tex.inputs["Detail"].default_value = 3.0
-        nt.links.new(coord.outputs["Object"], tex.inputs["Vector"])
-        fac = tex.outputs["Fac"]
+    nodes, links = nt.nodes, nt.links
+    bsdf = nodes["Principled BSDF"]
+    out = nodes["Material Output"]
+    colour = None
+    if pattern:
+        coord = nodes.new("ShaderNodeTexCoord")
+        if pattern in ("grain", "vgrain"):
+            tex = nodes.new("ShaderNodeTexWave")
+            tex.wave_type = "BANDS"
+            tex.bands_direction = "Y" if pattern == "grain" else "X"
+            tex.inputs["Scale"].default_value = scale
+            tex.inputs["Distortion"].default_value = 2.5
+            tex.inputs["Detail"].default_value = 3.0
+        else:
+            tex = nodes.new("ShaderNodeTexNoise")
+            tex.inputs["Scale"].default_value = scale
+            tex.inputs["Detail"].default_value = 8.0
+        links.new(coord.outputs["Object"], tex.inputs["Vector"])
+        ramp = nodes.new("ShaderNodeValToRGB")
+        ramp.color_ramp.elements[0].color = srgb(rgb_a)
+        ramp.color_ramp.elements[1].color = srgb(rgb_b)
+        if pattern == "paper":
+            ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[1].position = 0.35, 0.65
+        elif LOOK == "toon":
+            ramp.color_ramp.interpolation = "CONSTANT"
+            ramp.color_ramp.elements[1].position = 0.62
+        links.new(tex.outputs["Fac"], ramp.inputs["Fac"])
+        colour = ramp.outputs["Color"]
+    if LOOK == "toon":
+        # Lit or shaded, nothing in between: diffuse light -> two tones -> times the colour -> emission.
+        diff = nodes.new("ShaderNodeBsdfDiffuse")
+        s2r = nodes.new("ShaderNodeShaderToRGB")
+        links.new(diff.outputs["BSDF"], s2r.inputs["Shader"])
+        tone = nodes.new("ShaderNodeValToRGB")
+        tone.color_ramp.interpolation = "CONSTANT"
+        tone.color_ramp.elements[0].color = (0.62, 0.6, 0.66, 1)  # the shade, a little cool
+        tone.color_ramp.elements[1].color = (1, 1, 1, 1)
+        tone.color_ramp.elements[1].position = 0.28
+        links.new(s2r.outputs["Color"], tone.inputs["Fac"])
+        mul = nodes.new("ShaderNodeMix")
+        mul.data_type = "RGBA"
+        mul.blend_type = "MULTIPLY"
+        mul.inputs["Factor"].default_value = 1.0
+        if colour is not None:
+            links.new(colour, mul.inputs["A"])
+        else:
+            mul.inputs["A"].default_value = srgb(rgb_a)
+        links.new(tone.outputs["Color"], mul.inputs["B"])
+        em = nodes.new("ShaderNodeEmission")
+        links.new(mul.outputs["Result"], em.inputs["Color"])
+        links.new(em.outputs["Emission"], out.inputs["Surface"])
     else:
-        tex = nt.nodes.new("ShaderNodeTexNoise")
-        tex.inputs["Scale"].default_value = scale
-        tex.inputs["Detail"].default_value = 8.0
-        nt.links.new(coord.outputs["Object"], tex.inputs["Vector"])
-        fac = tex.outputs["Fac"]
-    ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].color = (*[(c / 255.0) ** 2.2 for c in rgb_a], 1.0)
-    ramp.color_ramp.elements[1].color = (*[(c / 255.0) ** 2.2 for c in rgb_b], 1.0)
-    if kind == "paper":
-        ramp.color_ramp.elements[0].position = 0.35
-        ramp.color_ramp.elements[1].position = 0.65
-    nt.links.new(fac, ramp.inputs["Fac"])
-    nt.links.new(ramp.outputs["Color"], b.inputs["Base Color"])
+        if colour is not None:
+            links.new(colour, bsdf.inputs["Base Color"])
+        else:
+            bsdf.inputs["Base Color"].default_value = srgb(rgb_a)
+        bsdf.inputs["Roughness"].default_value = rough
+        bsdf.inputs["Metallic"].default_value = metal
     return m
 
 
-def mesh_obj(name, build, mat):
+# ---- geometry --------------------------------------------------------------------------------------------------
+
+LAYER = {}  # object name -> layer ("counter", "front"; anything else is base)
+
+
+def mesh_obj(name, build, mat, layer="base"):
     me = bpy.data.meshes.new(name)
     bm = bmesh.new()
     build(bm)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
     bm.normal_update()
     bm.to_mesh(me)
     bm.free()
     ob = bpy.data.objects.new(name, me)
     ob.data.materials.append(mat)
     bpy.context.scene.collection.objects.link(ob)
+    LAYER[name] = layer
     return ob
 
 
-def ring(bm, outer, inner, z_out, z_in):
-    vo = [bm.verts.new(world(x, y, z_out)) for x, y in outer]
-    vi = [bm.verts.new(world(x, y, z_in)) for x, y in inner]
+def face(bm, pts, z):
+    """A flat top face over a design outline at height z (landing on the layout)."""
+    v = [bm.verts.new(land(x, y, z)) for x, y in pts]
+    bm.faces.new(v[::-1])
+
+
+def ring(bm, outer, inner, z):
+    vo = [bm.verts.new(land(x, y, z)) for x, y in outer]
+    vi = [bm.verts.new(land(x, y, z)) for x, y in inner]
     n = len(outer)
     for i in range(n):
         j = (i + 1) % n
         bm.faces.new((vo[i], vo[j], vi[j], vi[i]))
 
 
-def wall(bm, pts, z_top, z_bottom, flip=False):
-    vt = [bm.verts.new(world(x, y, z_top)) for x, y in pts]
-    vb = [bm.verts.new(world(x, y, z_bottom)) for x, y in pts]
+def drop(bm, pts, z_top, z_bottom, inward=False, closed=True):
+    """Walls straight down from an outline at z_top (landing on the layout) to z_bottom."""
+    vt = [bm.verts.new(land(x, y, z_top)) for x, y in pts]
+    vb = [bm.verts.new((v.co.x, v.co.y, z_bottom / U)) for v in vt]
     n = len(pts)
-    for i in range(n):
+    for i in range(n if closed else n - 1):
         j = (i + 1) % n
         f = (vt[i], vt[j], vb[j], vb[i])
-        bm.faces.new(f[::-1] if flip else f)
+        bm.faces.new(f[::-1] if inward else f)
 
 
-def build_scene():
+def rect(x0, y0, x1, y1):
+    return [(x1, y0), (x1, y1), (x0, y1), (x0, y0)]
+
+
+def build_board(island):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
-    hb = BELT["band"] / 2
-    band = textured("band", (234, 221, 196), (244, 234, 214), "paper", 40.0, rough=0.5)
+    band = material("band", (234, 221, 196), (246, 237, 218), "paper", 40.0, rough=0.5)
     rail = material("rail", (43, 58, 103), rough=0.25, metal=0.2)
-    side = textured("belt_side", (44, 56, 92), (60, 72, 108), "paper", 20.0, rough=0.4)
-    floor = textured("floor", (178, 130, 80), (214, 170, 116), "grain", 0.7, rough=0.7)
-    island = material("island", (214, 176, 122), rough=0.6)
+    side = material("belt_side", (40, 52, 88), (56, 68, 104), "paper", 20.0, rough=0.4)
+    floor = material("floor", (120, 82, 54), (140, 98, 64), "grain", 0.7)
+    hinoki = material("hinoki", (226, 196, 150), (238, 212, 170), "grain", 0.9)
+    hinoki_v = material("hinoki_front", (204, 168, 120), (218, 184, 136), "vgrain", 1.4)
+    well = material("well", (92, 64, 44))
+    tatami = material("tatami", (196, 186, 132), (210, 200, 146), "grain", 3.0)
 
-    # The band between the rails, at the plates' plane.
-    mesh_obj("band", lambda bm: ring(bm, offset(hb - BAND_EDGE), offset(-hb + BAND_EDGE), 0, 0), band)
-    # The rails: a raised strip at each edge, its top and its two sides.
+    # The customers' counter (SB-T15-Q1): a hinoki top from the wall to its front edge, a front face below it.
+    cb = COUNTER["bottom"]
+    mesh_obj("counter_top", lambda bm: face(bm, rect(-60, COUNTER["top"] - 30, 600, cb - COUNTER_FRONT), 0), hinoki, "counter")
+    mesh_obj("counter_front", lambda bm: drop(bm, [(600, cb - COUNTER_FRONT), (-60, cb - COUNTER_FRONT)], 0,
+                                              -COUNTER_FRONT / COS, closed=False), hinoki_v, "counter")
+
+    # The floor everything stands on (it lands on the layout at its own height, so it lies under the belt).
+    mesh_obj("floor", lambda bm: face(bm, rect(-200, cb - 40, 740, 1300), FLOOR_Z), floor)
+
+    # The belt: the band at the plates' plane, a raised rail at each edge, its body down to the floor.
+    mesh_obj("band", lambda bm: ring(bm, belt_line(HB - BAND_EDGE), belt_line(-HB + BAND_EDGE), 0), band)
+
     def rails(bm):
-        for o, i in ((hb, hb - BAND_EDGE), (-hb + BAND_EDGE, -hb)):
-            ring(bm, offset(o), offset(i), RAIL_H, RAIL_H)
-            wall(bm, offset(i), RAIL_H, 0, flip=(o > 0))
-            wall(bm, offset(o), RAIL_H, 0, flip=(o < 0))
+        for o, i in ((HB, HB - BAND_EDGE), (-HB + BAND_EDGE, -HB)):
+            ring(bm, belt_line(o), belt_line(i), RAIL_H)
+            drop(bm, belt_line(i), RAIL_H, 0, inward=(o > 0))
+            drop(bm, belt_line(o), RAIL_H, 0, inward=(o < 0))
     mesh_obj("rails", rails, rail)
-    # The belt's body: outer and inner side walls down to the floor.
-    def body(bm):
-        wall(bm, offset(hb), 0, -BELT_H)
-        wall(bm, offset(-hb), 0, -BELT_H, flip=True)
-    mesh_obj("belt_body", body, side)
-    # The floor round the belt, and the island's floor inside it (a flat block for now; the island is the option
-    # sheet's question).
-    def plane(bm, x0, y0, x1, y1, z):
-        v = [bm.verts.new(world(x, y, z)) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
-        bm.faces.new(v[::-1])
-    mesh_obj("floor", lambda bm: plane(bm, -200, 300, 740, 1200, -BELT_H), floor)
-    mesh_obj("island_top", lambda bm: ring(bm, offset(-hb), offset(-hb - 1), -BELT_H + 0.5, -BELT_H + 0.5), island)
+    mesh_obj("belt_body", lambda bm: (drop(bm, belt_line(HB), 0, FLOOR_Z),
+                                      drop(bm, belt_line(-HB), 0, FLOOR_Z, inward=True)), side)
 
-    # Light: a soft key from the upper left and in front, a weak fill, a warm world.
+    # The island inside the belt's inner edge (x 127 to 413, y 467 to 823 at the band's inner rail).
+    ix0, ix1 = BELT["left"] + HB + 12, BELT["right"] - HB - 12
+    iy0, iy1 = BELT["top"] + HB + 12, BELT["bottom"] - HB - 12
+    if island == "A":
+        # A raised block: its top face (a hinoki rim round a well) between the inner edge and the chef's waist, its
+        # front wall from the waist line down to the floor near the belt (the user's sketch).
+        rim = 18
+        wall_px = iy1 - (WAIST_Y + rim)  # the front wall's height on screen
+        h = wall_px / COS + FLOOR_Z  # the rim's height
+        outer = rounded_rect(ix0, ix1, iy0, WAIST_Y + rim, 26)
+        inner = rounded_rect(ix0 + rim, ix1 - rim, iy0 + rim, WAIST_Y, 12)
+        # The well's back half (behind the chef) is base; the rim's front strip and the wall are the front layer.
+        mesh_obj("island_rim", lambda bm: ring(bm, outer, inner, h), hinoki)
+        mesh_obj("island_well", lambda bm: (face(bm, inner, h - 140), drop(bm, inner, h, h - 140, inward=True)), well)
+        mesh_obj("island_wall", lambda bm: drop(bm, outer, h, FLOOR_Z), hinoki_v, "front")
+        front = [p for p in outer if p[1] > WAIST_Y - 1]
+        mesh_obj("island_rim_front", lambda bm: face(bm, rect(ix0, WAIST_Y, ix1, WAIST_Y + rim), h + 0.3), hinoki, "front")
+    elif island == "B":
+        # The island's floor (tatami) and a low work counter just in front of the chef.
+        mesh_obj("island_floor", lambda bm: face(bm, rounded_rect(ix0, ix1, iy0, iy1, 26), FLOOR_Z + 0.5), tatami)
+        top, depth, x0, x1 = WAIST_Y - 26, 26, 190, 350
+        wall_px = 60
+        h = wall_px / COS + FLOOR_Z
+        mesh_obj("work_top", lambda bm: face(bm, rect(x0, top, x1, top + depth), h), hinoki, "front")
+        mesh_obj("work_front", lambda bm: drop(bm, rect(x0, top, x1, top + depth), h, FLOOR_Z), hinoki_v, "front")
+    else:
+        # The island's top flush with the belt, a well where the chef stands; the strip in front of the well is front.
+        wx0, wx1, wy0 = 196, 344, 560
+        mesh_obj("island_top_back", lambda bm: (face(bm, rect(ix0, iy0, ix1, wy0), 0), face(bm, rect(ix0, wy0, wx0, WAIST_Y), 0),
+                                                face(bm, rect(wx1, wy0, ix1, WAIST_Y), 0)), hinoki)
+        mesh_obj("island_top_front", lambda bm: face(bm, rect(ix0, WAIST_Y, ix1, iy1), 0), hinoki, "front")
+        mesh_obj("island_sides", lambda bm: drop(bm, rect(ix0, iy0, ix1, iy1), 0, FLOOR_Z), hinoki_v, "front")
+        mesh_obj("well", lambda bm: (drop(bm, rect(wx0, wy0, wx1, WAIST_Y), 0, -150, inward=True),
+                                     face(bm, rect(wx0, wy0, wx1, WAIST_Y), -150)), well)
+
+    # Light: a key from the upper left and in front, a weak fill; a warm world.
     sun = bpy.data.objects.new("key", bpy.data.lights.new("key", "SUN"))
     sun.data.energy = 3.0
     sun.data.angle = math.radians(12)
@@ -185,11 +284,11 @@ def build_scene():
     fill.data.energy = 0.8
     fill.rotation_euler = (math.radians(-30), math.radians(30), 0)
     sc.collection.objects.link(fill)
-    world_ = bpy.data.worlds.new("world")
-    world_.use_nodes = True
-    world_.node_tree.nodes["Background"].inputs["Color"].default_value = (0.55, 0.5, 0.45, 1)
-    world_.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.6
-    sc.world = world_
+    w = bpy.data.worlds.new("world")
+    w.use_nodes = True
+    w.node_tree.nodes["Background"].inputs["Color"].default_value = (0.55, 0.5, 0.45, 1)
+    w.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.6
+    sc.world = w
     return sc
 
 
@@ -198,46 +297,77 @@ def camera(sc, x0, y0, x1, y1, px):
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
     cam.data.type = "ORTHO"
     cam.data.ortho_scale = max(w, h) / U
-    cam.data.sensor_fit = "AUTO"
-    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    gx, gy, gz = world(cx, cy, 0)
+    gx, gy, gz = land((x0 + x1) / 2, (y0 + y1) / 2, 0)
     dist = 30.0
-    # Looking toward +Y and down at ELEV; rotation about X from straight down.
-    cam.rotation_euler = (math.radians(90 - ELEV), 0, 0)
+    cam.rotation_euler = (math.radians(90 - ELEV), 0, 0)  # looking toward +Y and down at ELEV
     cam.location = (gx, gy - dist * COS, gz + dist * SIN)
     cam.data.clip_end = 100
     sc.collection.objects.link(cam)
     sc.camera = cam
-    sc.render.resolution_x = round(w * px)
-    sc.render.resolution_y = round(h * px)
+    sc.render.resolution_x, sc.render.resolution_y = round(w * px), round(h * px)
     sc.render.resolution_percentage = 100
     sc.render.engine = "BLENDER_EEVEE"
     sc.view_settings.view_transform = "Standard"
     sc.render.image_settings.file_format = "PNG"
-    sc.render.image_settings.color_mode = "RGB"
+
+
+def ink(sc, px):
+    """Freestyle ink outlines: silhouettes, borders and creases in dark brown, about 1.4 design px."""
+    sc.render.use_freestyle = True
+    sc.render.line_thickness_mode = "ABSOLUTE"
+    vl = sc.view_layers[0]
+    vl.use_freestyle = True
+    fs = vl.freestyle_settings
+    ls = fs.linesets[0] if fs.linesets else fs.linesets.new("ink")
+    ls.select_by_visibility = True
+    ls.select_silhouette = ls.select_border = ls.select_crease = True
+    ls.select_external_contour = True
+    style = ls.linestyle or bpy.data.linestyles.new("ink")
+    ls.linestyle = style
+    style.color = [c / 255.0 for c in INK]
+    style.thickness = 1.4 * px
 
 
 def main():
+    global LOOK
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    args = {"--region": [0, 752, 560, 960], "--px": [2], "--out": ["art/work/t17/shape/render.png"], "--save": [None]}
+    args = {"--region": ["-10", "240", "550", "960"], "--px": ["2"], "--island": ["A"], "--look": ["toon"],
+            "--out": ["art/work/t17/board/A/render.png"], "--save": [None], "--masks": []}
     k = None
     for a in argv:
         if a.startswith("--"):
             k = a
-            args[k] = []
+            args.setdefault(k, [])
+            args[k] = [] if k != "--masks" else ["1"]
         else:
             args[k].append(a)
+    LOOK = args["--look"][0]
     x0, y0, x1, y1 = (float(v) for v in args["--region"])
     px = float(args["--px"][0])
-    sc = build_scene()
+    sc = build_board(args["--island"][0])
     camera(sc, x0, y0, x1, y1, px)
+    if LOOK == "toon":
+        ink(sc, px)
     out = os.path.join(ROOT, args["--out"][0])
     os.makedirs(os.path.dirname(out), exist_ok=True)
     sc.render.filepath = out
+    sc.render.image_settings.color_mode = "RGB"
     bpy.ops.render.render(write_still=True)
+    print("RENDERED", out, sc.render.resolution_x, sc.render.resolution_y)
+    if args["--masks"]:
+        # One alpha mask per layer: that layer's objects white, everything else held out; no lines, flat white.
+        sc.render.use_freestyle = False
+        sc.render.film_transparent = True
+        sc.render.image_settings.color_mode = "RGBA"
+        for layer in ("counter", "front"):
+            for ob in sc.objects:
+                if ob.type == "MESH":
+                    ob.is_holdout = LAYER.get(ob.name, "base") != layer
+            sc.render.filepath = out.replace("render.png", f"{layer}_mask.png")
+            bpy.ops.render.render(write_still=True)
+            print("MASK", sc.render.filepath)
     if args["--save"][0]:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, args["--save"][0]))
-    print("RENDERED", out, sc.render.resolution_x, sc.render.resolution_y)
 
 
 main()
