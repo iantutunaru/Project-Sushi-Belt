@@ -64,7 +64,7 @@ half waiting on the graphics chip; work started by a tap (tweens, objects made a
 
 ## Run log
 
-- **Chat 1** (2026-12-01, Fable high, peak context about 300k, no helpers): read round 3's file, the board's views and
+- **Chat 1** (2026-12-01, Fable high, peak context about 310k, no helpers): read round 3's file, the board's views and
   Phaser 4.2.1's renderer; planned and built the step split (Done when 1); wrote round 1's checklist. Not played yet.
   - **Read, as facts.** Round 3: about 1.7 frames over 34 ms per tap (level 7: 28 taps, 54 long frames; level 13: 53
     taps, 88), and a window's longest step sits at 60 to 75 ms on 13 of 14 levels. The phone's clock ticks in whole
@@ -101,18 +101,32 @@ half waiting on the graphics chip; work started by a tap (tweens, objects made a
   - `tools/frame_trace.mjs` did not run against a round link (its frame list came back empty); not looked into,
     `play_check.mjs` was used instead.
 
+  - **Round 1 played and read in the same chat** (`docs/sessions/SB-T18-r1.md`, its Results): every row's files came
+    back. **The cause named:** the order bubbles' redraw on every core event, about 12 renders into off-screen
+    textures a frame at about 1.2 ms of script each on the phone (a slow step 22.0 ms, 17.0 ms of it there, 1.3 ms
+    inside WebGL calls); slow with no touch too (the still part); `x=lean` cuts the long frames on level 12 from 0.92
+    to 0.34 a second; `x=batch` changes nothing; the phone cool. The probe did not change the picture (R1 against
+    round 3). Not fixed yet.
+
 ## Handoff
 
-**Done:** Done when 1 (the step split, checked headless). Round 1's checklist is written with how its numbers will
-be read: `docs/sessions/SB-T18-r1.md`.
+**Done:** Done when 1 and 2, and the first half of 3: the cause is named from round 1's numbers
+(`docs/sessions/SB-T18-r1.md`, Results). It is in the game.
 
-**Left:** Done when 2 to 4. Round 1 on the phone (the user's step, about 12 min; it may already be played when the
-next chat starts: look in `docs/sessions/frames/` for `*_t18r1_iOS-*.jsonl`). Then: read the files
-(`python tools/frame_read.py docs/sessions/frames/*t18r1_iOS*`, and `tools/fps_read.py` on the events file), fill in
-the checklist's Results, name the cause from the numbers by the reading rules set in the checklist, fix it if it is
-the game's, measure again in round 2 (a whole first visit against SB-T04's bar), docs, close. If `x=lean` proves the
-bubbles' renders, the fix to weigh is not the switch itself but bubbles that need no render at all: the bubble baked
-once per order size, the ticks and icons as images shown and hidden.
+**Left:** the fix, round 2, docs, close.
+- **The fix (recommended, not built):** order bubbles that need no render into a texture during play: the bubble baked
+  once per order size and spot scale at the scene's start (as the chef's bubble is, `bakeTexture`), the icons kept and
+  shown, hidden or dimmed, the tick one baked image per icon; `CustomersView.refresh` then only sets textures and
+  visibility, and only for a spot whose content changed. `x=lean` is the proof, not the fix: it leaves 21 ms steps
+  on every frame where a bubble really changes (R3: 15 of them in 53 s). The look does not change, so no question
+  for the user. Then look at what else renders into a texture or redraws a Graphics on a core event: the door badge
+  (`Sketch` and a Text), the top bar's fill meter (a live Graphics redrawn on every core event).
+- **After the fix:** remove or keep the switches (`lean` goes with the fix; `batch` proved nothing and can go), the
+  play check, then **round 2**: a whole first visit, levels 1 to 15, against SB-T04's bar, with the frames files
+  (target: no slow step on a tap or a plate landing). Check the bubbles by eye on a screenshot first.
+- **Open, for the close or for SB-T16 and SB-T11:** about 0.17 long frames a second on a tap with a fast step (time
+  outside the game's step, R3); the phone's plain script speed (number loop 75 to 80 ms against 3.3 to 3.6 ms on the
+  PC), cause not known.
 
 **Gotchas:**
 - The round needs a preview server started **after** this chat's `vite.config.ts` change: the older ones on 4173 and

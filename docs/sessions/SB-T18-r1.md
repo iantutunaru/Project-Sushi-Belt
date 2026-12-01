@@ -49,4 +49,34 @@ as before (`python tools/fps_read.py`).
 
 ## Results
 
-Not played yet.
+Round played 2026-12-01 on the iPhone 13 (iOS Chrome 158), about 17:12 to 17:20 UTC. Every row sent its files: four
+frames files in `docs/sessions/frames/` (`*_t18r1_iOS-*.jsonl`, one per page load: R1 17-12-06, R2 17-15-57, R3
+17-17-43, R4 17-19-00), four events files, 12 tap files. Read with `python tools/frame_read.py` and
+`python tools/fps_read.py`.
+
+| Row | The user | The numbers |
+|---|---|---|
+| R1 (levels 1 to 8, as shipped) | "smooth" | 181 s in levels: average 58.3, worst second 53; 1.30 frames over 34 ms a second, 90% of them with a slow step; 395 slow steps. Round 3 without the probe: 58.2 and about 1.25 a second, so the probe did not change the picture. |
+| R2 (level 12, as shipped, with the still part) | "done" | 86 s: average 58.8, worst second 54; 0.92 long frames a second; 111 slow steps (1.29 a second). **A slow step averages 22.0 ms: 17.0 ms in the renders into off-screen textures (12.6 renders a slow step), 3.1 ms in the rest of the logic, 1.8 ms in the drawing half; 1.3 ms of it inside WebGL calls, 20.7 ms outside them.** 97% of the frames with 10 or more texture renders are slow. **Still part:** 11 frames with texture renders and no touch in the last 2 s: all 11 slow (average 37.7 ms) and all 11 long. |
+| R3 (level 12, `x=lean`) | "all looked good and felt smoother" | 53 s: average 59.7, worst second 56; **0.34 long frames a second, 25 slow steps (0.47 a second)**; texture renders 198 in the level (R2: 1450). A tap's frame (`plateSent`): step 3.1 ms on average (R2: 16.9). What is left: 15 frames with 5 to 9 texture renders, all slow (21 ms on average: a bubble that really changed), 2 at the level's start; 9 long frames on a tap with a step of about 4 ms (the time outside the game's step). |
+| R4 (level 12, `x=batch`) | "better than R2, but worse than R3?" | 40 s: average 58.5, worst second 55; 1.37 long frames a second, 92 slow steps; a slow step 19.1 ms, 15.3 ms in the texture renders. No change against as shipped. |
+| R5 | "cool" | The phone cool after about 8 minutes. |
+| R6 | "all good" | Nothing odd. |
+
+**What it settles, by the reading rules above.**
+
+- **The cause is in the game: the order bubbles' redraw.** Every core event redraws every bubble: about 12 renders into
+  off-screen textures in one frame, each about 1.2 ms on the phone (R1: 6213 ms over 5309 renders), together 15 to 17
+  ms, which with the rest of the frame misses the next screen refresh. The time is script, not the graphics chip: under
+  1.5 ms of a slow step is inside WebGL calls. It is Phaser building the bubble's shapes again for each render.
+- **Not the touch:** the still part's frames are slow with no touch (the chef's `plateAdded` alone does it).
+- **Not the large vertex buffer:** `x=batch` changes nothing. **Not Text, not shader links:** too rare (R2: 87 Text
+  redraws, 101 ms in all).
+- **`x=lean` proves it:** with 86% fewer texture renders the long frames fall from 0.92 to 0.34 a second and the slow
+  steps from 1.29 to 0.47 a second on the same level.
+- **Why the PC never showed it:** the same render costs 0.13 ms on the PC (40 ms over 302 renders), about a ninth. The
+  probe's speed test agrees: the number loop runs in 75 to 80 ms on the phone against 3.3 to 3.6 ms on the PC, the
+  allocation loop in 6 to 8 ms against 1.9 to 2.7 ms. Why this phone's browser runs plain script that slowly is not
+  known (not looked into).
+- **Still open after `lean`:** the frames where a bubble really changes (21 ms on average) and about 0.17 long frames a
+  second on a tap with a fast step.

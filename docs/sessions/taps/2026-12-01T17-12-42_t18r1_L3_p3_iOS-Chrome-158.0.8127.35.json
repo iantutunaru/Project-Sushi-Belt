@@ -1,0 +1,122 @@
+{
+  "kind": "taps",
+  "round": "t18r1",
+  "level": "L3",
+  "stackLook": "peek",
+  "failForm": "B",
+  "ab": "A",
+  "browser": "iOS-Chrome-158.0.8127.35",
+  "viewport": {
+    "w": 390,
+    "h": 675,
+    "dpr": 3
+  },
+  "play": 3,
+  "startedAt": "2026-12-01T17:12:31.285Z",
+  "end": "won",
+  "endTick": 536,
+  "endMs": 9567,
+  "pausedMs": 0,
+  "taps": [
+    {
+      "tick": 0,
+      "ms": 656,
+      "slot": 3,
+      "dish": "salmonNigiri",
+      "result": "seat",
+      "x": 491,
+      "y": 571,
+      "touch": true
+    },
+    {
+      "tick": 14,
+      "ms": 884,
+      "slot": 1,
+      "dish": "california",
+      "result": "seat",
+      "x": 59,
+      "y": 559,
+      "touch": true
+    },
+    {
+      "tick": 76,
+      "ms": 1921,
+      "slot": 4,
+      "dish": "california",
+      "result": "tray",
+      "x": 297,
+      "y": 889,
+      "touch": true
+    },
+    {
+      "tick": 88,
+      "ms": 2118,
+      "slot": 0,
+      "dish": "salmonNigiri",
+      "result": "tray",
+      "x": 72,
+      "y": 735,
+      "touch": true
+    },
+    {
+      "tick": 198,
+      "ms": 3952,
+      "slot": 4,
+      "dish": "salmonNigiri",
+      "result": "tray",
+      "x": 120,
+      "y": 866,
+      "touch": true
+    },
+    {
+      "tick": 220,
+      "ms": 4320,
+      "slot": 3,
+      "dish": "california",
+      "result": "seat",
+      "x": 377,
+      "y": 887,
+      "touch": true
+    },
+    {
+      "tick": 292,
+      "ms": 5519,
+      "slot": 3,
+      "dish": "california",
+      "result": "tray",
+      "x": 265,
+      "y": 869,
+      "touch": true
+    },
+    {
+      "tick": 370,
+      "ms": 6819,
+      "slot": 3,
+      "dish": "salmonNigiri",
+      "result": "tray",
+      "x": 130,
+      "y": 883,
+      "touch": true
+    },
+    {
+      "tick": 423,
+      "ms": 7701,
+      "slot": 3,
+      "dish": "california",
+      "result": "seat",
+      "x": 84,
+      "y": 832,
+      "touch": true
+    },
+    {
+      "tick": 485,
+      "ms": 8733,
+      "slot": 2,
+      "dish": "california",
+      "result": "tray",
+      "x": 276,
+      "y": 880,
+      "touch": true
+    }
+  ]
+}
