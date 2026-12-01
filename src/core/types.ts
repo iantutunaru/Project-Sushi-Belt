@@ -8,7 +8,17 @@ export interface Plate {
   /** Unique within one Sim run, in the order plates were made. */
   readonly id: number;
   readonly dish: DishId;
+  /** Frozen plate blocker: ticks of play until it thaws and can be tapped; absent or 0, not frozen. */
+  frost?: number;
+  /**
+   * Linked pair blocker: the second plate on the same board. Both sit in one belt spot and leave together; only
+   * the plate in the spot carries the link (the second plate is in no spot of its own).
+   */
+  pair?: Plate;
 }
+
+/** A blocker the chef puts on the top plate of one drop (LevelDef.dropMods). */
+export type DropMod = 'frost' | 'pair';
 
 /**
  * Where a plate flies from and to. Seats and tray slots are indexes; a belt start is where the plate was on the

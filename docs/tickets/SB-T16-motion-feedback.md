@@ -1,0 +1,167 @@
+# SB-T16 Motion and visual feedback
+
+**Model:** Opus, high effort. **Size:** 2 chats (the options page, the picks and tier 1; tiers 2 and 3, the Motion
+switch, the frame rate run and the play round).
+**Depends on:** SB-T15 (the final look, the customers' framing, the mood sprites, the frame rate fixed).
+**Settles:** the visual half of criterion 3 (hit feedback, particles, camera shake) and pillar 3 for the eye: every
+moment of play and every screen answers with motion, at a medium strength, with the phone's frame rate held; one
+cue list that SB-T09 hangs its sounds and haptics on.
+
+Split out of SB-T09 on 2026-12-01 (SB-Q25), after the user played SB-T14's rounds and found the game short of
+animation and feedback. The research and the question rounds ran in the chat that wrote this ticket; its decisions
+are the table below.
+
+## Goal
+
+Give every moment its visual answer (pillar 3) without hiding the board (pillar 1): the tap, the plate set down,
+customers changing over, a finished order, the win, the blockers, the warning, buttons and panels, the Home side,
+and a little life at rest. The motion is picked by the user from a page of playing options, then built to match.
+
+## Facts this ticket rests on
+
+- **The research: `docs/research/juice-feedback.md`** (read it first; section 10 is what follows for the game).
+  In short: the largest study has no juice and extreme juice both losing to medium and high; feedback tied to
+  the player's success raises the feeling of competence and amplifying everything lowers it; the most frequent
+  action gets the lightest touch; nothing may cover the board.
+- **What moves today:** the table in the research file's section 1, read at commit `faae8e9`. SB-T15 replaces the
+  drawing code, so read the views again before building. Kept as built: the refused-tap shake, the tumble of a
+  strike and a fail with their camera shakes, the lost star's flight, the coin flight and the count-up.
+- **Where effects go:** a listener on `sim.on(...)` in its own module, attached in `LevelScene`; the core does not
+  change (`src/README.md`, "An effect"). The events: `src/core/events.ts`.
+- **What the core gives each moment** (`src/core/tuning.ts`, `src/core/sim.ts`, `src/core/customers.ts`): a plate
+  flies 0.35 s (`plateSent`, then `plateLanded` with the flight's target, a seat or a tray slot); a customer eats
+  1.2 s after `orderComplete`; **`customerLeft` and `customerSeated` fire in the same tick** (`Sim.stepCustomers`),
+  so the next customer can receive plates the instant the last one leaves; the chef's plate appears with
+  `plateAdded`; the level is won at the last `orderComplete`, and the Win panel waits 900 ms in the view
+  (`PANEL_DELAY_MS` in `LevelScene`), which is where a finish beat fits.
+- **The engine, Phaser 4.2.1** (research section 2): bursts are `this.add.particles(...)` with `explode`, a pool
+  set by `reserve` and capped by `maxAliveParticles`, and they batch with images; a white flash is
+  `setTintMode(Phaser.TintModes.FILL)`, since `setTintFill()` does nothing in this version; filters (glow, blur,
+  shadow) cost a draw call per object and one or more per filter; tweens run on their own clock, so slowing time
+  means scaling the tweens, the emitters and the delta fed to `sim.advance` each on its own; on phones the
+  engine draws one texture per batch, so particle and effect images belong on SB-T15's sprite sheet.
+- **The frame rate:** the iPhone 13 heated up and ran below 60 FPS in SB-T14's round 1; SB-T15 item 6 measures
+  and fixes it before this ticket. The bar is SB-T04's: a 30 s run averaging at least 58, no second under 50.
+- **Flashing today:** the meter's danger pulse runs about 2.3 times a second and the chef's glow about 2.7
+  (`Math.abs(Math.sin(time / 140))` and `/ 120` in `HudView` and `ChefView`), under the limit of three a second
+  (WCAG 2.3.1, research section 9) but close to it.
+- **From SB-T15:** how customers show at the seats, the three mood sprites of each character, the anger mark, the
+  sprite sheets. If SB-T15 already swaps a mood, this ticket adds only the motion around the swap.
+- **Rules section 9** lists the feedback per event as decided in SB-T01-Q25; this ticket replaces that table with
+  the cue list (Done when 11). Its per-order coin burst is already corrected (SB-T16-Q6).
+- **In progress in SB-T14 when this was written, not yet committed:** SB-T14-Q19, the chef slides his plate into
+  a free spot after waiting (`chefReachSeconds` in `core/tuning.ts`, `plateAdded` gaining `slid` for the view's
+  slide in `BeltView`). The core facts above were read before that change landed. At the start read SB-T14's
+  decisions and `src/core/events.ts` again; the chef's set-down (Q12) then covers both a plate set at the hatch
+  and a plate slid to a free spot.
+
+## Rules of this ticket
+
+Decided by the user (the table below); a change is a new decision.
+
+1. **The rules core is not touched and never waits for an animation** (Q13). Motion is drawn over the core's state.
+2. **Medium strength** (Q7): the tap answers small and fast, a finished order and the win are the show, the camera
+   shakes only on a strike and a fail.
+3. **Strong feedback follows the player's success:** a wanted dish served, an order finished, a win. A plate
+   parked in the tray gets a smaller answer than a dish served (Q12).
+4. **Nothing covers a plate's colour or an order bubble** (pillar 1).
+5. **No coins during a level** (Q6): the counter shows only coins that are paid.
+6. **Bursts are particles and tints; no filter glows or shadows** unless one is measured on the phone and the user
+   agrees.
+7. **The win never blocks a button** (Q9).
+8. **Motion fits the material:** paper stickers and ceramic plates, a quick pop and settle, no long wobble
+   (research section 3, Kelly).
+
+## Done when
+
+1. **The effect modules:** each cue is a listener in its own module, with every duration, distance and strength in
+   one motion table (as `core/tuning.ts` holds the rules' numbers), none inside the core, none inside logic.
+   `src/README.md` says where a new cue goes.
+2. **The motion options page** (Q4, Q14): a local page on the dev and preview servers, built from the game's own
+   sprites and views, that plays four moments in two or three variants each, side by side, again on a tap, on the
+   phone: (a) tap and lift-off; (b) the set-down at a customer, in the tray and from the chef; (c) a customer
+   leaving and the next arriving; (d) the finish: the last plate with and without a half-speed beat of about a
+   third of a second, into the win (Q11). Each variant is labelled; one is recommended. The user picks; the picks
+   are decisions here. The page is not part of the game's build, or sits behind a link parameter.
+3. **Tier 1, built to the picks:**
+   - **Tap:** the plate pops under the finger and lifts off easing into its arc, a small puff where it left the
+     belt; the answer starts on the next frame.
+   - **Set-down, one effect in three strengths** (Q12): at a customer the plate lands with a squash, the customer
+     bounces once and turns happy, the bubble's tick draws itself in; in the tray a lighter settle; from the chef
+     a small drop onto the belt.
+   - **Customers changing over** (Q13): the leaving customer goes out and the next comes in from the door within
+     about 0.3 s, shorter than a plate's flight, the order bubble travelling with the arriving customer.
+   - **Order complete:** a burst of paper bits in the plate's colour from the seat; a deluxe dish gets its own
+     gold-tinted burst (Q16).
+   - **Win:** confetti on the board, the chef's happy mood, the panel pops in, the stars are stamped one by one,
+     the coin counter pulses as each coin lands. Next and x2 work from the first frame and a tap anywhere jumps
+     to the end state (Q9).
+4. **Tier 2:** frost throws shards at each crack and glints when the plate is free; a refused tap shows its cause
+   (the full tray flashes, the frost glints) on top of the shake; the countdown number ticks visibly, the chef is
+   alarmed, the fallen plates of a strike flash; buttons bounce on release, panels pop in and drop out, a quick
+   transition between levels and between Home and a level.
+5. **Tier 3:** the chef and the customers breathe by a few percent, each out of step with the others (Q10); on
+   Home a bought item drops into its slot with a burst, the new-dish card's dish pops in.
+6. **The Motion switch** (Q8): a row in Settings, its first position taken from the device's reduced-motion
+   setting (`prefers-reduced-motion`), saved with the progress. Off means: no camera shake, no confetti, no idle
+   motion, thinner bursts; pops and flights stay, since they say what happened.
+7. **Still readable:** screenshots of the heaviest frames (a burst beside the belt, the win's confetti, a strike)
+   show every plate on the belt and every order bubble uncovered; no pulse or flash runs faster than three a
+   second; the rest in the user's round.
+8. **The core untouched:** no change under `src/core/`; `npm test` passes; `npm run levels` prints the same seeds
+   and numbers as before the ticket.
+9. **The frame rate holds:** on the iPhone, a 30 s run and the heaviest moment (the win's confetti with plates in
+   flight) against SB-T04's bar, the numbers sent by the page, the phone's heat noted. An effect that breaks the
+   bar is cut down until it holds, and the ticket says what was cut.
+10. **The play check passes:** `tools/play_check.mjs` on the preview build, every screen, with the motion on and
+    off (a panel that pops in must be tappable from its first frame).
+11. **The cue list:** rules section 9 rewritten as one table: the moment, its event, what is seen, its strength,
+    and empty columns for the sound and the haptic that SB-T09 fills.
+12. **The user plays** on the phone and the PC, with the Motion switch on and off.
+13. **Checks, docs, close:** `npm test`, `npm run typecheck`; `src/README.md`; close by the ticket rules.
+
+## The question round covers
+
+- The picks on the options page, and whether the finish beat stays (Q11).
+- How the options page is reached, and whether it stays in the repo after the picks.
+- Anything SB-T15's customer framing changes in the change-over.
+- An effect cut for the frame rate: what goes instead.
+
+## User steps
+
+- Pick on the motion options page, on the phone (chat 1).
+- Play on the phone and the PC, with the Motion switch on and off (chat 2).
+
+Rounds: at most two in a chat (ticket rule 8). Chat 1: the options page and the picks. Chat 2: the play round.
+
+## Decisions
+
+From the question rounds of 2026-12-01 (grilling, with `design-lenses` for Q7 to Q16). Every answer was the
+recommended one unless the row says otherwise.
+
+| Id | Decision |
+|---|---|
+| SB-T16-Q1 | **A new ticket for everything seen; SB-T09 keeps what is heard and felt** (SB-Q25). Basis: the code read found 10 moments with no motion, and rules section 9 lists half of them. Not taken: SB-T09 left whole with a rewritten list; one ticket grown to 3 chats. |
+| SB-T16-Q2 | **It runs after SB-T15 and before SB-T09** (SB-Q25; SB-Q20 stands: tuned once, on the final look). Not taken: now, on the placeholder shapes. |
+| SB-T16-Q3 | **The user's three flattest moments: plates being set down, customers arriving and leaving, the tap.** The user's own answer; these lead tier 1 and the options page. |
+| SB-T16-Q4 | **The motion is picked from a page of playing options**, the motion form of an option sheet. Not taken: one version built from the research and judged only by playing. |
+| SB-T16-Q5 | **Every screen, not only the board:** the Win and Fail panels, buttons, panels opening and closing, the Home side (pillar 4). Not taken: the board only. |
+| SB-T16-Q6 | **No coins during a level.** A finished order gets a burst that is not money; coins stay at the win (SB-T08-Q5). Rules section 9's row corrected. Not taken: reopening the economy so orders pay. |
+| SB-T16-Q7 | **Medium strength:** the tap small and fast, the order and the win the show, shake only on a strike and a fail. Basis: research section 4 (Kao 2020; Kao et al. 2024). Not taken: loud (every tap bursts); minimal (easing only). |
+| SB-T16-Q8 | **A Motion switch in Settings, starting from the device's reduced-motion setting.** Not taken: following the device silently (a reviewer with the setting on would see a flatter game with no way to know); nothing. |
+| SB-T16-Q9 | **The win sequence never makes the player wait:** buttons live from the first frame, a tap jumps to the end. Not taken: buttons after the sequence. |
+| SB-T16-Q10 | **Life at rest is in**, as the last tier, off with the Motion switch. Not taken: characters that move only on an event. |
+| SB-T16-Q11 | **The last plate's half-speed beat goes on the options page** and is picked by eye; no source covers it. |
+| SB-T16-Q12 | **"Plates being set down" means all three:** at a customer, in the tray, from the chef onto the belt; one effect in three strengths, all in tier 1. |
+| SB-T16-Q13 | **Motion never changes the rules' timing.** Customers change over within about 0.3 s, drawn over a seat the core already counts as taken. Not taken: a pause in the core (every level longer, all 20 through the checker again). |
+| SB-T16-Q14 | **Four moments on the options page:** tap and lift-off, the set-down, the change-over, the finish. The rest is built to match the picks. |
+| SB-T16-Q15 | **All three tiers, 2 chats;** SB-T09 shrinks to 1 chat. An effect that breaks the phone's frame rate bar is cut down, not shipped. Not taken: tiers 1 and 2 only. |
+| SB-T16-Q16 | **A deluxe dish served gets a gold-tinted burst; the plate stack and the flame burst stay in the backlog.** The plate stack would repeat what the order bubble's ticks say. Not taken: building the plate stack; deluxe landing like plain. |
+
+## Run log
+
+- 2026-12-01, the chat that wrote this ticket (Fable, high effort; not a build chat): the code read, three
+  research agents on Opus at medium (128k, 124k and 151k tokens), eight single-page checks, two question rounds.
+  Peak context about 260k.
+
+## Handoff

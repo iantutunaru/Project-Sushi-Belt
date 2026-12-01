@@ -9,6 +9,7 @@ import {
   playBot,
   playLevel,
   SLOWED_GAPS,
+  SLOWER_GAPS,
   type Run,
 } from './bot';
 import { generateLevel, validateRow, type LevelRow } from './generator';
@@ -16,12 +17,14 @@ import type { LevelDef } from './level';
 import { validateLevel } from './level';
 import { TUNING, type Tuning } from './tuning';
 
-/** Runs per bot (SB-T07-Q32, Q37). */
-export const RUNS = { careful: 5, carefulHard: 20, slowed: 5, neverDigs: 3, tapsAll: 20 } as const;
-/** On a Hard level, how many of the 20 careful runs lose at least one star (SB-T07-Q33, Q37). */
-export const HARD_STAR_LOSS: readonly [number, number] = [4, 10];
-/** How many seeds `findLevel` tries before it reports the row. */
-export const REROLL_CAP = 2000;
+/** Runs per bot (SB-T07-Q32, Q37; SB-T14-Q8, Q9). */
+export const RUNS = { careful: 20, carefulHard: 60, slowed: 5, neverDigs: 3, tapsAll: 20, slower: 100 } as const;
+/** On other levels, at most this many of the 20 careful runs may lose a star (SB-T14-Q15). */
+export const PLAIN_STAR_LOSS = 2;
+/** On a Hard level, how many of the 60 careful runs lose at least one star: 20% to 50% (SB-T07-Q33, SB-T14-Q9). */
+export const HARD_STAR_LOSS: readonly [number, number] = [12, 30];
+/** How many seeds `findLevel` tries before it reports the row (level 20, Hard on 60 runs, needed 2,895). */
+export const REROLL_CAP = 5000;
 
 /** Wins of 20 plays tapping everything that level `id` allows (SB-T07-Q21, Q36, Q38). */
 export function slopeBand(id: number): readonly [number, number] {
@@ -39,7 +42,23 @@ export function lengthBand(id: number): readonly [number, number] | null {
   return id <= 10 ? [30, 50] : [45, 90];
 }
 
-export type SideName = 'valid' | 'idle' | 'fast' | 'careful' | 'slowed' | 'neverDigs' | 'tapsAll' | 'length';
+/**
+ * Wins of 100 plays by the slower player (SB-T14-Q8, Q14) that level `id` allows: the second difficulty score, from level
+ * 11, where tapping everything always loses. The band of the level's place in its block of five (SB-T14-Q12), moved
+ * 5 wins lower for each later block until the 4th place reaches 30 to 50, from level 26 (SB-T14-Q13, Q14). Null: no band.
+ */
+export function slowerBand(id: number): readonly [number, number] | null {
+  if (id <= 10) return null;
+  const [lo, hi] = SLOWER_BANDS[id % 5];
+  const shift = Math.min(5 * Math.floor((id - 11) / 5), SLOWER_MAX_SHIFT);
+  return [Math.max(0, lo - shift), hi - shift];
+}
+/** The bands of levels 11 to 15 by place in the block (SB-T14-Q12, Q14): 1 the breather, 2 to 4 rising, 0 Hard. */
+export const SLOWER_BANDS: Record<number, readonly [number, number]> = { 1: [75, 100], 2: [65, 85], 3: [55, 75], 4: [45, 65], 0: [35, 65] };
+/** How far later blocks move the bands down at most (SB-T14-Q13): the 4th place stops at 30 to 50. */
+export const SLOWER_MAX_SHIFT = 15;
+
+export type SideName = 'valid' | 'idle' | 'fast' | 'careful' | 'slowed' | 'neverDigs' | 'tapsAll' | 'slower' | 'length';
 
 export interface Side {
   name: SideName;
@@ -63,6 +82,8 @@ export interface Check {
   lengthSecs: number | null;
   /** Careful runs that lost at least one star, of how many; null if not run. */
   carefulStarLoss: { lost: number; of: number } | null;
+  /** Wins of 100 by the slower player (SB-T14-Q8, Q14); null if not run (only from level 11, or with `full`). */
+  slowerWins: number | null;
 }
 
 const count = (runs: Run[], f: (r: Run) => boolean) => runs.filter(f).length;
@@ -78,7 +99,7 @@ export function checkLevel(row: LevelRow, seed = row.seed, opts: { full?: boolea
   const tuning = opts.tuning ?? TUNING;
   const level = generateLevel(row, seed);
   const hard = !!row.hard;
-  const check: Check = { ok: true, seed, level, sides: [], score: null, hard, tapsAllWins: null, lengthSecs: null, carefulStarLoss: null };
+  const check: Check = { ok: true, seed, level, sides: [], score: null, hard, tapsAllWins: null, lengthSecs: null, carefulStarLoss: null, slowerWins: null };
   const side = (name: SideName, ok: boolean, detail: string) => {
     check.sides.push({ name, ok, detail });
     if (!ok) check.ok = false;
@@ -96,15 +117,15 @@ export function checkLevel(row: LevelRow, seed = row.seed, opts: { full?: boolea
   const fast = playBot(level, 'plan', FAST_TICKS, seed, tuning);
   if (!side('fast', fast.won, `fast planner ${fast.won ? 'won' : 'lost'} in ${fast.secs.toFixed(0)} s`)) return check;
 
-  // (1) The careful bot at the user's speed wins every run; Hard costs it a star in 4 to 10 of 20 (Q33, Q37),
-  // other levels none.
+  // (1) The careful bot at the user's speed wins every run; Hard costs it a star in 12 to 30 of 60 (Q33, SB-T14-Q9),
+  // other levels at most 2 of 20 (SB-T14-Q15).
   const n = hard ? RUNS.carefulHard : RUNS.careful;
   const careful = runs(n, (r) => playBot(level, 'plan', CAREFUL_GAPS, seed + r, tuning));
   const wins = count(careful, (x) => x.won);
   const lost = count(careful, (x) => x.strikes > 0);
   check.carefulStarLoss = { lost, of: n };
-  const starsOk = hard ? lost >= HARD_STAR_LOSS[0] && lost <= HARD_STAR_LOSS[1] : lost === 0;
-  const starsWant = hard ? `${HARD_STAR_LOSS[0]} to ${HARD_STAR_LOSS[1]}` : '0';
+  const starsOk = hard ? lost >= HARD_STAR_LOSS[0] && lost <= HARD_STAR_LOSS[1] : lost <= PLAIN_STAR_LOSS;
+  const starsWant = hard ? `${HARD_STAR_LOSS[0]} to ${HARD_STAR_LOSS[1]}` : `at most ${PLAIN_STAR_LOSS}`;
   if (!side('careful', wins === n && starsOk, `careful won ${wins}/${n}, lost a star in ${lost} (want ${starsWant})`)) return check;
 
   // (1) The same slowed by half wins every run.
@@ -128,7 +149,17 @@ export function checkLevel(row: LevelRow, seed = row.seed, opts: { full?: boolea
   const bandOk = mashWins >= band[0] && mashWins <= band[1];
   if (!side('tapsAll', bandOk, `taps all won ${mashWins}/${RUNS.tapsAll} (band ${band[0]} to ${band[1]})`)) return check;
 
-  // (5) Length, by the planner looking every 0.75 s.
+  // (4b) The second score from level 11 (SB-T14-Q8, Q14): wins of 100 by the slower player, inside the level type's band.
+  const sb = slowerBand(row.id);
+  if (row.id > 10 || opts.full) {
+    const slower = runs(RUNS.slower, (r) => playBot(level, 'plan', SLOWER_GAPS, seed * 1000 + 500 + r, tuning));
+    const slowerWins = count(slower, (x) => x.won);
+    check.slowerWins = slowerWins;
+    const ok = !sb || (slowerWins >= sb[0] && slowerWins <= sb[1]);
+    if (!side('slower', ok, `slower won ${slowerWins}/${RUNS.slower}${sb ? ` (band ${sb[0]} to ${sb[1]})` : ''}`)) return check;
+  }
+
+  // (5) Length, by the planner looking every 1.0 s (SB-T14-Q16).
   const len = playBot(level, 'plan', LENGTH_TICKS, seed, tuning);
   const lb = lengthBand(row.id);
   check.lengthSecs = len.won ? len.secs : null;

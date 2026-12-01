@@ -1,0 +1,534 @@
+SB-T14 chat 4, 2026-12-01: tools/chef_wait_options.probe.ts. Sweeps 1 to 3 on the rule before SB-T14-Q19 (commit 04171b8: the chef waits for the hatch spot, kitchen 1.6 s). Sweep 4 ('base') on the rule as built after SB-T14-Q19 (reach after 4 s, kitchen 2.0 s, the re-rolled seeds).
+
+=== Sweep 1: 200 fresh runs, six options ===
+
+
+
+### base
+
+| Level | Checker, own seed | Slower won | Careful lost a star | Taps all won | Length (target) | Chef waits, nothing to send |
+|---|---|---|---|---|---|---|
+| 1 | passes | 100% | 0% | 50/50 | 4 s | 37%, 25% |
+| 2 | passes | 100% | 0% | 50/50 | 4 s | 31%, 11% |
+| 3 | passes | 100% | 0% | 50/50 | 13 s | 45%, 25% |
+| 4 | passes | 100% | 0% | 50/50 | 20 s | 63%, 38% |
+| 5 | passes | 100% | 0% | 50/50 | 11 s | 42%, 13% |
+| 6 | passes | 99% | 0% | 50/50 | 46 s (30 to 50) | 45%, 19% |
+| 7 | passes | 91% | 2% | 27/50 | 49 s (30 to 50) | 50%, 37% |
+| 8 | passes | 88% | 1% | 29/50 | 36 s (30 to 50) | 37%, 17% |
+| 9 | passes | 79% | 1% | 20/50 | 46 s (30 to 50) | 51%, 38% |
+| 10 Hard | passes | 87% | 30% | 1/50 | 46 s (30 to 50) | 44%, 28% |
+| 11 | passes | 80% (75 to 100) | 1% | 1/50 | 51 s (45 to 90) | 44%, 20% |
+| 12 | passes | 82% (65 to 85) | 5% | 0/50 | 62 s (45 to 90) | 54%, 46% |
+| 13 | passes | 69% (55 to 75) | 0% | 0/50 | 59 s (45 to 90) | 41%, 21% |
+| 14 | passes | 61% (45 to 65) | 2% | 0/50 | 61 s (45 to 90) | 44%, 28% |
+| 15 Hard | passes | 69% (35 to 65) | 26% | 0/50 | 63 s (45 to 90) | 51%, 31% |
+| 16 | passes | 72% (70 to 95) | 2% | 0/50 | 57 s (45 to 90) | 47%, 18% |
+| 17 | passes | 71% (60 to 80) | 1% | 0/50 | 55 s (45 to 90) | 48%, 34% |
+| 18 | passes | 59% (50 to 70) | 2% | 0/50 | 58 s (45 to 90) | 57%, 33% |
+| 19 | passes | 51% (40 to 60) | 6% | 3/50 | 61 s (45 to 90) | 55%, 34% |
+| 20 Hard | passes | 58% (30 to 60) | 26% | 8/50 | 62 s (45 to 90) | 53%, 38% |
+
+20 of 20 rows pass with their own seed.
+
+### lap12
+
+| Level | Checker, own seed | Slower won | Careful lost a star | Taps all won | Length (target) | Chef waits, nothing to send |
+|---|---|---|---|---|---|---|
+| 1 | passes | 100% | 0% | 50/50 | 4 s | 14%, 10% |
+| 2 | passes | 100% | 0% | 50/50 | 4 s | 14%, 0% |
+| 3 | passes | 100% | 0% | 50/50 | 13 s | 46%, 34% |
+| 4 | passes | 100% | 0% | 50/50 | 14 s | 48%, 12% |
+| 5 | passes | 100% | 0% | 50/50 | 9 s | 26%, 0% |
+| 6 | passes | 98% | 0% | 50/50 | 36 s (30 to 50) | 24%, 6% |
+| 7 | tapsAll: taps all won 18/20 (band 11 to 16) | 83% | 5% | 38/50 | 60 s (30 to 50) | 58%, 45% |
+| 8 | tapsAll: taps all won 5/20 (band 8 to 13) | 69% | 2% | 33/50 | 46 s (30 to 50) | 48%, 34% |
+| 9 | passes | 71% | 3% | 29/50 | 48 s (30 to 50) | 54%, 36% |
+| 10 Hard | passes | 79% | 30% | 2/50 | 47 s (30 to 50) | 53%, 28% |
+| 11 | slower: slower won 58/100 (band 75 to 100) | 64% (75 to 100) | 3% | 1/50 | 59 s (45 to 90) | 64%, 30% |
+| 12 | passes | 75% (65 to 85) | 1% | 0/50 | 65 s (45 to 90) | 64%, 45% |
+| 13 | slower: slower won 53/100 (band 55 to 75) | 54% (55 to 75) | 2% | 0/50 | 64 s (45 to 90) | 54%, 30% |
+| 14 | slower: slower won 44/100 (band 45 to 65) | 43% (45 to 65) | 3% | 0/50 | 71 s (45 to 90) | 53%, 34% |
+| 15 Hard | careful: careful won 59/60, lost a star in 17 (want 12 to 30) | 55% (35 to 65) | 54% | 0/50 | 68 s (45 to 90) | 61%, 34% |
+| 16 | slowed: slowed won 4/5 | 52% (70 to 95) | 5% | 0/50 | 70 s (45 to 90) | 61%, 33% |
+| 17 | slower: slower won 58/100 (band 60 to 80) | 61% (60 to 80) | 2% | 0/50 | 71 s (45 to 90) | 59%, 44% |
+| 18 | slower: slower won 47/100 (band 50 to 70) | 41% (50 to 70) | 3% | 0/50 | 56 s (45 to 90) | 54%, 22% |
+| 19 | careful: careful won 19/20, lost a star in 4 (want at most 2) | 46% (40 to 60) | 6% | 4/50 | 59 s (45 to 90) | 50%, 31% |
+| 20 Hard | careful: careful won 59/60, lost a star in 31 (want 12 to 30) | 43% (30 to 60) | 48% | 2/50 | 61 s (45 to 90) | 59%, 37% |
+
+9 of 20 rows pass with their own seed.
+
+### near1
+
+| Level | Checker, own seed | Slower won | Careful lost a star | Taps all won | Length (target) | Chef waits, nothing to send |
+|---|---|---|---|---|---|---|
+| 1 | passes | 100% | 0% | 50/50 | 4 s | 2%, 2% |
+| 2 | passes | 100% | 0% | 50/50 | 4 s | 10%, 0% |
+| 3 | passes | 100% | 0% | 50/50 | 12 s | 20%, 12% |
+| 4 | passes | 95% | 0% | 50/50 | 12 s | 16%, 7% |
+| 5 | passes | 100% | 0% | 50/50 | 9 s | 9%, 0% |
+| 6 | passes | 90% | 1% | 50/50 | 35 s (30 to 50) | 4%, 0% |
+| 7 | tapsAll: taps all won 18/20 (band 11 to 16) | 50% | 9% | 36/50 | 36 s (30 to 50) | 25%, 18% |
+| 8 | slowed: slowed won 4/5 | 49% | 5% | 22/50 | 33 s (30 to 50) | 26%, 9% |
+| 9 | neverDigs: never digs won 1/3 | 40% | 11% | 32/50 | 31 s (30 to 50) | 24%, 11% |
+| 10 Hard | passes | 61% | 32% | 2/50 | 41 s (30 to 50) | 28%, 18% |
+| 11 | slowed: slowed won 4/5 | 34% (75 to 100) | 12% | 18/50 | 43 s (45 to 90) | 22%, 3% |
+| 12 | slower: slower won 20/100 (band 65 to 85) | 32% (65 to 85) | 12% | 7/50 | 37 s (45 to 90) | 19%, 6% |
+| 13 | careful: careful won 19/20, lost a star in 1 (want at most 2) | 14% (55 to 75) | 10% | 0/50 | 50 s (45 to 90) | 20%, 8% |
+| 14 | slowed: slowed won 3/5 | 21% (45 to 65) | 12% | 1/50 | 47 s (45 to 90) | 16%, 6% |
+| 15 Hard | careful: careful won 55/60, lost a star in 21 (want 12 to 30) | 28% (35 to 65) | 27% | 9/50 | 53 s (45 to 90) | 22%, 11% |
+| 16 | slowed: slowed won 4/5 | 18% (70 to 95) | 12% | 1/50 | 48 s (45 to 90) | 15%, 1% |
+| 17 | slowed: slowed won 3/5 | 29% (60 to 80) | 9% | 1/50 | 38 s (45 to 90) | 13%, 2% |
+| 18 | careful: careful won 20/20, lost a star in 4 (want at most 2) | 17% (50 to 70) | 10% | 11/50 | 43 s (45 to 90) | 17%, 3% |
+| 19 | careful: careful won 19/20, lost a star in 7 (want at most 2) | 14% (40 to 60) | 18% | 15/50 | 45 s (45 to 90) | 20%, 10% |
+| 20 Hard | careful: careful won 58/60, lost a star in 39 (want 12 to 30) | 32% (30 to 60) | 64% | 11/50 | 43 s (45 to 90) | 21%, 14% |
+
+7 of 20 rows pass with their own seed.
+
+### near2
+
+| Level | Checker, own seed | Slower won | Careful lost a star | Taps all won | Length (target) | Chef waits, nothing to send |
+|---|---|---|---|---|---|---|
+| 1 | passes | 100% | 0% | 50/50 | 4 s | 0%, 0% |
+| 2 | passes | 100% | 0% | 50/50 | 4 s | 0%, 0% |
+| 3 | passes | 97% | 0% | 50/50 | 10 s | 0%, 0% |
+| 4 | passes | 91% | 0% | 50/50 | 12 s | 0%, 0% |
+| 5 | passes | 100% | 0% | 50/50 | 9 s | 0%, 0% |
+| 6 | passes | 61% | 3% | 50/50 | 35 s (30 to 50) | 0%, 0% |
+| 7 | careful: careful won 20/20, lost a star in 3 (want at most 2) | 25% | 18% | 29/50 | 32 s (30 to 50) | 6%, 0% |
+| 8 | careful: careful won 20/20, lost a star in 4 (want at most 2) | 23% | 20% | 26/50 | 30 s (30 to 50) | 9%, 0% |
+| 9 | careful: careful won 20/20, lost a star in 4 (want at most 2) | 20% | 19% | 43/50 | 29 s (30 to 50) | 9%, 3% |
+| 10 Hard | slowed: slowed won 4/5 | 26% | 27% | 2/50 | 33 s (30 to 50) | 4%, 1% |
+| 11 | careful: careful won 20/20, lost a star in 5 (want at most 2) | 9% (75 to 100) | 27% | 24/50 | 41 s (45 to 90) | 4%, 0% |
+| 12 | slowed: slowed won 4/5 | 12% (65 to 85) | 16% | 13/50 | 36 s (45 to 90) | 14%, 4% |
+| 13 | fast: fast planner lost in 52 s | 3% (55 to 75) | 31% | 0/50 | 48 s (45 to 90) | 7%, 2% |
+| 14 | careful: careful won 20/20, lost a star in 8 (want at most 2) | 4% (45 to 65) | 25% | 3/50 | 47 s (45 to 90) | 6%, 2% |
+| 15 Hard | careful: careful won 54/60, lost a star in 31 (want 12 to 30) | 4% (35 to 65) | 41% | 12/50 | 43 s (45 to 90) | 6%, 2% |
+| 16 | careful: careful won 20/20, lost a star in 6 (want at most 2) | 2% (70 to 95) | 25% | 2/50 | 48 s (45 to 90) | 8%, 0% |
+| 17 | slowed: slowed won 2/5 | 10% (60 to 80) | 24% | 3/50 | 38 s (45 to 90) | 4%, 0% |
+| 18 | careful: careful won 19/20, lost a star in 3 (want at most 2) | 2% (50 to 70) | 26% | 5/50 | 44 s (45 to 90) | 4%, 1% |
+| 19 | careful: careful won 20/20, lost a star in 7 (want at most 2) | 4% (40 to 60) | 37% | 12/50 | 40 s (45 to 90) | 2%, 0% |
+| 20 Hard | careful: careful won 56/60, lost a star in 53 (want 12 to 30) | 9% (30 to 60) | 90% | 7/50 | 45 s (45 to 90) | 10%, 6% |
+
+6 of 20 rows pass with their own seed.
+
+### nearAll
+
+| Level | Checker, own seed | Slower won | Careful lost a star | Taps all won | Length (target) | Chef waits, nothing to send |
+|---|---|---|---|---|---|---|
+| 1 | passes | 100% | 0% | 50/50 | 4 s | 0%, 0% |
+| 2 | passes | 100% | 0% | 50/50 | 4 s | 0%, 0% |
+| 3 | passes | 97% | 0% | 50/50 | 10 s | 0%, 0% |
+| 4 | passes | 91% | 0% | 50/50 | 12 s | 0%, 0% |
+| 5 | passes | 99% | 0% | 50/50 | 9 s | 0%, 0% |
+| 6 | passes | 37% | 8% | 50/50 | 35 s (30 to 50) | 0%, 0% |
+| 7 | careful: careful won 20/20, lost a star in 4 (want at most 2) | 21% | 24% | 30/50 | 32 s (30 to 50) | 0%, 0% |
+| 8 | careful: careful won 20/20, lost a star in 3 (want at most 2) | 16% | 28% | 26/50 | 31 s (30 to 50) | 1%, 0% |
+| 9 | careful: careful won 20/20, lost a star in 5 (want at most 2) | 17% | 23% | 43/50 | 30 s (30 to 50) | 0%, 0% |
+| 10 Hard | careful: careful won 59/60, lost a star in 16 (want 12 to 30) | 21% | 29% | 2/50 | 33 s (30 to 50) | 0%, 0% |
+| 11 | careful: careful won 20/20, lost a star in 8 (want at most 2) | 4% (75 to 100) | 33% | 24/50 | 41 s (45 to 90) | 0%, 0% |
+| 12 | slowed: slowed won 3/5 | 9% (65 to 85) | 20% | 13/50 | 35 s (45 to 90) | 0%, 0% |
+| 13 | fast: fast planner lost in 52 s | 1% (55 to 75) | 39% | 0/50 | 48 s (45 to 90) | 0%, 0% |
+| 14 | careful: careful won 19/20, lost a star in 7 (want at most 2) | 4% (45 to 65) | 30% | 3/50 | 46 s (45 to 90) | 0%, 0% |
+| 15 Hard | careful: careful won 57/60, lost a star in 29 (want 12 to 30) | 2% (35 to 65) | 45% | 13/50 | 43 s (45 to 90) | 0%, 0% |
+| 16 | careful: careful won 19/20, lost a star in 10 (want at most 2) | 1% (70 to 95) | 31% | 2/50 | 49 s (45 to 90) | 0%, 0% |
+| 17 | careful: careful won 19/20, lost a star in 2 (want at most 2) | 5% (60 to 80) | 28% | 3/50 | 38 s (45 to 90) | 0%, 0% |
+| 18 | careful: careful won 20/20, lost a star in 5 (want at most 2) | 1% (50 to 70) | 27% | 5/50 | 44 s (45 to 90) | 0%, 0% |
+| 19 | careful: careful won 20/20, lost a star in 10 (want at most 2) | 3% (40 to 60) | 45% | 18/50 | 40 s (45 to 90) | 0%, 0% |
+| 20 Hard | careful: careful won 55/60, lost a star in 55 (want 12 to 30) | 7% (30 to 60) | 93% | 7/50 | 45 s (45 to 90) | 0%, 0% |
+
+6 of 20 rows pass with their own seed.
+
+### rush2x
+
+| Level | Checker, own seed | Slower won | Careful lost a star | Taps all won | Length (target) | Chef waits, nothing to send |
+|---|---|---|---|---|---|---|
+| 1 | passes | 100% | 0% | 50/50 | 4 s | 19%, 16% |
+| 2 | passes | 100% | 0% | 50/50 | 4 s | 21%, 5% |
+| 3 | passes | 100% | 0% | 50/50 | 12 s | 38%, 25% |
+| 4 | passes | 100% | 0% | 50/50 | 13 s | 39%, 14% |
+| 5 | passes | 100% | 0% | 50/50 | 9 s | 22%, 0% |
+| 6 | passes | 93% | 0% | 50/50 | 39 s (30 to 50) | 16%, 9% |
+| 7 | passes | 74% | 4% | 41/50 | 40 s (30 to 50) | 36%, 24% |
+| 8 | tapsAll: taps all won 7/20 (band 8 to 13) | 63% | 2% | 26/50 | 35 s (30 to 50) | 31%, 19% |
+| 9 | neverDigs: never digs won 1/3 | 62% | 6% | 29/50 | 37 s (30 to 50) | 40%, 20% |
+| 10 Hard | careful: careful won 60/60, lost a star in 9 (want 12 to 30) | 74% | 31% | 4/50 | 44 s (30 to 50) | 21%, 9% |
+| 11 | slower: slower won 53/100 (band 75 to 100) | 51% (75 to 100) | 4% | 2/50 | 46 s (45 to 90) | 33%, 12% |
+| 12 | tapsAll: taps all won 2/20 (band 0 to 1) | 57% (65 to 85) | 5% | 1/50 | 46 s (45 to 90) | 35%, 25% |
+| 13 | slower: slower won 37/100 (band 55 to 75) | 36% (55 to 75) | 2% | 0/50 | 54 s (45 to 90) | 31%, 18% |
+| 14 | slowed: slowed won 4/5 | 35% (45 to 65) | 5% | 0/50 | 53 s (45 to 90) | 32%, 15% |
+| 15 Hard | careful: careful won 55/60, lost a star in 29 (want 12 to 30) | 39% (35 to 65) | 62% | 0/50 | 54 s (45 to 90) | 41%, 21% |
+| 16 | careful: careful won 20/20, lost a star in 3 (want at most 2) | 42% (70 to 95) | 4% | 0/50 | 50 s (45 to 90) | 26%, 9% |
+| 17 | slowed: slowed won 4/5 | 37% (60 to 80) | 2% | 0/50 | 48 s (45 to 90) | 36%, 20% |
+| 18 | careful: careful won 19/20, lost a star in 1 (want at most 2) | 35% (50 to 70) | 3% | 0/50 | 50 s (45 to 90) | 43%, 15% |
+| 19 | slowed: slowed won 3/5 | 29% (40 to 60) | 7% | 7/50 | 54 s (45 to 90) | 37%, 20% |
+| 20 Hard | careful: careful won 56/60, lost a star in 35 (want 12 to 30) | 33% (30 to 60) | 64% | 0/50 | 46 s (45 to 90) | 34%, 19% |
+
+7 of 20 rows pass with their own seed.
+
+
+
+
+=== Sweep 2: the reach with a slower kitchen ===
+
+
+
+### base
+
+| Level | Checker, own seed | Slower won | Careful lost a star | Taps all won | Length (target) | Chef waits, nothing to send; nothing to send at all |
+|---|---|---|---|---|---|---|
+| 1 | passes | 100% | 0% | 50/50 | 4 s | 37%, 25%; 79% |
+| 2 | passes | 100% | 0% | 50/50 | 4 s | 31%, 11%; 56% |
+| 3 | passes | 100% | 0% | 50/50 | 13 s | 45%, 25%; 60% |
+| 4 | passes | 100% | 0% | 50/50 | 20 s | 63%, 38%; 57% |
+| 5 | passes | 100% | 0% | 50/50 | 11 s | 42%, 13%; 21% |
+| 6 | passes | 99% | 0% | 50/50 | 46 s (30 to 50) | 45%, 19%; 40% |
+| 7 | passes | 91% | 2% | 27/50 | 49 s (30 to 50) | 50%, 37%; 48% |
+| 8 | passes | 88% | 1% | 29/50 | 36 s (30 to 50) | 37%, 17%; 34% |
+| 9 | passes | 79% | 1% | 20/50 | 46 s (30 to 50) | 51%, 38%; 59% |
+| 10 Hard | passes | 87% | 30% | 1/50 | 46 s (30 to 50) | 44%, 28%; 46% |
+| 11 | passes | 80% (75 to 100) | 1% | 1/50 | 51 s (45 to 90) | 44%, 20%; 32% |
+| 12 | passes | 82% (65 to 85) | 5% | 0/50 | 62 s (45 to 90) | 54%, 46%; 59% |
+| 13 | passes | 69% (55 to 75) | 0% | 0/50 | 59 s (45 to 90) | 41%, 21%; 39% |
+| 14 | passes | 61% (45 to 65) | 2% | 0/50 | 61 s (45 to 90) | 44%, 28%; 39% |
+| 15 Hard | passes | 69% (35 to 65) | 26% | 0/50 | 63 s (45 to 90) | 51%, 31%; 48% |
+| 16 | passes | 72% (70 to 95) | 2% | 0/50 | 57 s (45 to 90) | 47%, 18%; 30% |
+| 17 | passes | 71% (60 to 80) | 1% | 0/50 | 55 s (45 to 90) | 48%, 34%; 45% |
+| 18 | passes | 59% (50 to 70) | 2% | 0/50 | 58 s (45 to 90) | 57%, 33%; 48% |
+| 19 | passes | 51% (40 to 60) | 6% | 3/50 | 61 s (45 to 90) | 55%, 34%; 55% |
+| 20 Hard | passes | 58% (30 to 60) | 26% | 8/50 | 62 s (45 to 90) | 53%, 38%; 59% |
+
+20 of 20 rows pass with their own seed.
+
+### nearAll@1.25
+
+| Level | Checker, own seed | Slower won | Careful lost a star | Taps all won | Length (target) | Chef waits, nothing to send; nothing to send at all |
+|---|---|---|---|---|---|---|
+| 1 | passes | 100% | 0% | 50/50 | 4 s | 0%, 0%; 79% |
+| 2 | passes | 100% | 0% | 50/50 | 4 s | 0%, 0%; 56% |
+| 3 | passes | 99% | 0% | 50/50 | 10 s | 0%, 0%; 81% |
+| 4 | passes | 94% | 0% | 50/50 | 12 s | 0%, 0%; 29% |
+| 5 | passes | 100% | 0% | 50/50 | 9 s | 0%, 0%; 9% |
+| 6 | neverDigs: never digs won 1/3 | 47% | 3% | 50/50 | 35 s (30 to 50) | 0%, 0%; 29% |
+| 7 | careful: careful won 20/20, lost a star in 3 (want at most 2) | 27% | 15% | 31/50 | 32 s (30 to 50) | 0%, 0%; 21% |
+| 8 | careful: careful won 20/20, lost a star in 3 (want at most 2) | 26% | 16% | 25/50 | 31 s (30 to 50) | 0%, 0%; 27% |
+| 9 | careful: careful won 20/20, lost a star in 3 (want at most 2) | 28% | 20% | 41/50 | 29 s (30 to 50) | 0%, 0%; 34% |
+| 10 Hard | careful: careful won 59/60, lost a star in 16 (want 12 to 30) | 30% | 27% | 3/50 | 36 s (30 to 50) | 0%, 0%; 31% |
+| 11 | careful: careful won 20/20, lost a star in 3 (want at most 2) | 11% (75 to 100) | 23% | 24/50 | 40 s (45 to 90) | 0%, 0%; 17% |
+| 12 | slowed: slowed won 4/5 | 14% (65 to 85) | 11% | 10/50 | 36 s (45 to 90) | 0%, 0%; 33% |
+| 13 | slowed: slowed won 3/5 | 2% (55 to 75) | 21% | 0/50 | 49 s (45 to 90) | 0%, 0%; 28% |
+| 14 | slowed: slowed won 3/5 | 8% (45 to 65) | 21% | 3/50 | 47 s (45 to 90) | 0%, 0%; 18% |
+| 15 Hard | careful: careful won 55/60, lost a star in 27 (want 12 to 30) | 6% (35 to 65) | 37% | 9/50 | 45 s (45 to 90) | 0%, 0%; 29% |
+| 16 | careful: careful won 20/20, lost a star in 5 (want at most 2) | 3% (70 to 95) | 22% | 2/50 | 48 s (45 to 90) | 0%, 0%; 16% |
+| 17 | careful: careful won 19/20, lost a star in 2 (want at most 2) | 13% (60 to 80) | 19% | 2/50 | 40 s (45 to 90) | 0%, 0%; 41% |
+| 18 | careful: careful won 18/20, lost a star in 6 (want at most 2) | 4% (50 to 70) | 20% | 8/50 | 44 s (45 to 90) | 0%, 0%; 24% |
+| 19 | careful: careful won 19/20, lost a star in 7 (want at most 2) | 6% (40 to 60) | 35% | 18/50 | 45 s (45 to 90) | 0%, 0%; 40% |
+| 20 Hard | careful: careful won 56/60, lost a star in 55 (want 12 to 30) | 10% (30 to 60) | 92% | 13/50 | 48 s (45 to 90) | 0%, 0%; 43% |
+
+5 of 20 rows pass with their own seed.
+
+### nearAll@1.5
+
+| Level | Checker, own seed | Slower won | Careful lost a star | Taps all won | Length (target) | Chef waits, nothing to send; nothing to send at all |
+|---|---|---|---|---|---|---|
+| 1 | passes | 100% | 0% | 50/50 | 4 s | 0%, 0%; 79% |
+| 2 | passes | 100% | 0% | 50/50 | 4 s | 0%, 0%; 56% |
+| 3 | passes | 99% | 0% | 50/50 | 10 s | 0%, 0%; 81% |
+| 4 | passes | 95% | 0% | 50/50 | 12 s | 0%, 0%; 29% |
+| 5 | passes | 100% | 0% | 50/50 | 9 s | 0%, 0%; 9% |
+| 6 | passes | 71% | 0% | 50/50 | 39 s (30 to 50) | 0%, 0%; 35% |
+| 7 | neverDigs: never digs won 1/3 | 43% | 10% | 33/50 | 36 s (30 to 50) | 0%, 0%; 36% |
+| 8 | tapsAll: taps all won 7/20 (band 8 to 13) | 35% | 10% | 25/50 | 33 s (30 to 50) | 0%, 0%; 37% |
+| 9 | careful: careful won 20/20, lost a star in 3 (want at most 2) | 40% | 9% | 41/50 | 33 s (30 to 50) | 0%, 0%; 42% |
+| 10 Hard | slowed: slowed won 4/5 | 42% | 36% | 3/50 | 37 s (30 to 50) | 0%, 0%; 37% |
+| 11 | slowed: slowed won 3/5 | 15% (75 to 100) | 17% | 24/50 | 43 s (45 to 90) | 0%, 0%; 20% |
+| 12 | tapsAll: taps all won 2/20 (band 0 to 1) | 21% (65 to 85) | 7% | 8/50 | 42 s (45 to 90) | 0%, 0%; 46% |
+| 13 | slowed: slowed won 3/5 | 10% (55 to 75) | 13% | 0/50 | 55 s (45 to 90) | 0%, 0%; 47% |
+| 14 | careful: careful won 20/20, lost a star in 4 (want at most 2) | 13% (45 to 65) | 10% | 3/50 | 49 s (45 to 90) | 0%, 0%; 26% |
+| 15 Hard | fast: fast planner lost in 64 s | 15% (35 to 65) | 32% | 1/50 | 48 s (45 to 90) | 0%, 0%; 35% |
+| 16 | careful: careful won 19/20, lost a star in 3 (want at most 2) | 8% (70 to 95) | 13% | 2/50 | 52 s (45 to 90) | 0%, 0%; 23% |
+| 17 | slowed: slowed won 3/5 | 20% (60 to 80) | 8% | 1/50 | 45 s (45 to 90) | 0%, 0%; 38% |
+| 18 | careful: careful won 18/20, lost a star in 4 (want at most 2) | 9% (50 to 70) | 11% | 10/50 | 46 s (45 to 90) | 0%, 0%; 24% |
+| 19 | careful: careful won 20/20, lost a star in 3 (want at most 2) | 14% (40 to 60) | 15% | 29/50 | 48 s (45 to 90) | 0%, 0%; 52% |
+| 20 Hard | careful: careful won 56/60, lost a star in 52 (want 12 to 30) | 16% (30 to 60) | 87% | 14/50 | 46 s (45 to 90) | 0%, 0%; 43% |
+
+6 of 20 rows pass with their own seed.
+
+### nearAll@1.75
+
+| Level | Checker, own seed | Slower won | Careful lost a star | Taps all won | Length (target) | Chef waits, nothing to send; nothing to send at all |
+|---|---|---|---|---|---|---|
+| 1 | passes | 100% | 0% | 50/50 | 4 s | 0%, 0%; 79% |
+| 2 | passes | 100% | 0% | 50/50 | 4 s | 0%, 0%; 56% |
+| 3 | passes | 100% | 0% | 50/50 | 10 s | 0%, 0%; 81% |
+| 4 | passes | 96% | 0% | 50/50 | 12 s | 0%, 0%; 29% |
+| 5 | passes | 100% | 0% | 50/50 | 9 s | 0%, 0%; 9% |
+| 6 | passes | 83% | 0% | 50/50 | 40 s (30 to 50) | 0%, 0%; 35% |
+| 7 | passes | 54% | 5% | 33/50 | 41 s (30 to 50) | 0%, 0%; 47% |
+| 8 | tapsAll: taps all won 7/20 (band 8 to 13) | 45% | 3% | 25/50 | 34 s (30 to 50) | 0%, 0%; 39% |
+| 9 | slowed: slowed won 4/5 | 52% | 6% | 28/50 | 36 s (30 to 50) | 0%, 0%; 54% |
+| 10 Hard | careful: careful won 60/60, lost a star in 9 (want 12 to 30) | 56% | 28% | 3/50 | 38 s (30 to 50) | 0%, 0%; 40% |
+| 11 | slowed: slowed won 4/5 | 27% (75 to 100) | 8% | 24/50 | 44 s (45 to 90) | 0%, 0%; 24% |
+| 12 | tapsAll: taps all won 4/20 (band 0 to 1) | 27% (65 to 85) | 6% | 3/50 | 44 s (45 to 90) | 0%, 0%; 50% |
+| 13 | slowed: slowed won 3/5 | 17% (55 to 75) | 6% | 0/50 | 56 s (45 to 90) | 0%, 0%; 40% |
+| 14 | tapsAll: taps all won 2/20 (band 0 to 1) | 22% (45 to 65) | 2% | 3/50 | 52 s (45 to 90) | 0%, 0%; 31% |
+| 15 Hard | fast: fast planner lost in 70 s | 24% (35 to 65) | 37% | 7/50 | 51 s (45 to 90) | 0%, 0%; 36% |
+| 16 | slowed: slowed won 3/5 | 14% (70 to 95) | 4% | 2/50 | 50 s (45 to 90) | 0%, 0%; 19% |
+| 17 | slowed: slowed won 4/5 | 25% (60 to 80) | 5% | 3/50 | 49 s (45 to 90) | 0%, 0%; 42% |
+| 18 | tapsAll: taps all won 3/20 (band 0 to 1) | 19% (50 to 70) | 5% | 9/50 | 47 s (45 to 90) | 0%, 0%; 27% |
+| 19 | slowed: slowed won 4/5 | 17% (40 to 60) | 5% | 32/50 | 52 s (45 to 90) | 0%, 0%; 49% |
+| 20 Hard | careful: careful won 60/60, lost a star in 47 (want 12 to 30) | 28% (30 to 60) | 78% | 6/50 | 44 s (45 to 90) | 0%, 0%; 41% |
+
+7 of 20 rows pass with their own seed.
+
+### nearAll@2
+
+| Level | Checker, own seed | Slower won | Careful lost a star | Taps all won | Length (target) | Chef waits, nothing to send; nothing to send at all |
+|---|---|---|---|---|---|---|
+| 1 | passes | 100% | 0% | 50/50 | 4 s | 0%, 0%; 79% |
+| 2 | passes | 100% | 0% | 50/50 | 4 s | 0%, 0%; 56% |
+| 3 | passes | 100% | 0% | 50/50 | 10 s | 0%, 0%; 81% |
+| 4 | passes | 100% | 0% | 50/50 | 12 s | 0%, 0%; 29% |
+| 5 | passes | 100% | 0% | 50/50 | 9 s | 0%, 0%; 9% |
+| 6 | passes | 93% | 0% | 50/50 | 42 s (30 to 50) | 0%, 0%; 39% |
+| 7 | passes | 72% | 1% | 32/50 | 45 s (30 to 50) | 0%, 0%; 50% |
+| 8 | tapsAll: taps all won 7/20 (band 8 to 13) | 56% | 1% | 25/50 | 34 s (30 to 50) | 0%, 0%; 43% |
+| 9 | neverDigs: never digs won 1/3 | 63% | 4% | 29/50 | 38 s (30 to 50) | 0%, 0%; 58% |
+| 10 Hard | slowed: slowed won 4/5 | 66% | 22% | 3/50 | 40 s (30 to 50) | 0%, 0%; 42% |
+| 11 | tapsAll: taps all won 6/20 (band 0 to 1) | 37% (75 to 100) | 1% | 24/50 | 44 s (45 to 90) | 0%, 0%; 27% |
+| 12 | tapsAll: taps all won 2/20 (band 0 to 1) | 39% (65 to 85) | 2% | 1/50 | 46 s (45 to 90) | 0%, 0%; 52% |
+| 13 | slower: slower won 35/100 (band 55 to 75) | 31% (55 to 75) | 1% | 0/50 | 57 s (45 to 90) | 0%, 0%; 41% |
+| 14 | slowed: slowed won 4/5 | 36% (45 to 65) | 1% | 3/50 | 52 s (45 to 90) | 0%, 0%; 35% |
+| 15 Hard | careful: careful won 49/60, lost a star in 22 (want 12 to 30) | 35% (35 to 65) | 44% | 12/50 | 53 s (45 to 90) | 0%, 0%; 45% |
+| 16 | slowed: slowed won 3/5 | 26% (70 to 95) | 1% | 2/50 | 50 s (45 to 90) | 0%, 0%; 21% |
+| 17 | slower: slower won 28/100 (band 60 to 80) | 41% (60 to 80) | 1% | 3/50 | 51 s (45 to 90) | 0%, 0%; 47% |
+| 18 | slowed: slowed won 4/5 | 28% (50 to 70) | 1% | 8/50 | 47 s (45 to 90) | 0%, 0%; 28% |
+| 19 | slowed: slowed won 4/5 | 32% (40 to 60) | 2% | 24/50 | 56 s (45 to 90) | 0%, 0%; 57% |
+| 20 Hard | careful: careful won 60/60, lost a star in 37 (want 12 to 30) | 40% (30 to 60) | 57% | 7/50 | 46 s (45 to 90) | 0%, 0%; 42% |
+
+7 of 20 rows pass with their own seed.
+
+### near1@1.25
+
+| Level | Checker, own seed | Slower won | Careful lost a star | Taps all won | Length (target) | Chef waits, nothing to send; nothing to send at all |
+|---|---|---|---|---|---|---|
+| 1 | passes | 100% | 0% | 50/50 | 4 s | 2%, 2%; 79% |
+| 2 | passes | 100% | 0% | 50/50 | 4 s | 10%, 0%; 56% |
+| 3 | passes | 100% | 0% | 50/50 | 12 s | 20%, 12%; 67% |
+| 4 | passes | 96% | 0% | 50/50 | 12 s | 16%, 7%; 33% |
+| 5 | passes | 100% | 0% | 50/50 | 9 s | 9%, 0%; 9% |
+| 6 | passes | 97% | 0% | 50/50 | 38 s (30 to 50) | 0%, 0%; 32% |
+| 7 | passes | 58% | 7% | 36/50 | 34 s (30 to 50) | 8%, 5%; 16% |
+| 8 | passes | 55% | 2% | 22/50 | 33 s (30 to 50) | 10%, 7%; 32% |
+| 9 | tapsAll: taps all won 12/20 (band 5 to 10) | 52% | 6% | 31/50 | 31 s (30 to 50) | 11%, 4%; 40% |
+| 10 Hard | passes | 66% | 27% | 2/50 | 41 s (30 to 50) | 13%, 11%; 39% |
+| 11 | tapsAll: taps all won 9/20 (band 0 to 1) | 47% (75 to 100) | 7% | 18/50 | 43 s (45 to 90) | 11%, 2%; 15% |
+| 12 | slowed: slowed won 4/5 | 40% (65 to 85) | 6% | 7/50 | 45 s (45 to 90) | 22%, 18%; 37% |
+| 13 | slowed: slowed won 3/5 | 27% (55 to 75) | 6% | 0/50 | 56 s (45 to 90) | 12%, 7%; 39% |
+| 14 | slowed: slowed won 2/5 | 30% (45 to 65) | 5% | 1/50 | 51 s (45 to 90) | 11%, 7%; 28% |
+| 15 Hard | careful: careful won 59/60, lost a star in 19 (want 12 to 30) | 30% (35 to 65) | 31% | 3/50 | 50 s (45 to 90) | 14%, 7%; 32% |
+| 16 | slower: slower won 30/100 (band 70 to 95) | 29% (70 to 95) | 7% | 1/50 | 48 s (45 to 90) | 3%, 0%; 16% |
+| 17 | slowed: slowed won 3/5 | 29% (60 to 80) | 6% | 1/50 | 42 s (45 to 90) | 2%, 0%; 20% |
+| 18 | slowed: slowed won 3/5 | 25% (50 to 70) | 3% | 10/50 | 47 s (45 to 90) | 12%, 3%; 27% |
+| 19 | careful: careful won 19/20, lost a star in 6 (want at most 2) | 20% (40 to 60) | 8% | 24/50 | 48 s (45 to 90) | 12%, 5%; 48% |
+| 20 Hard | careful: careful won 59/60, lost a star in 34 (want 12 to 30) | 33% (30 to 60) | 58% | 7/50 | 44 s (45 to 90) | 9%, 6%; 40% |
+
+9 of 20 rows pass with their own seed.
+
+### near1@1.5
+
+| Level | Checker, own seed | Slower won | Careful lost a star | Taps all won | Length (target) | Chef waits, nothing to send; nothing to send at all |
+|---|---|---|---|---|---|---|
+| 1 | passes | 100% | 0% | 50/50 | 4 s | 2%, 2%; 79% |
+| 2 | passes | 100% | 0% | 50/50 | 4 s | 10%, 0%; 56% |
+| 3 | passes | 100% | 0% | 50/50 | 12 s | 20%, 12%; 67% |
+| 4 | passes | 97% | 0% | 50/50 | 12 s | 16%, 7%; 33% |
+| 5 | passes | 100% | 0% | 50/50 | 9 s | 9%, 0%; 9% |
+| 6 | passes | 97% | 1% | 50/50 | 39 s (30 to 50) | 0%, 0%; 35% |
+| 7 | passes | 74% | 5% | 38/50 | 38 s (30 to 50) | 6%, 4%; 31% |
+| 8 | passes | 66% | 1% | 22/50 | 33 s (30 to 50) | 1%, 1%; 38% |
+| 9 | tapsAll: taps all won 12/20 (band 5 to 10) | 65% | 3% | 33/50 | 36 s (30 to 50) | 9%, 4%; 53% |
+| 10 Hard | passes | 77% | 23% | 2/50 | 41 s (30 to 50) | 10%, 8%; 40% |
+| 11 | tapsAll: taps all won 9/20 (band 0 to 1) | 55% (75 to 100) | 2% | 18/50 | 44 s (45 to 90) | 7%, 2%; 20% |
+| 12 | slower: slower won 59/100 (band 65 to 85) | 49% (65 to 85) | 3% | 5/50 | 45 s (45 to 90) | 14%, 13%; 50% |
+| 13 | slowed: slowed won 4/5 | 41% (55 to 75) | 4% | 0/50 | 56 s (45 to 90) | 4%, 0%; 41% |
+| 14 | slowed: slowed won 3/5 | 43% (45 to 65) | 3% | 1/50 | 53 s (45 to 90) | 6%, 5%; 31% |
+| 15 Hard | careful: careful won 59/60, lost a star in 22 (want 12 to 30) | 42% (35 to 65) | 31% | 3/50 | 50 s (45 to 90) | 6%, 2%; 33% |
+| 16 | slower: slower won 39/100 (band 70 to 95) | 37% (70 to 95) | 4% | 1/50 | 50 s (45 to 90) | 1%, 0%; 19% |
+| 17 | slowed: slowed won 4/5 | 42% (60 to 80) | 2% | 1/50 | 47 s (45 to 90) | 5%, 4%; 42% |
+| 18 | neverDigs: never digs won 1/3 | 35% (50 to 70) | 1% | 11/50 | 46 s (45 to 90) | 3%, 2%; 29% |
+| 19 | careful: careful won 18/20, lost a star in 2 (want at most 2) | 33% (40 to 60) | 4% | 22/50 | 54 s (45 to 90) | 8%, 6%; 50% |
+| 20 Hard | careful: careful won 60/60, lost a star in 33 (want 12 to 30) | 36% (30 to 60) | 55% | 7/50 | 45 s (45 to 90) | 6%, 5%; 42% |
+
+9 of 20 rows pass with their own seed.
+
+
+
+
+=== Sweep 3: wait caps, looks with no move, long waits ===
+
+
+
+### base
+
+| Level | Checker, own seed | Slower won | Careful lost a star | Taps all won | Length (target) | Chef waits, nothing to send; nothing to send at all | Looks with no move | Chef waiting in waits over 4 s |
+|---|---|---|---|---|---|---|---|---|
+| 1 | passes | 100% | 0% | 50/50 | 4 s | 37%, 25%; 79% | 60% | 0% |
+| 2 | passes | 100% | 0% | 50/50 | 4 s | 31%, 11%; 56% | 20% | 0% |
+| 3 | passes | 100% | 0% | 50/50 | 13 s | 45%, 25%; 60% | 36% | 0% |
+| 4 | passes | 100% | 0% | 50/50 | 20 s | 63%, 38%; 57% | 38% | 0% |
+| 5 | passes | 100% | 0% | 50/50 | 11 s | 42%, 13%; 21% | 17% | 0% |
+| 6 | passes | 99% | 0% | 50/50 | 46 s (30 to 50) | 45%, 19%; 40% | 26% | 21% |
+| 7 | passes | 91% | 2% | 27/50 | 49 s (30 to 50) | 50%, 37%; 48% | 32% | 56% |
+| 8 | passes | 88% | 1% | 29/50 | 36 s (30 to 50) | 37%, 17%; 34% | 14% | 0% |
+| 9 | passes | 79% | 1% | 20/50 | 46 s (30 to 50) | 51%, 38%; 59% | 34% | 75% |
+| 10 Hard | passes | 87% | 30% | 1/50 | 46 s (30 to 50) | 44%, 28%; 46% | 28% | 0% |
+| 11 | passes | 80% (75 to 100) | 1% | 1/50 | 51 s (45 to 90) | 44%, 20%; 32% | 15% | 19% |
+| 12 | passes | 82% (65 to 85) | 5% | 0/50 | 62 s (45 to 90) | 54%, 46%; 59% | 41% | 89% |
+| 13 | passes | 69% (55 to 75) | 0% | 0/50 | 59 s (45 to 90) | 41%, 21%; 39% | 22% | 46% |
+| 14 | passes | 61% (45 to 65) | 2% | 0/50 | 61 s (45 to 90) | 44%, 28%; 39% | 23% | 38% |
+| 15 Hard | passes | 69% (35 to 65) | 26% | 0/50 | 63 s (45 to 90) | 51%, 31%; 48% | 31% | 45% |
+| 16 | passes | 72% (70 to 95) | 2% | 0/50 | 57 s (45 to 90) | 47%, 18%; 30% | 14% | 34% |
+| 17 | passes | 71% (60 to 80) | 1% | 0/50 | 55 s (45 to 90) | 48%, 34%; 45% | 30% | 28% |
+| 18 | passes | 59% (50 to 70) | 2% | 0/50 | 58 s (45 to 90) | 57%, 33%; 48% | 25% | 28% |
+| 19 | passes | 51% (40 to 60) | 6% | 3/50 | 61 s (45 to 90) | 55%, 34%; 55% | 32% | 19% |
+| 20 Hard | passes | 58% (30 to 60) | 26% | 8/50 | 62 s (45 to 90) | 53%, 38%; 59% | 40% | 37% |
+
+20 of 20 rows pass with their own seed.
+
+### cap2
+
+| Level | Checker, own seed | Slower won | Careful lost a star | Taps all won | Length (target) | Chef waits, nothing to send; nothing to send at all | Looks with no move | Chef waiting in waits over 4 s |
+|---|---|---|---|---|---|---|---|---|
+| 1 | passes | 100% | 0% | 50/50 | 4 s | 37%, 25%; 79% | 60% | 0% |
+| 2 | passes | 100% | 0% | 50/50 | 4 s | 31%, 11%; 56% | 20% | 0% |
+| 3 | passes | 100% | 0% | 50/50 | 13 s | 45%, 25%; 60% | 36% | 0% |
+| 4 | passes | 100% | 0% | 50/50 | 19 s | 59%, 31%; 48% | 35% | 0% |
+| 5 | passes | 100% | 0% | 50/50 | 11 s | 42%, 13%; 21% | 17% | 0% |
+| 6 | passes | 86% | 0% | 50/50 | 42 s (30 to 50) | 37%, 13%; 35% | 19% | 0% |
+| 7 | passes | 60% | 3% | 27/50 | 41 s (30 to 50) | 38%, 24%; 42% | 19% | 0% |
+| 8 | passes | 44% | 7% | 31/50 | 34 s (30 to 50) | 34%, 13%; 31% | 9% | 0% |
+| 9 | slowed: slowed won 4/5 | 43% | 4% | 14/50 | 33 s (30 to 50) | 33%, 19%; 45% | 12% | 0% |
+| 10 Hard | careful: careful won 59/60, lost a star in 17 (want 12 to 30) | 59% | 27% | 1/50 | 39 s (30 to 50) | 36%, 19%; 40% | 15% | 0% |
+| 11 | slowed: slowed won 2/5 | 30% (75 to 100) | 4% | 1/50 | 45 s (45 to 90) | 34%, 12%; 22% | 7% | 0% |
+| 12 | tapsAll: taps all won 3/20 (band 0 to 1) | 29% (65 to 85) | 6% | 0/50 | 43 s (45 to 90) | 43%, 27%; 44% | 18% | 0% |
+| 13 | careful: careful won 19/20, lost a star in 1 (want at most 2) | 21% (55 to 75) | 4% | 0/50 | 57 s (45 to 90) | 39%, 21%; 38% | 16% | 0% |
+| 14 | slowed: slowed won 4/5 | 22% (45 to 65) | 4% | 0/50 | 56 s (45 to 90) | 39%, 23%; 34% | 18% | 0% |
+| 15 Hard | careful: careful won 53/60, lost a star in 20 (want 12 to 30) | 25% (35 to 65) | 42% | 0/50 | 58 s (45 to 90) | 32%, 18%; 44% | 25% | 0% |
+| 16 | slowed: slowed won 3/5 | 15% (70 to 95) | 4% | 0/50 | 55 s (45 to 90) | 30%, 14%; 25% | 11% | 0% |
+| 17 | slower: slower won 21/100 (band 60 to 80) | 29% (60 to 80) | 5% | 0/50 | 49 s (45 to 90) | 41%, 25%; 41% | 22% | 0% |
+| 18 | slowed: slowed won 2/5 | 17% (50 to 70) | 7% | 0/50 | 55 s (45 to 90) | 51%, 28%; 42% | 18% | 0% |
+| 19 | slower: slower won 20/100 (band 40 to 60) | 19% (40 to 60) | 8% | 1/50 | 53 s (45 to 90) | 46%, 28%; 54% | 22% | 0% |
+| 20 Hard | careful: careful won 55/60, lost a star in 46 (want 12 to 30) | 29% (30 to 60) | 70% | 3/50 | 49 s (45 to 90) | 40%, 24%; 50% | 24% | 0% |
+
+8 of 20 rows pass with their own seed.
+
+### cap4
+
+| Level | Checker, own seed | Slower won | Careful lost a star | Taps all won | Length (target) | Chef waits, nothing to send; nothing to send at all | Looks with no move | Chef waiting in waits over 4 s |
+|---|---|---|---|---|---|---|---|---|
+| 1 | passes | 100% | 0% | 50/50 | 4 s | 37%, 25%; 79% | 60% | 0% |
+| 2 | passes | 100% | 0% | 50/50 | 4 s | 31%, 11%; 56% | 20% | 0% |
+| 3 | passes | 100% | 0% | 50/50 | 13 s | 45%, 25%; 60% | 36% | 0% |
+| 4 | passes | 100% | 0% | 50/50 | 20 s | 63%, 38%; 57% | 38% | 0% |
+| 5 | passes | 100% | 0% | 50/50 | 11 s | 42%, 13%; 21% | 17% | 0% |
+| 6 | passes | 97% | 0% | 50/50 | 44 s (30 to 50) | 44%, 18%; 41% | 22% | 0% |
+| 7 | passes | 80% | 3% | 27/50 | 47 s (30 to 50) | 47%, 34%; 46% | 29% | 0% |
+| 8 | passes | 70% | 2% | 29/50 | 36 s (30 to 50) | 37%, 17%; 34% | 14% | 0% |
+| 9 | passes | 69% | 1% | 19/50 | 44 s (30 to 50) | 49%, 36%; 56% | 31% | 0% |
+| 10 Hard | slowed: slowed won 4/5 | 80% | 37% | 1/50 | 46 s (30 to 50) | 44%, 28%; 46% | 28% | 0% |
+| 11 | slower: slower won 60/100 (band 75 to 100) | 59% (75 to 100) | 1% | 1/50 | 51 s (45 to 90) | 44%, 20%; 31% | 15% | 0% |
+| 12 | tapsAll: taps all won 3/20 (band 0 to 1) | 57% (65 to 85) | 6% | 2/50 | 49 s (45 to 90) | 42%, 31%; 50% | 26% | 0% |
+| 13 | slower: slower won 45/100 (band 55 to 75) | 55% (55 to 75) | 1% | 0/50 | 59 s (45 to 90) | 46%, 24%; 40% | 22% | 0% |
+| 14 | slowed: slowed won 4/5 | 48% (45 to 65) | 1% | 0/50 | 60 s (45 to 90) | 43%, 26%; 38% | 21% | 0% |
+| 15 Hard | careful: careful won 54/60, lost a star in 25 (want 12 to 30) | 44% (35 to 65) | 49% | 0/50 | 58 s (45 to 90) | 49%, 29%; 48% | 25% | 0% |
+| 16 | slowed: slowed won 4/5 | 44% (70 to 95) | 1% | 0/50 | 57 s (45 to 90) | 47%, 19%; 31% | 14% | 0% |
+| 17 | slowed: slowed won 4/5 | 51% (60 to 80) | 1% | 0/50 | 54 s (45 to 90) | 46%, 31%; 44% | 29% | 0% |
+| 18 | slowed: slowed won 4/5 | 41% (50 to 70) | 2% | 0/50 | 55 s (45 to 90) | 49%, 25%; 37% | 20% | 0% |
+| 19 | passes | 40% (40 to 60) | 7% | 3/50 | 59 s (45 to 90) | 54%, 33%; 54% | 30% | 0% |
+| 20 Hard | careful: careful won 60/60, lost a star in 33 (want 12 to 30) | 51% (30 to 60) | 47% | 6/50 | 58 s (45 to 90) | 49%, 34%; 55% | 36% | 0% |
+
+10 of 20 rows pass with their own seed.
+
+### cap4@1.25
+
+| Level | Checker, own seed | Slower won | Careful lost a star | Taps all won | Length (target) | Chef waits, nothing to send; nothing to send at all | Looks with no move | Chef waiting in waits over 4 s |
+|---|---|---|---|---|---|---|---|---|
+| 1 | passes | 100% | 0% | 50/50 | 4 s | 37%, 25%; 79% | 60% | 0% |
+| 2 | passes | 100% | 0% | 50/50 | 4 s | 31%, 11%; 56% | 20% | 0% |
+| 3 | passes | 100% | 0% | 50/50 | 13 s | 45%, 25%; 60% | 36% | 0% |
+| 4 | passes | 100% | 0% | 50/50 | 20 s | 63%, 38%; 57% | 38% | 0% |
+| 5 | passes | 100% | 0% | 50/50 | 11 s | 42%, 13%; 21% | 17% | 0% |
+| 6 | passes | 100% | 0% | 50/50 | 46 s (30 to 50) | 37%, 17%; 43% | 26% | 0% |
+| 7 | tapsAll: taps all won 10/20 (band 11 to 16) | 85% | 1% | 30/50 | 52 s (30 to 50) | 45%, 34%; 57% | 36% | 0% |
+| 8 | passes | 76% | 1% | 29/50 | 38 s (30 to 50) | 29%, 21%; 39% | 18% | 0% |
+| 9 | neverDigs: never digs won 1/3 | 76% | 0% | 21/50 | 44 s (30 to 50) | 39%, 34%; 59% | 31% | 0% |
+| 10 Hard | neverDigs: never digs won 2/3 | 84% | 32% | 0/50 | 46 s (30 to 50) | 35%, 23%; 46% | 28% | 0% |
+| 11 | slower: slower won 69/100 (band 75 to 100) | 69% (75 to 100) | 1% | 1/50 | 47 s (45 to 90) | 37%, 12%; 29% | 10% | 0% |
+| 12 | tapsAll: taps all won 4/20 (band 0 to 1) | 71% (65 to 85) | 2% | 1/50 | 54 s (45 to 90) | 37%, 32%; 58% | 33% | 0% |
+| 13 | passes | 60% (55 to 75) | 0% | 0/50 | 62 s (45 to 90) | 44%, 27%; 44% | 25% | 0% |
+| 14 | passes | 60% (45 to 65) | 1% | 0/50 | 62 s (45 to 90) | 39%, 25%; 38% | 25% | 0% |
+| 15 Hard | slowed: slowed won 3/5 | 58% (35 to 65) | 42% | 0/50 | 58 s (45 to 90) | 40%, 24%; 47% | 25% | 0% |
+| 16 | neverDigs: never digs won 1/3 | 53% (70 to 95) | 0% | 0/50 | 57 s (45 to 90) | 35%, 14%; 31% | 14% | 0% |
+| 17 | slowed: slowed won 4/5 | 62% (60 to 80) | 1% | 0/50 | 61 s (45 to 90) | 43%, 34%; 56% | 37% | 0% |
+| 18 | passes | 58% (50 to 70) | 2% | 0/50 | 55 s (45 to 90) | 40%, 21%; 38% | 21% | 0% |
+| 19 | passes | 54% (40 to 60) | 3% | 1/50 | 59 s (45 to 90) | 45%, 28%; 54% | 30% | 0% |
+| 20 Hard | tapsAll: taps all won 2/20 (band 0 to 1) | 64% (30 to 60) | 40% | 0/50 | 59 s (45 to 90) | 47%, 32%; 56% | 37% | 0% |
+
+11 of 20 rows pass with their own seed.
+
+### near1@1.5
+
+| Level | Checker, own seed | Slower won | Careful lost a star | Taps all won | Length (target) | Chef waits, nothing to send; nothing to send at all | Looks with no move | Chef waiting in waits over 4 s |
+|---|---|---|---|---|---|---|---|---|
+| 1 | passes | 100% | 0% | 50/50 | 4 s | 2%, 2%; 79% | 60% | 0% |
+| 2 | passes | 100% | 0% | 50/50 | 4 s | 10%, 0%; 56% | 20% | 0% |
+| 3 | passes | 100% | 0% | 50/50 | 12 s | 20%, 12%; 67% | 25% | 0% |
+| 4 | passes | 97% | 0% | 50/50 | 12 s | 16%, 7%; 33% | 0% | 0% |
+| 5 | passes | 100% | 0% | 50/50 | 9 s | 9%, 0%; 9% | 0% | 0% |
+| 6 | passes | 97% | 1% | 50/50 | 39 s (30 to 50) | 0%, 0%; 35% | 13% | 0% |
+| 7 | passes | 74% | 5% | 38/50 | 38 s (30 to 50) | 6%, 4%; 31% | 13% | 0% |
+| 8 | passes | 66% | 1% | 22/50 | 33 s (30 to 50) | 1%, 1%; 38% | 6% | 0% |
+| 9 | tapsAll: taps all won 12/20 (band 5 to 10) | 65% | 3% | 33/50 | 36 s (30 to 50) | 9%, 4%; 53% | 16% | 0% |
+| 10 Hard | passes | 77% | 23% | 2/50 | 41 s (30 to 50) | 10%, 8%; 40% | 19% | 0% |
+| 11 | tapsAll: taps all won 9/20 (band 0 to 1) | 55% (75 to 100) | 2% | 18/50 | 44 s (45 to 90) | 7%, 2%; 20% | 7% | 0% |
+| 12 | slower: slower won 59/100 (band 65 to 85) | 49% (65 to 85) | 3% | 5/50 | 45 s (45 to 90) | 14%, 13%; 50% | 22% | 74% |
+| 13 | slowed: slowed won 4/5 | 41% (55 to 75) | 4% | 0/50 | 56 s (45 to 90) | 4%, 0%; 41% | 14% | 0% |
+| 14 | slowed: slowed won 3/5 | 43% (45 to 65) | 3% | 1/50 | 53 s (45 to 90) | 6%, 5%; 31% | 13% | 0% |
+| 15 Hard | careful: careful won 59/60, lost a star in 22 (want 12 to 30) | 42% (35 to 65) | 31% | 3/50 | 50 s (45 to 90) | 6%, 2%; 33% | 14% | 0% |
+| 16 | slower: slower won 39/100 (band 70 to 95) | 37% (70 to 95) | 4% | 1/50 | 50 s (45 to 90) | 1%, 0%; 19% | 2% | 0% |
+| 17 | slowed: slowed won 4/5 | 42% (60 to 80) | 2% | 1/50 | 47 s (45 to 90) | 5%, 4%; 42% | 19% | 0% |
+| 18 | neverDigs: never digs won 1/3 | 35% (50 to 70) | 1% | 11/50 | 46 s (45 to 90) | 3%, 2%; 29% | 6% | 0% |
+| 19 | careful: careful won 18/20, lost a star in 2 (want at most 2) | 33% (40 to 60) | 4% | 22/50 | 54 s (45 to 90) | 8%, 6%; 50% | 24% | 0% |
+| 20 Hard | careful: careful won 60/60, lost a star in 33 (want 12 to 30) | 36% (30 to 60) | 55% | 7/50 | 45 s (45 to 90) | 6%, 5%; 42% | 17% | 0% |
+
+9 of 20 rows pass with their own seed.
+
+
+
+
+=== Sweep 4: the rule as built (SB-T14-Q19) ===
+### base
+| Level | Checker, own seed | Slower won | Careful lost a star | Taps all won | Length (target) | Chef waits, nothing to send; nothing to send at all | Looks with no move | Chef waiting in waits over 4 s |
+|---|---|---|---|---|---|---|---|---|
+| 1 | passes | 100% | 0% | 50/50 | 4 s | 37%, 25%; 79% | 60% | 0% |
+| 2 | passes | 100% | 0% | 50/50 | 4 s | 31%, 11%; 56% | 20% | 0% |
+| 3 | passes | 100% | 0% | 50/50 | 13 s | 45%, 25%; 60% | 36% | 0% |
+| 4 | passes | 100% | 0% | 50/50 | 20 s | 63%, 38%; 57% | 38% | 0% |
+| 5 | passes | 100% | 0% | 50/50 | 11 s | 42%, 13%; 21% | 17% | 0% |
+| 6 | passes | 99% | 0% | 50/50 | 46 s (30 to 50) | 37%, 17%; 42% | 26% | 0% |
+| 7 | passes | 90% | 1% | 31/50 | 38 s (30 to 50) | 39%, 20%; 39% | 15% | 0% |
+| 8 | passes | 76% | 1% | 29/50 | 38 s (30 to 50) | 30%, 22%; 42% | 18% | 0% |
+| 9 | passes | 73% | 1% | 6/50 | 44 s (30 to 50) | 46%, 31%; 47% | 31% | 0% |
+| 10 Hard | passes | 80% | 26% | 0/50 | 39 s (30 to 50) | 37%, 14%; 31% | 15% | 0% |
+| 11 | passes | 77% (75 to 100) | 1% | 0/50 | 48 s (45 to 90) | 32%, 20%; 50% | 22% | 0% |
+| 12 | passes | 72% (65 to 85) | 1% | 3/50 | 48 s (45 to 90) | 36%, 35%; 55% | 33% | 0% |
+| 13 | passes | 60% (55 to 75) | 0% | 0/50 | 59 s (45 to 90) | 30%, 19%; 42% | 22% | 0% |
+| 14 | passes | 59% (45 to 65) | 1% | 0/50 | 62 s (45 to 90) | 39%, 25%; 38% | 25% | 0% |
+| 15 Hard | passes | 55% (35 to 65) | 38% | 1/50 | 69 s (45 to 90) | 35%, 27%; 62% | 36% | 0% |
+| 16 | passes | 78% (70 to 95) | 1% | 0/50 | 47 s (45 to 90) | 38%, 24%; 42% | 23% | 0% |
+| 17 | passes | 68% (60 to 80) | 1% | 0/50 | 49 s (45 to 90) | 37%, 28%; 45% | 30% | 0% |
+| 18 | passes | 59% (50 to 70) | 1% | 0/50 | 55 s (45 to 90) | 43%, 26%; 42% | 21% | 0% |
+| 19 | passes | 54% (40 to 60) | 3% | 1/50 | 59 s (45 to 90) | 45%, 28%; 54% | 30% | 0% |
+| 20 Hard | passes | 51% (30 to 60) | 39% | 5/50 | 75 s (45 to 90) | 38%, 27%; 59% | 38% | 0% |
+20 of 20 rows pass with their own seed.

@@ -31,7 +31,7 @@ export interface TapFile {
   /** Which play of this level since the page loaded (1 = the first). */
   play: number;
   startedAt: string;
-  /** How the play ended; 'left' when the page was hidden or closed first. */
+  /** How the play ended; 'left' when the page was hidden or closed first, or the play was left from Pause. */
   end: 'won' | 'failed' | 'left';
   endTick: number;
   endMs: number;

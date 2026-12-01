@@ -134,7 +134,8 @@ export class LevelScene extends Phaser.Scene {
     this.shownAt = this.now();
     this.shownWall = performance.now();
     this.plays++;
-    this.recorder = round ? new TapRecorder({ ...round.meta, play: this.plays }, round.post) : null;
+    // The level played, not the one the link opened (SB-T14 round 1 labelled every play after Next as L1).
+    this.recorder = round ? new TapRecorder({ ...round.meta, level: `L${this.level.id}`, play: this.plays }, round.post) : null;
 
     // Before the first tap (SB-T08-Q9): the logo on a first visit, HARD on a Hard level, the new-dish card.
     if (this.logo) this.banners.push(new BoardBanner(this, tex, DEPTH.banner, 'logo'));
@@ -172,7 +173,7 @@ export class LevelScene extends Phaser.Scene {
     return this.setup.clock?.() ?? performance.now();
   }
 
-  /** The page was hidden or closed: a round play still running is sent as it stands. */
+  /** The page was hidden or closed, or the play left from Pause: a round play still running is sent as it stands. */
   leftPage() {
     this.notePaused();
     this.recorder?.snapshot(this.sim.tick, this.now() - this.shownAt);
@@ -200,6 +201,9 @@ export class LevelScene extends Phaser.Scene {
         break;
       case 'tapRefused':
         this.belt.shake(e.plate.id);
+        break;
+      case 'plateAdded':
+        if (e.slid) this.belt.slide(e.plate.id);
         break;
       case 'strike':
         // SB-T07-Q26: the plates fall, a star flies to the chef, a shake smaller than the fail's.
@@ -233,8 +237,15 @@ export class LevelScene extends Phaser.Scene {
         menu.destroy();
         this.blockers--;
       },
-      restart: () => this.scene.restart({ level: this.level } satisfies LevelSceneData),
-      home: () => this.goHome(),
+      // A round play left from Pause is sent as it stands (SB-T14 round 1's restarts sent nothing).
+      restart: () => {
+        this.leftPage();
+        this.scene.restart({ level: this.level } satisfies LevelSceneData);
+      },
+      home: () => {
+        this.leftPage();
+        this.goHome();
+      },
     });
   }
 

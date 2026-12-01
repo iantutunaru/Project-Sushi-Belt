@@ -1,0 +1,52 @@
+{
+  "kind": "taps",
+  "round": "t14r2",
+  "level": "L1",
+  "stackLook": "peek",
+  "failForm": "B",
+  "ab": "A",
+  "browser": "iOS-Chrome-158.0.8127.35",
+  "viewport": {
+    "w": 390,
+    "h": 675,
+    "dpr": 3
+  },
+  "play": 1,
+  "startedAt": "2026-12-01T10:45:44.781Z",
+  "end": "won",
+  "endTick": 234,
+  "endMs": 18004,
+  "pausedMs": 0,
+  "taps": [
+    {
+      "tick": 0,
+      "ms": 14147,
+      "slot": 0,
+      "dish": "california",
+      "result": "seat",
+      "x": 185,
+      "y": 885,
+      "touch": true
+    },
+    {
+      "tick": 43,
+      "ms": 14819,
+      "slot": 6,
+      "dish": "california",
+      "result": "tray",
+      "x": 416,
+      "y": 438,
+      "touch": true
+    },
+    {
+      "tick": 213,
+      "ms": 17681,
+      "slot": 11,
+      "dish": "california",
+      "result": "seat",
+      "x": 77,
+      "y": 752,
+      "touch": true
+    }
+  ]
+}

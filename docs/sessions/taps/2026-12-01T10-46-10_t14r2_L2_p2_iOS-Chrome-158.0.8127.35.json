@@ -1,0 +1,72 @@
+{
+  "kind": "taps",
+  "round": "t14r2",
+  "level": "L2",
+  "stackLook": "peek",
+  "failForm": "B",
+  "ab": "A",
+  "browser": "iOS-Chrome-158.0.8127.35",
+  "viewport": {
+    "w": 390,
+    "h": 675,
+    "dpr": 3
+  },
+  "play": 2,
+  "startedAt": "2026-12-01T10:46:04.814Z",
+  "end": "won",
+  "endTick": 205,
+  "endMs": 4755,
+  "pausedMs": 0,
+  "taps": [
+    {
+      "tick": 0,
+      "ms": 1380,
+      "slot": 6,
+      "dish": "salmonNigiri",
+      "result": "seat",
+      "x": 481,
+      "y": 515,
+      "touch": true
+    },
+    {
+      "tick": 12,
+      "ms": 1589,
+      "slot": 3,
+      "dish": "salmonNigiri",
+      "result": "seat",
+      "x": 61,
+      "y": 492,
+      "touch": true
+    },
+    {
+      "tick": 64,
+      "ms": 2425,
+      "slot": 0,
+      "dish": "california",
+      "result": "tray",
+      "x": 90,
+      "y": 842,
+      "touch": true
+    },
+    {
+      "tick": 144,
+      "ms": 3774,
+      "slot": 9,
+      "dish": "california",
+      "result": "seat",
+      "x": 127,
+      "y": 859,
+      "touch": true
+    },
+    {
+      "tick": 158,
+      "ms": 4009,
+      "slot": 8,
+      "dish": "california",
+      "result": "tray",
+      "x": 264,
+      "y": 887,
+      "touch": true
+    }
+  ]
+}

@@ -65,6 +65,17 @@ export class Customers {
     c.inbound[Customers.openLine(c, dish)] = true;
   }
 
+  /** Undo `reserve` (a linked pair whose second plate found no place). */
+  unreserve(seat: number, dish: DishId) {
+    const c = this.seats[seat]!;
+    for (let i = c.order.length - 1; i >= 0; i--) {
+      if (c.order[i] === dish && c.inbound[i] && !c.delivered[i]) {
+        c.inbound[i] = false;
+        return;
+      }
+    }
+  }
+
   /** A plate landed; returns true when that completed the order. */
   deliver(seat: number, dish: DishId): boolean {
     const c = this.seats[seat]!;

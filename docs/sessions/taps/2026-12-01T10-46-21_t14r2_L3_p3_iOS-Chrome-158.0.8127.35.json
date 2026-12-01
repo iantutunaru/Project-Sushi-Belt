@@ -1,0 +1,132 @@
+{
+  "kind": "taps",
+  "round": "t14r2",
+  "level": "L3",
+  "stackLook": "peek",
+  "failForm": "B",
+  "ab": "A",
+  "browser": "iOS-Chrome-158.0.8127.35",
+  "viewport": {
+    "w": 390,
+    "h": 675,
+    "dpr": 3
+  },
+  "play": 3,
+  "startedAt": "2026-12-01T10:46:11.240Z",
+  "end": "won",
+  "endTick": 496,
+  "endMs": 9091,
+  "pausedMs": 0,
+  "taps": [
+    {
+      "tick": 0,
+      "ms": 838,
+      "slot": 3,
+      "dish": "salmonNigiri",
+      "result": "seat",
+      "x": 471,
+      "y": 582,
+      "touch": true
+    },
+    {
+      "tick": 13,
+      "ms": 1052,
+      "slot": 1,
+      "dish": "california",
+      "result": "seat",
+      "x": 66,
+      "y": 559,
+      "touch": true
+    },
+    {
+      "tick": 49,
+      "ms": 1637,
+      "slot": 0,
+      "dish": "salmonNigiri",
+      "result": "tray",
+      "x": 78,
+      "y": 830,
+      "touch": true
+    },
+    {
+      "tick": 64,
+      "ms": 1895,
+      "slot": 4,
+      "dish": "california",
+      "result": "tray",
+      "x": 336,
+      "y": 890,
+      "touch": true
+    },
+    {
+      "tick": 157,
+      "ms": 3448,
+      "slot": 4,
+      "dish": "salmonNigiri",
+      "result": "tray",
+      "x": 180,
+      "y": 880,
+      "touch": true
+    },
+    {
+      "tick": 199,
+      "ms": 4155,
+      "slot": 4,
+      "dish": "california",
+      "result": "seat",
+      "x": 97,
+      "y": 887,
+      "touch": true
+    },
+    {
+      "tick": 234,
+      "ms": 4730,
+      "slot": 3,
+      "dish": "california",
+      "result": "tray",
+      "x": 328,
+      "y": 896,
+      "touch": true
+    },
+    {
+      "tick": 296,
+      "ms": 5788,
+      "slot": 3,
+      "dish": "salmonNigiri",
+      "result": "tray",
+      "x": 271,
+      "y": 886,
+      "touch": true
+    },
+    {
+      "tick": 356,
+      "ms": 6771,
+      "slot": 3,
+      "dish": "california",
+      "result": "tray",
+      "x": 174,
+      "y": 865,
+      "touch": true
+    },
+    {
+      "tick": 437,
+      "ms": 8124,
+      "slot": 2,
+      "dish": "salmonNigiri",
+      "result": "tray",
+      "x": 338,
+      "y": 881,
+      "touch": true
+    },
+    {
+      "tick": 445,
+      "ms": 8256,
+      "slot": 3,
+      "dish": "california",
+      "result": "tray",
+      "x": 69,
+      "y": 767,
+      "touch": true
+    }
+  ]
+}

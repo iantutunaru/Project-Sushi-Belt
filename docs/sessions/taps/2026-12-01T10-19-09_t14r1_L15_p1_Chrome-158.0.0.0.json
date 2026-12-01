@@ -1,0 +1,32 @@
+{
+  "kind": "taps",
+  "round": "t14r1",
+  "level": "L15",
+  "stackLook": "peek",
+  "failForm": "B",
+  "ab": "A",
+  "browser": "Chrome-158.0.0.0",
+  "viewport": {
+    "w": 2048,
+    "h": 1018,
+    "dpr": 1.25
+  },
+  "play": 1,
+  "startedAt": "2026-12-01T10:19:05.122Z",
+  "end": "left",
+  "endTick": 0,
+  "endMs": 4798,
+  "pausedMs": 0,
+  "taps": [
+    {
+      "tick": 0,
+      "ms": 1776,
+      "slot": -1,
+      "dish": null,
+      "result": "miss",
+      "x": 295,
+      "y": 513,
+      "touch": false
+    }
+  ]
+}

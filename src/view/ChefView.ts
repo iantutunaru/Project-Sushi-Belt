@@ -4,9 +4,9 @@
 //    (rules section 3; the countdown still starts only on a full belt).
 import type * as Phaser from 'phaser';
 import type { Sim } from '../core/sim';
-import { CHEF, COLOURS, PLATE_R } from './layout';
+import { CHEF, COLOURS, PAIR, PLATE_R } from './layout';
 import { stackOffsetY } from './stackLook';
-import { CHEF_KEY, plateKey, shapeOrigin } from './textures';
+import { CHEF_KEY, frostKey, plateKey, shapeOrigin } from './textures';
 
 /** The plate in the chef's bubble, against a plate on the belt. */
 const HELD_SCALE = 0.62;
@@ -18,6 +18,8 @@ export class ChefView {
   private plate: Phaser.GameObjects.Image;
   /** The plate under the one in hand, when the chef holds a stack (SB-T07). */
   private plateUnder: Phaser.GameObjects.Image;
+  /** Frost on the plate in hand (SB-T14-Q2). */
+  private frost: Phaser.GameObjects.Image;
   private bang: Phaser.GameObjects.Text;
   private count: Phaser.GameObjects.Text;
 
@@ -42,6 +44,7 @@ export class ChefView {
         .setVisible(false);
     this.plateUnder = held(0.29);
     this.plate = held(0.3);
+    this.frost = scene.add.image(CHEF.x, CHEF.bubbleY, frostKey(2)).setScale(HELD_SCALE / tex).setDepth(depth + 0.31).setVisible(false);
     const text = (size: number) => ({
       fontFamily: 'system-ui, sans-serif',
       fontSize: `${size}px`,
@@ -87,6 +90,7 @@ export class ChefView {
       this.bubble.clear();
       this.plate.setVisible(false);
       this.plateUnder.setVisible(false);
+      this.frost.setVisible(false);
       this.bang.setVisible(false);
       this.count.setText('');
       return;
@@ -104,8 +108,16 @@ export class ChefView {
         .setDepth(this.plate.depth + (depthInStack === 0 ? 0 : -0.01));
     };
     show(this.plate, 0);
-    if (stack.length > 1) show(this.plateUnder, 1);
+    const top = stack[stack.length - 1];
+    if (top.pair) {
+      // A linked pair (SB-T14-Q1): the two plates side by side in the bubble.
+      const s = HELD_SCALE * PAIR.scale;
+      const off = PAIR.dx * HELD_SCALE;
+      this.plate.setScale(s / this.tex).setX(CHEF.x + dx - off);
+      this.plateUnder.setVisible(true).setTexture(plateKey(top.pair.dish)).setScale(s / this.tex).setPosition(CHEF.x + dx + off, CHEF.bubbleY).setDepth(this.plate.depth);
+    } else if (stack.length > 1) show(this.plateUnder, 1);
     else this.plateUnder.setVisible(false);
+    this.frost.setVisible(!!top.frost).setPosition(CHEF.x + dx, CHEF.bubbleY);
     this.bang.setVisible(overflow).setPosition(CHEF.x + dx + CHEF.bubbleW / 2, CHEF.bubbleY - CHEF.bubbleH / 2);
     if (overflow) {
       const pulse = 0.35 + 0.3 * Math.abs(Math.sin(time / 120));

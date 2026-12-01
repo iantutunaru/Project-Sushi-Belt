@@ -6,13 +6,19 @@ export type SimEvent =
   /** The first tap: the clock starts. */
   | { type: 'started'; tick: number }
   /** The chef set a plate on the belt; `covered` are the plates under it when the level stacks plates. */
-  | { type: 'plateAdded'; tick: number; plate: Plate; covered: Plate[]; slot: number }
+  /** `slid`: the chef slid it to a free spot away from the hatch (SB-T14-Q19), for the view's slide. */
+  | { type: 'plateAdded'; tick: number; plate: Plate; covered: Plate[]; slot: number; slid: boolean }
   /** A plate left the belt or the tray (tap, or the tray sending by itself). */
   | { type: 'plateSent'; tick: number; flight: Flight }
   /** A plate landed at a seat or in the tray. */
   | { type: 'plateLanded'; tick: number; flight: Flight }
-  /** A tap the rules refused: no customer needs the dish and the tray is full. */
-  | { type: 'tapRefused'; tick: number; plate: Plate; slot: number }
+  /**
+   * A tap the rules refused: `why` 'full', no customer needs the dish and the tray has no room (for a linked pair,
+   * room for both); 'frozen', the plate has not thawed (rules section 4).
+   */
+  | { type: 'tapRefused'; tick: number; plate: Plate; slot: number; why: 'full' | 'frozen' }
+  /** Frozen plate blocker: the frost melted one step; `stepsLeft` 0 means thawed, it can be tapped now. */
+  | { type: 'frostMelted'; tick: number; plate: Plate; slot: number; stepsLeft: number }
   /** A customer's order is complete; they start eating. */
   | { type: 'orderComplete'; tick: number; customer: Customer; seat: number }
   /** A customer finished eating and left the seat. */

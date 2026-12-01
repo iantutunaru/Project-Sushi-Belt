@@ -1,7 +1,18 @@
 // The browser side of SB-T07's guided rounds (link parameter `round`): sends each play's tap file to the PC and
 // shows one small status line, so a round is never played with nothing arriving. Without the parameter none of
 // this runs and nothing shows.
+import type { LogEvent } from '../analytics/log';
 import type { TapFile } from '../analytics/tapFile';
+
+/** A round's event log since the page loaded (SB-T14 round 2, the pacing check): one file per page load, resent whole. */
+export interface EventsFile {
+  kind: 'events';
+  round: string;
+  browser: string;
+  /** When the page loaded, ISO 8601; names the file. */
+  loadedAt: string;
+  events: LogEvent[];
+}
 
 const UNSENT_KEY = 'sb.unsent';
 
@@ -24,6 +35,7 @@ export function browserLabel(ua = navigator.userAgent): string {
 export class RoundLink {
   private line: HTMLDivElement;
   private sentCount = 0;
+  private eventsTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     readonly name: string,
@@ -54,6 +66,18 @@ export class RoundLink {
     } catch {
       /* blocked store: the file is lost, the status line says so */
     }
+  }
+
+  /**
+   * Send the event log since the page loaded, at most once a second; the PC keeps one file per page load,
+   * overwritten by each send. A lost send is made good by the next one.
+   */
+  postEvents(file: () => EventsFile) {
+    if (this.eventsTimer !== null) return;
+    this.eventsTimer = setTimeout(() => {
+      this.eventsTimer = null;
+      void fetch('/__report', { method: 'POST', body: JSON.stringify(file()), keepalive: true }).catch(() => undefined);
+    }, 1000);
   }
 
   /** Send a play's file, and any kept from a failed send. `keepalive` lets it finish while the page closes. */

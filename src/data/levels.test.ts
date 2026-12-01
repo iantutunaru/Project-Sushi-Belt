@@ -16,7 +16,11 @@ const fingerprint = (o: unknown) => {
  * Update a fingerprint only on purpose: a row changed (its new seed from `npm run levels`) or the generator was
  * meant to move levels, which then need SB-T14's playtest again.
  */
-const PINNED: Record<number, string> = { 1: '0fac1cc3', 6: '4b580761', 8: 'c636b1c0', 10: '071ddf7d', 11: '83e860f0' };
+const PINNED: Record<number, string> = {
+  // Levels 5 to 20 moved with the 2.0 s kitchen and their seeds re-rolled for the chef's reach (SB-T14-Q19).
+  1: 'fc4bff15', 2: 'ff332702', 3: 'b5b32cb6', 4: '94f07724', 5: '94d09605', 6: '388c57a3', 7: '552e5f8b', 8: 'c6c8f509', 9: 'e6520f69', 10: '0d77f4a5',
+  11: '20c3f3b7', 12: '42ab1457', 13: '129610b9', 14: '9ecfdbfa', 15: '06612095', 16: 'e05ac762', 17: 'b255be18', 18: 'de1f2b7d', 19: '7b76a703', 20: '4bf12cef',
+};
 
 describe('the level table', () => {
   it('builds every level exactly as pinned', () => {
@@ -30,9 +34,24 @@ describe('the level table', () => {
     }
   });
 
-  it('numbers are unique and the link parameter finds them', () => {
-    expect(new Set(LEVELS.map((l) => l.id)).size).toBe(LEVELS.length);
-    expect(levelByNumber(10)?.hard).toBe(true);
-    expect(levelByNumber(2)).toBeUndefined();
+  it('numbers run 1 to 20 or more and the link parameter finds them', () => {
+    expect(LEVELS.map((l) => l.id)).toEqual(LEVELS.map((_, i) => i + 1));
+    expect(LEVELS.length).toBeGreaterThanOrEqual(20);
+    expect(LEVELS.filter((l) => l.hard).map((l) => l.id)).toEqual(LEVELS.map((l) => l.id).filter((n) => n >= 10 && n % 5 === 0));
+    expect(levelByNumber(LEVELS.length + 1)).toBeUndefined();
+  });
+
+  it('the teaching levels hold what they teach (rules section 5, SB-T14-Q11)', () => {
+    const l1 = levelByNumber(1)!;
+    expect([l1.seats, l1.customers.length, new Set(l1.plates).size, l1.hint]).toEqual([1, 3, 1, 'always']);
+    const l2 = levelByNumber(2)!;
+    expect([l2.seats, new Set(l2.plates).size]).toEqual([2, 2]);
+    expect(levelByNumber(3)!.seats).toBe(1);
+    expect((levelByNumber(5)!.stackSizes ?? []).filter((n) => n === 2)).toHaveLength(1);
+    for (const n of [1, 2, 3, 4]) expect(levelByNumber(n)!.stackSizes ?? []).not.toContain(2);
+    // Blockers enter at 7 (pair) and 9 (frost), not before (SB-T14-Q7).
+    for (const n of [1, 2, 3, 4, 5, 6, 8]) expect((levelByNumber(n)!.dropMods ?? []).some(Boolean)).toBe(false);
+    expect(levelByNumber(7)!.dropMods).toContain('pair');
+    expect(levelByNumber(9)!.dropMods).toContain('frost');
   });
 });

@@ -10,13 +10,13 @@ Dependencies point down only. `core` imports nothing from the other folders.
 | Folder | What it holds | Imports |
 |---|---|---|
 | `core/` | The rules (`docs/design/rules.md` section 3): no Phaser, no DOM, fixed 60 ticks a second, typed events | nothing |
-| `data/` | The level table (`levels.ts`: SB-T06's hand-made level 1 and rows built by the core's generator from row and seed, SB-T07-Q35; `levels.test.ts` pins every level and runs the checker on every row) and dish looks (`dishes.ts`: plate colour, placeholder symbol) | `core` |
+| `data/` | The level table (`levels.ts`: SB-T14's 20 rows, each built by the core's generator from row and seed, SB-T07-Q35; SB-T06's hand-made level kept as the core tests' fixture `LEVEL_FULL_LOOP`, no longer played; `levels.test.ts` pins every level, runs the checker on every row and checks what the teaching levels hold) and dish looks (`dishes.ts`: plate colour, placeholder symbol) | `core` |
 | `meta/` | The meta layer (rules section 6, SB-T08): `economy.ts` (coins a star, the decor and deluxe items with their prices, the mock packs), `progress.ts` (the progress and every rule that changes it, pure), `save.ts` (the local save with a version, safe on missing storage), `flow.ts` (the next level, new dishes, dishes met), `Meta.ts` (one instance: progress, save after every change, the meta's analytics events); no Phaser, no DOM | `core`, `data`, `analytics` types |
 | `analytics/` | The event log (`log.ts`: console and local store, A/B version on every event), a level's events (`levelLog.ts`, on `sim.on`), the tap file of a guided round (`tapFile.ts`); no Phaser, no DOM | `core` |
 | `view/` | Phaser drawing, one class per board part (belt, chef, tray, customers with the door's queue badge, flights, the top bar, hint, decor); every coordinate in `layout.ts` | `core`, `data`, `meta`, `ui` |
 | `ui/` | `kit.ts`, the one kit every screen draws with (SB-T08 Done when 2): buttons, round icon buttons, panels, text, icons, the coin, the overlay; the font, sizes and colours by role; the register of live tappables for the headless check | `view/layout` |
 | `screens/` | Overlays drawn with the kit: Win and Fail (`ResultPanels.ts`), Pause, the mock ad and the message sheet (`Sheets.ts`), Shop, Collection, a decor slot's sheet and Settings (`MetaScreens.ts`), the logo, the HARD banner and the new-dish card (`LevelCards.ts`) | `meta`, `ui`, `view` |
-| `platform/` | The browser: automatic pause and resume (`pause.ts`); a guided round's status line and the sending of its tap files (`round.ts`) | `analytics` types |
+| `platform/` | The browser: automatic pause and resume (`pause.ts`); a guided round's status line and the sending of its tap files and event log (`round.ts`) | `analytics` types |
 | `scenes/` | `LevelScene.ts`: makes the Sim and the views, feeds time and taps, turns events into effects, runs the level's screens; `HomeScene.ts`: Home, the board at rest, opens the meta screens; `camera.ts`: the design fitted into the window | all above |
 | `main.ts` | Waits for the font, makes the event log and `Meta`, boots Phaser at device pixels, picks the first scene (`BootScene`: a first visit into level 1 with the logo, a reload mid level back into it, else Home), the pause hooks, the link parameters, the `?test` hook for `tools/play_check.mjs` | all above |
 
@@ -26,7 +26,7 @@ Dependencies point down only. `core` imports nothing from the other folders.
 |---|---|
 | `ab=A` or `ab=B` | The A/B version every logged event carries; remembered for later visits; default A (SB-Q21; what differs is SB-T11's) |
 | `level=<n>` | Opens level n of the table instead of level 1 (SB-T07-Q41); an unknown number logs the numbers there are. SB-T07's round levels are frozen in `tools/rounds/` (SB-T07-Q40) and no longer open in the game |
-| `round=<name>` | A guided round: every play's taps go to the PC as a file (`docs/sessions/taps/`, written by the dev and preview servers; the file names the level as `L<n>`) and one small status line shows |
+| `round=<name>` | A guided round: every play's taps go to the PC as a file (`docs/sessions/taps/`, written by the dev and preview servers; the file names the level as `L<n>`; a play left from Pause or by hiding the page is sent as `left`), the event log since the page loaded goes too (`docs/sessions/events/`, one file per load, read by `tools/pacing_read.mjs`), and one small status line shows |
 | `test` | The headless check's hook (`window.__sb`: `state()` with the scene and the progress, `taps()` every tappable on screen by id, `page(x, y)`, `botTarget()`, `anyPlate()`) |
 | `dpr=<n>` | Overrides the device pixel ratio |
 
@@ -42,22 +42,25 @@ first visit again.
 
 | File | Role |
 |---|---|
-| `sim.ts` | `Sim`: composes the parts, `tap(slot)`, `step()` (one tick), `advance(ms)`, `on(listener)` |
+| `sim.ts` | `Sim`: composes the parts, `tap(slot)`, `step()` (one tick), `advance(ms)`, `on(listener)`; `preview(slot)`, what a tap would do now as the player can tell (the bots and the hint read it) |
 | `belt.ts` | Spots moving one unit per tick; loop position 0 is the chef's drop point; a spot holds one plate or a stack (`slots` is the top plate, `under` the covered ones; SB-T07) |
-| `kitchen.ts` | The plate list (starts again at the end), the kitchen timer and its catch-up on a low belt, the plate in hand, the overflow countdown and the strikes (SB-T07-Q23) |
+| `kitchen.ts` | The plate list (starts again at the end), the kitchen timer and its catch-up on a low belt, the plate in hand, the slide to the nearest free spot after `Tuning.chefReachSeconds` of waiting (SB-T14-Q19; `plateAdded.slid`, drawn by `BeltView.slide` from the chef's hands, SB-T14-Q20), the overflow countdown and the strikes (SB-T07-Q23) |
 | `customers.ts` | Seats, door, queue; which seat needs a dish (leftmost first); eating; seating from the door |
 | `tray.ts` | Tray slots (a plate, `'inbound'` while one flies there, or empty) |
 | `level.ts` | `LevelDef` (one level's data, with the optional `stackSizes`) and `validateLevel` |
-| `generator.ts` | The seeded generator (SB-T07): `LevelRow` (one row of the level table: the levers of SB-T07-Q31 and a seed), `generateLevel(row)`; `buildLevel(spec, seed)` for the probes, which move the fixed values (`FIXED`: kitchen 1.6 s, its catch-up, disorder 14) |
-| `checker.ts` | The checker (SB-T07-Q32, Q36 to Q38): `checkLevel(row)` plays the level with the bots and returns each side of the bar with its numbers and the difficulty score; `findLevel(row)` re-rolls with the next seed up to `REROLL_CAP` and says which side the rejected seeds failed |
+| `generator.ts` | The seeded generator (SB-T07): `LevelRow` (one row of the level table: the levers of SB-T07-Q31, the blockers, the teaching-only `stacks` count, and a seed), `generateLevel(row)`; `buildLevel(spec, seed)` for the probes, which move the fixed values (`FIXED`: kitchen 2.0 s since SB-T14-Q19, its catch-up, disorder 14) |
+| `blockers.test.ts` | The blockers (SB-T14): the linked pair and the frozen plate in the core, and the generator placing them |
+| `checker.ts` | The checker (SB-T07-Q32, Q36 to Q38; SB-T14-Q8, Q9, Q12 to Q15): `checkLevel(row)` plays the level with the bots and returns each side of the bar with its numbers, the difficulty score and, from level 11, the slower player's wins of 100 (`slowerBand`); `findLevel(row)` re-rolls with the next seed up to `REROLL_CAP` and says which side the rejected seeds failed |
 | `rng.ts` | `rng(seed)`: the seeded random source of the generator and the bots |
 | `tuning.ts` | Numbers that are not per level (lap time, flight, eating, overflow seconds, strikes); never inside logic |
 | `events.ts` | `SimEvent`, every event the core sends |
-| `bot.ts` | The greedy player of the headless check (`chooseTap`, `playLevel`; it parks only on a crowded belt) and the checker's players (`planTap`, `playBot`: the planner, the player who never digs, tapping everything) with the user's measured speeds (`CAREFUL_GAPS`, `SLOWED_GAPS`, `FAST_TICKS`, `LENGTH_TICKS`, `MASH_TICKS`) |
-| `types.ts` | `DishId`, `Plate`, `Customer`, `Flight`, `Phase` |
+| `bot.ts` | The greedy player of the headless check (`chooseTap`, `playLevel`; it parks only on a crowded belt) and the checker's players (`planTap`, `playBot`: the planner, the player who never digs, tapping everything) with the user's measured speeds (`CAREFUL_GAPS`, `SLOWED_GAPS`, `SLOWER_GAPS`, `FAST_TICKS`, `LENGTH_TICKS`, `MASH_TICKS`) |
+| `types.ts` | `DishId`, `Plate` (with the blockers' state: `frost` ticks left, `pair` the second plate on its board), `DropMod`, `Customer`, `Flight`, `Phase` |
 
-**Events** (`events.ts`): `started`, `plateAdded`, `plateSent`, `plateLanded`, `tapRefused`, `orderComplete`,
-`customerLeft`, `customerSeated`, `overflowWarning`, `overflowCleared`, `strike`, `won`, `failed`. `strike` (three
+**Events** (`events.ts`): `started`, `plateAdded`, `plateSent`, `plateLanded`, `tapRefused` (`why`: `full`, or
+`frozen` for a plate not thawed), `frostMelted` (a frozen plate's frost melted a step; `stepsLeft` 0 is thawed),
+`orderComplete`, `customerLeft`, `customerSeated`, `overflowWarning`, `overflowCleared`, `strike`, `won`, `failed`.
+A linked pair leaves as two `plateSent` events from one spot; in a `strike` both its plates are in `fallen`. `strike` (three
 strikes, SB-T07-Q23): a countdown ran out with strikes left; it carries the fallen plates and the strikes left, and
 the view drops the plates and flies a star to the chef (SB-T07-Q26). Each carries `tick`;
 `plateAdded` also carries `covered`, the plates under the one set down (empty unless the level stacks plates).
@@ -68,12 +71,18 @@ phase back to `ready`; the view puts the spilled plates back.
 
 - **A level (SB-T14's table):** a `LevelRow` in `data/levels.ts` (`LEVEL_ROWS`), then `npm run levels`: it checks
   every row against the bar and, for a row that fails, prints the next seed that passes; put that seed in the row
-  and its fingerprint in `data/levels.test.ts`. A hand-made `LevelDef` (level 1 today) goes straight into
-  `LEVELS`. A new lever: a field on `LevelRow` and its use in `generator.ts`; a new player or bar side:
+  and its fingerprint in `data/levels.test.ts`. `tools/table_draft.probe.ts` gives a row's numbers for the curve
+  table on fresh bot runs (try a reworked row in `tools/table_rows.ts`'s `VARIANTS` first). Every level is a row
+  (SB-T14); a hand-made `LevelDef` would go straight into `LEVELS` but skips the checker. A new lever: a field on `LevelRow` and its use in `generator.ts`; a new player or bar side:
   `bot.ts`, `checker.ts`. A change to the order of the generator's random draws moves every level.
-- **A blocker (SB-T14):** its state on `Plate` or `Customer` in `core/types.ts`, its rule in the part it changes
-  (a tap rule in `Sim.tap`, a timer in `Sim.step`), a new event in `events.ts` if the view must react, its look in
-  the matching `view/` class.
+- **A blocker (SB-T14; two built, rules section 4):** its state on `Plate` or `Customer` in `core/types.ts`, its
+  rule in the part it changes (a tap rule in `Sim.tap` and `Sim.preview`, a timer in `Sim.step`), a new event in
+  `events.ts` if the view must react, its look in the matching `view/` class. A drop blocker is a `DropMod` on the
+  level (`LevelDef.dropMods`, one per drop, set by the kitchen in `Kitchen.takeStack`); the generator places it from
+  a row count (`LevelRow.pairs`, `frozen`) with its own random stream (`addBlockers`), so rows without it do not
+  move. Then the bots in `core/bot.ts` must play it (they read `Sim.preview`) and `tools/blocker_probe.probe.ts`
+  measures it before it is built in full (SB-T14 Done when 1). The pair's board and the frost are drawn in
+  `view/textures.ts` (`BOARD_KEY`, `frostKey`) and placed by `BeltView` and `ChefView`; sizes in `layout.ts` (`PAIR`).
 - **A screen:** a class in `screens/` drawn with `ui/kit.ts` (an `Overlay`, kit buttons with an id); never its own
   button. Home is a scene; Shop, Collection, Settings and the slot sheet are overlays over it, so a purchase shows
   behind them at once. A rule it needs goes in `meta/` with a test, a change of progress through `Meta`.
@@ -81,7 +90,7 @@ phase back to `ready`; the view puts the spilled plates back.
   in the ticket that changed it. A third decor option per slot is one row per slot (and its look in
   `view/decorLook.ts`, until SB-T15's sprites).
 - **The look of buttons, panels and text (SB-T15):** `ui/kit.ts` only.
-- **An effect, a sound, haptics (SB-T09):** a listener on `sim.on(...)` in its own module, attached in
+- **An effect (SB-T16), a sound, haptics (SB-T09):** a listener on `sim.on(...)` in its own module, attached in
   `LevelScene`; the core does not change.
 - **An analytics event:** `log.log(name, data)` on the `EventLog` made in `main.ts`; an event of a level goes
   into `analytics/levelLog.ts` (it listens on `sim.on(...)`), an event of a screen is logged by that screen.
@@ -104,7 +113,8 @@ phase back to `ready`; the view puts the spilled plates back.
 - `npm run probe`: measurement sweeps on the core (`tools/*.probe.ts`, `vitest.probe.config.ts`); they print
   numbers and are not part of `npm test`. Results: `docs/research/difficulty-probe.md`,
   `docs/research/reserve-choice-probes.md`, `docs/research/lever-sweep.md` (SB-T07). `npm run levels`
-  (`tools/check_levels.probe.ts`): the level table through the checker, one line per level and the curve.
+  (`tools/check_levels.probe.ts`): the level table through the checker, one line per level and the curve;
+  `tools/table_draft.probe.ts`: the curve table on 200 fresh runs per level (SB-T14-Q14).
   `tools/tap_read.probe.ts` replays a guided round's tap files on the core (the round levels frozen in
   `tools/rounds/`) and prints the timing numbers, `tools/tap_detail.probe.ts` the tap rates, the reserve's use,
   every move to the reserve and the bots on the same levels; `tools/round_levels.probe.ts` and

@@ -1,13 +1,10 @@
 // Which plates the tap hint points at (rules section 5, SB-T06-Q14). Pure: reads the Sim, no Phaser.
 import type { Sim } from '../core/sim';
 
-/** Belt spots holding a plate that a seated customer needs now. */
+/** Belt spots whose tap now sends a plate to a seated customer (not a frozen plate; a linked pair with room). */
 export function wantedSlots(sim: Sim): number[] {
   const out: number[] = [];
-  for (let s = 0; s < sim.belt.spots; s++) {
-    const p = sim.belt.slots[s];
-    if (p && sim.customers.seatNeeding(p.dish) >= 0) out.push(s);
-  }
+  for (let s = 0; s < sim.belt.spots; s++) if (sim.preview(s) === 'serve') out.push(s);
   return out;
 }
 

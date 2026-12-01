@@ -13,7 +13,9 @@ import { test } from 'vitest';
 import type { TapFile } from '../src/analytics/tapFile';
 import { Sim } from '../src/core/sim';
 import { TUNING } from '../src/core/tuning';
-import { ROUND_LEVELS } from './rounds/roundLevels';
+import { levelByNumber } from '../src/data/levels';
+import { ROUND_LEVELS, type RoundLevel } from './rounds/roundLevels';
+import { T14R1_LEVELS } from './rounds/t14r1Levels';
 
 const DIR = resolve(import.meta.dirname, '../docs/sessions/taps');
 const TPS = TUNING.ticksPerSecond;
@@ -44,9 +46,23 @@ export interface PlayRead {
 const wantedTop = (sim: Sim) => sim.belt.slots.some((p) => p && sim.customers.seatNeeding(p.dish) >= 0);
 const isCrowded = (sim: Sim) => sim.belt.count >= sim.belt.spots - 1 || sim.kitchen.warning !== null;
 
-export function readPlay(file: string, f: TapFile): PlayRead {
+/**
+ * The level a tap file was played on: a frozen round level (SB-T07), else `L<n>`, level n of the table. SB-T14
+ * round 1's files all say L1 (a logger bug, fixed after the round): their levels were found by replay
+ * (tools/tap_match.probe.ts) and are listed in tools/rounds/t14r1Levels.ts.
+ */
+export function levelFor(file: string, f: TapFile): RoundLevel | undefined {
+  const fixed = T14R1_LEVELS[file];
+  const label = fixed !== undefined ? `L${fixed}` : f.level;
+  if (ROUND_LEVELS[label]) return ROUND_LEVELS[label];
+  const m = /^L(\d+)$/.exec(label);
+  const level = m ? levelByNumber(Number(m[1])) : undefined;
+  return level && { level };
+}
+
+export function readPlay(file: string, f: TapFile, given?: RoundLevel): PlayRead {
   const out: PlayRead = { file, f, ok: false, why: '', firstTapMs: f.taps[0]?.ms ?? -1, taps: [], warnings: [] };
-  const rl = ROUND_LEVELS[f.level];
+  const rl = given ?? levelFor(file, f);
   if (!rl) return { ...out, why: `unknown level ${f.level}` };
   const sim = new Sim(rl.level, { ...TUNING, ...rl.tuning });
   let wantedSince = 0; // tick since which a wanted top plate has been there (or none has)
@@ -75,6 +91,7 @@ export function readPlay(file: string, f: TapFile): PlayRead {
       out.taps.push({ ...base, kind: 'miss', took });
       continue;
     }
+    if (t.slot >= sim.belt.spots) return { ...out, why: `tap ${i} at tick ${t.tick}: spot ${t.slot} is past the belt's ${sim.belt.spots}` };
     const plate = sim.belt.slots[t.slot];
     const below = sim.belt.under[t.slot][sim.belt.under[t.slot].length - 1];
     const uncovers = !!below && sim.customers.seatNeeding(below.dish) >= 0;

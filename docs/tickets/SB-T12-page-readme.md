@@ -20,7 +20,8 @@ publishes. The assistant publishes nothing (`AGENTS.md`, Safety).
   CC BY authors, the two food-icon packs, the CC0 sources as thanks; SB-T10); BiRefNet's licence (the cut-out
   model) is not yet recorded in `docs/research/model-licences.md`; the audio credits from
   SB-T09; the AI models and their licences (`docs/research/model-licences.md`, SB-Q11).
-- From earlier tickets: the path to about 100 levels (SB-T14), the "what I would test next" text and whether
+- From earlier tickets: the path to about 100 levels (SB-T14: `closed/SB-T14-blockers-levels.md`, Result chat 2,
+  item 8; still holds after chat 4), the "what I would test next" text and whether
   saves survive on Safari (SB-T11), the app icon and the logo (SB-T10).
 - The README's parts (criterion 9 and the brief's "Repo"): pitch, play link, how AI was used, hours and cost, a
   link to `iantutunaru/ai-agent-setup`, each AI model with its licence, the art pipeline beside the code

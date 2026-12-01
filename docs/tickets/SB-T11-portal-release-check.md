@@ -43,7 +43,9 @@ leave a table of the 15 acceptance criteria (`docs/brief.md`) with evidence for 
    it does not, the page text says so (SB-T12).
 6. **Frame rate** (SB-T07-Q34): measured across a whole level on the iPhone (the user saw it drop late in a level
    in SB-T07's round 2), and the stall of 0.7 to 1.0 s early in the first play after each page load that round's
-   tap files show (`docs/sessions/SB-T07-r2.md`, Still unknown). Fixed here if the cause is in the game.
+   tap files show (`docs/sessions/SB-T07-r2.md`, Still unknown). Fixed here if the cause is in the game. The
+   whole-level run and the phone's heat are first measured and fixed in SB-T15 (SB-T14-Q18); here they are
+   re-checked on the complete game.
 7. **Haptics** on an Android phone if one is at hand; otherwise stated as untested on a device.
 8. **First-play test:** two first-time players, about 5 minutes each, no help given. Watched: is the first right
    tap made within about 5 s with no text (criterion 1); where they stall; what they say the game is. The logger
