@@ -39,7 +39,8 @@ This repo and its files are public. Never, without the user's OK:
   Result. SB-T10's scripts in `art/pipeline/`: `t10_jobs.py` (every job it ran: `round1`, `moods`, `decor`, `chat2`,
   `paw2` to `paw4`), `t10_picks.py` (`copy`: the picks with their graphs into `art/sprites/t10/`, the coin
   gold-shifted by `t10_coin_gold.py`), `t10_sheet_r1.py` and `t10_sheet_c2.py` (option sheets and the final sheet at
-  game size), `t10_hand_guide.py` (the hint paw's pose guide). Credits for the README: `art/references/CREDITS.md`.
+  game size), `t10_hand_guide.py` (the hint paw's pose guide); SB-T15's `t15_framing_sheet.py` (the customers' framing)
+  and `t15_plate_sheet.py` (plate fill and dish size options at game size, measured; `--fits`). Credits for the README: `art/references/CREDITS.md`.
   **The game's sprite sheets** (SB-T15-Q3, Q4, Q6): `src/assets/sprites/art1.webp` (level 1's board, before the first
   tap) and `art2.webp` (behind play), with their atlases, committed; rebuilt from the masters by
   `python tools/build_sprites.py` (WebP q90 at 2.2 device px per design px), checked by `src/view/art.test.ts` (fails
@@ -51,8 +52,10 @@ This repo and its files are public. Never, without the user's OK:
   size, the plate rim tinted), `sprite_check.py` (dish against plate colour, cut-out edges, body kept across moods),
   `credits.py` (writes `art/references/CREDITS.md`); SB-T15's `build_sprites.py` (the sprite sheets), `sprite_sizes.py`
   (bytes per format and density), `screens_sheet.py` (the every-screen sheet from the play check's screenshots),
-  `frame_profile.mjs` (where a frame's time goes, headless at phone size), `fps_read.py` (a round's frame-rate file:
-  first 30 s, whole level, the trend, the first tap); `usage.mjs` (`npm run usage`: cost and time per chat, written into `metrics.md`);
+  `frame_profile.mjs` (where a frame's time goes, headless at phone size), `frame_trace.mjs` (a Chrome trace headless at
+  iPhone size, CPU slowed 1x/4x/6x: long frames, slow steps, garbage collection, texture uploads), `fps_read.py` (a
+  round's frame-rate file: first 30 s, whole level, the trend, the first tap, per window the long frames near a touch
+  or with a slow step); `usage.mjs` (`npm run usage`: cost and time per chat, written into `metrics.md`);
   SB-T04's `build_size.mjs` (`npm run size`: the game's bytes since SB-T15), `spike_timing.mjs`,
   `touch_resume_check.mjs`, `results_table.py`, `itch_zip.py`, `make_test_loop.py`: build size, headless timing, a
   real-touch resume check, the phone results table, the itch.io zip, the test sound); SB-T07's `shot.mjs`

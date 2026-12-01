@@ -16,7 +16,7 @@ Dependencies point down only. `core` imports nothing from the other folders.
 | `view/` | Phaser drawing, one class per board part (belt, chef, tray, customers with the door's queue badge, flights, the top bar, hint, decor); every coordinate in `layout.ts`; the art (`art.ts`: the sprite sheets' frames and loading, SB-T15), the code-drawn shapes baked once (`sketch.ts`) and the few code-drawn textures (`textures.ts`) | `core`, `data`, `meta`, `ui` |
 | `ui/` | `kit.ts`, the one kit every screen draws with (SB-T08 Done when 2): buttons, round icon buttons, panels, text, icons, the coin, the overlay; the font, sizes and colours by role; the register of live tappables for the headless check | `view/layout`, `view/art` (the coin) |
 | `screens/` | Overlays drawn with the kit: Win and Fail (`ResultPanels.ts`), Pause, the mock ad and the message sheet (`Sheets.ts`), Shop, Collection, a decor slot's sheet and Settings (`MetaScreens.ts`), the logo, the HARD banner and the new-dish card (`LevelCards.ts`) | `meta`, `ui`, `view` |
-| `platform/` | The browser: automatic pause and resume (`pause.ts`); a guided round's status line and the sending of its tap files and event log (`round.ts`); the frame rate in a round, one `fps` event per 10 s (`frameRate.ts`, read by `tools/fps_read.py`) | `analytics` types |
+| `platform/` | The browser: automatic pause and resume (`pause.ts`); a guided round's status line and the sending of its tap files and event log (`round.ts`); the frame rate in a round, one `fps` event per 10 s (`frameRate.ts`, fed by `main.ts`: per frame the step from Phaser's `PRE_STEP` to `POST_RENDER`, per touch its handling; per window the per-second rates, frames over 34 ms, `longTouch` and `longSlow` (long frames near a touch, with a step of 10 ms or more), `stepAvg`, `stepMax`, `inputMax`; read by `tools/fps_read.py`) | `analytics` types |
 | `scenes/` | `LevelScene.ts`: makes the Sim and the views, feeds time and taps, turns events into effects, runs the level's screens; `HomeScene.ts`: Home, the board at rest, opens the meta screens; `artGate.ts`: the second art group loaded behind play and the wait for it (SB-T15-Q4); `camera.ts`: the design fitted into the window | all above |
 | `main.ts` | Waits for the font, makes the event log and `Meta`, boots Phaser at device pixels, picks the first scene (`BootScene`: a first visit into level 1 with the logo, a reload mid level back into it, else Home), the pause hooks, the link parameters, the `?test` hook for `tools/play_check.mjs` | all above |
 
@@ -105,6 +105,10 @@ phase back to `ready`; the view puts the spilled plates back.
   positions stay in `layout.ts`. A way into a screen that needs `art2` (a level after 1, Home) goes through
   `whenArt2` in `scenes/artGate.ts`: a spinner until it is in, never a placeholder. The play check fails on any
   texture key that is not a sheet or a code-drawn part (`allowedTexture`, `CODE_TEXTURES` in `view/art.ts`).
+  **The plate's look** is baked into the frames by the build script, not drawn in code: `FILL` (`"b"`: the whole plate
+  in the dish colour, a lighter ring inside the rim), `DISH_FIT` (0.65 of the plate's width), `DISH_CENTRED` and
+  `DISH_INSIDE` (no dish past the plate's edge) in `tools/build_sprites.py` (SB-T15-Q21 to Q23); options are tried on
+  a sheet first with `art/pipeline/t15_plate_sheet.py`.
 - **A code-drawn shape (SB-T15, the phone's heat):** draw it on a `Sketch` (`view/sketch.ts`) and `commit()` it,
   or bake it once with `bakeTexture` and show it as an image, never a Graphics left on screen: Phaser 4 rebuilds every
   Graphics object's triangles every frame, which was over 90% of the frame's work on the board

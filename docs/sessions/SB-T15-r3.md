@@ -29,4 +29,18 @@ long frames near a touch, the long frames with a slow step of the game's own, th
 
 ## Results
 
-none yet
+Round played 2026-12-01 on the iPhone 13 (iOS Chrome 158). One events file came back,
+`docs/sessions/events/2026-12-01T16-28-26_t15r3_iOS-Chrome-158.0.8127.35.json` (R1 only: levels 1 to 15, 16:28 to
+16:38 UTC, 10.2 min), and 15 tap files. No file came back for R2, R3 or R5 (no new file in `docs/sessions/` after
+16:38 UTC).
+
+| Row | The user | What it settles |
+|---|---|---|
+| R1 | (the frame-rate file) | **Load:** first tap accepted at 4736 ms. **Frame rate** (`fps_read.py`): all windows average 58.2, worst second 48 (once, level 4, with one touch handled in 153 ms; every other second 51 or more); the first 30 s of 9 of 14 levels average 57.5 to 57.9 (bar 58), every whole level from 8 on meets it; no downward trend over 10 minutes. **Attribution (SB-T15-Q20):** 764 frames over 34 ms, 739 of them with a slow step of the game's own (10 ms or more, PRE_STEP to POST_RENDER), 430 near a touch; the step averages 3.1 to 4.2 ms a window, its longest 29 to 93 ms. By chat 4's reading rule, the game's step is the cause, not the browser's touch handling. Round 2 for comparison: average 58.4, worst second 51. |
+| R2 | "all good" | Nothing odd seen. No events file came back for it, so the still part against the tapping part is not measured. |
+| R3 | "yes, all was clear" | The six dishes told apart and the bubbles matched at b65 (SB-T15-Q22): Done when 4's round part passes. |
+| R4 | "it was a bit warm" | Warm after the round (round 2: cool after 10.6 min; SB-T14 round 1: heated). |
+| R5 | "yes, looks good" | The Collection plates and the not-met silhouette (SB-T15-Q23) pass. |
+| R6 | "all good" | Nothing odd. |
+
+Still unknown: what inside the game's step stalls on the phone (headless Chrome slowed 6x shows no such step).
