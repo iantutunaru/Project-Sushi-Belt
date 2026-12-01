@@ -2,7 +2,8 @@
 
 **Model:** Opus, high effort. **Size:** 2 chats (the options page, the picks and tier 1; tiers 2 and 3, the Motion
 switch, the frame rate run and the play round).
-**Depends on:** SB-T15 (the final look, the customers' framing, the mood sprites, the frame rate fixed).
+**Depends on:** SB-T15 (the customers' framing, the mood sprites, the frame rate fixed), SB-T17 (the final look of
+the board and the kit, SB-Q26).
 **Settles:** the visual half of criterion 3 (hit feedback, particles, camera shake) and pillar 3 for the eye: every
 moment of play and every screen answers with motion, at a medium strength, with the phone's frame rate held; one
 cue list that SB-T09 hangs its sounds and haptics on.
@@ -19,6 +20,8 @@ and a little life at rest. The motion is picked by the user from a page of playi
 
 ## Facts this ticket rests on
 
+- **The anger mark** beside an annoyed customer is drawn in code (`drawAnger` in `src/view/CustomersView.ts`);
+  the user left its look to this ticket, where it may be redrawn with the local AI pipeline (SB-T15-Q8).
 - **The research: `docs/research/juice-feedback.md`** (read it first; section 10 is what follows for the game).
   In short: the largest study has no juice and extreme juice both losing to medium and high; feedback tied to
   the player's success raises the feeling of competence and amplifying everything lowers it; the most frequent
