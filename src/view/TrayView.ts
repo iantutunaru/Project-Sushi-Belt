@@ -1,9 +1,9 @@
 // The counter and the tray on it: slot outlines (drawn once) and the plates waiting there.
 import type * as Phaser from 'phaser';
 import type { Sim } from '../core/sim';
-import { COLOURS, COUNTER, DESIGN_W, PLATE_R, TRAY } from './layout';
+import { ART_SCALE, plateKey } from './art';
+import { COLOURS, COUNTER, DESIGN_W, TRAY } from './layout';
 import { KeyedSprites } from './sprites';
-import { plateKey, shapeOrigin } from './textures';
 
 export const traySlotX = (slot: number) => TRAY.x0 + slot * TRAY.gap;
 
@@ -12,7 +12,6 @@ export class TrayView {
 
   constructor(
     scene: Phaser.Scene,
-    private tex: number,
     depth: number,
     slots: number,
   ) {
@@ -39,9 +38,9 @@ export class TrayView {
       const plate = sim.tray.plateAt(s);
       if (!plate) return;
       this.plates
-        .get(plate.id, plateKey(plate.dish), shapeOrigin(PLATE_R))
+        .get(plate.id, plateKey(plate.dish))
         .setPosition(traySlotX(s), TRAY.y)
-        .setScale(TRAY.plateScale / this.tex);
+        .setScale(TRAY.plateScale * ART_SCALE);
     });
     this.plates.end();
   }

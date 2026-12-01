@@ -4,9 +4,10 @@
 //    (rules section 3; the countdown still starts only on a full belt).
 import type * as Phaser from 'phaser';
 import type { Sim } from '../core/sim';
-import { CHEF, COLOURS, PAIR, PLATE_R } from './layout';
+import { addLook, ART_SCALE, chefFrame, plateKey, setLook, type ChefMood } from './art';
+import { CHEF, COLOURS, PAIR } from './layout';
 import { stackOffsetY } from './stackLook';
-import { CHEF_KEY, frostKey, plateKey, shapeOrigin } from './textures';
+import { frostKey } from './textures';
 
 /** The plate in the chef's bubble, against a plate on the belt. */
 const HELD_SCALE = 0.62;
@@ -25,21 +26,15 @@ export class ChefView {
 
   constructor(
     scene: Phaser.Scene,
-    private tex: number,
+    tex: number,
     depth: number,
   ) {
     this.glow = scene.add.graphics().setDepth(depth);
-    this.chef = scene.add
-      .image(CHEF.x, CHEF.y, CHEF_KEY)
-      .setOrigin(shapeOrigin(CHEF.r))
-      .setScale(1 / tex)
-      .setDepth(depth + 0.1);
+    this.chef = addLook(scene, CHEF.x, CHEF.y, chefFrame('calm')).setScale(ART_SCALE).setDepth(depth + 0.1);
     this.bubble = scene.add.graphics().setDepth(depth + 0.2);
     const held = (z: number) =>
-      scene.add
-        .image(CHEF.x, CHEF.bubbleY, plateKey('california'))
-        .setOrigin(shapeOrigin(PLATE_R))
-        .setScale(HELD_SCALE / tex)
+      addLook(scene, CHEF.x, CHEF.bubbleY, plateKey('california'))
+        .setScale(HELD_SCALE * ART_SCALE)
         .setDepth(depth + z)
         .setVisible(false);
     this.plateUnder = held(0.29);
@@ -84,8 +79,10 @@ export class ChefView {
     const overflow = playing && k.warning !== null;
     const dx = overflow ? Math.sin(time / 30) * 5 : 0;
 
+    // Moods (SB-T10-Q5): alarmed while the countdown runs, happy on a win, else calm.
+    const mood: ChefMood = sim.phase === 'won' ? 'happy' : overflow ? 'alarmed' : 'calm';
     this.glow.clear();
-    this.chef.setPosition(CHEF.x + dx, CHEF.y);
+    setLook(this.chef, chefFrame(mood)).setPosition(CHEF.x + dx, CHEF.y);
     if (!waiting) {
       this.bubble.clear();
       this.plate.setVisible(false);
@@ -100,11 +97,10 @@ export class ChefView {
     const stack = k.readyStack!;
     const show = (img: Phaser.GameObjects.Image, depthInStack: number) => {
       const pl = stack[stack.length - 1 - depthInStack];
-      img
+      setLook(img, plateKey(pl.dish))
         .setVisible(true)
-        .setTexture(plateKey(pl.dish))
         .setPosition(CHEF.x + dx, CHEF.bubbleY + stackOffsetY(Math.min(stack.length, 2), depthInStack) * HELD_SCALE)
-        .setScale(HELD_SCALE / this.tex)
+        .setScale(HELD_SCALE * ART_SCALE)
         .setDepth(this.plate.depth + (depthInStack === 0 ? 0 : -0.01));
     };
     show(this.plate, 0);
@@ -113,8 +109,8 @@ export class ChefView {
       // A linked pair (SB-T14-Q1): the two plates side by side in the bubble.
       const s = HELD_SCALE * PAIR.scale;
       const off = PAIR.dx * HELD_SCALE;
-      this.plate.setScale(s / this.tex).setX(CHEF.x + dx - off);
-      this.plateUnder.setVisible(true).setTexture(plateKey(top.pair.dish)).setScale(s / this.tex).setPosition(CHEF.x + dx + off, CHEF.bubbleY).setDepth(this.plate.depth);
+      this.plate.setScale(s * ART_SCALE).setX(CHEF.x + dx - off);
+      setLook(this.plateUnder, plateKey(top.pair.dish)).setVisible(true).setScale(s * ART_SCALE).setPosition(CHEF.x + dx + off, CHEF.bubbleY).setDepth(this.plate.depth);
     } else if (stack.length > 1) show(this.plateUnder, 1);
     else this.plateUnder.setVisible(false);
     this.frost.setVisible(!!top.frost).setPosition(CHEF.x + dx, CHEF.bubbleY);
@@ -122,7 +118,7 @@ export class ChefView {
     if (overflow) {
       const pulse = 0.35 + 0.3 * Math.abs(Math.sin(time / 120));
       this.glow.fillStyle(COLOURS.warn, pulse);
-      this.glow.fillCircle(CHEF.x, CHEF.y, CHEF.r + 26);
+      this.glow.fillEllipse(CHEF.x, CHEF.y, CHEF.w + 52, CHEF.h + 40);
       this.count.setText(String(Math.ceil(k.warning! / sim.tuning.ticksPerSecond)));
     } else {
       this.count.setText('');

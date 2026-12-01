@@ -3,10 +3,11 @@ import type * as Phaser from 'phaser';
 import type { Sim } from '../core/sim';
 import type { Plate } from '../core/types';
 import { pointAt, type Point } from './beltPath';
-import { BELT, CHEF, COLOURS, HIT_R, PAIR, PLATE_R } from './layout';
+import { ART_SCALE, plateKey } from './art';
+import { BELT, CHEF, COLOURS, HIT_R, PAIR } from './layout';
 import { KeyedSprites } from './sprites';
 import { stackOffsetY } from './stackLook';
-import { BOARD_KEY, BOARD_ORIGIN, frostKey, plateKey, shapeOrigin } from './textures';
+import { BOARD_KEY, BOARD_ORIGIN, frostKey } from './textures';
 
 const SLATS = 36;
 /** Keys of a plate's extra images in the plate set (plate ids are 0 and up): its pair's board, its frost. */
@@ -172,8 +173,7 @@ export class BeltView {
         const ux = Math.cos(ang);
         const uy = Math.sin(ang);
         this.plates
-          .get(boardId(plate.id), BOARD_KEY)
-          .setOrigin(BOARD_ORIGIN.x, BOARD_ORIGIN.y)
+          .get(boardId(plate.id), BOARD_KEY, BOARD_ORIGIN)
           .setPosition(p.x + dx, p.y)
           .setRotation(ang)
           .setScale(1 / this.tex)
@@ -181,9 +181,9 @@ export class BeltView {
         [plate, plate.pair].forEach((pl, i) => {
           const k = i === 0 ? -1 : 1;
           this.plates
-            .get(pl.id, plateKey(pl.dish), shapeOrigin(PLATE_R))
+            .get(pl.id, plateKey(pl.dish))
             .setPosition(p.x + dx + ux * k * PAIR.dx, p.y + uy * k * PAIR.dx)
-            .setScale(PAIR.scale / this.tex)
+            .setScale(PAIR.scale * ART_SCALE)
             .setDepth(this.depth + 0.25);
         });
         continue;
@@ -195,9 +195,9 @@ export class BeltView {
         const pl = d === 0 ? plate : under[under.length - d];
         // Deeper plates sit further back.
         this.plates
-          .get(pl.id, plateKey(pl.dish), shapeOrigin(PLATE_R))
+          .get(pl.id, plateKey(pl.dish))
           .setPosition(p.x + dx, p.y + stackOffsetY(size, d))
-          .setScale(1 / this.tex)
+          .setScale(ART_SCALE)
           .setDepth(this.depth + 0.25 - d * 0.01);
       }
       if (plate.frost) {

@@ -79,5 +79,15 @@ export function queueArt(load: Phaser.Loader.LoaderPlugin, group: ArtGroup) {
 
 export const artReady = (scene: Phaser.Scene, group: ArtGroup = 'art2') => scene.textures.exists(group);
 
+/** The coin frame's coin diameter in design pixels (tools/build_sprites.py COIN_D). */
+const COIN_D = 60;
+/** Scale that shows the coin frame with radius `r` design pixels. */
+export const coinScale = (r: number) => ((2 * r) / COIN_D) * ART_SCALE;
+
+/** Every texture key the game draws in code (src/view/textures.ts) or Phaser makes; anything else must be art. */
+export const CODE_TEXTURES: readonly string[] = ['star', 'starLost', 'frost:1', 'frost:2', 'board', '__DEFAULT', '__WHITE', '__NORMAL'];
+/** The texture keys an image may show: the two sheets and the code-drawn style parts (the placeholder check). */
+export const allowedTexture = (key: string) => key === 'art1' || key === 'art2' || CODE_TEXTURES.includes(key);
+
 /** Game event sent once `art2` has loaded. */
 export const ART2_READY = 'art2-ready';

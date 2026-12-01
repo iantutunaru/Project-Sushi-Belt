@@ -5,8 +5,8 @@ import type * as Phaser from 'phaser';
 import type { DishId } from '../core/types';
 import { DISHES } from '../data/dishes';
 import { kitText, Overlay, registerTap, sticker, TEXT_SIZE } from '../ui/kit';
-import { COLOURS, DESIGN_H, DESIGN_W, PLATE_R } from '../view/layout';
-import { plateKey, shapeOrigin } from '../view/textures';
+import { addLook, ART_SCALE, LOGO_CHEF, plateKey } from '../view/art';
+import { COLOURS, DESIGN_H, DESIGN_W } from '../view/layout';
 
 const CX = DESIGN_W / 2;
 const FADE_MS = 260;
@@ -24,8 +24,10 @@ export class BoardBanner {
     const g = scene.add.graphics();
     const parts: Phaser.GameObjects.GameObject[] = [g];
     if (kind === 'logo') {
-      sticker(g, CX, 470, 420, 140, 30, COLOURS.wall, 8);
-      parts.push(kitText(scene, tex, CX, 462, 'Sushi Belt', TEXT_SIZE.logo + 12, '#cf2422', false).setStroke('#1b1d2a', 8));
+      // The lettering with the logo chef beside it (SB-T10-Q9), standing over the plaque's left end.
+      sticker(g, CX + 10, 470, 440, 140, 30, COLOURS.wall, 8);
+      parts.push(addLook(scene, CX - 170, 452, LOGO_CHEF).setScale(ART_SCALE));
+      parts.push(kitText(scene, tex, CX + 52, 462, 'Sushi Belt', TEXT_SIZE.logo + 12, '#cf2422', false).setStroke('#1b1d2a', 8));
     } else {
       sticker(g, CX, 470, 300, 100, 24, COLOURS.warn, 8);
       parts.push(kitText(scene, tex, CX, 468, 'HARD', TEXT_SIZE.logo));
@@ -52,7 +54,7 @@ export class NewDishCard {
     o.text(tex, CX, top + 60, 'New dish', TEXT_SIZE.title, '#cf2422');
     dishes.forEach((d, i) => {
       const y = top + 175 + i * 120;
-      o.add(scene.add.image(CX, y - 14, plateKey(d)).setOrigin(shapeOrigin(PLATE_R)).setScale(1.5 / tex));
+      o.add(addLook(scene, CX, y - 10, plateKey(d)).setScale(1.5 * ART_SCALE));
       o.text(tex, CX, y + 62, DISHES[d].name, TEXT_SIZE.body);
     });
     const zone = o.add(scene.add.zone(CX, DESIGN_H / 2, DESIGN_W * 3, DESIGN_H * 3).setInteractive());

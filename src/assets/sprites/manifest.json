@@ -4,8 +4,8 @@
  "sheets": {
   "art1": {
    "frames": 24,
-   "size": "2048x2048",
-   "bytes": 371436
+   "size": "2048x1024",
+   "bytes": 374402
   },
   "art2": {
    "frames": 21,
@@ -14,7 +14,7 @@
   }
  },
  "inputs": {
-  "script": "96ebd2ad45e0be0a",
+  "script": "5080d507ae2b87c1",
   "art/sprites/sbt03/california.png": "20ee8f4639b680e7",
   "art/sprites/sbt03/crispy_california.png": "6477bce8ee6cb250",
   "art/sprites/sbt03/dragon.png": "1abd6f83514cb20c",

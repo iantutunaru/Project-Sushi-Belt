@@ -6,13 +6,15 @@ import * as Phaser from 'phaser';
 import type { DecorSlot } from '../meta/economy';
 import type { Meta } from '../meta/Meta';
 import { CollectionScreen, SettingsScreen, ShopScreen, SlotSheet, type ScreenCtx } from '../screens/MetaScreens';
-import { drawCoin, kitButton, kitText, TEXT_SIZE, type KitButton } from '../ui/kit';
+import { coinImage, kitButton, kitText, TEXT_SIZE, type KitButton } from '../ui/kit';
 import { BeltView } from '../view/BeltView';
 import { CustomersView } from '../view/CustomersView';
 import { DecorView } from '../view/DecorView';
 import { COLOURS, DECOR_SPOTS, DESIGN_H, DESIGN_W, HOME, HUD } from '../view/layout';
-import { HAND_KEY, makeTextures } from '../view/textures';
+import { addLook, ART_SCALE, PAW, setDeluxe } from '../view/art';
+import { makeTextures } from '../view/textures';
 import { TrayView } from '../view/TrayView';
+import { whenArt2 } from './artGate';
 import { fitCamera, textureScale } from './camera';
 import type { LevelSceneData } from './LevelScene';
 
@@ -21,7 +23,7 @@ export interface HomeSceneData {
   guide?: boolean;
 }
 
-const DEPTH = { wall: 0, decor: 5, belt: 10, tray: 30, customers: 40, decorFront: 39.95, ui: 60, hand: 90 };
+const DEPTH = { wall: 0, decor: 5, belt: 10, customerBody: 29, tray: 30, customers: 40, decorFront: 39.95, ui: 60, hand: 90 };
 
 export class HomeScene extends Phaser.Scene {
   private meta!: Meta;
@@ -49,7 +51,8 @@ export class HomeScene extends Phaser.Scene {
 
   create() {
     const { meta, tex } = this;
-    makeTextures(this, tex, meta.deluxe);
+    makeTextures(this, tex);
+    setDeluxe(meta.deluxe);
     const wall = this.add.graphics().setDepth(DEPTH.wall);
     wall.fillStyle(COLOURS.wall, 1);
     wall.fillRect(0, 0, DESIGN_W, DESIGN_H);
@@ -57,13 +60,12 @@ export class HomeScene extends Phaser.Scene {
     wall.fillRect(0, 0, DESIGN_W, HUD.h);
 
     new BeltView(this, tex, DEPTH.belt);
-    new TrayView(this, tex, DEPTH.tray, 0);
-    new CustomersView(this, tex, DEPTH.customers, 3).empty();
+    new TrayView(this, DEPTH.tray, 0);
+    new CustomersView(this, tex, DEPTH.customers, DEPTH.customerBody, 3).empty();
     this.decor = new DecorView(this, DEPTH.decor, DEPTH.decorFront, meta.progress.placed, { onSlot: (s) => this.openSlot(s) });
 
     kitText(this, tex, HOME.logo.x, HOME.logo.y, 'Sushi Belt', TEXT_SIZE.title, '#ffffff').setDepth(DEPTH.ui);
-    const g = this.add.graphics().setDepth(DEPTH.ui);
-    drawCoin(g, HUD.coins.iconX, HUD.y, HUD.coins.r);
+    coinImage(this, HUD.coins.iconX, HUD.y, HUD.coins.r).setDepth(DEPTH.ui);
     this.coinText = kitText(this, tex, HUD.coins.textX, HUD.y, '', TEXT_SIZE.body).setOrigin(0, 0.5).setDepth(DEPTH.ui);
 
     const level = meta.levelToPlay;
@@ -119,7 +121,7 @@ export class HomeScene extends Phaser.Scene {
     const at = item.kind === 'decor' ? DECOR_SPOTS[item.slot] : { x: HOME.round.xs[1], y: HOME.round.y };
     if (item.kind === 'decor') this.decor.pulse(item.slot);
     if (!this.hand) {
-      this.hand = this.add.image(at.x, at.y, HAND_KEY).setOrigin(0.3, 0.1).setScale(0.9 / this.tex).setDepth(DEPTH.hand);
+      this.hand = addLook(this, at.x, at.y, PAW).setScale(0.9 * ART_SCALE).setDepth(DEPTH.hand);
       this.tweens.add({ targets: this.hand, y: at.y + 16, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     }
   }
@@ -141,8 +143,10 @@ export class HomeScene extends Phaser.Scene {
 
   private play() {
     if (this.open) return;
-    this.meta.enterLevel();
-    this.scene.start('level', { level: this.meta.levelToPlay } satisfies LevelSceneData);
+    whenArt2(this, () => {
+      this.meta.enterLevel();
+      this.scene.start('level', { level: this.meta.levelToPlay } satisfies LevelSceneData);
+    });
   }
 
   /** Reset progress, confirmed: the game starts again as a first visit (level 1 with the logo). */

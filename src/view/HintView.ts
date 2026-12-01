@@ -5,8 +5,8 @@ import type * as Phaser from 'phaser';
 import type { Sim } from '../core/sim';
 import { BeltView } from './BeltView';
 import { hintActive, wantedSlots } from './hint';
+import { addLook, ART_SCALE, PAW } from './art';
 import { COLOURS, PLATE_R } from './layout';
-import { HAND_KEY } from './textures';
 
 /** Seconds without a tap before the hand shows (rules section 5). */
 const HAND_AFTER_MS = 2000;
@@ -20,12 +20,12 @@ export class HintView {
 
   constructor(
     private scene: Phaser.Scene,
-    tex: number,
     ringDepth: number,
     handDepth: number,
   ) {
     this.rings = scene.add.graphics().setDepth(ringDepth);
-    this.hand = scene.add.image(0, 0, HAND_KEY).setScale(1 / tex).setOrigin(0.3, 0.1).setDepth(handDepth).setVisible(false);
+    // The paw's pivot is its fingertip (tools/build_sprites.py).
+    this.hand = addLook(scene, 0, 0, PAW).setScale(ART_SCALE).setDepth(handDepth).setVisible(false);
     this.lastTap = scene.time.now;
   }
 
@@ -66,6 +66,6 @@ export class HintView {
     // The hand follows the first wanted plate and presses on it once a second.
     const p = BeltView.slotPoint(sim, slots[0]);
     const press = Math.max(0, Math.sin(time / 160)) * 10;
-    this.hand.setPosition(p.x + 6, p.y + 4 + press);
+    this.hand.setPosition(p.x + 4, p.y + 6 + press);
   }
 }

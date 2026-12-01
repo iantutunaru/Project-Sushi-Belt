@@ -2,9 +2,9 @@
 // Win: the stars kept (SB-T07-Q27), the coins counted up, a big Next, x2 by the ad, a small Home.
 // Fail: a big Retry (one tap, the same level), Continue by the ad (once per attempt), a small Home.
 import type * as Phaser from 'phaser';
-import { drawCoin, kitText, Overlay, TEXT_SIZE, type KitButton } from '../ui/kit';
+import { coinImage, kitText, Overlay, TEXT_SIZE, type KitButton } from '../ui/kit';
 import { COLOURS, PANEL } from '../view/layout';
-import { STAR_KEY, STAR_LOST_KEY, STAR_R, shapeOrigin } from '../view/textures';
+import { STAR_KEY, STAR_LOST_KEY, STAR_ORIGIN } from '../view/textures';
 
 /** The stars at the end of a level: strikes left of the level's strikes. */
 export interface PanelStars {
@@ -46,11 +46,10 @@ export class WinPanel {
         const sx = PX + (i - (stars.of - 1) / 2) * gap;
         // The middle star sits a little higher, as on a podium.
         const sy = ROW.mark - (i === (stars.of - 1) / 2 ? 12 : 0);
-        o.add(scene.add.image(sx, sy, i < stars.kept ? STAR_KEY : STAR_LOST_KEY).setOrigin(shapeOrigin(STAR_R)).setScale(1.35 / tex));
+        o.add(scene.add.image(sx, sy, i < stars.kept ? STAR_KEY : STAR_LOST_KEY).setOrigin(STAR_ORIGIN.x, STAR_ORIGIN.y).setScale(1.35 / tex));
       }
     }
-    const g = o.add(scene.add.graphics());
-    drawCoin(g, PX - 56, ROW.coins, 24);
+    o.add(coinImage(scene, PX - 56, ROW.coins, 24));
     this.coinText = o.add(kitText(scene, tex, PX - 22, ROW.coins, '+0', TEXT_SIZE.title, '#1b1d2a', false).setOrigin(0, 0.5));
     o.button(tex, { id: 'next', x: PX, y: ROW.main, w: 300, h: 88, label: 'Next', icon: 'play', role: 'go', onTap: actions.next });
     this.x2 = o.button(tex, { id: 'x2', x: PX - 60, y: ROW.second, w: 220, h: 72, label: 'x2', icon: 'ad', role: 'ad', onTap: actions.double });

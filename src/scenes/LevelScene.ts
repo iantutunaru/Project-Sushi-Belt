@@ -13,7 +13,8 @@ import type { AdPlacement, Meta } from '../meta/Meta';
 import { BoardBanner, NewDishCard } from '../screens/LevelCards';
 import { FailPanel, WinPanel } from '../screens/ResultPanels';
 import { AdScreen, PauseMenu } from '../screens/Sheets';
-import { drawCoin } from '../ui/kit';
+import { coinImage } from '../ui/kit';
+import { setDeluxe } from '../view/art';
 import { BeltView } from '../view/BeltView';
 import { ChefView } from '../view/ChefView';
 import { CustomersView } from '../view/CustomersView';
@@ -24,11 +25,12 @@ import { HudView } from '../view/HudView';
 import { COLOURS, COUNTER, DESIGN_H, DESIGN_W, HUD } from '../view/layout';
 import { makeTextures } from '../view/textures';
 import { TrayView } from '../view/TrayView';
+import { whenArt2 } from './artGate';
 import { fitCamera, textureScale } from './camera';
 import type { HomeSceneData } from './HomeScene';
 
 /** Draw order, back to front. */
-const DEPTH = { wall: 0, decor: 5, belt: 10, hintRing: 10.15, chef: 20, tray: 30, decorFront: 39.95, customers: 40, flights: 50, hud: 60, hintHand: 70, banner: 90, panel: 100, coins: 150 };
+const DEPTH = { wall: 0, decor: 5, belt: 10, hintRing: 10.15, chef: 20, customerBody: 29, tray: 30, decorFront: 39.95, customers: 40, flights: 50, hud: 60, hintHand: 70, banner: 90, panel: 100, coins: 150 };
 /** Pause before a panel shows, so the last bite or the spill can be seen. */
 const PANEL_DELAY_MS = { won: 900, failed: 900 };
 /** Coins that fly from the Win panel to the top bar (SB-T08-Q13). */
@@ -108,7 +110,8 @@ export class LevelScene extends Phaser.Scene {
 
   create() {
     const { tex, meta } = this;
-    makeTextures(this, tex, meta.deluxe);
+    makeTextures(this, tex);
+    setDeluxe(meta.deluxe);
     const wall = this.add.graphics().setDepth(DEPTH.wall);
     wall.fillStyle(COLOURS.wall, 1);
     wall.fillRect(0, 0, DESIGN_W, DESIGN_H);
@@ -122,12 +125,12 @@ export class LevelScene extends Phaser.Scene {
     this.decor = new DecorView(this, DEPTH.decor, DEPTH.decorFront, meta.progress.placed);
     this.belt = new BeltView(this, tex, DEPTH.belt);
     this.chef = new ChefView(this, tex, DEPTH.chef);
-    this.tray = new TrayView(this, tex, DEPTH.tray, this.level.traySlots);
-    this.customers = new CustomersView(this, tex, DEPTH.customers, this.level.seats);
-    this.flights = new FlightsView(this, tex, DEPTH.flights);
+    this.tray = new TrayView(this, DEPTH.tray, this.level.traySlots);
+    this.customers = new CustomersView(this, tex, DEPTH.customers, DEPTH.customerBody, this.level.seats);
+    this.flights = new FlightsView(this, DEPTH.flights);
     this.shownCoins = meta.coins;
     this.hud = new HudView(this, tex, DEPTH.hud, this.level.id, this.sim.tuning.strikes, meta.coins, () => this.openPause());
-    this.hint = new HintView(this, tex, DEPTH.hintRing, DEPTH.hintHand);
+    this.hint = new HintView(this, DEPTH.hintRing, DEPTH.hintHand);
     this.sim.on((e) => this.onEvent(e));
     levelLog?.attach(this.sim);
     this.hint.onShown(() => levelLog?.hintShown(this.level.id));
@@ -271,20 +274,25 @@ export class LevelScene extends Phaser.Scene {
     this.flyCoins(panel.coinPoint, paid);
   }
 
-  /** Next: the first purchase's one detour to Home (SB-T08-Q8), Home after the last level, else the next level. */
+  /**
+   * Next: the first purchase's one detour to Home (SB-T08-Q8), Home after the last level, else the next level; once
+   * the second art group is in (SB-T15-Q4).
+   */
   private next() {
-    this.closeOffer();
-    if (this.meta.detourDue) {
-      this.meta.markGuided();
-      this.goHome({ guide: true });
-      return;
-    }
-    if (this.meta.progress.finished) {
-      this.goHome();
-      return;
-    }
-    this.meta.enterLevel();
-    this.scene.restart({ level: this.meta.levelToPlay } satisfies LevelSceneData);
+    whenArt2(this, () => {
+      this.closeOffer();
+      if (this.meta.detourDue) {
+        this.meta.markGuided();
+        this.goHome({ guide: true });
+        return;
+      }
+      if (this.meta.progress.finished) {
+        this.goHome();
+        return;
+      }
+      this.meta.enterLevel();
+      this.scene.restart({ level: this.meta.levelToPlay } satisfies LevelSceneData);
+    });
   }
 
   /** Coins fly from the panel to the top bar's counter, which counts up as they land (SB-T08-Q13). */
@@ -293,14 +301,12 @@ export class LevelScene extends Phaser.Scene {
     const n = Math.min(COIN_FLIGHT.count, Math.max(1, amount));
     const target = this.shownCoins + amount;
     for (let i = 0; i < n; i++) {
-      const g = this.add.graphics().setDepth(DEPTH.coins);
-      drawCoin(g, 0, 0, 16);
-      g.setPosition(from.x, from.y);
+      const g = coinImage(this, from.x, from.y, 16).setDepth(DEPTH.coins);
       this.tweens.add({
         targets: g,
         x: to.x,
         y: to.y,
-        scale: 0.8,
+        scale: g.scale * 0.8,
         delay: i * COIN_FLIGHT.gapMs,
         duration: COIN_FLIGHT.ms,
         ease: 'Cubic.easeIn',
@@ -357,10 +363,13 @@ export class LevelScene extends Phaser.Scene {
     this.offer = null;
   }
 
+  /** Home, once the second art group is in (SB-T15-Q4). */
   private goHome(data: HomeSceneData = {}) {
-    this.closeOffer();
-    this.meta.leaveLevel();
-    this.scene.start('home', data);
+    whenArt2(this, () => {
+      this.closeOffer();
+      this.meta.leaveLevel();
+      this.scene.start('home', data);
+    });
   }
 
   update(time: number, delta: number) {

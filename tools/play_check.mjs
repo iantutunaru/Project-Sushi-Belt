@@ -13,6 +13,8 @@
 //   8. Collection: a deluxe dish bought, a decor item bought and another placed;
 //   9. a reload on Home returns to Home; a reload mid level returns to the same level;
 //  10. Settings, Reset progress, Clear: back to level 1 with the logo, coins 0.
+// On every screen it also checks that no placeholder is drawn (SB-T15 Done when 2): every image shows a sprite sheet
+// or a code-drawn style part (`__sb.placeholders()`, the list in src/view/art.ts).
 // Needs the page's ?test hook. Usage: node tools/play_check.mjs <url> [chrome.exe]
 // With SB_SHOTS=<folder> set, it also saves a screenshot of every screen there.
 //   e.g. npm run build && npm run preview, then node tools/play_check.mjs http://localhost:4173/
@@ -72,7 +74,11 @@ const state = () => evaluate('__sb.state()');
 const taps = () => evaluate('__sb.taps()');
 const shots = process.env.SB_SHOTS;
 let shotN = 0;
+/** Texture keys of images that are neither art nor a code-drawn style part, by screen. */
+const placeholders = {};
 const shot = async (name) => {
+  const bad = await evaluate('__sb.placeholders()');
+  if (bad?.length) placeholders[name] = bad;
   if (!shots) return;
   mkdirSync(shots, { recursive: true });
   const r = await send('Page.captureScreenshot', { format: 'png' });
@@ -115,10 +121,20 @@ const playToEnd = async () => {
   }, 150000);
   return (await state()).phase === 'won';
 };
-/** One tap, then nothing, until the level fails. */
-const waitFail = async () => {
+/** One tap, then nothing, until the level fails; `warnShot` names a screenshot of the first countdown (the chef
+ * alarmed, the customers annoyed with the anger mark, SB-T15-Q2). */
+const waitFail = async (warnShot) => {
   await touch(await evaluate('__sb.anyPlate()'));
-  return waitFor(async () => (await state()).phase === 'failed', 150000);
+  let shotTaken = !warnShot;
+  return waitFor(async () => {
+    const st = await state();
+    if (!shotTaken && st.warning !== null && st.warning !== undefined) {
+      await sleep(700);
+      await shot(warnShot);
+      shotTaken = true;
+    }
+    return st.phase === 'failed';
+  }, 150000);
 };
 
 // 1. First visit: level 1 with the logo; the automatic pause, then a tap starts the level.
@@ -163,7 +179,7 @@ await tap('card');
 results.next = { nextLevel: s.levelId, cardShown, cardClosed: !(await hasTap('card')) };
 
 // 4. Fail, Continue, fail again, Retry.
-const failed1 = await waitFail();
+const failed1 = await waitFail('countdown');
 await sleep(1300);
 await shot('fail-panel');
 await tap('continue');
@@ -272,6 +288,7 @@ await sleep(500);
 s = await state();
 results.reset = { level1: s.scene === 'level' && s.levelId === 1, coins0: s.coins === 0, nothingOwned: s.owned.length === 0 };
 
+results.art = { noPlaceholder: Object.keys(placeholders).length === 0, ...(Object.keys(placeholders).length ? { placeholders } : {}) };
 results.errors = errors;
 results.totalSeconds = +((Date.now() - t0) / 1000).toFixed(1);
 const flat = Object.entries(results).filter(([k]) => k !== 'errors' && k !== 'totalSeconds').flatMap(([k, v]) => Object.entries(v).map(([kk, vv]) => [`${k}.${kk}`, vv]));

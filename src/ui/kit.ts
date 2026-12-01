@@ -3,6 +3,7 @@
 // place. Placeholder look in the Woodblock Stickers manner: ink outline, a white cut edge, a hard drop shadow.
 // Every live button is registered by id, so the headless check (tools/play_check.mjs) can find and tap it.
 import * as Phaser from 'phaser';
+import { addLook, COIN, coinScale } from '../view/art';
 import { COLOURS, DESIGN_H, DESIGN_W } from '../view/layout';
 
 /** The game's font (SB-T08-Q1): Lilita One, loaded by src/style.css; system-ui until it has loaded. */
@@ -89,18 +90,16 @@ export function stickerCircle(g: Phaser.GameObjects.Graphics, x: number, y: numb
   g.strokeCircle(x, y, r);
 }
 
-/** The coin: gold with an ink rim. */
-export function drawCoin(g: Phaser.GameObjects.Graphics, x: number, y: number, r: number) {
-  g.fillStyle(COLOURS.ink, 1);
-  g.fillCircle(x, y, r);
-  g.fillStyle(COLOURS.star, 1);
-  g.fillCircle(x, y, r - Math.max(2, r * 0.18));
-  g.lineStyle(Math.max(1.5, r * 0.12), 0xb9871a, 1);
-  g.strokeCircle(x, y, r * 0.55);
+/** The coin (SB-T10's sprite) with radius `r` design pixels, centred on (x, y). */
+export function coinImage(scene: Phaser.Scene, x: number, y: number, r: number) {
+  return addLook(scene, x, y, COIN).setScale(coinScale(r));
 }
 
-/** A placeholder icon in white with an ink edge, centred on (x, y), about 2s across. */
-export function drawIcon(g: Phaser.GameObjects.Graphics, kind: IconKind, x: number, y: number, s: number) {
+/**
+ * An icon in white with an ink edge, centred on (x, y), about 2s across. The coin in the `coin` and `shop` icons is
+ * the sprite, not drawn here: the returned circle says where it goes (the button adds it as an image).
+ */
+export function drawIcon(g: Phaser.GameObjects.Graphics, kind: IconKind, x: number, y: number, s: number): { x: number; y: number; r: number } | null {
   const w = COLOURS.white;
   g.lineStyle(Math.max(2, s * 0.14), COLOURS.ink, 1);
   g.fillStyle(w, 1);
@@ -133,8 +132,7 @@ export function drawIcon(g: Phaser.GameObjects.Graphics, kind: IconKind, x: numb
       g.beginPath();
       g.arc(x, y - s * 0.35, s * 0.38, Math.PI, 0);
       g.strokePath();
-      drawCoin(g, x, y + s * 0.18, s * 0.3);
-      break;
+      return { x, y: y + s * 0.18, r: s * 0.36 };
     case 'collection':
       g.fillCircle(x, y, s * 0.8);
       g.strokeCircle(x, y, s * 0.8);
@@ -187,9 +185,9 @@ export function drawIcon(g: Phaser.GameObjects.Graphics, kind: IconKind, x: numb
       g.fillTriangle(x - s * 0.22, y - s * 0.3, x - s * 0.22, y + s * 0.3, x + s * 0.32, y);
       break;
     case 'coin':
-      drawCoin(g, x, y, s * 0.8);
-      break;
+      return { x, y, r: s * 0.8 };
   }
+  return null;
 }
 
 export interface ButtonOpts {
@@ -217,6 +215,8 @@ export class KitButton implements Tappable {
   private g: Phaser.GameObjects.Graphics;
   private text: Phaser.GameObjects.Text | null = null;
   private dotG: Phaser.GameObjects.Graphics;
+  /** The coin sprite of a `coin` or `shop` icon. */
+  private coin: Phaser.GameObjects.Image | null = null;
   private hit: Phaser.GameObjects.Zone;
   private enabled = true;
   private role: ButtonRole;
@@ -264,7 +264,14 @@ export class KitButton implements Tappable {
     if (icon) {
       const s = round ? w * 0.3 : h * 0.26;
       const ix = round || label === undefined ? 0 : -w / 2 + h * 0.5;
-      drawIcon(g, icon, ix, 0, s);
+      const coin = drawIcon(g, icon, ix, 0, s);
+      if (coin) {
+        if (!this.coin) {
+          this.coin = coinImage(this.scene, 0, 0, coin.r);
+          this.root.addAt(this.coin, 1);
+        }
+        this.coin.setPosition(coin.x, coin.y).setAlpha(this.enabled ? 1 : 0.6);
+      }
     }
     if (this.text && icon && !round) this.text.setX(h * 0.3);
     if (tag) {

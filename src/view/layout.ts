@@ -91,8 +91,11 @@ export const PLATE_R = 44;
 /** Taps land on the nearest plate within this distance of its centre (a generous tap area, rules section 3). */
 export const HIT_R = 64;
 
-/** The chef; `bubbleY` is the waiting plate's speech bubble above, `countY` the countdown below (SB-T06-Q15). */
-export const CHEF = { x: 270, y: 650, r: 56, bubbleY: 532, bubbleW: 92, bubbleH: 72, countY: 752 };
+/**
+ * The chef (SB-T15: the sprite, `h` tall and about `w` wide, centred on x, y; tools/build_sprites.py CHEF_H); `bubbleY`
+ * is the waiting plate's speech bubble above, its tail at the chef's head, `countY` the countdown below (SB-T06-Q15).
+ */
+export const CHEF = { x: 270, y: 652, w: 110, h: 150, bubbleY: 532, bubbleW: 92, bubbleH: 72, countY: 770 };
 
 /** The panel shown on win and fail. */
 export const PANEL = { x: 270, y: 500, w: 440, h: 420 };

@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { DISH_IDS } from '../data/dishes';
 import { DECOR } from '../meta/economy';
 import manifest from '../assets/sprites/manifest.json';
-import { ANIMALS, artFrames, BACKDROP, chefFrame, COIN, customerFrame, decorFrame, deluxePlate, LOGO_CHEF, PAW, plainPlate, UNKNOWN_PLATE } from './art';
+import { allowedTexture, ANIMALS, artFrames, BACKDROP, chefFrame, COIN, customerFrame, decorFrame, deluxePlate, LOGO_CHEF, PAW, plainPlate, UNKNOWN_PLATE } from './art';
 
 const ROOT = resolve(__dirname, '../..');
 
@@ -41,5 +41,11 @@ describe('sprite sheets', () => {
   it('put level 1 and 2 plates, the cast and the board in the first group', () => {
     const first = [plainPlate('california'), plainPlate('salmonNigiri'), customerFrame('bear', 'annoyed'), chefFrame('happy'), COIN, PAW, BACKDROP];
     expect(first.filter((n) => artFrames().get(n) !== 'art1')).toEqual([]);
+  });
+
+  it('let the placeholder check pass the sheets and the code-drawn style parts only', () => {
+    expect(['art1', 'art2', 'star', 'starLost', 'frost:1', 'frost:2', 'board'].every(allowedTexture)).toBe(true);
+    // The placeholders SB-T15 removed (src/view/textures.ts before it).
+    expect(['plate:california', 'plate:california:plain', 'plate:unknown', 'face', 'chef', 'hand', '__MISSING'].some(allowedTexture)).toBe(false);
   });
 });

@@ -4,9 +4,9 @@ import type { Sim } from '../core/sim';
 import type { FlightFrom, FlightTo } from '../core/types';
 import { pointAt, type Point } from './beltPath';
 import { CustomersView } from './CustomersView';
-import { BELT, PLATE_R, TRAY } from './layout';
+import { ART_SCALE, plateKey } from './art';
+import { BELT, TRAY } from './layout';
 import { KeyedSprites } from './sprites';
-import { plateKey, shapeOrigin } from './textures';
 import { traySlotX } from './TrayView';
 
 const ARC = 70;
@@ -24,7 +24,6 @@ export class FlightsView {
 
   constructor(
     scene: Phaser.Scene,
-    private tex: number,
     depth: number,
   ) {
     this.plates = new KeyedSprites(scene, depth);
@@ -40,9 +39,9 @@ export class FlightsView {
       const endScale = f.to.kind === 'seat' ? 0.55 : TRAY.plateScale;
       const s = startScale + (endScale - startScale) * t;
       this.plates
-        .get(f.plate.id, plateKey(f.plate.dish), shapeOrigin(PLATE_R))
+        .get(f.plate.id, plateKey(f.plate.dish))
         .setPosition(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t - Math.sin(Math.PI * t) * ARC)
-        .setScale(s / this.tex);
+        .setScale(s * ART_SCALE);
     }
     this.plates.end();
   }
