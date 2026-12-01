@@ -1,6 +1,7 @@
 # SB-T18 Frame stalls on the phone
 
-**Model:** Fable, high effort, because the cause is not known and shows only on the iPhone, so there is no known
+**Model:** Opus, high effort, for chat 3 (the question on the door count and the close; chat 2's recommendation,
+the cause being found and fixed). Chats 1 and 2: Fable, high effort, because the cause was not known and shows only on the iPhone, so there was no known
 method yet: the measurement has to be planned before anything is fixed (the user's call, SB-T15-Q24: "we need its
 critical thinking/planning skills"). **Size:** 1 to 2 chats.
 **Depends on:** SB-T15 (the sprites in the game, the frame-rate logging in rounds). **Settles:** what makes the game's
@@ -149,37 +150,43 @@ half waiting on the graphics chip; work started by a tap (tweens, objects made a
     (`docs/research/build-size-game.json`). `src/core/checker.test.ts` ("re-rolls with the next seed") timed out at
     its 5 s limit in 3 of 6 runs while the PC was busy (2.8 to 6.4 s on the same code, with and without this chat's
     change): noted in the index, not this ticket's.
+  - **Round 2 played and read in the same chat** (`docs/sessions/SB-T18-r2.md`, its Results): the bar met on a
+    first visit of 15 levels (average 59.9, worst second 52; 38 long frames in 671 s against 764 in SB-T15's round
+    3); slow steps on a tap 1%, on a landing, the chef's plate and an order complete 0%; level 12 at 0.07 long
+    frames a second (0.92 as shipped); the looks right, the phone warm after 13 minutes. Missed: under 10% slow on a
+    customer leaving and sitting down (16% and 18%, the door count's text and pill), with 2 long frames in the visit.
 
 ## Handoff
 
-**Done:** Done when 1 and 2, and of 3 the cause named and the fix built, checked headless and by a pixel comparison
-of the look. Round 2's checklist is ready and checked: `docs/sessions/SB-T18-r2.md`.
+**Done:** Done when 1, 2 and 3. Round 2 is played and read (`docs/sessions/SB-T18-r2.md`, Results): SB-T04's bar is
+met on a whole first visit (average 59.9, worst second 52, every level), a tap, a landing and the chef's plate no
+longer slow.
 
-**Left:** round 2 on the phone (the user), its results read and recorded, then the close (Done when 4).
-- **Reading round 2** (the rules are set in the checklist, "How the numbers will be read"): load the `guided-session`
-  skill; `python tools/fps_read.py docs/sessions/events/*t18r2*` for the bar (R1's file is the first by time, R3's
-  the second); `python tools/frame_read.py docs/sessions/frames/*t18r2*` for the slow steps by core event and the
-  renders into textures. The still part: `frame_read.py`'s row "no touch in the last 2 s" counts only frames with a
-  render, of which there should be none now; read the `plateAdded` row and, if needed, the lines with `"ev"` and a
-  `"touch"` over 2000 in R3's frames file.
-- **If the bar is met and a tap's, a landing's and the chef's plate's frames are no longer slow:** record the
-  results under the checklist, write the ticket's Result, the items for SB-T16 and SB-T11 (the long frames on a tap
-  with a fast step, the phone's plain script speed, the desktop's shader links, a long frame at a level's start),
-  `src/README.md` if anything moved, close by the ticket rules (index, `git mv` to `closed/`, the cleanup dry run).
-- **If not:** what the frames files show is the next cause; a fix list to the user as a grilling round, in a fresh
-  chat (this one is past its quiet zone).
+**Left:** one small question for the user, then the close (Done when 4).
+- **The question (not asked: chat 2 was past its quiet zone), as a grilling round with a recommendation:** the count
+  on the door. When a customer sits down the count changes, and the game draws the new number and, the first time a
+  pill of that width is needed in a level, the pill behind it: about 6 times a level, a step of 10 to 20 ms on 16 to
+  18% of those frames, 2 dropped frames in an 11-minute visit. Options: (a) leave it, the bar is met and nothing is
+  felt; (b) one pill width for every count of the same number of characters, baked when the level opens: no bake in
+  play, the pill up to a few pixels wider on a narrow digit such as 1; (c) as (b) and the digits as images too
+  (no text drawn in play), the most work. Recommendation: (b), it is small and removes the last render into a
+  texture during play; measure headless with `tools/board_shot.mjs` and `tools/board_diff.py`, no phone round needed
+  for it (the kind of cost is known from rounds 1 and 2).
+- **The close:** the ticket's Result (the cause, the fix, the numbers before and after), the decision above under
+  `SB-T18-Q1`, the items for SB-T16 and SB-T11 (a long frame where a level opens, 82 ms, and where the Win panel
+  opens, 43 ms, both builds of a scene; the phone's plain script speed; the desktop's shader links; the phone warm
+  after 13 minutes), `src/README.md` if (b) is built, the checks (`npm test`, `npm run typecheck`,
+  `node tools/play_check.mjs` against the preview), the index, `git mv` to `closed/`, the cleanup dry run.
 
 **Gotchas:**
-- The round runs on this chat's preview server, port **4175** (launch entry `preview-4175`, started in chat 2 after
-  the fix was built). If nothing listens there: `npm run build`, start `preview-4175` again, and put its port into
-  the checklist's links before the user plays. A preview server serves `dist/` as it is on disk, so a build made
-  while the user plays changes what the phone loads.
-- The step split still runs in every `round=` link; without `round` the probe is off.
-- `frame_read.py`'s "redraw without texture renders" can read below zero on frames where a scene is built.
+- This chat's preview server runs on port **4175** (launch entry `preview-4175`); it serves `dist/` as it is on
+  disk. The step split still runs in every `round=` link; without `round` the probe is off.
+- `frame_read.py`'s "redraw without texture renders" reads below zero on frames where a scene is built, and its row
+  "no touch in the last 2 s" counts only frames with a render: for a still part read the `plateAdded` row.
 - A Browser pane tab left on a `round=` link keeps sending files.
 
-**Start line:** **Model:** Fable, high effort (the ticket's header; reading the round and closing is Opus work if
-the bar is met, but the header stands until the user changes it).
+**Start line:** **Model:** Opus, high effort (the header's reason for Fable, a cause not known, no longer holds: what
+is left is one small decision and the close).
 
 ```
 Read docs/tickets/SB-T18-frame-stalls.md and do ticket SB-T18.
