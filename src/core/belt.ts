@@ -42,6 +42,19 @@ export class Belt {
     return (((-Math.ceil(this.offset / this.spotLen)) % n) + n) % n;
   }
 
+  /**
+   * The free spot nearest a spot along the belt, or -1 when the belt is full. At equal distance the spot arriving
+   * (behind it, `from - k`) comes before the one that has passed (`from + k`).
+   */
+  nearestFree(from: number): number {
+    const n = this.spots;
+    if (!this.slots[from]) return from;
+    for (let k = 1; k <= Math.floor(n / 2); k++) {
+      for (const s of [(from - k + n) % n, (from + k) % n]) if (!this.slots[s]) return s;
+    }
+    return -1;
+  }
+
   get count(): number {
     let c = 0;
     for (const p of this.slots) if (p) c++;

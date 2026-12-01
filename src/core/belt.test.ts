@@ -27,6 +27,22 @@ describe('Belt', () => {
     expect(b.fractionOf(0)).toBeCloseTo(5 / 40);
   });
 
+  it('finds the nearest free spot, the arriving side first at equal distance (SB-T14-Q19)', () => {
+    const b = new Belt(6, 60);
+    const plate = (id: number) => ({ id, dish: 'california' as const });
+    for (const s of [0, 1, 3, 4, 5]) b.put(s, [plate(s)]);
+    expect(b.nearestFree(0)).toBe(2); // two spots ahead
+    expect(b.nearestFree(4)).toBe(2); // two spots behind
+    b.take(5);
+    expect(b.nearestFree(0)).toBe(5); // one behind beats two ahead
+    b.take(1);
+    expect(b.nearestFree(0)).toBe(5); // equal distance: the arriving spot (0 - 1)
+    b.take(0);
+    expect(b.nearestFree(0)).toBe(0);
+    for (const s of [0, 1, 2, 5]) b.put(s, [plate(10 + s)]);
+    expect(b.nearestFree(0)).toBe(-1);
+  });
+
   it('counts plates and reports full', () => {
     const b = new Belt(2, 20);
     b.slots[0] = { id: 0, dish: 'california' };

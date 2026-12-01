@@ -13,12 +13,16 @@ const SLATS = 36;
 const boardId = (plateId: number) => -1 - plateId;
 const frostId = (plateId: number) => -1_000_000 - plateId;
 const SHAKE_MS = 300;
+/** A plate the chef slides to a free spot away from the hatch (SB-T14-Q19) glides there along the belt. */
+const SLIDE_MS = 280;
 
 export class BeltView {
   private slats: Phaser.GameObjects.Graphics;
   private plates: KeyedSprites;
   /** Plate id -> time its refused-tap shake ends. */
   private shakes = new Map<number, number>();
+  /** Plate id -> time its slide from the hatch started. */
+  private slides = new Map<number, number>();
   private spilled = false;
 
   constructor(
@@ -55,6 +59,28 @@ export class BeltView {
 
   shake(plateId: number) {
     this.shakes.set(plateId, this.scene.time.now + SHAKE_MS);
+  }
+
+  /** The chef slid this plate into a spot away from the hatch: draw it gliding from the hatch to its spot. */
+  slide(plateId: number) {
+    this.slides.set(plateId, this.scene.time.now);
+  }
+
+  /**
+   * Where along the belt (lap fraction) to draw a spot's plate: its spot, or on the way there from the hatch (loop
+   * position 0) while it slides, by the short way round.
+   */
+  private drawFraction(plateId: number, f: number, now: number): number {
+    const start = this.slides.get(plateId);
+    if (start === undefined) return f;
+    const t = (now - start) / SLIDE_MS;
+    if (t >= 1) {
+      this.slides.delete(plateId);
+      return f;
+    }
+    const delta = ((f + 0.5) % 1) - 0.5;
+    const eased = 1 - (1 - t) * (1 - t);
+    return f - delta * (1 - eased);
   }
 
   /** Plates tumble off the belt (overflow fail, rules section 9). */
@@ -135,12 +161,12 @@ export class BeltView {
     for (let s = 0; s < sim.belt.spots; s++) {
       const plate = sim.belt.slots[s];
       if (!plate) continue;
-      const p = BeltView.slotPoint(sim, s);
+      const f = this.drawFraction(plate.id, sim.belt.fractionOf(s), now);
+      const p = pointAt(BELT, f);
       const until = this.shakes.get(plate.id) ?? 0;
       const dx = until > now ? Math.sin(now / 22) * 7 * ((until - now) / SHAKE_MS) : 0;
       if (plate.pair) {
         // A linked pair (SB-T14-Q1): one board along the belt, a smaller plate at each end.
-        const f = sim.belt.fractionOf(s);
         const a = pointAt(BELT, f - 0.002);
         const b = pointAt(BELT, f + 0.002);
         const ang = Math.atan2(b.y - a.y, b.x - a.x);

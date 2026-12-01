@@ -17,8 +17,9 @@ const fingerprint = (o: unknown) => {
  * meant to move levels, which then need SB-T14's playtest again.
  */
 const PINNED: Record<number, string> = {
-  1: 'fc4bff15', 2: 'ff332702', 3: 'b5b32cb6', 4: '94f07724', 5: '12de8240', 6: 'f8358234', 7: 'bd61cbbf', 8: '4d04b46e', 9: 'd9406df2', 10: '1141803a',
-  11: '59b6a68c', 12: '9358c83f', 13: '45f2a250', 14: '828b8ea9', 15: 'd14df1b0', 16: 'dd86fccd', 17: 'c2f5f7a6', 18: 'c5403236', 19: 'b3978f76', 20: '8be47c87',
+  // Levels 5 to 20 moved with the 2.0 s kitchen and their seeds re-rolled for the chef's reach (SB-T14-Q19).
+  1: 'fc4bff15', 2: 'ff332702', 3: 'b5b32cb6', 4: '94f07724', 5: '94d09605', 6: '388c57a3', 7: '552e5f8b', 8: 'c6c8f509', 9: 'e6520f69', 10: '0d77f4a5',
+  11: '20c3f3b7', 12: '42ab1457', 13: '129610b9', 14: '9ecfdbfa', 15: '06612095', 16: 'e05ac762', 17: 'b255be18', 18: 'de1f2b7d', 19: '7b76a703', 20: '4bf12cef',
 };
 
 describe('the level table', () => {

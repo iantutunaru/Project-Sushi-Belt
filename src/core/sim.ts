@@ -52,6 +52,7 @@ export class Sim {
       tuning.strikes,
       level.dropMods ?? null,
       this.frostTicks,
+      tuning.chefReachSeconds > 0 ? toTicks(tuning.chefReachSeconds, tuning) : 0,
     );
     this.customers = new Customers(level.customers, level.seats, toTicks(tuning.eatSeconds, tuning));
     this.tray = new Tray(level.traySlots);
@@ -292,7 +293,7 @@ export class Sim {
     switch (r.kind) {
       case 'placed':
         if (r.clearedWarning) this.emit({ type: 'overflowCleared', tick: this.tick });
-        this.emit({ type: 'plateAdded', tick: this.tick, plate: r.plate, covered: r.covered, slot: r.slot });
+        this.emit({ type: 'plateAdded', tick: this.tick, plate: r.plate, covered: r.covered, slot: r.slot, slid: r.slid });
         break;
       case 'warningStarted':
         this.emit({ type: 'overflowWarning', tick: this.tick, ticksLeft: this.kitchen.warning! });
@@ -302,7 +303,7 @@ export class Sim {
         break;
       case 'pushed':
         this.emit({ type: 'strike', tick: this.tick, fallen: r.fallen, left: this.kitchen.strikesLeft, slot: r.slot });
-        this.emit({ type: 'plateAdded', tick: this.tick, plate: r.plate, covered: r.covered, slot: r.slot });
+        this.emit({ type: 'plateAdded', tick: this.tick, plate: r.plate, covered: r.covered, slot: r.slot, slid: false });
         break;
       case 'spill':
         this.phase = 'failed';

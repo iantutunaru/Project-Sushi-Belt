@@ -202,6 +202,9 @@ export class LevelScene extends Phaser.Scene {
       case 'tapRefused':
         this.belt.shake(e.plate.id);
         break;
+      case 'plateAdded':
+        if (e.slid) this.belt.slide(e.plate.id);
+        break;
       case 'strike':
         // SB-T07-Q26: the plates fall, a star flies to the chef, a shake smaller than the fail's.
         this.belt.drop(e.fallen);

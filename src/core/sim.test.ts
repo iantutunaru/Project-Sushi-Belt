@@ -184,6 +184,44 @@ describe('Sim: kitchen and overflow', () => {
   });
 });
 
+describe('Sim: the chef slides to a free spot (SB-T14-Q19)', () => {
+  /** A 6-spot belt with only spot 2 free, the clock running, the chef's first plate ready at tick 60. */
+  const setup = (chefReachSeconds: number) => {
+    const sim = new Sim(mk(), { ...TUNING, chefReachSeconds });
+    for (const s of [0, 1, 3, 4, 5]) sim.belt.put(s, [{ id: 100 + s, dish: C }]);
+    sim.phase = 'playing';
+    const log = record(sim);
+    run(sim, 700);
+    const added = log.filter((e) => e.type === 'plateAdded');
+    return added[0]?.type === 'plateAdded' ? added[0] : null;
+  };
+
+  it('waits 4 s for the hatch spot, then slides the plate into the nearest free spot', () => {
+    const e = setup(4);
+    expect(e?.slot).toBe(2);
+    expect(e?.slid).toBe(true);
+    // Ready at tick 60, 240 ticks of waiting.
+    expect(e!.tick).toBeGreaterThanOrEqual(298);
+    expect(e!.tick).toBeLessThanOrEqual(302);
+  });
+
+  it('with no reach, waits until the free spot passes the hatch (a 16 s lap, 160 ticks a spot)', () => {
+    const e = setup(0);
+    expect(e?.slot).toBe(2);
+    expect(e?.slid).toBe(false);
+    expect(e!.tick).toBeGreaterThan(470);
+  });
+
+  it('a free spot at the hatch is taken at once, not slid', () => {
+    const sim = new Sim(mk());
+    sim.phase = 'playing';
+    const log = record(sim);
+    run(sim, 61);
+    const e = log.find((x) => x.type === 'plateAdded');
+    expect(e?.type === 'plateAdded' && e.slid).toBe(false);
+  });
+});
+
 describe('Sim: strikes (SB-T07-Q9, fail form B)', () => {
   it('a countdown that runs out costs a strike and the plates at the drop point; the third fails', () => {
     const sim = new Sim(LEVEL_FULL_LOOP);

@@ -19,6 +19,11 @@ export interface Tuning {
   strikes: number;
   /** Frozen plate blocker: laps of the belt a frozen plate needs to thaw (rules section 4). */
   frostLaps: number;
+  /**
+   * Seconds the chef waits for a free spot to pass the hatch while another spot is free; then he slides his plate into
+   * the nearest free spot (SB-T14-Q19, rules section 1). 0: he always waits for the spot at the hatch.
+   */
+  chefReachSeconds: number;
 }
 
 export const TUNING: Tuning = {
@@ -29,6 +34,7 @@ export const TUNING: Tuning = {
   overflowSeconds: 6,
   strikes: 3,
   frostLaps: 1.5,
+  chefReachSeconds: 4,
 };
 
 export const toTicks = (seconds: number, t: Tuning) => Math.max(1, Math.round(seconds * t.ticksPerSecond));

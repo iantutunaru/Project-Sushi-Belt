@@ -29,8 +29,12 @@ against it by SB-T14 and SB-T08; Continue empties the tray (Q18).
   small trim per level (SB-T07-Q31). The belt moves at a
   modest, steady speed; difficulty never comes from belt speed (Q6).
 - **Kitchen hatch:** the chef sets the level's next plate (or stack, section 3) on the belt at one fixed drop point
-  every **1.6 s (tuning, the "kitchen rate")**, into the first free spot that passes it. The kitchen rate is a fixed
-  value, not a difficulty lever: from 1.2 to 2.2 s it did not change who wins (SB-T07-Q31). When the level's plate list ends, it
+  every **2.0 s (tuning, the "kitchen rate"**; 1.6 s until SB-T14-Q19**)**, into the first free spot that passes it.
+  **If he has waited 4 s (tuning,** `Tuning.chefReachSeconds`**)** while another spot is free, he slides the plate along
+  the belt into the nearest free spot (SB-T14-Q19): no wait over 4 s, and the shorter waits still slow the plates when
+  the belt is nearly full (`docs/research/chef-wait-options.md`). The kitchen rate is a fixed value, not a difficulty
+  lever: from 1.2 to 2.2 s it did not change who wins under the old drop rule (SB-T07-Q31); with the reach the rate
+  sets the inflow, so it is tuned with the reach, never per level. When the level's plate list ends, it
   starts again from the top (SB-T06-Q2). The belt starts with the list's first **6** plates on it **(tuning)**
   (SB-T06-Q6). **Catch-up** (SB-T06-Q16): while the belt holds fewer than **4** plates, the next plate is ready
   within **0.6 s (tuning)**, so a fast player is not left waiting; it never speeds the kitchen on a fuller belt.

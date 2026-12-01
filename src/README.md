@@ -44,11 +44,11 @@ first visit again.
 |---|---|
 | `sim.ts` | `Sim`: composes the parts, `tap(slot)`, `step()` (one tick), `advance(ms)`, `on(listener)`; `preview(slot)`, what a tap would do now as the player can tell (the bots and the hint read it) |
 | `belt.ts` | Spots moving one unit per tick; loop position 0 is the chef's drop point; a spot holds one plate or a stack (`slots` is the top plate, `under` the covered ones; SB-T07) |
-| `kitchen.ts` | The plate list (starts again at the end), the kitchen timer and its catch-up on a low belt, the plate in hand, the overflow countdown and the strikes (SB-T07-Q23) |
+| `kitchen.ts` | The plate list (starts again at the end), the kitchen timer and its catch-up on a low belt, the plate in hand, the slide to the nearest free spot after `Tuning.chefReachSeconds` of waiting (SB-T14-Q19; `plateAdded.slid`, drawn by `BeltView.slide`), the overflow countdown and the strikes (SB-T07-Q23) |
 | `customers.ts` | Seats, door, queue; which seat needs a dish (leftmost first); eating; seating from the door |
 | `tray.ts` | Tray slots (a plate, `'inbound'` while one flies there, or empty) |
 | `level.ts` | `LevelDef` (one level's data, with the optional `stackSizes`) and `validateLevel` |
-| `generator.ts` | The seeded generator (SB-T07): `LevelRow` (one row of the level table: the levers of SB-T07-Q31, the blockers, the teaching-only `stacks` count, and a seed), `generateLevel(row)`; `buildLevel(spec, seed)` for the probes, which move the fixed values (`FIXED`: kitchen 1.6 s, its catch-up, disorder 14) |
+| `generator.ts` | The seeded generator (SB-T07): `LevelRow` (one row of the level table: the levers of SB-T07-Q31, the blockers, the teaching-only `stacks` count, and a seed), `generateLevel(row)`; `buildLevel(spec, seed)` for the probes, which move the fixed values (`FIXED`: kitchen 2.0 s since SB-T14-Q19, its catch-up, disorder 14) |
 | `blockers.test.ts` | The blockers (SB-T14): the linked pair and the frozen plate in the core, and the generator placing them |
 | `checker.ts` | The checker (SB-T07-Q32, Q36 to Q38; SB-T14-Q8, Q9, Q12 to Q15): `checkLevel(row)` plays the level with the bots and returns each side of the bar with its numbers, the difficulty score and, from level 11, the slower player's wins of 100 (`slowerBand`); `findLevel(row)` re-rolls with the next seed up to `REROLL_CAP` and says which side the rejected seeds failed |
 | `rng.ts` | `rng(seed)`: the seeded random source of the generator and the bots |

@@ -28,7 +28,8 @@ describe('generator', () => {
     expect(l.plates).toEqual([T, T, T, N, A, P, A, A, T, T, N, T, C, N, T, N, P, T, T, D, A, C, A, D, T, D, N, C, A, N, T, C, A, D]);
     expect(l.customers).toEqual([[T, A, T], [T], [A], [T, N], [N], [A, P], [A], [C, T], [A, C], [P, T, A], [D, C, N], [T, D, A], [T, D]]);
     expect(l.stackSizes).toEqual(Array(17).fill(2));
-    expect([l.seats, l.traySlots, l.beltSpots, l.startPlates, l.kitchenSeconds]).toEqual([3, 4, 6, 5, 1.6]);
+    // Round 2 ran the kitchen at 1.6 s; the fixed rate is 2.0 s since SB-T14-Q19 (the plates and queue are unchanged).
+    expect([l.seats, l.traySlots, l.beltSpots, l.startPlates, l.kitchenSeconds]).toEqual([3, 4, 6, 5, FIXED.kitchenSeconds]);
     expect(l.kitchenRush).toEqual(FIXED.kitchenRush);
   });
 

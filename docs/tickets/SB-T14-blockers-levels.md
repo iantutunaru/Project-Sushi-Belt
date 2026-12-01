@@ -1,6 +1,6 @@
 # SB-T14 Blockers and the 20 levels
 
-**Model:** Opus, high effort. **Size:** 2 chats (blockers; the level table and the play rounds). **Status:** active, chat 3 done (both rounds played; the drop-rule question and the close are chat 4's).
+**Model:** Opus, high effort. **Size:** 2 chats (blockers; the level table and the play rounds). **Status:** active, chat 4 (R4 settled by SB-T14-Q19; round 3 on the new drop rule, then the close).
 **Depends on:** SB-T07 (the fail rule, generator, checker, the bot at the user's speed), SB-T08 (the level flow,
 coins, the screens the pacing check needs). **Settles:** the four blockers, the teaching levels, 20 or more levels
 that pass the checker, the difficulty curve shown in numbers, the 5-minute pacing check passed by the user.
@@ -112,6 +112,7 @@ Rounds: at most two in a chat (ticket rule 8); both play rounds are chat 2's.
 | SB-T14-Q16 | **The length planner looks every 1.0 s** (`LENGTH_TICKS` 60, was 0.75 s, SB-T07 round 2's speed). Basis: round 1's tap files (`tools/t14r1_read.probe.ts`): on levels 6 to 20 the planner at 0.75 s took 0.84 of the user's time (median), at 1.0 s 0.99 (0.76 to 1.65 a level); ticket rule 8, the bot corrected first. Every row stays inside its length target. As recommended. Not taken: keeping 0.75 s and noting the gap. |
 | SB-T14-Q17 | **The frozen plate thaws in 1.5 laps (24 s),** melting in two equal steps (was 2 laps, 32 s; SB-T14-Q2). Basis: round 1, R5 (the thaw felt long; the user waited out all 32 s on every frozen plate and moved it 1 to 3 s after the thaw); on the 8 frost rows, 200 fresh runs each (`tools/t14r1_fixes.probe.ts`), the slower and careful players moved within noise at 1.5 laps, while at 1 lap tapping everything won far more (level 9: 20 to 37 of 50). Rows 10, 13, 15, 18, 19 re-rolled (level 13 twice: its first seed won 81% fresh against its 55 to 75 band, `tools/fresh_reroll.probe.ts`). As recommended. Not taken: 2 laps; 1 lap. |
 | SB-T14-Q18 | **The phone's heat and below-60 FPS go to SB-T15:** a whole-level frame rate run and the heat noted there, the cause fixed there if it is in the game; SB-T09 and SB-T11 re-check. SB-T15 item 6 and SB-T11 item 6 edited. Basis: round 1, R8; SB-T15 replaces the drawing code anyway, a fix in SB-T11 could redo art or effects. As recommended. Not taken: the fix left in SB-T11. |
+| SB-T14-Q19 | **The chef waits at most 4 s for the hatch spot, then slides his plate into the nearest free spot; the kitchen rate 2.0 s (was 1.6 s)** (round 2, R4: "game drags when I have to wait for the chef"). `Tuning.chefReachSeconds` 4, `FIXED.kitchenSeconds` 2.0 (teaching rows 1 to 4 keep their own rates); rules section 1 edited; rows 7, 9, 10, 11, 12, 15, 16, 17, 20 re-rolled; round 3 checks the feel. Basis: `docs/research/chef-wait-options.md` (the wait is a self-adjusting brake: every option that removed it made the levels much harder, and removing it barely cut the idle time; this keeps the short waits and cuts the long ones, the slower player within 19 points of before). As recommended. Pillars 1 and 2; Schell #21 Flow, ch. 10; Fullerton ch. 5, "Feedback". Not taken: a look only (the waits stay); a 2 s cap or a 1-spot reach with the levers re-tuned (less idle, 25 to 40 points harder, a ticket of its own); a faster belt (the waits got longer). |
 
 ## Run log
 
@@ -256,6 +257,51 @@ Items 3, 4 and 5 are met; 8 is drafted; 6, 7 and 9's close wait for the play rou
 - **Item 7 met, the 5-minute pacing check** (`docs/sessions/SB-T14-r2.md`, the logger's events): core loop and first
   coin reward 0:18, the x2 ad offer 0:20 (never opened: "not needed"), first purchase 0:39, mechanics from 0:26
   (tray) to 3:14 (frozen plate), six met; level 10 won at 5:47.
+
+## Result (chat 4)
+
+- **R4 measured, then settled** (SB-T14-Q19; `docs/research/chef-wait-options.md`, `tools/chef_wait_options.probe.ts`):
+  six options and their slower-kitchen variants on all 20 rows. The chef's wait turned out to be a brake that adjusts
+  itself (longest when the belt is nearly full), so removing it made every option much harder, and it barely cut the
+  idle time. Built: the chef waits at most 4 s for the hatch spot, then slides his plate into the nearest free spot
+  (`Tuning.chefReachSeconds`, `Belt.nearestFree`, `plateAdded.slid`, `BeltView.slide`); the kitchen rate 2.0 s.
+- **The table re-checked:** `npm run levels` re-rolled rows 7, 9, 10, 11, 12, 15, 16, 17, 20; a row's fresh slower share
+  must now land in its band on two fresh sets of 200 (`tools/fresh_reroll.probe.ts`, this probe's bot seeds and the
+  curve table's: at a band edge they differed by up to 6 points), which moved 11, 12, 17 and 20 again. Rows 1 to 4 keep
+  their own kitchen rates and their lessons (level 3 parks 41%, level 4 warning 44% careful, 91% slower). The tests that
+  pin SB-T07's recorded numbers run under the old drop rule (`OLD_DROP` in `src/core/checker.test.ts`).
+- **Item 5, the curve in numbers, as it now stands** (fresh: 200 bot runs a level with seeds the checker never used,
+  `tools/table_draft.probe.ts`; taps all and length the checker's, length by the planner at 1.0 s):
+
+| Level | New | Seed | Taps all wins /20 | Slower wins (fresh) | Careful lost a star (fresh) | Length | Lesson (fresh) |
+|---|---|---|---|---|---|---|---|
+| 1 | tapping (1 dish, 1 seat, hint always) | 100 | 20 | 100% | 0% | 4 s |  |
+| 2 | 2nd dish, 2nd seat | 200 | 20 | 100% | 0% | 4 s |  |
+| 3 | the tray (1 seat) | 300 | 20 | 100% | 0% | 13 s | careful parks in 41%, slower sees a warning in 67% |
+| 4 | full belt, hatch warning | 400 | 20 | 100% | 0% | 20 s | warning: careful 44%, slower 91% |
+| 5 | one stack; 3rd dish | 500 | 20 | 100% | 0% | 11 s | 1 stack |
+| 6 | plates nobody orders, digging | 633 | 20 | 100% | 0% | 46 s |  |
+| 7 | linked pair | 996 | 11 | 90% | 0% | 38 s |  |
+| 8 | 4th dish (rest) | 864 | 9 | 81% | 1% | 38 s |  |
+| 9 | frozen plate | 1148 | 5 | 74% | 1% | 44 s |  |
+| 10 Hard | pairs and frost, 3-slot tray | 3766 | 0 | 82% | 31% | 39 s |  |
+| 11 | 5th dish (breather, 5-slot tray) | 2823 | 0 | 77% | 1% | 48 s |  |
+| 12 | a dish nobody orders | 1497 | 0 | 74% | 1% | 48 s |  |
+| 13 | 2 frozen | 1674 | 0 | 62% | 2% | 59 s |  |
+| 14 | pairs and frost | 1946 | 0 | 61% | 1% | 62 s |  |
+| 15 Hard | pairs, 2 frost, 3-slot tray | 5435 | 0 | 53% | 31% | 69 s |  |
+| 16 | 6th dish (breather, 5-slot tray) | 2368 | 0 | 72% | 1% | 47 s |  |
+| 17 | a dish nobody orders and 4 pairs | 1857 | 0 | 74% | 0% | 49 s |  |
+| 18 | 2 frozen | 2002 | 0 | 54% | 1% | 55 s |  |
+| 19 | pairs and 2 frost | 2200 | 0 | 55% | 6% | 59 s |  |
+| 20 Hard | pairs, 2 frost, 3-slot tray | 8881 | 1 | 47% | 32% | 75 s |  |
+
+  Read: tapping everything falls 20, 11, 9, 5, 0 over levels 6 to 10, then 0 or 1. From 11 the slower player's share
+  makes the sawtooth: 77, 74, 62, 61, then 72, 74, 54, 55; Hard shows as the careful player's star loss (31% to 32%
+  against 0% to 6%). Level 17 sits at 74%, above level 16's 72% (both inside their bands; about 3 points of noise):
+  the block 16 to 20 drops at 18 rather than rising from 16. Lengths: 38 to 46 s on 6 to 10 (target 30 to 50), 47 to
+  75 s from 11 (target 45 to 90). Waits for the hatch spot over 4 s: none on any level (before: up to 89% of the
+  chef's waiting on level 12).
 
 ## Handoff
 

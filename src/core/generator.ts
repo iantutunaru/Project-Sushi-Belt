@@ -44,7 +44,7 @@ export interface LevelRow {
   hard?: boolean;
   /** Teaching levels only: plates on the belt at the start. Default: 6, at most one less than the belt holds. */
   startPlates?: number;
-  /** Teaching levels only: seconds between plates (L1's slow kitchen). Default: the fixed rate, 1.6 s. */
+  /** Teaching levels only: seconds between plates (L1's slow kitchen). Default: the fixed rate, 2.0 s (SB-T14-Q19). */
   kitchenSeconds?: number;
   /** Teaching levels only: the tap hint (rules section 5). */
   hint?: LevelDef['hint'];
@@ -61,7 +61,7 @@ export interface LevelRow {
 
 /** Values that are fixed, not levers (SB-T07-Q31): the kitchen's rate, its catch-up and how far out of order it runs. */
 export const FIXED = {
-  kitchenSeconds: 1.6,
+  kitchenSeconds: 2.0,
   kitchenRush: { below: 4, seconds: 0.6 },
   disorder: 14,
   startPlates: 6,
