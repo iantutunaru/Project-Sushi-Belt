@@ -82,6 +82,12 @@ every plate stays the same size and in the same place, so the tap areas and the 
 
 | Id | Decision |
 |---|---|
+| SB-T17-Q1 | **The 18 reference photos are kept** (`docs/design/sb-t17-refs.png`). As recommended. |
+| SB-T17-Q2 | **The shape test passes; the Blender route stands** for the belt, the island and the counter (SB-T15-Q12); painting from text only for pieces that need not line up with the plates (kit, decor). As recommended. |
+| SB-T17-Q3 | **The style pass: the edit with the render as reference plus a 0.70 partial repaint** (8 steps, LoRA step 1000), every piece measured and a seed over 2 design px of drift thrown out. As recommended. Not taken: the 0.55 repaint alone (shapes to 0.5 px, the render's look shows through more). |
+| SB-T17-Q4 | **The woodblock look starts in Blender:** thick brown ink outlines (Freestyle), two-tone flat shading, carved-looking grain and washi paper, then the pass; the board sheet shows it beside the textured render. As recommended. Not taken: a realistic render with a stronger pass (breaks the shapes, measured), painting from text (does not line up). |
+| SB-T17-Q5 | **The island: all three shapes on the board sheet** (A tall front wall, B low work counter, C a well), the pick made there. The user's sketch (`docs/design/sb-t17-user-sketch.png`) shows A: a raised island with a tall front wall and a rim at its top, the chef inside it waist up; A leads. As recommended. |
+| SB-T17-Q6 | **The moving slats stay** as images over the painted band, redrawn as thin ink lines in the style; their motion is SB-T16's. As recommended. Not taken: no slats, painted seams (they would stand still). |
 
 ## Run log
 
