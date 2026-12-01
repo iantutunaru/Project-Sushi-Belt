@@ -88,6 +88,8 @@ Rounds: at most two in a chat (ticket rule 8).
 | SB-T15-Q13 | **A tilted view with no perspective**: every plate the same size everywhere, walls shown as front faces; tap areas and the checker's timings unchanged. As recommended. Not taken: true perspective (far plates smaller, levels to check again). |
 | SB-T15-Q14 | **The chef waist up behind the island's front wall**, like the customers behind the counter; the countdown on the wall's face as a small sign, the bubble moved down over his head; no new chef sprite. As recommended. Not taken: the chef full length, depth on the belt only. |
 | SB-T15-Q15 | **The UI kit as painted pieces**: panels, buttons and the top bar cut as stretchable frames (nine-slice), picked from an option sheet; small marks (stars, ticks, the spinner) stay in code. As recommended. Not taken: code-drawn with a paper texture and shading. |
+| SB-T15-Q16 | **The decor layout is reworked in SB-T17**, on the new wall and counter (round 2, R7: the light plank at the wall's left edge reads as a white gap; the lantern hangs from nothing; the plant is small and alone; the curtain does not cover the doorway; the sign is small and off centre, its slot at x 470 while the wall's doorway is centred at x 455). As recommended. Not taken: moving the slots on today's wall now (done twice). |
+| SB-T15-Q17 | **One decor purchase shows several copies:** a lantern hangs as 3 or 4 in a row from a beam or cord, a plant stands at both ends of the counter; the shop and prices unchanged. As recommended. Not taken: each copy bought separately (the price table, SB-T08-Q15, redone). |
 
 ## Run log
 

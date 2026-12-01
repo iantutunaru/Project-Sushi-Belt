@@ -29,6 +29,15 @@ every plate stays the same size and in the same place, so the tap areas and the 
     bubble moved down to stay over his head. No new chef sprite.
   - Q15: the panels, buttons and the top bar are painted pieces cut as stretchable frames (nine-slice); small marks
     (stars, ticks, the spinner) stay in code.
+  - Q16: the decor layout is reworked here, on the new wall and counter. The user's notes on SB-T15 round 2 (R7,
+    screenshot of a level with every slot filled): the light plank at the wall picture's left edge reads as a white
+    gap; the lantern hangs from nothing, and there should be 3 or 4; the bonsai and the bamboo are small and should
+    stand on the counter, one at each end; the curtain is too small and covers nothing (it should hang over the
+    doorway); the sign is too small and off centre. Measured: the slots (`DECOR_SPOTS` in `src/view/layout.ts`) are
+    centred on the old door box at x 470, while the doorway in the wall picture is centred at x 455; the curtain
+    slot is 88x40 design px, the plant slot 46x84.
+  - Q17: one decor purchase shows several copies (3 or 4 lanterns in a row from a beam or cord, a plant at each end
+    of the counter); the shop and the prices (`src/meta/economy.ts`) do not change.
 - **Unknown, found out first:** whether the style pass keeps Blender's shapes exact enough (the plates ride the
   belt's centre line, `BELT` in `src/view/layout.ts`), and how the pass is run with FLUX.2 Klein in local ComfyUI
   (`tools/comfy_gen.py`, `art/pipeline/`): an edit with the render as reference image, or another way. Test it on
@@ -57,7 +66,8 @@ every plate stays the same size and in the same place, so the tap areas and the 
 2. The shape test: the belt's straight run, modelled, rendered and style-passed, laid under the game's plates at
    game size; the plates sit on the band's centre line within 2 design px. If it fails, the fallback per Q12.
 3. An option sheet of the board with depth (belt, island, chef behind the wall, counter) at game size; the user picks.
-4. The kit pieces (panel, button, top bar, bubble, tray hole) on an option sheet; the user picks.
+4. The kit pieces (panel, button, top bar, bubble, tray hole) on an option sheet; the user picks. The decor laid out
+   on the new wall and counter (SB-T15-Q16, Q17) on the board's option sheet, with every slot filled.
 5. Every piece in the game; the every-screen sheet again, judged as one style, then on the phone.
 6. Plates, tap areas and the checker's timings unchanged (the play check and `npm run levels` pass); bytes, load
    time and frame rate measured again against SB-T15's numbers.

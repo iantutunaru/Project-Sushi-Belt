@@ -31,4 +31,11 @@ The bar (SB-T04): an average of at least 58 frames a second and no second under 
 
 ## Results
 
-(filled in after the round)
+**PC first (2026-12-01, desktop Chrome 158, 170 Hz screen):** two event files
+(`docs/sessions/events/2026-12-01T15-14-21_t15r2_Chrome-158.0.0.0.json`, `...T15-15-49...`) and 9 tap files, levels 1
+to 4. First tap accepted 1851 ms and 1488 ms after load; every window meets the bar (average 169 to 170, worst second
+152). A PC reference only: the phone rows below are the ones that count.
+
+| Row | Reply | Settles |
+|---|---|---|
+| R7 | (on the PC, a level with every slot filled) a white gap at the left; the lamp is not connected to anything and there should be 3 or 4; the bonsai and bamboo are small and there should be 2, on the counter left and right; the curtain is too small and covers nothing; the sign is off centre and too small | Fail. The decor layout is reworked in SB-T17 on the new wall and counter (SB-T15-Q16); one purchase shows several copies (Q17). Measured: the gap is the wall picture's light left plank; the sign and curtain slots sit at x 470, the doorway at x 455. |
