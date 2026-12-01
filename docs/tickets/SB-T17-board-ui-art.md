@@ -97,6 +97,7 @@ every plate stays the same size and in the same place, so the tap areas and the 
 | SB-T17-Q13 | **The customers' counter repainted on its own with a stronger pass** in the new view, from the wooden-counter photos; only the tray holes must line up (within 2 px); judged on a crop sheet. As recommended. |
 | SB-T17-Q14 | **The chef station: the steel work counter** (option 1 of `docs/design/sb-t17-stations.png`, from the photos): the inner counter at about belt height with a stainless steel top, a sink with a tap, a rice tub, plate stacks and a cutting board, the chef waist up in a gap in its middle. The countdown moves from the wall (SB-T15-Q14) to a small wooden sign standing on the counter's front edge. The user: also fix the stray black lines and the floor gaps between the station and the belt. Not taken: 2 (the same with a hinoki top, recommended), 3 (glass fish case), 4 (raised wooden island). |
 | SB-T17-Q15 | **The customers at their natural size** (1.0, faces 108 px), not true perspective (0.84) (`docs/design/sb-t17-customers.png`, B). As recommended. |
+| SB-T17-Q16 | **No entrance to the chef's station: it is not closed in by the belt.** The user (chat 3, with a photo of a real one, kept in `art/work/t17/user-photo-u-belt.jpg`, gitignored, licence unknown): in real kaiten restaurants the belt runs doubled (two lanes) along three sides of the station, and the fourth side joins the kitchen, where the chef stands. Replaces the closed loop round the island; the steps and lift-up belt options of `docs/design/sb-t17-lane.png` are dropped. Also the user, before it: the chef's lane longer (as far back as `docs/design/sb-t17-user-lane-sketch.png`) with an anti-slip mat in it. How the game's one-loop belt maps onto this is chat 4's question round (the hand-over). |
 
 ## Run log
 
@@ -164,38 +165,75 @@ every plate stays the same size and in the same place, so the tap areas and the 
   - **Question round 2** (SB-T17-Q8 to Q13, all as recommended; Q8 and Q9 with the user's note: remake the chef
     station from the reference photos). Stopped at the quiet zone (251k).
 
+- **Chat 3** (2026-12-01, Opus high).
+  - **What the photos say about chef stations** (`chef_island--*`, `kaiten_belt--*`): the work counter at about belt
+    height, the chef waist up behind it; on it a sink and tap, a wooden rice tub, stacked plates, a cutting board; one
+    has a low glass fish case on the front edge with a standing sign; none a tall wall round the chef [V, the photos].
+    How staff get into a closed loop: NOT FOUND (web search, the photos); the user's answer is Q16.
+  - **The refit for one-point perspective** (handoff item 2): `art/pipeline/t17_world.py`, a world in design px at
+    scale 1 (x right, y away, z up, floor 0), a level camera with lens shift. `fit` prints it: f 2129.1, cz 1755.4, H0
+    -1173.4, near run y 1774.3, far run 2314.3; a point lands at sx = 270 + f x / y, sy = H0 + f (cz - z) / y, a sprite
+    at depth y is drawn at f / y. Belt centre line 330 x 540 world px, r 80, band 104, top at z 40; lap 1603 (134
+    between 12 spots, as today); plates 85.7 to 111.8 px on screen (Q8's bar 85) [V]; the near run's outer edge at
+    sy 947, its corners at sx 21 [V]. Blender matches `project()` to 0.0 design px on 4 points [V]. Counter behind the
+    far run (top z 50), customers seated behind it, the backdrop on the wall plane across the screen. `lap_point()`
+    is beltPath.ts's `pointAt` on the world rect {-WH, WH, -YF, -YN} with y = -v, so the game can reuse it and project.
+    Heights against the chef sprite (155 px tall, waist 47 px above his feet): the counter's front edge cuts him at the
+    waist only when he stands within about 10 px of it (the cut drops 0.87 px per px back).
+  - **Chef station sheet** `docs/design/sb-t17-stations.png` (4 stations from the photos) and customer size sheet
+    `docs/design/sb-t17-customers.png`; question round 3: Q14 (steel counter, not the recommended hinoki top), Q15.
+  - **The user's fixes on the steel render:** stray ink lines (Freestyle ignores held-out objects, so a layer rendered
+    alone showed hidden edges; now each layer is a flat mask render and the layer is cut out of the full render, grown
+    2 px), floor gaps (the counter now meets the belt's inner rail, its walls start at the rail's top), seam lines where
+    two objects met on the top (one object; the front mask from a stand-in drawn only in the mask render). A hole in
+    the floor under the island, so a sunken lane shows its own floor.
+  - **The style pass per Q10 on the steel board** (`passjobs`, `passmeasure`: the band's centre across the four runs,
+    the side runs following the perspective): 0.65 at 16 steps, seeds 1 to 3, worst drift 1.5, 1.0, 0.5 design px;
+    0.55: 0.75, 1.0, 0.5; all within the 2 px bar [V]. Seen: 0.65 turns the indigo rails brown, the tray holes uneven,
+    the sink into a wooden paddle; 0.55 keeps the rails indigo and the holes even, still paints grain and paper
+    (`docs/design/sb-t17-lane.png`, A and B). Not yet a decision (the quiet zone came first).
+  - **The lane** (the user mid-chat): `--entrance steps|flap` renders the lane run back to the far end with a rubber
+    mat (a checker of 8 px squares); both entrances are dropped by Q16. Stopped at the quiet zone (250k).
+
 ## Handoff
 
-Chat 2 done: ink lines fixed, the composer, the style pass measured on all boards, the perspective mock-up, round 2
-answered (SB-T17-Q7 to Q13). Done when 3 (the board sheet) is not met yet: the view changed (Q8). Open, in order:
+Chat 3 done: the perspective refit (`art/pipeline/t17_world.py`), round 3 (Q14 steel station, Q15 customers at natural
+size), the user's render fixes, the style pass measured on the new board, Q16 (no closed loop round the chef). Done
+when 3 (the board sheet) is not met yet. Open, in order:
 
-1. **The chef station from the references** (Q8, Q9: island A remade). Look at the three `chef_island` photos and
-   the three `kaiten_belt` photos in `art/references/photos/` (prefix `chef_island--`, `kaiten_belt--`; rows in
-   `photos.json`) and say what the real ones have (height against the belt, the work surface, the rim, materials,
-   what stands on it). Then an option sheet of 2 to 4 chef stations in the new view (Q8), a recommendation, the user
-   picks. This is chat 3's question round: ask it early, with the photos on the sheet (tickets README rule 8).
-2. **Refit the layout for one-point perspective from about 40 degrees** (Q8): a world in real proportions (not
-   `land()`'s flat-view world: its island wall is 188 px high in 3D, a tower in perspective; `ISLAND_H` in
-   `t17_board.py` is the stopgap the mock-up used), so the whole belt is on screen in 540x960 and no plate is under
-   about 85 px. Out of it, the numbers the code needs: the belt's centre line on screen (a polyline or per-lap-fraction
-   table to replace `pointAt` on `BELT` in `src/view/beltPath.ts`), the plate scale per lap fraction, the seats, the
-   door, the counter and tray holes, the chef, all written from the Blender scene so nothing is placed by eye.
-   `t17_persp.py`'s cards and its plate-width measurement are the start.
-3. **The style pass per Q10** (repaint without reference, 16 steps, 0.65) on the new renders, measured (generalise
-   `t17_pass.py` to the new belt path), and the counter on its own per Q13.
-4. **Decor** on the new board: the wall picture about 140 px wide (Q11); the default indigo curtain in the doorway
-   with the next customer behind it in the shade, his bubble on top (Q12); the queue count right of the doorway,
-   centred on it vertically (Q7); the lanterns off that panel. **Curtain centring, measured:** the curtain frames'
-   pivot is already the centre of their opaque box (0.457 of the width, the baked shadow included); the backdrop's
-   doorway at its row 200 runs from frame 886 to 1106 px (design x 403 to 503, centre 453) and its light opening
-   910 to 1075 (design 414 to 489, centre 451). So the cloth itself, without its baked shadow, sits right of the
-   pivot: centre the cloth (its non-shadow pixels) on the opening, not the frame's opaque box.
-5. **The board option sheet** (Done when 3, 4's decor part) in the new view with every slot filled, then the kit
-   sheet (Done when 4), into the game (5: the view code per item 2), measurements (6).
+1. **Chat 4's question round first** (asked early, with pictures, tickets README rule 8), all from Q16 and the pass:
+   - **Which side joins the kitchen**, so the chef stands there: the near side (the player's; the chef faces the
+     customers across the belt), the far side, or a left or right side. Each changes where the chef and his bubble
+     sit on screen.
+   - **How the belt maps**: the core is one closed loop of spots (`src/core/belt.ts`, rules section 1); the user's
+     photo shows two lanes along three sides. Options to draw: (a) one loop folded into a U (out along one lane, back
+     along the other, turning at the kitchen ends), plates on both lanes, the lap as long as now; (b) the outer lane
+     carries the plates, the inner lane drawn but empty; (c) other. (a) changes the path on screen most (plates pass
+     the customers twice a lap; check the tap areas do not overlap with lanes about 104 apart). Measure each option's
+     plate sizes and fit with `t17_world.py fit` before showing it.
+   - **The pass strength**: 0.55 (keeps the indigo rails and even tray holes; recommended) or Q10's 0.65
+     (`docs/design/sb-t17-lane.png` A, B).
+   - The lane longer with a mat is the user's instruction, not a question: keep it in whatever layout comes.
+2. **Rebuild the station and belt in `t17_world.py`** to the answers (the `steel` station; `--entrance` goes), render,
+   pass (`passjobs`/`passmeasure`, the runs generalised to the new path), the counter on its own per Q13.
+3. **Decor** (chat 2's hand-over item 4: Q7, Q11, Q12, and the curtain centring numbers in that item, see git
+   `b8b9e30`), then **the board sheet** (Done when 3), the kit sheet (Done when 4), into the game (Done when 5: the
+   view code from `project()`, `scale_at()`, `lap_point()`), measurements (Done when 6).
 
-Gotchas: `art/work/` is gitignored (renders, passes, the mock-up's renders and frames); `t17_persp.py frames` must
-run before its Blender step; Blender writes a relative `--out` somewhere else, so the scripts join it to the repo root;
-the ComfyUI server was started in chat 1 (`E:\AI\ComfyUI_windows_portable`) and still ran in chat 2. The composed
-sheets (`art/work/t17/board/sheet.png`, `A/composed.png`) are the flat view, superseded by Q8.
+Chat 2's item 4, kept: the wall picture about 140 design px wide (Q11); the default indigo curtain in the doorway with
+the next customer behind it in the shade, his bubble on top (Q12); the queue count right of the doorway, centred on it
+vertically (Q7); the lanterns off that panel. Curtain centring, measured in chat 2: the curtain frames' pivot is the
+centre of their opaque box (0.457 of the width, the baked shadow included); the backdrop's doorway at its row 200 runs
+from frame 886 to 1106 px (design x 403 to 503, centre 453), its light opening 910 to 1075 (design 414 to 489, centre
+451); centre the cloth's non-shadow pixels on the opening, not the frame's opaque box. In the new view the backdrop is
+drawn across the screen on the wall plane (`compose`), so these design x values hold.
 
-**Model:** Opus, high effort. Start line: `Read docs/tickets/SB-T17-board-ui-art.md and do ticket SB-T17 (chat 3).`
+Gotchas: `t17_world.py` renders go to `art/work/t17/world/<station>[_<entrance>]/` (gitignored): `board.png` (RGBA,
+transparent above the floor's far edge, where the backdrop goes), `counter_mask.png`, `front_mask.png`; `compose`
+reads them; `SB_PASS=<file>` composes from a pass in `<dir>/pass/`; `SB_CUST_SCALE` and `SB_COMPOSED` for variants.
+Blender 5.2.2 at `D:\Program Files\Blender Foundation\Blender 5.2\blender.exe`; ComfyUI was running
+(`E:\AI\ComfyUI_windows_portable`). The sink comes out of the pass as a wooden paddle at both strengths: model it more
+clearly. The countdown sign stands on the counter's front edge (Q14). Customers are drawn at 1.0 (Q15), not f / y.
+Multi-line Python goes in a scratchpad file (a Bash heredoc broke on this hand-over).
+
+**Model:** Opus, high effort. Start line: `Read docs/tickets/SB-T17-board-ui-art.md and do ticket SB-T17 (chat 4).`

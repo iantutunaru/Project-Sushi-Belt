@@ -186,13 +186,14 @@ def blender_main():
     import t17_board as tb
 
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    opt = {"--station": "steel", "--px": "2", "--out": None}
+    opt = {"--station": "steel", "--px": "2", "--out": None, "--entrance": "none"}
     for i in range(0, len(argv), 2):
         opt[argv[i]] = argv[i + 1]
     st = opt["--station"]
     S = STATIONS[st]
     px = float(opt["--px"])
-    out_dir = os.path.join(ROOT, opt["--out"]) if opt["--out"] else os.path.join(WORK, st)
+    ent = opt["--entrance"]
+    out_dir = os.path.join(ROOT, opt["--out"]) if opt["--out"] else os.path.join(WORK, st + ("" if ent == "none" else "_" + ent))
     os.makedirs(out_dir, exist_ok=True)
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -225,6 +226,23 @@ def blender_main():
         "white_fish": M("white_fish", (242, 236, 226)),
         "leaf": M("leaf", (92, 150, 76)),
     }
+    rub = bpy.data.materials.new("rubber")
+    rub.use_nodes = True
+    rn = rub.node_tree
+    for n in list(rn.nodes):
+        if n.type != "OUTPUT_MATERIAL":
+            rn.nodes.remove(n)
+    rco, rck, rem = rn.nodes.new("ShaderNodeTexCoord"), rn.nodes.new("ShaderNodeTexChecker"), rn.nodes.new("ShaderNodeEmission")
+    rck.inputs["Scale"].default_value = 1.0
+    rck.inputs["Color1"].default_value = tb.srgb((52, 58, 56))
+    rck.inputs["Color2"].default_value = tb.srgb((30, 34, 33))
+    mp = rn.nodes.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (12.0, 12.0, 12.0)  # about 8 design px squares (1 unit = 100 px)
+    rn.links.new(rco.outputs["Object"], mp.inputs["Vector"])
+    rn.links.new(mp.outputs["Vector"], rck.inputs["Vector"])
+    rn.links.new(rck.outputs["Color"], rem.inputs["Color"])
+    rn.links.new(rem.outputs["Emission"], [n for n in rn.nodes if n.type == "OUTPUT_MATERIAL"][0].inputs["Surface"])
+    mats["rubber"] = rub
     glass = bpy.data.materials.new("glass")
     glass.use_nodes = True
     nt = glass.node_tree
@@ -306,7 +324,13 @@ def blender_main():
             top_face(bm, pts, z1)
 
     # The floor.
-    obj("floor", lambda bm: top_face(bm, [(-1400, YN - 900), (1400, YN - 900), (1400, WALL_Y), (-1400, WALL_Y)], 0), "floor")
+    # The floor, with a hole under the island (the belt and the station cover it), so a sunken lane shows its own floor.
+    hx_, hy0_, hy1_ = BELT_WH - BAND / 2, YN + BAND / 2, YF - BAND / 2
+
+    def floor(bm):
+        for x0, x1, y0, y1 in ((-1400, 1400, YN - 900, hy0_), (-1400, 1400, hy1_, WALL_Y), (-1400, -hx_, hy0_, hy1_), (hx_, 1400, hy0_, hy1_)):
+            top_face(bm, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], 0)
+    obj("floor", floor, "floor")
 
     # The belt: the band between two rails, its body down to the floor.
     hb = BAND / 2
@@ -337,6 +361,10 @@ def blender_main():
     cy = chef_y(st)
     wx = 50  # the well's half width (the chef is about 110 px wide)
     wy0, wy1 = IY0 + front, IY0 + front + 92
+    if st == "steel" and ent != "none":
+        # The chef's lane runs back to the far end (the user on the steel render, chat 3): a thin lip at the back, or
+        # none where steps go down.
+        wy1 = YF - BAND / 2 - (2 if ent == "steps" else 8)
     if st in ("steel", "wood", "case"):
         surf = "steel" if st == "steel" else "hinoki"
         side = "dark_wood" if st in ("steel", "wood") else "hinoki_v"
@@ -367,7 +395,26 @@ def blender_main():
         proxy = obj("front_proxy", lambda bm: top_face(bm, strip, top + 0.1), surf, "front")
         proxy["mask_only"] = True
         obj("station_walls", lambda bm: walls(bm, out_pts, wall_z0, top), side, "front")
-        obj("well", lambda bm: (walls(bm, well_pts, S["floor"], top, outward=False), top_face(bm, well_pts, S["floor"])), "duckboard")
+        if st == "steel" and ent != "none":
+            # The lane's walls, an anti-slip rubber mat on its floor (dark, a grid of holes).
+            obj("well", lambda bm: walls(bm, well_pts, S["floor"] - (60 if ent == "steps" else 0), top, outward=False), "steel_dark")
+            mat_end = wy1 - (108 if ent == "steps" else 0)
+            obj("mat", lambda bm: top_face(bm, [(-wx, wy0), (wx, wy0), (wx, mat_end), (-wx, mat_end)], S["floor"]), mats["rubber"])
+            if ent == "steps":
+                # Steps down at the lane's back end into a passage under the far run: 6 steps 18 deep and 9 high, a
+                # slope of 27 degrees, under the view's 40, so every tread shows (steeper steps hid behind their edge).
+                for k in range(6):
+                    y0_ = mat_end + k * 18
+                    obj(f"step{k}", lambda bm, y0_=y0_, k=k: box(bm, -wx, wx, y0_, y0_ + 18, S["floor"] - 60, S["floor"] - 9 * (k + 1)), "duckboard")
+            else:
+                # A hinged lift-up section of the belt right behind the lane: seams across the band and rails, two
+                # hinge knuckles on the outer rail.
+                for sx_ in (-wx, wx):
+                    obj(f"seam{sx_}", lambda bm, sx_=sx_: box(bm, sx_ - 1.2, sx_ + 1.2, YF - BAND / 2, YF + BAND / 2, BELT_H, BELT_H + RAIL_H + 0.6), "steel_dark")
+                for hx in (-wx + 14, wx - 14):
+                    obj(f"hinge{hx}", lambda bm, hx=hx: cylinder(bm, hx, YF + BAND / 2 + 2, 4, BELT_H + RAIL_H, BELT_H + RAIL_H + 5, 12), "steel_dark")
+        else:
+            obj("well", lambda bm: (walls(bm, well_pts, S["floor"], top, outward=False), top_face(bm, well_pts, S["floor"])), "duckboard")
         if st in ("steel", "wood"):
             # A sink left of the chef (a raised steel basin, its hole darker, a tap), a rice tub right, plate stacks at the
             # back corners, a cutting board on the front strip.
@@ -527,14 +574,25 @@ def compose(st, board_dir=None):
     cv = Image.new("RGBA", (W * Sx, H * Sx), (23, 15, 11, 255))
     d = ImageDraw.Draw(cv)
 
+    def board_image():
+        """board.png, or a style pass of it (SB_PASS=<file in <bd>/pass>, its padding cropped, board.png's alpha)."""
+        full = Image.open(os.path.join(bd, "board.png")).convert("RGBA")
+        if os.environ.get("SB_PASS"):
+            ps = Image.open(os.path.join(bd, "pass", os.environ["SB_PASS"])).convert("RGB")
+            pad = (ps.size[0] - full.size[0]) // 2
+            ps = ps.crop((pad, 0, pad + full.size[0], full.size[1])).convert("RGBA")
+            ps.putalpha(full.getchannel("A"))
+            full = ps
+        return full
+
     def paste(name):
-        im = Image.open(os.path.join(bd, name)).convert("RGBA")
+        im = board_image() if name == "board.png" else None
         if name != "board.png":
             # A layer: the full render through the layer's mask, grown 2 image px so its outline's ink comes along.
             from PIL import ImageFilter
             mask = Image.open(os.path.join(bd, name.replace(".png", "_mask.png"))).convert("RGBA").getchannel("A")
             mask = mask.filter(ImageFilter.MaxFilter(5))
-            full = Image.open(os.path.join(bd, "board.png")).convert("RGBA")
+            full = board_image()
             im = Image.new("RGBA", full.size, (0, 0, 0, 0))
             im.paste(full, (0, 0), mask)
         im = im.resize((W * Sx, (H - TOP_Y) * Sx), Image.LANCZOS)
@@ -682,6 +740,99 @@ def sheet():
     print(out, sh.size)
 
 
+# ---- the style pass (SB-T17-Q10) and its measurement ---------------------------------------------------------------
+PASS_W = 1088  # the render's 1080 px padded to a multiple of 16 for the pass (4 px of edge each side)
+TRIGGER = "sbwb sticker"
+LOOK = ("Flat woodblock-print illustration: thick dark brown ink outlines, flat muted colours with two-tone shading, "
+        "soft bokashi gradient, washi paper texture. Full bleed edge to edge, no sticker border, no plates, no food, "
+        "no people, no text.")
+SCENE = {
+    "steel": "a sushi conveyor belt loop with a cream band and dark indigo rails, seen from above at an angle, round a "
+             "stainless steel kitchen counter with a sink, a wooden rice tub, stacks of plates and a cutting board, a "
+             "long hinoki wood counter across the top, a dark wooden plank floor",
+}
+
+
+def pass_input(st):
+    """board.png on the floor's dark brown where it is transparent, padded to PASS_W: <work>/<st>/pass_in.png."""
+    from PIL import Image
+    bd = os.path.join(WORK, st)
+    im = Image.open(os.path.join(bd, "board.png")).convert("RGBA")
+    flat = Image.new("RGBA", im.size, (60, 42, 30, 255))
+    flat.alpha_composite(im)
+    pad = (PASS_W - im.size[0]) // 2
+    out = Image.new("RGB", (PASS_W, im.size[1]))
+    out.paste(flat.convert("RGB"), (pad, 0))
+    out.paste(flat.convert("RGB").crop((0, 0, 1, im.size[1])).resize((pad, im.size[1])), (0, 0))
+    out.paste(flat.convert("RGB").crop((im.size[0] - 1, 0, im.size[0], im.size[1])).resize((pad, im.size[1])), (pad + im.size[0], 0))
+    path = os.path.join(bd, "pass_in.png")
+    out.save(path)
+    return path
+
+
+def pass_jobs(st, seeds=(1, 2, 3), denoise=0.65, steps=16):
+    src = pass_input(st)
+    jobs = [{"name": f"{st}_d{int(denoise * 100)}_s{seed}", "init": src, "denoise": denoise, "steps": steps, "seed": seed,
+             "w": PASS_W, "h": 1760, "prompt": f"{TRIGGER}, {SCENE[st]}. {LOOK}"} for seed in seeds]
+    path = os.path.join(WORK, st, "jobs.json")
+    json.dump(jobs, open(path, "w", encoding="utf-8"), indent=1)
+    print(len(jobs), "jobs ->", path)
+
+
+def band_centres(L, run, px=2.0):
+    """Across one straight run, per image line, the centre of the cream band's brightest span, in design px; with the
+    projected centre line for the same lines. The near and far runs are level on screen (one value per column, design
+    x 180 to 360); the side runs lean with the perspective (one value per row, along the run clear of the corners)."""
+    import numpy as np
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from t17_pass import bright_span
+    pad = (PASS_W - SCREEN_W * px) / 2 if L.shape[1] == PASS_W else 0
+    got, want = [], []
+    if run in ("near", "far"):
+        y = YN if run == "near" else YF
+        s = scale_at(y)
+        _, cy = project(0, y, BELT_H)
+        lo, hi = int((cy - 60 * s - TOP_Y) * px), int((cy + 60 * s - TOP_Y) * px)
+        for sx in np.arange(180, 360, 1 / px):
+            col = int(sx * px + pad)
+            got.append(lo / px + bright_span(L[lo:hi, col]) / px + TOP_Y)
+            want.append(cy)
+    else:
+        x = -BELT_WH if run == "left" else BELT_WH
+        for y in np.arange(YN + BELT_R + 20, YF - BELT_R - 20, 4):
+            sx, sy = project(x, y, BELT_H)
+            s = scale_at(y)
+            row = int((sy - TOP_Y) * px)
+            lo, hi = int((sx - 60 * s) * px + pad), int((sx + 60 * s) * px + pad)
+            got.append((lo - pad) / px + bright_span(L[row, lo:hi]) / px)
+            want.append(sx)
+    return np.array(got), np.array(want)
+
+
+def pass_measure(st):
+    import numpy as np
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from t17_pass import lum
+    bd = os.path.join(WORK, st)
+    runs = ("near", "far", "left", "right")
+    Lr = lum(os.path.join(bd, "pass_in.png"))
+    ref = {r: band_centres(Lr, r) for r in runs}
+    rows = [{"name": "render", **{f"{r}_vs_line": round(float(np.median(ref[r][0] - ref[r][1])), 2) for r in runs}}]
+    for f in sorted(os.listdir(os.path.join(bd, "pass"))):
+        if not f.endswith(".png"):
+            continue
+        L = lum(os.path.join(bd, "pass", f))
+        row = {"name": f[:-4]}
+        for r in runs:
+            row[f"{r}_max"] = round(float(np.max(np.abs(band_centres(L, r)[0] - ref[r][0]))), 2)
+        row["worst"] = max(row[f"{r}_max"] for r in runs)
+        row["pass"] = row["worst"] <= 2.0
+        rows.append(row)
+    json.dump(rows, open(os.path.join(bd, "pass", "measure.json"), "w"), indent=1)
+    for r in rows:
+        print(r)
+
+
 def cust_sheet():
     """docs/design/sb-t17-customers.png: the customers' row at true perspective (0.84) and at natural size (1.0)."""
     from PIL import Image, ImageDraw
@@ -714,3 +865,7 @@ except ImportError:
             sheet()
         elif cmd == "customers":
             cust_sheet()
+        elif cmd == "passjobs":
+            pass_jobs(sys.argv[2])
+        elif cmd == "passmeasure":
+            pass_measure(sys.argv[2])
