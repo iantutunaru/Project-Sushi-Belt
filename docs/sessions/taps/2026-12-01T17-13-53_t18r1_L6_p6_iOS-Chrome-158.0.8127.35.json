@@ -1,0 +1,402 @@
+{
+  "kind": "taps",
+  "round": "t18r1",
+  "level": "L6",
+  "stackLook": "peek",
+  "failForm": "B",
+  "ab": "A",
+  "browser": "iOS-Chrome-158.0.8127.35",
+  "viewport": {
+    "w": 390,
+    "h": 675,
+    "dpr": 3
+  },
+  "play": 6,
+  "startedAt": "2026-12-01T17:13:17.063Z",
+  "end": "won",
+  "endTick": 1989,
+  "endMs": 34805,
+  "pausedMs": 0,
+  "taps": [
+    {
+      "tick": 0,
+      "ms": 1680,
+      "slot": 0,
+      "dish": "california",
+      "result": "seat",
+      "x": 144,
+      "y": 867,
+      "touch": true
+    },
+    {
+      "tick": 10,
+      "ms": 1845,
+      "slot": 0,
+      "dish": "salmonAvocado",
+      "result": "seat",
+      "x": 156,
+      "y": 864,
+      "touch": true
+    },
+    {
+      "tick": 29,
+      "ms": 2161,
+      "slot": 5,
+      "dish": "salmonNigiri",
+      "result": "seat",
+      "x": 487,
+      "y": 602,
+      "touch": true
+    },
+    {
+      "tick": 54,
+      "ms": 2580,
+      "slot": 4,
+      "dish": "salmonNigiri",
+      "result": "seat",
+      "x": 471,
+      "y": 458,
+      "touch": true
+    },
+    {
+      "tick": 98,
+      "ms": 3315,
+      "slot": 6,
+      "dish": "salmonAvocado",
+      "result": "seat",
+      "x": 382,
+      "y": 898,
+      "touch": true
+    },
+    {
+      "tick": 160,
+      "ms": 4346,
+      "slot": 2,
+      "dish": "california",
+      "result": "seat",
+      "x": 284,
+      "y": 394,
+      "touch": true
+    },
+    {
+      "tick": 274,
+      "ms": 6245,
+      "slot": 2,
+      "dish": "salmonNigiri",
+      "result": "seat",
+      "x": 430,
+      "y": 442,
+      "touch": true
+    },
+    {
+      "tick": 336,
+      "ms": 7278,
+      "slot": 6,
+      "dish": "salmonAvocado",
+      "result": "seat",
+      "x": 76,
+      "y": 786,
+      "touch": true
+    },
+    {
+      "tick": 386,
+      "ms": 8109,
+      "slot": 1,
+      "dish": "salmonNigiri",
+      "result": "seat",
+      "x": 434,
+      "y": 419,
+      "touch": true
+    },
+    {
+      "tick": 399,
+      "ms": 8327,
+      "slot": -1,
+      "dish": null,
+      "result": "miss",
+      "x": 461,
+      "y": 407,
+      "touch": true
+    },
+    {
+      "tick": 436,
+      "ms": 8943,
+      "slot": 5,
+      "dish": "salmonNigiri",
+      "result": "seat",
+      "x": 87,
+      "y": 800,
+      "touch": true
+    },
+    {
+      "tick": 483,
+      "ms": 9745,
+      "slot": 7,
+      "dish": "california",
+      "result": "seat",
+      "x": 207,
+      "y": 392,
+      "touch": true
+    },
+    {
+      "tick": 550,
+      "ms": 10844,
+      "slot": 5,
+      "dish": "salmonAvocado",
+      "result": "seat",
+      "x": 53,
+      "y": 609,
+      "touch": true
+    },
+    {
+      "tick": 575,
+      "ms": 11273,
+      "slot": 4,
+      "dish": "california",
+      "result": "seat",
+      "x": 86,
+      "y": 793,
+      "touch": true
+    },
+    {
+      "tick": 618,
+      "ms": 11979,
+      "slot": 7,
+      "dish": "salmonAvocado",
+      "result": "seat",
+      "x": 408,
+      "y": 436,
+      "touch": true
+    },
+    {
+      "tick": 664,
+      "ms": 12746,
+      "slot": 2,
+      "dish": "california",
+      "result": "seat",
+      "x": 270,
+      "y": 861,
+      "touch": true
+    },
+    {
+      "tick": 738,
+      "ms": 13976,
+      "slot": 2,
+      "dish": "salmonAvocado",
+      "result": "seat",
+      "x": 143,
+      "y": 886,
+      "touch": true
+    },
+    {
+      "tick": 826,
+      "ms": 15443,
+      "slot": 1,
+      "dish": "salmonNigiri",
+      "result": "tray",
+      "x": 196,
+      "y": 878,
+      "touch": true
+    },
+    {
+      "tick": 834,
+      "ms": 15592,
+      "slot": 1,
+      "dish": "california",
+      "result": "seat",
+      "x": 196,
+      "y": 887,
+      "touch": true
+    },
+    {
+      "tick": 922,
+      "ms": 17046,
+      "slot": 0,
+      "dish": "california",
+      "result": "seat",
+      "x": 242,
+      "y": 875,
+      "touch": true
+    },
+    {
+      "tick": 1001,
+      "ms": 18359,
+      "slot": 0,
+      "dish": "salmonAvocado",
+      "result": "seat",
+      "x": 118,
+      "y": 870,
+      "touch": true
+    },
+    {
+      "tick": 1137,
+      "ms": 20623,
+      "slot": 6,
+      "dish": "california",
+      "result": "tray",
+      "x": 273,
+      "y": 870,
+      "touch": true
+    },
+    {
+      "tick": 1145,
+      "ms": 20774,
+      "slot": 6,
+      "dish": "salmonAvocado",
+      "result": "seat",
+      "x": 261,
+      "y": 882,
+      "touch": true
+    },
+    {
+      "tick": 1223,
+      "ms": 22060,
+      "slot": 6,
+      "dish": "salmonNigiri",
+      "result": "tray",
+      "x": 129,
+      "y": 875,
+      "touch": true
+    },
+    {
+      "tick": 1234,
+      "ms": 22240,
+      "slot": 6,
+      "dish": "salmonAvocado",
+      "result": "seat",
+      "x": 130,
+      "y": 875,
+      "touch": true
+    },
+    {
+      "tick": 1300,
+      "ms": 23343,
+      "slot": 3,
+      "dish": "salmonNigiri",
+      "result": "tray",
+      "x": 469,
+      "y": 725,
+      "touch": true
+    },
+    {
+      "tick": 1399,
+      "ms": 24993,
+      "slot": 4,
+      "dish": "salmonAvocado",
+      "result": "seat",
+      "x": 235,
+      "y": 873,
+      "touch": true
+    },
+    {
+      "tick": 1407,
+      "ms": 25123,
+      "slot": 4,
+      "dish": "salmonAvocado",
+      "result": "seat",
+      "x": 234,
+      "y": 884,
+      "touch": true
+    },
+    {
+      "tick": 1435,
+      "ms": 25592,
+      "slot": 5,
+      "dish": "california",
+      "result": "seat",
+      "x": 76,
+      "y": 771,
+      "touch": true
+    },
+    {
+      "tick": 1450,
+      "ms": 25838,
+      "slot": 5,
+      "dish": "salmonAvocado",
+      "result": "seat",
+      "x": 75,
+      "y": 779,
+      "touch": true
+    },
+    {
+      "tick": 1488,
+      "ms": 26476,
+      "slot": 7,
+      "dish": "california",
+      "result": "tray",
+      "x": 285,
+      "y": 448,
+      "touch": true
+    },
+    {
+      "tick": 1549,
+      "ms": 27491,
+      "slot": 3,
+      "dish": "california",
+      "result": "tray",
+      "x": 172,
+      "y": 885,
+      "touch": true
+    },
+    {
+      "tick": 1557,
+      "ms": 27622,
+      "slot": 3,
+      "dish": "salmonAvocado",
+      "result": "seat",
+      "x": 175,
+      "y": 893,
+      "touch": true
+    },
+    {
+      "tick": 1635,
+      "ms": 28924,
+      "slot": 2,
+      "dish": "california",
+      "result": "tray",
+      "x": 226,
+      "y": 894,
+      "touch": true
+    },
+    {
+      "tick": 1643,
+      "ms": 29055,
+      "slot": 2,
+      "dish": "salmonAvocado",
+      "result": "seat",
+      "x": 219,
+      "y": 897,
+      "touch": true
+    },
+    {
+      "tick": 1829,
+      "ms": 32157,
+      "slot": 0,
+      "dish": "salmonAvocado",
+      "result": "seat",
+      "x": 354,
+      "y": 908,
+      "touch": true
+    },
+    {
+      "tick": 1905,
+      "ms": 33424,
+      "slot": 0,
+      "dish": "salmonAvocado",
+      "result": "seat",
+      "x": 196,
+      "y": 870,
+      "touch": true
+    },
+    {
+      "tick": 1968,
+      "ms": 34472,
+      "slot": 7,
+      "dish": "salmonAvocado",
+      "result": "seat",
+      "x": 277,
+      "y": 898,
+      "touch": true
+    }
+  ]
+}

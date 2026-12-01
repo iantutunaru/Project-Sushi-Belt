@@ -4,26 +4,52 @@
     {
       "name": "dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 5173
     },
     {
       "name": "dev-host",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev:host"],
+      "runtimeArgs": [
+        "run",
+        "dev:host"
+      ],
       "port": 5174
     },
     {
       "name": "preview",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "preview"],
+      "runtimeArgs": [
+        "run",
+        "preview"
+      ],
       "port": 4173
     },
     {
       "name": "preview-host",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "preview:host"],
+      "runtimeArgs": [
+        "run",
+        "preview:host"
+      ],
       "port": 4174
+    },
+    {
+      "name": "preview-4175",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "preview",
+        "--host",
+        "--port",
+        "4175",
+        "--strictPort",
+        "--bypass-lock"
+      ],
+      "port": 4175
     }
   ]
 }

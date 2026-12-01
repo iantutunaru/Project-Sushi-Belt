@@ -3,6 +3,7 @@
 // this runs and nothing shows.
 import type { LogEvent } from '../analytics/log';
 import type { TapFile } from '../analytics/tapFile';
+import type { ProbeLine } from './frameProbe';
 
 /** A round's event log since the page loaded (SB-T14 round 2, the pacing check): one file per page load, resent whole. */
 export interface EventsFile {
@@ -36,6 +37,8 @@ export class RoundLink {
   private line: HTMLDivElement;
   private sentCount = 0;
   private eventsTimer: ReturnType<typeof setTimeout> | null = null;
+  private state = '';
+  private note = '';
 
   constructor(
     readonly name: string,
@@ -48,7 +51,30 @@ export class RoundLink {
   }
 
   private show(state: string) {
-    this.line.textContent = `${this.name} · ${this.label} · ${state}`;
+    this.state = state;
+    this.line.textContent = `${this.name} · ${this.label} · ${state}${this.note}`;
+  }
+
+  /**
+   * Send lines of the frame probe (SB-T18; the PC appends them to one file per page load in docs/sessions/frames/,
+   * with `head` as the file's first line). Resolves true when the PC took them; the status line then shows how
+   * many it has (`frames N`), so a round is never played with nothing arriving.
+   */
+  async postFrames(loadedAt: string, head: ProbeLine, lines: ProbeLine[]): Promise<boolean> {
+    try {
+      const body = JSON.stringify({ kind: 'frames', round: this.name, browser: browserLabel(), loadedAt, head, lines });
+      // `keepalive` lets a send finish while the page is hidden, but browsers cap such a body at 64 KB.
+      const r = await fetch('/__report', { method: 'POST', body, keepalive: body.length < 60_000 });
+      return r.ok;
+    } catch {
+      return false;
+    }
+  }
+
+  /** How many probe lines the PC has taken, on the status line. */
+  framesSent(lines: number) {
+    this.note = ` · frames ${lines}`;
+    this.show(this.state);
   }
 
   private unsent(): TapFile[] {

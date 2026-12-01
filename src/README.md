@@ -16,7 +16,7 @@ Dependencies point down only. `core` imports nothing from the other folders.
 | `view/` | Phaser drawing, one class per board part (belt, chef, tray, customers with the door's queue badge, flights, the top bar, hint, decor); every coordinate in `layout.ts`; the art (`art.ts`: the sprite sheets' frames and loading, SB-T15), the code-drawn shapes baked once (`sketch.ts`) and the few code-drawn textures (`textures.ts`) | `core`, `data`, `meta`, `ui` |
 | `ui/` | `kit.ts`, the one kit every screen draws with (SB-T08 Done when 2): buttons, round icon buttons, panels, text, icons, the coin, the overlay; the font, sizes and colours by role; the register of live tappables for the headless check | `view/layout`, `view/art` (the coin) |
 | `screens/` | Overlays drawn with the kit: Win and Fail (`ResultPanels.ts`), Pause, the mock ad and the message sheet (`Sheets.ts`), Shop, Collection, a decor slot's sheet and Settings (`MetaScreens.ts`), the logo, the HARD banner and the new-dish card (`LevelCards.ts`) | `meta`, `ui`, `view` |
-| `platform/` | The browser: automatic pause and resume (`pause.ts`); a guided round's status line and the sending of its tap files and event log (`round.ts`); the frame rate in a round, one `fps` event per 10 s (`frameRate.ts`, fed by `main.ts`: per frame the step from Phaser's `PRE_STEP` to `POST_RENDER`, per touch its handling; per window the per-second rates, frames over 34 ms, `longTouch` and `longSlow` (long frames near a touch, with a step of 10 ms or more), `stepAvg`, `stepMax`, `inputMax`; read by `tools/fps_read.py`) | `analytics` types |
+| `platform/` | The browser: automatic pause and resume (`pause.ts`); a guided round's status line and the sending of its tap files and event log (`round.ts`); the frame rate in a round, one `fps` event per 10 s (`frameRate.ts`, fed by `main.ts`: per frame the step from Phaser's `PRE_STEP` to `POST_RENDER`, per touch its handling; per window the per-second rates, frames over 34 ms, `longTouch` and `longSlow` (long frames near a touch, with a step of 10 ms or more), `stepAvg`, `stepMax`, `inputMax`; read by `tools/fps_read.py`); the step split of a round (SB-T18): `frameProbe.ts` (pure: per frame the two halves, the level scene's parts, every WebGL call by name, renders into textures, Text redraws, objects made, core events; one line per frame worth reading, one per 10 s) and `probeHooks.ts` (wraps WebGL, the display list and Text before the game is made; sends the lines to `docs/sessions/frames/`, read by `tools/frame_read.py`) | `analytics` types, Phaser (`probeHooks.ts` only) |
 | `scenes/` | `LevelScene.ts`: makes the Sim and the views, feeds time and taps, turns events into effects, runs the level's screens; `HomeScene.ts`: Home, the board at rest, opens the meta screens; `artGate.ts`: the second art group loaded behind play and the wait for it (SB-T15-Q4); `camera.ts`: the design fitted into the window | all above |
 | `main.ts` | Waits for the font, makes the event log and `Meta`, boots Phaser at device pixels, picks the first scene (`BootScene`: a first visit into level 1 with the logo, a reload mid level back into it, else Home), the pause hooks, the link parameters, the `?test` hook for `tools/play_check.mjs` | all above |
 
@@ -113,6 +113,15 @@ phase back to `ready`; the view puts the spilled plates back.
   or bake it once with `bakeTexture` and show it as an image, never a Graphics left on screen: Phaser 4 rebuilds every
   Graphics object's triangles every frame, which was over 90% of the frame's work on the board
   (`tools/frame_profile.mjs`). Redraw only when the shape changes. A new baked key goes into `CODE_TEXTURES`.
+- **Nothing renders into a texture during play (SB-T18, the phone's frame stalls):** on the iPhone 13 one render
+  into a texture (a `Sketch.commit()` or `clear()`, a `bakeTexture`) costs about 1.2 ms of script, and a dozen of
+  them on a core event missed the screen's refresh (`docs/sessions/SB-T18-r1.md`). A part that changes on a core
+  event is images of textures baked when the scene starts, switched with `setTexture`, shown or hidden: the order
+  bubbles (one per order size, seat and door), their icons and ticks (`CustomersView`), the belt meter's segments
+  (`HudView`), the door count's pill (one width per number of characters, the widest count of that length the
+  level can show, SB-T18-Q1; only its text is drawn again in play, about 0.8 ms on the phone). A spot is touched
+  only when what it shows changed. A `Sketch` is for what is drawn when a scene or a panel opens.
+  `python tools/frame_read.py` on a round's frames files counts the renders into textures by trigger.
 - **The tap hint:** `view/hint.ts` (which plates, when; pure, tested) and `view/HintView.ts` (pulse and hand);
   switched per level by `LevelDef.hint` (`'firstMove'` or `'always'`). `HintView.onShown` is the hook for the
   `hint_shown` analytics event.
@@ -142,4 +151,7 @@ phase back to `ready`; the view puts the spilled plates back.
   time goes, in headless Chrome at phone size (SB-T15). `npm run size` (after `npm run build`): the game's bytes
   before the first tap and behind play. `npx vitest run --config vitest.probe.config.ts --reporter=verbose
   tools/price_table.probe.ts`: SB-T08's price table. `node tools/shot.mjs
-  <folder> <name>=<url> ...` saves phone-sized screenshots of any link (option sheets).
+  <folder> <name>=<url> ...` saves phone-sized screenshots of any link (option sheets). `node tools/board_shot.mjs
+  <url> <out.png> [ticks]` and `python tools/board_diff.py`: a level's opening board before and after a change to
+  how it is drawn, compared pixel by pixel (SB-T18). `node tools/door_pill_shot.mjs <url> <out.png>`: the door
+  count's pill for every count of a level at iPhone size, as wide as its text against the width the game bakes.

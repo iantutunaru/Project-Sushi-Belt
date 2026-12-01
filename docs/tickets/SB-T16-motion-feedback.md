@@ -57,6 +57,12 @@ and a little life at rest. The motion is picked by the user from a page of playi
   slide in `BeltView`). The core facts above were read before that change landed. At the start read SB-T14's
   decisions and `src/core/events.ts` again; the chef's set-down (Q12) then covers both a plate set at the hatch
   and a plate slid to a free spot.
+- **From SB-T18 (the phone's frame stalls, `closed/SB-T18-frame-stalls.md`, Result):** nothing renders into a
+  texture during play: a render into a texture costs about 1.2 ms of script on the iPhone 13, and a dozen in one
+  frame missed the refresh (`src/README.md`, "Nothing renders into a texture during play"). An effect bakes what it
+  needs when the scene starts. Left as they were: a long frame where a level opens (82 ms) and where the Win panel
+  opens (43 ms). Re-measure in a round with the effects on (`round=` link, `tools/fps_read.py`,
+  `tools/frame_read.py`); SB-T04's bar was met before the effects (average 59.9, worst second 52).
 
 ## Rules of this ticket
 

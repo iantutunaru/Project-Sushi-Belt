@@ -10,6 +10,7 @@ import { Sim } from '../core/sim';
 import { TUNING, type Tuning } from '../core/tuning';
 import { LEVELS } from '../data/levels';
 import type { AdPlacement, Meta } from '../meta/Meta';
+import { probe } from '../platform/frameProbe';
 import { BoardBanner, NewDishCard } from '../screens/LevelCards';
 import { FailPanel, WinPanel } from '../screens/ResultPanels';
 import { AdScreen, PauseMenu } from '../screens/Sheets';
@@ -126,10 +127,10 @@ export class LevelScene extends Phaser.Scene {
     this.belt = new BeltView(this, tex, DEPTH.belt);
     this.chef = new ChefView(this, tex, DEPTH.chef);
     this.tray = new TrayView(this, tex, DEPTH.tray, this.level.traySlots);
-    this.customers = new CustomersView(this, tex, DEPTH.customers, DEPTH.customerBody, this.level.seats);
+    this.customers = new CustomersView(this, tex, DEPTH.customers, DEPTH.customerBody, this.level.seats, this.level.customers.map((o) => o.length));
     this.flights = new FlightsView(this, DEPTH.flights);
     this.shownCoins = meta.coins;
-    this.hud = new HudView(this, tex, DEPTH.hud, this.level.id, this.sim.tuning.strikes, meta.coins, () => this.openPause());
+    this.hud = new HudView(this, tex, DEPTH.hud, this.level.id, this.sim.tuning.strikes, this.sim.belt.spots, meta.coins, () => this.openPause());
     this.hint = new HintView(this, tex, DEPTH.hintRing, DEPTH.hintHand);
     this.sim.on((e) => this.onEvent(e));
     levelLog?.attach(this.sim);
@@ -193,6 +194,7 @@ export class LevelScene extends Phaser.Scene {
 
   private onEvent(e: SimEvent) {
     this.dirty = true;
+    probe.note(e.type);
     switch (e.type) {
       case 'started':
         for (const b of this.banners) b.fade();
@@ -373,11 +375,15 @@ export class LevelScene extends Phaser.Scene {
   }
 
   update(time: number, delta: number) {
+    // The frame probe's parts (SB-T18, a round only): the rules core, the redraw after a core event, the views.
+    let at = probe.now();
     if (this.blockers === 0) this.sim.advance(delta);
+    at = probe.lap('sim', at);
     if (this.dirty) {
       this.dirty = false;
       this.customers.refresh(this.sim);
       this.hud.refresh(this.sim);
+      at = probe.lap('refresh', at);
     }
     this.belt.render(this.sim);
     this.tray.render(this.sim);
@@ -387,5 +393,6 @@ export class LevelScene extends Phaser.Scene {
     this.hud.render(time);
     this.hint.render(this.sim, time);
     this.decor.render(time);
+    probe.lap('views', at);
   }
 }

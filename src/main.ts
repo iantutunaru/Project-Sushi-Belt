@@ -8,6 +8,7 @@ import { LEVELS, levelByNumber } from './data/levels';
 import { Meta } from './meta/Meta';
 import { PauseController } from './platform/pause';
 import { FrameRate } from './platform/frameRate';
+import { prepareProbe } from './platform/probeHooks';
 import { RoundLink, browserLabel } from './platform/round';
 import { ArtLoaderScene } from './scenes/artGate';
 import { HomeScene } from './scenes/HomeScene';
@@ -64,6 +65,8 @@ if (levelParam !== null && !picked) console.warn(`[sb] no level ${levelParam}; t
 const levelLabel = `L${(picked ?? LEVELS[0]).id}`;
 const roundName = params.get('round');
 const round = roundName ? new RoundLink(roundName, levelLabel) : null;
+// In a round the frame probe (SB-T18) wraps WebGL and two Phaser classes before the game is made.
+const probeHooks = round ? prepareProbe() : null;
 // In a round the event log since this load goes to the PC too (docs/sessions/events/), for the pacing check.
 if (round) {
   onLogged = () =>
@@ -164,6 +167,12 @@ if (round) {
     window.addEventListener(type, () => fps.touch(at, performance.now() - at), { passive: true });
   }
   document.addEventListener('visibilitychange', () => document.hidden && fps.flush());
+  // The step split (SB-T18): each frame worth reading as one line, sent to docs/sessions/frames/ on the PC.
+  const sceneName = () => (game.scene.isActive('level') ? 'level' : game.scene.isActive('home') ? 'home' : 'boot');
+  const attach = () =>
+    probeHooks?.attach(game, { scene: sceneName, post: (head, lines) => round.postFrames(loadedAt, head, lines), sent: (n) => round.framesSent(n) });
+  if (game.isBooted) attach();
+  else game.events.once(Phaser.Core.Events.BOOT, attach);
 }
 
 // A session ends when the page is hidden or closed, and a new one starts when it shows again (rules section 10).
