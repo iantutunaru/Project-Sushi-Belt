@@ -725,7 +725,14 @@ def compose(st, board_dir=None):
     # The board render has no wall: the backdrop goes first (the screen's width, its foot on the floor's far edge) and
     # the render's background (near black) is keyed out over it.
     cv2 = Image.new("RGBA", cv.size, (23, 15, 11, 255))
-    atlas.place(cv2, "backdrop", 0, foot - bh * W / bw, W / bw)
+    # Its plain left plank (a white gap, SB-T15-Q16; the user again in chat 5) covered by the plank next to it, as
+    # t17_sheet.py does. The game's own frame still has it: to fix in tools/build_sprites.py with the rest (Done when 5).
+    bdf, _ = atlas.frames["backdrop"]
+    bdf = bdf.copy()
+    bdf.paste(bdf.crop((32, 0, 58, bdf.size[1])), (6, 0))
+    bdf.paste(bdf.crop((32, 0, 38, bdf.size[1])), (0, 0))
+    atlas.frames["backdrop_fixed"] = (bdf, {"x": 0, "y": 0})
+    atlas.place(cv2, "backdrop_fixed", 0, foot - bh * W / bw, W / bw)
     cv = cv2
     paste("board.png")
     d = ImageDraw.Draw(cv)
@@ -1146,6 +1153,38 @@ def fix_sheet(st="steel_ell"):
     print(out)
 
 
+def look_sheet(st="steel_ell", board_pass="steel_ell_d55_s1.png", ctr="ctr_d65_s8.png"):
+    """docs/design/sb-t17-render-vs-pass.png: the whole board composed on the plain Blender render and on its 0.55
+    pass, the counter from its own pass in both (SB-T17-Q27's question), game size, with a 2x crop of the station."""
+    from PIL import Image, ImageDraw
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import t17_sheet as ts
+    bd = os.path.join(WORK, st)
+    tiles = []
+    for label, p in (("Plain Blender render", None), ("0.55 style pass, seed 1", board_pass)):
+        os.environ.pop("SB_PASS", None)
+        if p:
+            os.environ["SB_PASS"] = p
+        os.environ["SB_CTR_PASS"] = ctr
+        os.environ["SB_COMPOSED"] = f"look_{'pass' if p else 'render'}.png"
+        tiles.append((label, compose("steel", bd)))
+    os.environ.pop("SB_CTR_PASS", None)
+    crop = (130, 430, 400, 700)
+    pad, head = 24, 50
+    zw = (crop[2] - crop[0]) * 2
+    sh = Image.new("RGB", (pad + 2 * (540 + pad + zw + pad), 60 + head + 960 + pad), (246, 240, 228))
+    d = ImageDraw.Draw(sh)
+    d.text((pad, 16), "SB-T17: plain render or style pass (game size; station 2x)", font=ts.font(26), fill=ts.INK)
+    for i, (label, im) in enumerate(tiles):
+        x = pad + i * (540 + pad + zw + pad)
+        d.text((x, 66), label, font=ts.font(22), fill=ts.INK)
+        sh.paste(im.convert("RGB"), (x, 60 + head))
+        sh.paste(im.crop(crop).resize((zw, zw), Image.LANCZOS).convert("RGB"), (x + 540 + pad, 60 + head))
+    out = os.path.join(ROOT, "docs", "design", "sb-t17-render-vs-pass.png")
+    sh.save(out, optimize=True)
+    print(out)
+
+
 def band_centres(L, run, px=2.0):
     """Across one straight run, per image line, the centre of the cream band's brightest span, in design px; with the
     projected centre line for the same lines. The near and far runs are level on screen (one value per column, design
@@ -1246,3 +1285,5 @@ except ImportError:
             counter_sheet()
         elif cmd == "fixsheet":
             fix_sheet()
+        elif cmd == "looksheet":
+            look_sheet()
