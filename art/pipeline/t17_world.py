@@ -229,6 +229,13 @@ def blender_main():
         "tuna": M("tuna", (196, 52, 60)),
         "white_fish": M("white_fish", (242, 236, 226)),
         "leaf": M("leaf", (92, 150, 76)),
+        # SB-T17-Q24, Q25: light treads over dark risers (the pass merged same-coloured steps into a box); the sink's
+        # basin in steel with a blue-grey bottom (a brown bottom was painted as wood).
+        "tread": M("tread", (232, 204, 158), (242, 218, 176), "grain", 3.0),
+        "riser": M("riser", (112, 74, 48)),
+        "sink_rim": M("sink_rim", (214, 220, 226)),
+        "sink_in": M("sink_in", (132, 142, 152)),
+        "water": M("water", (78, 96, 116)),
     }
     rub = bpy.data.materials.new("rubber")
     rub.use_nodes = True
@@ -327,7 +334,12 @@ def blender_main():
         if top:
             top_face(bm, pts, z1)
 
-    # The floor.
+
+    def step(name, x0, x1, y0, y1, z0, z1):
+        """A step: a light tread on dark risers (SB-T17-Q25)."""
+        obj(name + "_tread", lambda bm: top_face(bm, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], z1), "tread")
+        obj(name + "_riser", lambda bm: walls(bm, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], z0, z1), "riser")
+
     # The floor, with a hole under the island (the belt and the station cover it), so a sunken lane shows its own floor.
     hx_, hy0_, hy1_ = BELT_WH - BAND / 2, YN + BAND / 2, YF - BAND / 2
 
@@ -428,7 +440,7 @@ def blender_main():
                      (notch[3], notch[4], (1, 0, 0)), (notch[4], notch[5], (0, -1, 0))]
             for p, q, want in faces:
                 quad(bm, [(*p, top), (*q, top), (*q, zb), (*p, zb)], want)
-        obj("lane_walls", lane_walls, "steel_dark")
+        obj("lane_walls", lane_walls, "steel")  # SB-T17-Q26: light, as the work top (steel_dark read as a grey wall)
         # The mat on the lane floor, then 6 steps down from x 53 to the rail's inner edge, the passage floor under the
         # belt, 5 steps up on the kitchen side to the floor.
         sx0 = wx + 3
@@ -438,12 +450,12 @@ def blender_main():
         dz = (S["floor"] - GAP["pit"]) / 6
         dx = (xr - sx0) / 6
         for k in range(6):
-            obj(f"step_dn{k}", lambda bm, k=k: box(bm, sx0 + k * dx, sx0 + (k + 1) * dx, GAP["y0"], GAP["y1"], zb, S["floor"] - (k + 1) * dz), "duckboard")
+            step(f"step_dn{k}", sx0 + k * dx, sx0 + (k + 1) * dx, GAP["y0"], GAP["y1"], zb, S["floor"] - (k + 1) * dz)
         obj("passage_floor", lambda bm: box(bm, xr, BELT_WH + hb, GAP["y0"], GAP["y1"], zb, GAP["pit"]), "duckboard")
         ux = (GAP["kx1"] - (BELT_WH + hb)) / 5
         for k in range(5):
-            obj(f"step_up{k}", lambda bm, k=k: box(bm, BELT_WH + hb + k * ux, BELT_WH + hb + (k + 1) * ux, GAP["y0"], GAP["y1"], zb,
-                                                    GAP["pit"] + (k + 1) * (-GAP["pit"]) / 6), "duckboard")
+            step(f"step_up{k}", BELT_WH + hb + k * ux, BELT_WH + hb + (k + 1) * ux, GAP["y0"], GAP["y1"], zb,
+                 GAP["pit"] + (k + 1) * (-GAP["pit"]) / 6)
 
         def tunnel(bm):
             # The passage's sides under the belt (up to the band's underside) and on the kitchen side (up to the floor),
@@ -457,14 +469,22 @@ def blender_main():
         # Props: a sink left of the chef, a rice tub right, plate stacks at the back (the right one past the lane's turn),
         # a cutting board on the front strip.
         psx0, psx1, psy0, psy1 = -IX + 14, -wx - 10, wy0 + 6, wy0 + 70
-        obj("sink", lambda bm: box(bm, psx0, psx1, psy0, psy1, top, top + 2.5), "steel_dark")
-        obj("sink_hole", lambda bm: top_face(bm, [(psx0 + 4, psy0 + 4), (psx1 - 4, psy0 + 4), (psx1 - 4, psy1 - 4), (psx0 + 4, psy1 - 4)], top + 2.7), "well")
-        tapx = (psx0 + psx1) / 2
+        # SB-T17-Q24: a basin standing proud of the top: a wide steel rim, its inside walls darker, a blue-grey bottom,
+        # and a tall goose-neck tap behind it (a pipe, an arm over the basin, a spout down, a lever).
+        rim, sz = 6, 10
+        outer = [(psx0, psy0), (psx1, psy0), (psx1, psy1), (psx0, psy1)]
+        inner = [(psx0 + rim, psy0 + rim), (psx1 - rim, psy0 + rim), (psx1 - rim, psy1 - rim), (psx0 + rim, psy1 - rim)]
+        obj("sink", lambda bm: (walls(bm, outer, top, top + sz), ring(bm, outer, inner, top + sz)), "sink_rim")
+        obj("sink_in", lambda bm: walls(bm, inner, top + 1, top + sz, outward=False), "sink_in")
+        obj("sink_water", lambda bm: top_face(bm, inner, top + 1), "water")
+        tapx, tapy = (psx0 + psx1) / 2, psy1 + 8
 
         def tap(bm):
-            cylinder(bm, tapx, psy1 + 10, 3.2, top, top + 30, 12)
-            box(bm, tapx - 2.6, tapx + 2.6, psy1 - 22, psy1 + 12, top + 26, top + 31, bottom=True)
-        obj("tap", tap, "steel_dark")
+            cylinder(bm, tapx, tapy, 3.6, top, top + 46, 12)
+            box(bm, tapx - 3, tapx + 3, tapy - 30, tapy + 2, top + 40, top + 46, bottom=True)
+            box(bm, tapx - 3, tapx + 3, tapy - 30, tapy - 24, top + 30, top + 40, bottom=True)
+            box(bm, tapx + 2, tapx + 14, tapy - 2, tapy + 2, top + 24, top + 28, bottom=True)
+        obj("tap", tap, "sink_rim")
         tub_x = (IX + wx) / 2 + 2
         obj("rice_tub", lambda bm: cylinder(bm, tub_x, wy0 + 40, 26, top, top + 18), "rice_tub")
         obj("rice_tub_band", lambda bm: cylinder(bm, tub_x, wy0 + 40, 26.6, top + 12, top + 15, top=False), "copper")
@@ -674,6 +694,15 @@ def compose(st, board_dir=None):
             ps = ps.crop((pad, 0, pad + full.size[0], full.size[1])).convert("RGBA")
             ps.putalpha(full.getchannel("A"))
             full = ps
+        if os.environ.get("SB_CTR_PASS"):
+            # SB-T17-Q13: the counter from its own stronger pass (a crop of pass_in at CTR_ROWS), through its mask.
+            from PIL import ImageFilter
+            cp = Image.open(os.path.join(bd, "pass", os.environ["SB_CTR_PASS"])).convert("RGBA")
+            pad = (cp.size[0] - full.size[0]) // 2
+            cp = cp.crop((pad, 0, pad + full.size[0], cp.size[1]))
+            mask = Image.open(os.path.join(bd, "counter_mask.png")).convert("RGBA").getchannel("A")
+            mask = mask.filter(ImageFilter.MaxFilter(5)).crop((0, CTR_ROWS[0], full.size[0], CTR_ROWS[1]))
+            full.paste(cp, (0, CTR_ROWS[0]), mask)
         return full
 
     def paste(name):
@@ -961,6 +990,162 @@ def pass_jobs(st, seeds=(1, 2, 3), denoise=0.55, steps=16):  # SB-T17-Q19: 0.55
     print(len(jobs), "jobs ->", path)
 
 
+# ---- the customers' counter on its own, a stronger pass (SB-T17-Q13) ----------------------------------------------
+# The crop: the counter's rows of pass_in.png (design y 232 to 408 at 2 px), the full padded width.
+CTR_ROWS = (304, 656)
+CTR_PROMPT = ("a long pale hinoki wood sushi counter seen from above at an angle: a thick light wooden slab with fine "
+              "straight grain running along its length, a crisp front edge, the front face in vertical planks below it, "
+              "four round shallow dark lacquer tray recesses set in the top, a wooden wall behind, a dark plank floor in "
+              "front")
+
+
+def counter_jobs(st, seeds=(1, 2, 3), denoises=(0.70, 0.80), steps=16):
+    from PIL import Image
+    bd = os.path.join(WORK, st)
+    import numpy as np
+    src = pass_input(st)
+    crop = Image.open(src).crop((0, CTR_ROWS[0], PASS_W, CTR_ROWS[1]))
+    # Only the counter goes in: below its back edge, whatever is not counter (the belt's far run) becomes the colour of
+    # the counter's front face, so the pass has no belt to repaint (it drew the belt's corners as straight lines that
+    # showed through the counter's mask, chat 5).
+    m = Image.open(os.path.join(bd, "counter_mask.png")).convert("RGBA").getchannel("A")
+    pad = (PASS_W - m.size[0]) // 2
+    mp = Image.new("L", (PASS_W, m.size[1]))
+    mp.paste(m, (pad, 0))
+    mk = np.asarray(mp.crop((0, CTR_ROWS[0], PASS_W, CTR_ROWS[1]))) > 127
+    a = np.asarray(crop).copy()
+    back = int(round((project(0, COUNTER["y1"], COUNTER["h"])[1] - TOP_Y) * 2)) - CTR_ROWS[0]
+    fy0 = int(round((project(0, COUNTER["y0"], COUNTER["h"])[1] - TOP_Y) * 2)) - CTR_ROWS[0] + 6
+    face = np.median(a[fy0:fy0 + 20][mk[fy0:fy0 + 20]], axis=0)
+    fill = ~mk
+    fill[:back] = False
+    # The belt's ink outline lies on the mask's side of the edge: darker pixels within 4 px of the fill go too.
+    from PIL import ImageFilter
+    near = np.asarray(Image.fromarray(fill.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(9))) > 0
+    fill |= near & (a.mean(axis=2) < face.mean() - 12)
+    a[fill] = face
+    crop = Image.fromarray(a)
+    path = os.path.join(bd, "ctr_in.png")
+    crop.save(path)
+    jobs = [{"name": f"ctr_d{int(dn * 100)}_s{seed}", "init": path, "denoise": dn, "steps": steps, "seed": seed,
+             "w": PASS_W, "h": CTR_ROWS[1] - CTR_ROWS[0], "prompt": f"{TRIGGER}, {CTR_PROMPT}. {LOOK}"}
+            for dn in denoises for seed in seeds]
+    out = os.path.join(bd, "ctr_jobs.json")
+    json.dump(jobs, open(out, "w", encoding="utf-8"), indent=1)
+    print(len(jobs), "jobs ->", out)
+
+
+def tray_centres(im, px=2.0):
+    """Each tray hole's centre in design px, from a crop of pass_in (CTR_ROWS): the centroid of the pixels darker than
+    halfway between the hole's colour and the wood round it, inside an ellipse 1.35 times the hole's projected size;
+    also the hole's width along its centre row."""
+    import numpy as np
+    L = np.asarray(im.convert("L"), dtype=float)
+    pad = (PASS_W - SCREEN_W * px) / 2
+    out = []
+    for x in TRAY["xs"]:
+        cx, cy = project(x, TRAY["y"], COUNTER["h"])
+        rx = (project(x + TRAY["r"], TRAY["y"], COUNTER["h"])[0] - project(x - TRAY["r"], TRAY["y"], COUNTER["h"])[0]) / 2
+        ry = (project(x, TRAY["y"] - TRAY["r"], COUNTER["h"])[1] - project(x, TRAY["y"] + TRAY["r"], COUNTER["h"])[1]) / 2
+        ix, iy = cx * px + pad, (cy - TOP_Y) * px - CTR_ROWS[0]
+        X, Y = np.meshgrid(np.arange(L.shape[1]), np.arange(L.shape[0]))
+        e = ((X - ix) / (rx * px * 1.35)) ** 2 + ((Y - iy) / (ry * px * 1.35)) ** 2
+        inner, ring = e < 0.3, (e > 0.75) & (e < 1.0)
+        thr = (np.median(L[inner]) + np.median(L[ring])) / 2
+        m = (e < 1.0) & (L < thr)
+        gx, gy = X[m].mean(), Y[m].mean()
+        row = m[int(round(gy))]
+        out.append({"x": (gx - pad) / px, "y": (gy + CTR_ROWS[0]) / px + TOP_Y, "w": row.sum() / px,
+                    "want": (cx, cy), "want_w": 2 * rx})
+    return out
+
+
+def counter_measure(st):
+    from PIL import Image
+    bd = os.path.join(WORK, st)
+    ref = tray_centres(Image.open(os.path.join(bd, "ctr_in.png")))
+    res = {"render": [{k: round(v, 2) if isinstance(v, float) else v for k, v in h.items() if k != "want"} for h in ref]}
+    print("render", [(round(h["x"] - h["want"][0], 2), round(h["y"] - h["want"][1], 2)) for h in ref], "(against project())")
+    for f in sorted(os.listdir(os.path.join(bd, "pass"))):
+        if not (f.startswith("ctr_") and f.endswith(".png")):
+            continue
+        got = tray_centres(Image.open(os.path.join(bd, "pass", f)))
+        drift = [max(abs(g["x"] - r["x"]), abs(g["y"] - r["y"])) for g, r in zip(got, ref)]
+        wdiff = [g["w"] - r["w"] for g, r in zip(got, ref)]
+        res[f] = {"worst": round(max(drift), 2), "drift": [round(v, 2) for v in drift], "width": [round(v, 1) for v in wdiff]}
+        print(f, "worst", round(max(drift), 2), "px", "OK" if max(drift) <= 2 else "OVER", "widths", [round(v, 1) for v in wdiff])
+    json.dump(res, open(os.path.join(bd, "pass", "ctr_measure.json"), "w"), indent=1)
+
+
+def counter_sheet(st="steel_ell", board_pass="steel_ell_d55_s1.png",
+                  picks=("ctr_d65_s2", "ctr_d65_s3", "ctr_d65_s5", "ctr_d65_s8", "ctr_d70_s5")):
+    """docs/design/sb-t17-counter.png: the board's top at game size with the counter from its own pass (SB-T17-Q13),
+    the seeds whose tray holes stay within 2 design px (ctr_measure.json), beside the counter from the board's pass."""
+    from PIL import Image, ImageDraw
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import t17_sheet as ts
+    bd = os.path.join(WORK, st)
+    meas = json.load(open(os.path.join(bd, "pass", "ctr_measure.json")))
+    tiles = [("Board pass only (0.55)", None, "the counter as chat 4 left it")]
+    for p in picks:
+        m = meas[p + ".png"]
+        dn = int(p.split("_d")[1].split("_")[0])
+        tiles.append((f"{chr(65 + len(tiles) - 1)}  {dn / 100:.2f}, seed {p.split('_s')[1]}", p,
+                      f"holes off by {m['worst']} px at most; widths {min(m['width'])} to {max(m['width'])} px"))
+    pad, head, crop = 24, 64, (0, 80, 540, 420)
+    sh = Image.new("RGB", (pad + len(tiles) * (540 + pad), 60 + head + crop[3] - crop[1] + pad), (246, 240, 228))
+    d = ImageDraw.Draw(sh)
+    d.text((pad, 16), "SB-T17-Q13: the customers' counter, its own stronger pass (game size)", font=ts.font(26), fill=ts.INK)
+    for i, (label, p, note) in enumerate(tiles):
+        os.environ["SB_PASS"] = board_pass
+        os.environ.pop("SB_CTR_PASS", None)
+        if p:
+            os.environ["SB_CTR_PASS"] = p + ".png"
+        os.environ["SB_COMPOSED"] = f"ctr_{p or 'none'}.png"
+        im = compose("steel", bd).crop(crop)
+        x = pad + i * (540 + pad)
+        d.text((x, 66), label, font=ts.font(22), fill=ts.INK)
+        d.text((x, 94), note, font=ts.font(16), fill=(110, 90, 70))
+        sh.paste(im, (x, 60 + head))
+    os.environ.pop("SB_CTR_PASS", None)
+    out = os.path.join(ROOT, "docs", "design", "sb-t17-counter.png")
+    sh.save(out, optimize=True)
+    print(out)
+
+
+def fix_sheet(st="steel_ell"):
+    """docs/design/sb-t17-fixes.png: the station after SB-T17-Q24 to Q26 (sink, kitchen steps, lane walls), the render
+    beside its 0.55 pass at seeds 1 to 3 with their drift (pass/measure.json), design x 130 to 540, y 430 to 805, 1x."""
+    from PIL import Image, ImageDraw
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import t17_sheet as ts
+    bd = os.path.join(WORK, st)
+    b = Image.open(os.path.join(bd, "board.png")).convert("RGBA")
+    flat = Image.new("RGBA", b.size, (40, 30, 20, 255))
+    flat.alpha_composite(b)
+    box = (260, 700, 1080, 1450)
+    meas = {m["name"]: m for m in json.load(open(os.path.join(bd, "pass", "measure.json")))}
+    tiles = [("Render", "Blender, before the pass", flat.convert("RGB"))]
+    for s in (1, 2, 3):
+        p = Image.open(os.path.join(bd, "pass", f"{st}_d55_s{s}.png")).convert("RGB")
+        pad = (p.size[0] - b.size[0]) // 2
+        w = meas.get(f"{st}_d55_s{s}", {}).get("worst")
+        tiles.append((f"Pass 0.55, seed {s}", f"belt drift {w} px at most", p.crop((pad, 0, pad + b.size[0], b.size[1]))))
+    tw, th = (box[2] - box[0]) // 2, (box[3] - box[1]) // 2
+    pad, head = 20, 60
+    sh = Image.new("RGB", (pad + len(tiles) * (tw + pad), 56 + head + th + pad), (246, 240, 228))
+    d = ImageDraw.Draw(sh)
+    d.text((pad, 14), "SB-T17-Q24 to Q26: sink, kitchen steps, lane walls (game size)", font=ts.font(24), fill=ts.INK)
+    for i, (t1, t2, im) in enumerate(tiles):
+        x = pad + i * (tw + pad)
+        d.text((x, 58), t1, font=ts.font(20), fill=ts.INK)
+        d.text((x, 84), t2, font=ts.font(15), fill=(110, 90, 70))
+        sh.paste(im.crop(box).resize((tw, th), Image.LANCZOS), (x, 56 + head))
+    out = os.path.join(ROOT, "docs", "design", "sb-t17-fixes.png")
+    sh.save(out, optimize=True)
+    print(out)
+
+
 def band_centres(L, run, px=2.0):
     """Across one straight run, per image line, the centre of the cream band's brightest span, in design px; with the
     projected centre line for the same lines. The near and far runs are level on screen (one value per column, design
@@ -1053,3 +1238,11 @@ except ImportError:
             pass_jobs(sys.argv[2])
         elif cmd == "passmeasure":
             pass_measure(sys.argv[2])
+        elif cmd == "ctrjobs":
+            counter_jobs(sys.argv[2])
+        elif cmd == "ctrmeasure":
+            counter_measure(sys.argv[2])
+        elif cmd == "ctrsheet":
+            counter_sheet()
+        elif cmd == "fixsheet":
+            fix_sheet()
