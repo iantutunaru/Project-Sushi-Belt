@@ -410,8 +410,21 @@ every plate stays the same size and in the same place, so the tap areas and the 
 ## Handoff
 
 Chat 10 done: chat 9's items 1 and 2 (the kit in the sheets and in code, see the run log). `npm run typecheck` clean,
-`npm test` 122 pass, the play check passes. No question is open. Left, in order:
+`npm test` 122 pass, the play check passes. Left, in order:
 
+0. **The user's notes after chat 10** (on `docs/design/sb-t17-screens-c10.png`), to do first:
+   - **Redo the logo, with a new name for the game.** Open question for chat 11's first round: the new name (a few
+     candidates with a recommendation), then the logo (the `logoChef` sprite and the "Sushi Belt" title card in
+     `src/screens/LevelCards.ts`, the Home title in `src/scenes/HomeScene.ts`) on a small option sheet. The name also
+     appears in `index.html`'s title, the README and the itch.io page text; "Sushi Belt" is the working title
+     (`AGENTS.md`).
+   - **The win panel** (`src/screens/ResultPanels.ts` `WinPanel`): things protrude past the card. Lay its stars, coin
+     line and buttons out again inside the painted panel's inner area (the washi frame's border is thick: 46 design px
+     corners), measured on a screenshot.
+   - **The fail panel** (`FailPanel`): things are all over the place. The same, laid out again (the spill cross, Retry,
+     Continue, Home).
+   - **Probably every other menu** (Pause, the message sheets, Shop, Collection, Settings, the slot sheet, the new-dish
+     card): recentre each inside its panel; the buttons changed size in chat 10 but kept their old positions.
 1. **The every-screen sheet for the user** (`docs/design/sb-t17-screens-c10.png`; remake with `SB_SHOTS=<dir> node
    tools/play_check.mjs <url>` then `python tools/screens_sheet.py <dir> <out>`): the user judges it as one style. Raise
    with it: the order bubbles' overlap at seat 3 and the door (chat 9's run log), the one-dish bubble's tall shape, the
