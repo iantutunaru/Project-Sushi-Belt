@@ -77,6 +77,19 @@ describe('checker: the bar (SB-T07-Q32, Q36 to Q38)', () => {
     expect(Object.values(f.firstFail).reduce((a, b) => a + b, 0)).toBe(f.rerolls);
   });
 
+  it('accepts levels with the blockers (SB-T14 Done when 2): the seeds tools/blocker_seeds.probe.ts found', () => {
+    const rows: LevelRow[] = [
+      { id: 7, seed: 7107, seats: 3, dishes: 4, customers: 16, order: [1, 3], plates: 7, stackShare: 0.5, beltSpots: 8, traySlots: 4, pairs: 3 },
+      { id: 9, seed: 9057, seats: 3, dishes: 5, customers: 16, order: [1, 3], plates: 9, stackShare: 1, beltSpots: 6, traySlots: 4, frozen: 1 },
+      { id: 11, seed: 11034, seats: 3, dishes: 5, customers: 22, order: [1, 3], plates: 8, stackShare: 1, beltSpots: 6, traySlots: 4, pairs: 3, frozen: 1 },
+    ];
+    for (const row of rows) {
+      const c = checkLevel(row);
+      expect(c.sides.filter((x) => !x.ok).map((x) => `L${row.id}: ${x.detail}`)).toEqual([]);
+      expect(c.level.dropMods?.some(Boolean)).toBe(true);
+    }
+  });
+
   it('reports a row no seed within the cap passes', () => {
     const row: LevelRow = { id: 1, seed: 1, seats: 1, dishes: 1, customers: 1, order: [1, 1], plates: 0, stackShare: 0, beltSpots: 6, traySlots: 2, startPlates: 3 };
     const f = findLevel(row, 5);

@@ -35,8 +35,6 @@ export interface LevelDef {
   dropMods?: (DropMod | null)[];
   /** The customer queue, in arrival order; each entry is one customer's order (1 to 3 dishes). */
   customers: DishId[][];
-  /** Optional VIP customers (rules section 4, SB-T14-Q3): indexes in `customers`; their orders may hold 4 or 5 dishes. */
-  vip?: number[];
   /** Every 5th level is Hard (rules section 5). */
   hard?: boolean;
   /**
@@ -58,17 +56,12 @@ export function validateLevel(l: LevelDef): string[] {
   if (l.stackSizes && (l.stackSizes.length === 0 || l.stackSizes.some((n) => n < 1 || n > 3)))
     errs.push('stackSizes must be 1 to 3 each');
   if (l.customers.length === 0) errs.push('no customers');
-  const vip = new Set(l.vip ?? []);
   l.customers.forEach((o, i) => {
-    const max = vip.has(i) ? 5 : 3;
-    if (o.length < 1 || o.length > max) errs.push(`customer ${i}: order of ${o.length}, must be 1 to ${max}`);
+    if (o.length < 1 || o.length > 3) errs.push(`customer ${i}: order of ${o.length}, must be 1 to 3`);
   });
   const drops = l.stackSizes ?? l.plates.map(() => 1);
   l.dropMods?.forEach((m, i) => {
     if (m === 'pair' && drops[i % drops.length] !== 2) errs.push(`drop ${i}: a linked pair needs a drop of 2 plates`);
-  });
-  l.vip?.forEach((i) => {
-    if (i < 0 || i >= l.customers.length) errs.push(`VIP customer ${i}: no such customer`);
   });
   const inList = new Set(l.plates);
   const wanted = new Set(l.customers.flat());

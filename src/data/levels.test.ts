@@ -16,7 +16,7 @@ const fingerprint = (o: unknown) => {
  * Update a fingerprint only on purpose: a row changed (its new seed from `npm run levels`) or the generator was
  * meant to move levels, which then need SB-T14's playtest again.
  */
-const PINNED: Record<number, string> = { 1: '0fac1cc3', 6: '4b580761', 8: 'c636b1c0', 10: '071ddf7d', 11: '83e860f0' };
+const PINNED: Record<number, string> = { 1: '0fac1cc3', 6: '4b580761', 7: 'cc0db3da', 8: 'c636b1c0', 9: '595714ba', 10: '071ddf7d', 11: '83e860f0' };
 
 describe('the level table', () => {
   it('builds every level exactly as pinned', () => {

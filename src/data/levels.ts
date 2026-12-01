@@ -36,11 +36,14 @@ export const LEVEL_FULL_LOOP: LevelDef = {
 /**
  * SB-T07's sample rows (the levers of SB-T07-Q31; what the checker measured for each is in the ticket's run log):
  * level 6, the top of the slope; level 8, the rule "a dish nobody orders"; level 10, the first Hard level
- * (SB-T07-Q39); level 11, the breather after it.
+ * (SB-T07-Q39); level 11, the breather after it. SB-T14 chat 1 added level 7 with linked pairs and level 9 with a
+ * frozen plate (SB-T14-Q1, Q2), the seeds tools/blocker_seeds.probe.ts found.
  */
 export const LEVEL_ROWS: readonly LevelRow[] = [
   { id: 6, seed: 6138, seats: 3, dishes: 4, customers: 16, order: [1, 3], plates: 6, stackShare: 0.5, beltSpots: 8, traySlots: 4 },
+  { id: 7, seed: 7107, seats: 3, dishes: 4, customers: 16, order: [1, 3], plates: 7, stackShare: 0.5, beltSpots: 8, traySlots: 4, pairs: 3 },
   { id: 8, seed: 8074, seats: 3, dishes: 5, customers: 16, order: [1, 3], plates: 8, stackShare: 1, beltSpots: 6, traySlots: 4, oneDishNobodyOrders: true },
+  { id: 9, seed: 9057, seats: 3, dishes: 5, customers: 16, order: [1, 3], plates: 9, stackShare: 1, beltSpots: 6, traySlots: 4, frozen: 1 },
   { id: 10, seed: 10101, seats: 3, dishes: 6, customers: 17, order: [1, 3], plates: 12, stackShare: 1, beltSpots: 6, traySlots: 3, hard: true },
   { id: 11, seed: 11088, seats: 3, dishes: 5, customers: 22, order: [1, 3], plates: 8, stackShare: 1, beltSpots: 6, traySlots: 4 },
 ];

@@ -13,8 +13,6 @@ export class Customers {
     private orders: readonly (readonly DishId[])[],
     seatCount: number,
     private eatTicks: number,
-    /** VIP customers (LevelDef.vip), by queue index. */
-    private vip: ReadonlySet<number> = new Set(),
   ) {
     this.seats = new Array<Customer | null>(seatCount).fill(null);
     for (let s = 0; s < seatCount; s++) this.seats[s] = this.make();
@@ -24,17 +22,14 @@ export class Customers {
   private make(): Customer | null {
     if (this.nextIndex >= this.orders.length) return null;
     const order = this.orders[this.nextIndex];
-    const c: Customer = {
-      index: this.nextIndex,
+    return {
+      index: this.nextIndex++,
       order,
       delivered: order.map(() => false),
       inbound: order.map(() => false),
       state: 'ordering',
       eatLeft: 0,
     };
-    if (this.vip.has(this.nextIndex)) c.vip = true;
-    this.nextIndex++;
-    return c;
   }
 
   /** Customers not yet seated: the door and the queue behind it (the HUD's faces). */

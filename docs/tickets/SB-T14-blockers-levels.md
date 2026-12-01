@@ -1,6 +1,6 @@
 # SB-T14 Blockers and the 20 levels
 
-**Model:** Opus, high effort. **Size:** 2 chats (blockers; the level table and the play rounds).
+**Model:** Opus, high effort. **Size:** 2 chats (blockers; the level table and the play rounds). **Status:** active, chat 1 done.
 **Depends on:** SB-T07 (the fail rule, generator, checker, the bot at the user's speed), SB-T08 (the level flow,
 coins, the screens the pacing check needs). **Settles:** the four blockers, the teaching levels, 20 or more levels
 that pass the checker, the difficulty curve shown in numbers, the 5-minute pacing check passed by the user.
@@ -98,7 +98,50 @@ Rounds: at most two in a chat (ticket rule 8); both play rounds are chat 2's.
 | SB-T14-Q2 | **Frozen plate kept: 2 laps (32 s), 1 or 2 a level, the second blocker taught;** only a drop's top plate can be frozen; the frost melts in two visible steps. Basis: finding 2 (harder for every player alike; 1 lap adds nothing measurable; the checker removes the dead ends). As recommended. Pillar 2. |
 | SB-T14-Q3 | **Impatient customer swapped for the VIP customer** (a backlog candidate): one customer with a 4 or 5 dish order who holds a seat long, probed the same way before it is built and kept only if it lowers tapping everything without hurting the careful player. Its order needs a bigger bubble than today's three. The Impatient customer goes to the backlog. Basis: finding 3 (a speed fail: nine in ten of the careful player's losses are patience), against SB-T07-Q1. As recommended. Not taken: an empty ring as a strike; as written with a long ring; dropped with nothing in its place. |
 | SB-T14-Q4 | **Lid dropped to the backlog;** the silver cloche sprite (SB-T10-Q24) stays in `art/` for later. Basis: findings 4 and 5 (a free lift adds nothing; a blind lid is luck). As recommended. Not taken: a lid that closes again after a lap, probed first; a look-only lid. Pillar 1 (a hidden dish works against reading at a glance). |
+| SB-T14-Q5 | **VIP customer dropped to the backlog; its code removed.** Basis: probe finding 6 and the paired balance check (no effect on tapping everything at 1 to 3 VIPs; chaff): a plate goes to the leftmost customer who needs it, so a big order gives the player nothing to plan. As recommended. Pillar 1; Sellers ch. 4, "Making Intentional Choices"; Fullerton ch. 5, "Deconstructing Set". |
+| SB-T14-Q6 | **Two blockers: Linked pair and Frozen plate.** Later levels get their variety from combining them with stacks and "a dish nobody orders"; the no-strike special level (backlog) is weighed as a level type in chat 2's table; the genre's hidden-until-a-neighbour-leaves form (backlog, Lid line) is the first candidate if chat 2's curve looks thin. Rules section 4 edited. As recommended. Pillar 2; Rogers lvl 12, introduce, combine, rest; Schell #30 Emergence, ch. 12. Not taken: probing that hidden form now; the Junk plate (overlaps plates nobody orders, and clearing it reverses SB-T07-Q3). |
 
 ## Run log
 
+- **Chat 1, 2026-12-01** (`2a137f4c`, Opus 5.5, high effort; no helpers). Built the four blocker rules of rules
+  section 4 in the core with tests and the bots, measured them (`tools/blocker_probe.probe.ts`,
+  `docs/research/blocker-probe.md`), two question rounds (SB-T14-Q1 to Q4 after the probe; Q5, Q6 after the VIP
+  probe), the user's request to run the game skills (`design-lenses`, `balance-check`: the paired check
+  `tools/blocker_paired.probe.ts`, three backlog lines). Kept: linked pair and frozen plate, complete (rules, tests,
+  `frostMelted` and `tapRefused.why` events, placeholder looks, bots, checker; sample levels 7 and 9). Removed from the
+  code: Lid, Impatient, VIP (reproducible at commits `45c0911` and `c0584ac`). Checked: `npm test` (100 pass), `npm run
+  typecheck`, `npm run levels` (6 of 6 rows pass; output identical to before for the old rows), `npm run build`,
+  `node tools/play_check.mjs` on the preview server for level 1, `?level=7` and `?level=9` (every screen, no errors),
+  the looks on the dev server at phone size (pair board; frost with the dish readable, after a first frost hid it).
+  Peak context 330k by `npm run usage`, past the 320k planned size: the hand-over below, no question left open.
+
+## Result (chat 1)
+
+Done when items 1 and 2 are met for the two kept blockers (SB-T14-Q6). Item 1: each blocker was measured before it
+was built in full; the numbers and the user's calls are in Decisions and `docs/research/blocker-probe.md`. Order of
+measured effect, which is the order they are taught: linked pair (lowers tapping everything 7 to 11 points, the
+careful player 1 to 4), then frozen plate (lowers both about alike). Item 2: rule and tests (`src/core/blockers.test.ts`),
+events, looks (`view/textures.ts`, `BeltView`, `ChefView`), bots (`core/bot.ts` reads `Sim.preview`), checker
+accepting levels with each (`src/core/checker.test.ts`; seeds found in 34 to 107 tries, under 1 s each).
+
 ## Handoff
+
+For chat 2 (the level table, the play rounds; Opus, high effort). Done when items 3 to 9 are open.
+
+- **Blockers available:** `LevelRow.pairs` and `LevelRow.frozen` (counts). Teach the pair first, then frost (SB-T14-Q1,
+  Q2), each with a rest level after; rules section 4 no longer fixes their levels (was 6, 9, 13, 17). Frost: 1 or 2 a
+  level is the start value. Sample rows 7 (3 pairs) and 9 (1 frozen) in `src/data/levels.ts` are placeholders for
+  the table.
+- **Open questions for chat 2's round** (the ticket's "question round covers"): the level each blocker and dish
+  enters, from the curve; whether a Hard level may be lost on the first try by a careful player; whether the
+  no-strike special level (backlog) goes into the table (SB-T14-Q6).
+- **Watch-list for the play round** (design-lenses step 6): does a pair read as one object on the phone; after a
+  strike involving frost, can the player say what they should have done (Rogers lvl 12, hazards); is the dish under
+  the thick frost readable at a glance.
+- **If the curve looks thin:** the first candidate is the genre's hidden-until-a-neighbour-leaves form (backlog, Lid
+  line), probed with `tools/blocker_probe.probe.ts` first.
+- **Gotchas:** levels with frost need more seeds to pass (the checker throws out dead ends; fair sides pass 19% at 2
+  frozen against 27% with none on the L8 base). The player who taps everything taps frozen plates as often as any
+  other (a bot limit; frost's effect on careless play is if anything understated). Synthetic pointer events do not
+  reach Phaser in the browser pane; play with real clicks or `tools/play_check.mjs`. The frozen plate in level 9 is
+  the chef's first drop after the start plates. Files here have mixed line ends; the edit helper kept each file's.

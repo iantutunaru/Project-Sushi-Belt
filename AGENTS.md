@@ -69,9 +69,9 @@ This repo and its files are public. Never, without the user's OK:
   - Backlog: `docs/design/backlog.md`
   - Playtests: none yet
   - Builds: `npm run build` to `dist/` (the game only); played through the dev server (5173) or `npm run preview` (4173)
-  - Levers: `LevelRow` in `src/core/generator.ts`; the list and ranges in `docs/design/rules.md` section 5 (SB-T07-Q31): plates nobody orders, reserve slots, share of stacks, dishes, the rule "a dish nobody orders"; length by customers and order size
+  - Levers: `LevelRow` in `src/core/generator.ts`; the list and ranges in `docs/design/rules.md` section 5 (SB-T07-Q31): plates nobody orders, reserve slots, share of stacks, dishes, the rule "a dish nobody orders"; the blockers, linked pairs and frozen plates (SB-T14-Q1, Q2, Q6); length by customers and order size
   - Batch: `npm run levels` (`tools/check_levels.probe.ts`): every table row through the checker, the next passing seed for a row that fails, the curve in numbers
-  - Probe: `npm run probe` (`tools/*.probe.ts`, specs from `tools/probe_gen.ts` on the game's generator; results `docs/research/difficulty-probe.md`, `docs/research/reserve-choice-probes.md` and `docs/research/lever-sweep.md`)
+  - Probe: `npm run probe` (`tools/*.probe.ts`, specs from `tools/probe_gen.ts` on the game's generator; results `docs/research/difficulty-probe.md`, `docs/research/reserve-choice-probes.md`, `docs/research/lever-sweep.md` and SB-T14's `docs/research/blocker-probe.md` from `tools/blocker_probe.probe.ts`, `blocker_paired.probe.ts` and `blocker_seeds.probe.ts`)
   - Tests: `npm test` (Vitest, `src/**/*.test.ts`), `npm run typecheck`, `node tools/play_check.mjs <url>` (headless play-through)
   - Fairness: the checker's bar, `src/core/checker.ts` (SB-T07-Q32, Q36 to Q38; rules section 5): winnable by the careful bot at the user's speed and slowed by half, no dead end, an idle player and (from level 6) one who never digs lose, the slope band for tapping everything; bots and speeds in `src/core/bot.ts`
   - Match length: the checker's length side, the planner at the user's round 2 speed (0.75 s a look): none on the teaching levels 1 to 5 (SB-T07-Q42), 30 to 50 s for levels 6 to 10, 45 to 90 s after (rules section 5)

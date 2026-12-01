@@ -39,10 +39,7 @@ const LINES: Line[] = [
   { name: 'pairs 2', add: { pairs: 2 } },
   { name: 'pairs 4', add: { pairs: 4 } },
   { name: 'pairs 6', add: { pairs: 6 } },
-  { name: 'vip 1, order 5', add: { vip: 1 } },
-  { name: 'vip 2, order 5', add: { vip: 2 } },
-  { name: 'vip 3, order 5', add: { vip: 3 } },
-  { name: 'vip 2, order 4', add: { vip: 2, vipOrder: 4 } },
+
 ];
 
 const pct = (n: number, of: number) => `${Math.round((100 * n) / of)}`.padStart(3);

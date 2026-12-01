@@ -42,22 +42,25 @@ first visit again.
 
 | File | Role |
 |---|---|
-| `sim.ts` | `Sim`: composes the parts, `tap(slot)`, `step()` (one tick), `advance(ms)`, `on(listener)` |
+| `sim.ts` | `Sim`: composes the parts, `tap(slot)`, `step()` (one tick), `advance(ms)`, `on(listener)`; `preview(slot)`, what a tap would do now as the player can tell (the bots and the hint read it) |
 | `belt.ts` | Spots moving one unit per tick; loop position 0 is the chef's drop point; a spot holds one plate or a stack (`slots` is the top plate, `under` the covered ones; SB-T07) |
 | `kitchen.ts` | The plate list (starts again at the end), the kitchen timer and its catch-up on a low belt, the plate in hand, the overflow countdown and the strikes (SB-T07-Q23) |
 | `customers.ts` | Seats, door, queue; which seat needs a dish (leftmost first); eating; seating from the door |
 | `tray.ts` | Tray slots (a plate, `'inbound'` while one flies there, or empty) |
 | `level.ts` | `LevelDef` (one level's data, with the optional `stackSizes`) and `validateLevel` |
 | `generator.ts` | The seeded generator (SB-T07): `LevelRow` (one row of the level table: the levers of SB-T07-Q31 and a seed), `generateLevel(row)`; `buildLevel(spec, seed)` for the probes, which move the fixed values (`FIXED`: kitchen 1.6 s, its catch-up, disorder 14) |
+| `blockers.test.ts` | The blockers (SB-T14): the linked pair and the frozen plate in the core, and the generator placing them |
 | `checker.ts` | The checker (SB-T07-Q32, Q36 to Q38): `checkLevel(row)` plays the level with the bots and returns each side of the bar with its numbers and the difficulty score; `findLevel(row)` re-rolls with the next seed up to `REROLL_CAP` and says which side the rejected seeds failed |
 | `rng.ts` | `rng(seed)`: the seeded random source of the generator and the bots |
 | `tuning.ts` | Numbers that are not per level (lap time, flight, eating, overflow seconds, strikes); never inside logic |
 | `events.ts` | `SimEvent`, every event the core sends |
 | `bot.ts` | The greedy player of the headless check (`chooseTap`, `playLevel`; it parks only on a crowded belt) and the checker's players (`planTap`, `playBot`: the planner, the player who never digs, tapping everything) with the user's measured speeds (`CAREFUL_GAPS`, `SLOWED_GAPS`, `FAST_TICKS`, `LENGTH_TICKS`, `MASH_TICKS`) |
-| `types.ts` | `DishId`, `Plate`, `Customer`, `Flight`, `Phase` |
+| `types.ts` | `DishId`, `Plate` (with the blockers' state: `frost` ticks left, `pair` the second plate on its board), `DropMod`, `Customer`, `Flight`, `Phase` |
 
-**Events** (`events.ts`): `started`, `plateAdded`, `plateSent`, `plateLanded`, `tapRefused`, `orderComplete`,
-`customerLeft`, `customerSeated`, `overflowWarning`, `overflowCleared`, `strike`, `won`, `failed`. `strike` (three
+**Events** (`events.ts`): `started`, `plateAdded`, `plateSent`, `plateLanded`, `tapRefused` (`why`: `full`, or
+`frozen` for a plate not thawed), `frostMelted` (a frozen plate's frost melted a step; `stepsLeft` 0 is thawed),
+`orderComplete`, `customerLeft`, `customerSeated`, `overflowWarning`, `overflowCleared`, `strike`, `won`, `failed`.
+A linked pair leaves as two `plateSent` events from one spot; in a `strike` both its plates are in `fallen`. `strike` (three
 strikes, SB-T07-Q23): a countdown ran out with strikes left; it carries the fallen plates and the strikes left, and
 the view drops the plates and flies a star to the chef (SB-T07-Q26). Each carries `tick`;
 `plateAdded` also carries `covered`, the plates under the one set down (empty unless the level stacks plates).
@@ -71,9 +74,14 @@ phase back to `ready`; the view puts the spilled plates back.
   and its fingerprint in `data/levels.test.ts`. A hand-made `LevelDef` (level 1 today) goes straight into
   `LEVELS`. A new lever: a field on `LevelRow` and its use in `generator.ts`; a new player or bar side:
   `bot.ts`, `checker.ts`. A change to the order of the generator's random draws moves every level.
-- **A blocker (SB-T14):** its state on `Plate` or `Customer` in `core/types.ts`, its rule in the part it changes
-  (a tap rule in `Sim.tap`, a timer in `Sim.step`), a new event in `events.ts` if the view must react, its look in
-  the matching `view/` class.
+- **A blocker (SB-T14; two built, rules section 4):** its state on `Plate` or `Customer` in `core/types.ts`, its
+  rule in the part it changes (a tap rule in `Sim.tap` and `Sim.preview`, a timer in `Sim.step`), a new event in
+  `events.ts` if the view must react, its look in the matching `view/` class. A drop blocker is a `DropMod` on the
+  level (`LevelDef.dropMods`, one per drop, set by the kitchen in `Kitchen.takeStack`); the generator places it from
+  a row count (`LevelRow.pairs`, `frozen`) with its own random stream (`addBlockers`), so rows without it do not
+  move. Then the bots in `core/bot.ts` must play it (they read `Sim.preview`) and `tools/blocker_probe.probe.ts`
+  measures it before it is built in full (SB-T14 Done when 1). The pair's board and the frost are drawn in
+  `view/textures.ts` (`BOARD_KEY`, `frostKey`) and placed by `BeltView` and `ChefView`; sizes in `layout.ts` (`PAIR`).
 - **A screen:** a class in `screens/` drawn with `ui/kit.ts` (an `Overlay`, kit buttons with an id); never its own
   button. Home is a scene; Shop, Collection, Settings and the slot sheet are overlays over it, so a purchase shows
   behind them at once. A rule it needs goes in `meta/` with a test, a change of progress through `Meta`.

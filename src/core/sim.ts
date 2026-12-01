@@ -50,7 +50,7 @@ export class Sim {
       level.dropMods ?? null,
       tuning.frostLaps * this.belt.loopLen,
     );
-    this.customers = new Customers(level.customers, level.seats, toTicks(tuning.eatSeconds, tuning), new Set(level.vip ?? []));
+    this.customers = new Customers(level.customers, level.seats, toTicks(tuning.eatSeconds, tuning));
     this.tray = new Tray(level.traySlots);
     // Start plates spread evenly over the belt (SB-T06-Q6).
     const n = level.startPlates;

@@ -3,12 +3,15 @@ import type * as Phaser from 'phaser';
 import type { Sim } from '../core/sim';
 import type { Plate } from '../core/types';
 import { pointAt, type Point } from './beltPath';
-import { BELT, COLOURS, HIT_R, PLATE_R } from './layout';
+import { BELT, COLOURS, HIT_R, PAIR, PLATE_R } from './layout';
 import { KeyedSprites } from './sprites';
 import { stackOffsetY } from './stackLook';
-import { plateKey, shapeOrigin } from './textures';
+import { BOARD_KEY, BOARD_ORIGIN, frostKey, plateKey, shapeOrigin } from './textures';
 
 const SLATS = 36;
+/** Keys of a plate's extra images in the plate set (plate ids are 0 and up): its pair's board, its frost. */
+const boardId = (plateId: number) => -1 - plateId;
+const frostId = (plateId: number) => -1_000_000 - plateId;
 const SHAKE_MS = 300;
 
 export class BeltView {
@@ -78,8 +81,8 @@ export class BeltView {
 
   /** A strike (SB-T07-Q26): the plates pushed off the chef's spot tumble off the belt and fade. */
   drop(fallen: readonly Plate[]) {
-    for (const p of fallen) {
-      const img = this.plates.detach(p.id);
+    const imgs = fallen.flatMap((p) => [this.plates.detach(p.id), this.plates.detach(boardId(p.id)), this.plates.detach(frostId(p.id))]);
+    for (const img of imgs) {
       if (!img) continue;
       this.scene.tweens.add({
         targets: img,
@@ -135,6 +138,31 @@ export class BeltView {
       const p = BeltView.slotPoint(sim, s);
       const until = this.shakes.get(plate.id) ?? 0;
       const dx = until > now ? Math.sin(now / 22) * 7 * ((until - now) / SHAKE_MS) : 0;
+      if (plate.pair) {
+        // A linked pair (SB-T14-Q1): one board along the belt, a smaller plate at each end.
+        const f = sim.belt.fractionOf(s);
+        const a = pointAt(BELT, f - 0.002);
+        const b = pointAt(BELT, f + 0.002);
+        const ang = Math.atan2(b.y - a.y, b.x - a.x);
+        const ux = Math.cos(ang);
+        const uy = Math.sin(ang);
+        this.plates
+          .get(boardId(plate.id), BOARD_KEY)
+          .setOrigin(BOARD_ORIGIN.x, BOARD_ORIGIN.y)
+          .setPosition(p.x + dx, p.y)
+          .setRotation(ang)
+          .setScale(1 / this.tex)
+          .setDepth(this.depth + 0.21);
+        [plate, plate.pair].forEach((pl, i) => {
+          const k = i === 0 ? -1 : 1;
+          this.plates
+            .get(pl.id, plateKey(pl.dish), shapeOrigin(PLATE_R))
+            .setPosition(p.x + dx + ux * k * PAIR.dx, p.y + uy * k * PAIR.dx)
+            .setScale(PAIR.scale / this.tex)
+            .setDepth(this.depth + 0.25);
+        });
+        continue;
+      }
       // A stack (SB-T07): the covered plates first, bottom up, then the top plate; only the top can be tapped.
       const under = sim.belt.under[s];
       const size = under.length + 1;
@@ -146,6 +174,14 @@ export class BeltView {
           .setPosition(p.x + dx, p.y + stackOffsetY(size, d))
           .setScale(1 / this.tex)
           .setDepth(this.depth + 0.25 - d * 0.01);
+      }
+      if (plate.frost) {
+        // Frost (SB-T14-Q2) over the top plate, thinner after the first lap.
+        this.plates
+          .get(frostId(plate.id), frostKey(Math.ceil(plate.frost / sim.belt.loopLen)))
+          .setPosition(p.x + dx, p.y)
+          .setScale(1 / this.tex)
+          .setDepth(this.depth + 0.26);
       }
     }
     this.plates.end();

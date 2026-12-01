@@ -18,9 +18,6 @@ const LINES: [string, Partial<LevelRow>][] = [
   ['pairs 6', { pairs: 6 }],
   ['frozen 2', { frozen: 2 }],
   ['frozen 4', { frozen: 4 }],
-  ['vip 1', { vip: 1 }],
-  ['vip 2', { vip: 2 }],
-  ['vip 3', { vip: 3 }],
 ];
 
 /** Mean and 95% half-range of per-seed differences, in percentage points. */

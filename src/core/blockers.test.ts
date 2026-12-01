@@ -1,4 +1,4 @@
-// The blockers (rules section 4, SB-T14-Q1 to Q4): Frozen plate, Linked pair, VIP customer.
+// The blockers (rules section 4, SB-T14-Q1, Q2, Q6): Linked pair and Frozen plate.
 import { describe, expect, it } from 'vitest';
 import type { SimEvent } from './events';
 import { buildLevel, generateLevel, rowSpec, type LevelRow } from './generator';
@@ -117,24 +117,6 @@ describe('Linked pair', () => {
   });
 });
 
-describe('VIP customer', () => {
-  it('a VIP order holds up to 5 dishes; others stay at 3', () => {
-    const big = level({ customers: [[C, C, N, N, A], [N]], vip: [0] });
-    expect(validateLevel(big)).toEqual([]);
-    expect(validateLevel({ ...big, vip: [] })).toContain('customer 0: order of 5, must be 1 to 3');
-    expect(validateLevel({ ...big, customers: [[C, C, N, N, A, A]] })).toContain('customer 0: order of 6, must be 1 to 5');
-  });
-
-  it('the VIP is marked on the customer and is served like any other', () => {
-    const sim = new Sim(level({ plates: [C, C, N, A], customers: [[C, C, N, A], [N]], vip: [0], startPlates: 4, beltSpots: 4 }));
-    expect(sim.customers.seats[0]!.vip).toBe(true);
-    expect(sim.customers.door!.vip).toBeUndefined();
-    for (let s = 0; s < 4; s++) expect(sim.tap(s)).toBe('seat');
-    run(sim, 120); // flight 0.35 s, eating 1.2 s: then the door customer sits
-    expect(sim.customers.seats[0]!.index).toBe(1);
-  });
-});
-
 describe('the generator puts blockers on a level', () => {
   const row: LevelRow = { id: 9, seed: 9001, seats: 3, dishes: 5, customers: 16, order: [1, 3], plates: 8, stackShare: 0.5, beltSpots: 8, traySlots: 4 };
 
@@ -144,16 +126,14 @@ describe('the generator puts blockers on a level', () => {
     expect(blocked.plates).toEqual(plain.plates);
     expect(blocked.customers).toEqual(plain.customers);
     expect(plain.dropMods).toBeUndefined();
-    expect(plain.vip).toBeUndefined();
+    expect(plain.stackSizes).toEqual(generateLevel(row).stackSizes);
   });
 
   it('places the counts asked, one blocker a drop, and the level is valid', () => {
-    const l = generateLevel({ ...row, frozen: 3, pairs: 2, vip: 2 });
+    const l = generateLevel({ ...row, frozen: 3, pairs: 2 });
     const count = (m: string) => l.dropMods!.filter((x) => x === m).length;
     expect([count('frost'), count('pair')]).toEqual([3, 2]);
     expect(l.stackSizes!.reduce((a, b) => a + b, 0)).toBe(l.plates.length);
-    expect(l.vip).toHaveLength(2);
-    for (const i of l.vip!) expect(l.customers[i]).toHaveLength(5);
     expect(validateLevel(l)).toEqual([]);
   });
 
@@ -164,7 +144,7 @@ describe('the generator puts blockers on a level', () => {
   });
 
   it('the same row and seed give the same blockers', () => {
-    const r2 = { ...row, frozen: 2, pairs: 1, vip: 1, vipOrder: 4 };
+    const r2 = { ...row, frozen: 2, pairs: 1 };
     expect(generateLevel(r2)).toEqual(generateLevel(r2));
   });
 });

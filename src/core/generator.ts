@@ -52,10 +52,6 @@ export interface LevelRow {
   frozen?: number;
   /** Linked pairs (each takes two plates of the list as one drop). */
   pairs?: number;
-  /** VIP customers (SB-T14-Q3). */
-  vip?: number;
-  /** A VIP's order size, 4 or 5; default 5. */
-  vipOrder?: number;
 }
 
 /** Values that are fixed, not levers (SB-T07-Q31): the kitchen's rate, its catch-up and how far out of order it runs. */
@@ -92,8 +88,6 @@ export interface GenSpec {
   /** Blockers (see `LevelRow`); placed by their own random source, so a level without them is unchanged. */
   frozen?: number;
   pairs?: number;
-  vip?: number;
-  vipOrder?: number;
 }
 
 /** The seed of the blockers' own random source: a different stream from the level's, the same for the same seed. */
@@ -134,7 +128,6 @@ function addBlockers(level: LevelDef, c: GenSpec, r: () => number) {
 /** Builds a level from a full spec. The order of the random draws is fixed: changing it moves every level. */
 export function buildLevel(c: GenSpec, seed: number, id = 99): LevelDef {
   const r = rng(seed);
-  const br = rng(blockerSeed(seed));
   const one = c.junkMode === 'oneDish';
   const ds = DISH_ORDER.slice(0, one ? c.dishes - 1 : c.dishes);
   const pick = () => ds[Math.floor(r() * ds.length)];
@@ -143,16 +136,6 @@ export function buildLevel(c: GenSpec, seed: number, id = 99): LevelDef {
   for (let i = 0; i < c.customers; i++) {
     const n = c.minOrder + Math.floor(r() * (c.maxOrder - c.minOrder + 1));
     customers.push(Array.from({ length: n }, pick));
-  }
-  // VIP customers (SB-T14-Q3): picked and their orders grown from the blockers' stream, before the kitchen's list is
-  // built from the orders, so the list follows them; a level without VIPs draws exactly as before.
-  let vip: number[] | undefined;
-  if ((c.vip ?? 0) > 0) {
-    const idx = customers.map((_, i) => i);
-    vip = [];
-    for (let k = 0; k < Math.min(c.vip!, idx.length); k++) vip.push(idx.splice(Math.floor(br() * idx.length), 1)[0]);
-    vip.sort((a, b) => a - b);
-    for (const i of vip) while (customers[i].length < (c.vipOrder ?? 5)) customers[i].push(ds[Math.floor(br() * ds.length)]);
   }
   const keyed = customers.flat().map((dish, i) => ({ dish, key: i + r() * c.disorder }));
   keyed.sort((a, b) => a.key - b.key);
@@ -184,8 +167,7 @@ export function buildLevel(c: GenSpec, seed: number, id = 99): LevelDef {
     stackSizes,
     customers,
   };
-  if (vip) level.vip = vip;
-  addBlockers(level, c, br);
+  addBlockers(level, c, rng(blockerSeed(seed)));
   return level;
 }
 
@@ -208,8 +190,6 @@ export function rowSpec(row: LevelRow): GenSpec {
     rush: { ...FIXED.kitchenRush },
     frozen: row.frozen,
     pairs: row.pairs,
-    vip: row.vip,
-    vipOrder: row.vipOrder,
   };
 }
 
@@ -224,9 +204,7 @@ export function validateRow(row: LevelRow): string[] {
   if (row.plates < 0) errs.push('plates nobody orders below 0');
   if (row.oneDishNobodyOrders && row.plates < 1) errs.push('the rule "a dish nobody orders" needs plates nobody orders');
   if (row.stackShare < 0 || row.stackShare > 1) errs.push('stackShare outside 0..1');
-  for (const k of ['frozen', 'pairs', 'vip'] as const) if ((row[k] ?? 0) < 0) errs.push(`${k} below 0`);
-  if ((row.vip ?? 0) > row.customers) errs.push('more VIP customers than customers');
-  if (row.vipOrder !== undefined && (row.vipOrder < 4 || row.vipOrder > 5)) errs.push('vipOrder must be 4 or 5');
+  for (const k of ['frozen', 'pairs'] as const) if ((row[k] ?? 0) < 0) errs.push(`${k} below 0`);
   return errs;
 }
 

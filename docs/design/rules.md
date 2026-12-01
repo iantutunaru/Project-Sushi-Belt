@@ -90,21 +90,26 @@ against it by SB-T14 and SB-T08; Continue empties the tray (Q18).
   lost star fails the level. Stars left at the win are the level's stars, shown on the Win panel (SB-T07-Q11,
   Q27). In the core: `Tuning.strikes` (3) and `Tuning.overflowSeconds` (6). A level with one strike, where the
   first countdown fails, is a backlog idea for a special level (SB-T07-Q23).
-- **Fail, patience:** only with the Impatient customer blocker (section 4).
 - **Levels are fixed:** a level's plate sequence and customer queue come from its seed; a retry replays it exactly
   (Q11).
 
 ## 4. Blockers
 
-Introduced one at a time around levels **6, 9, 13, 17 (tuning)**, each followed by a rest level, then combined
-(Q13, Q16). Each looks different from everything else on the board.
+**Two blockers (SB-T14-Q6, replacing SB-T01-Q16's four)**, measured before they were built
+(`docs/research/blocker-probe.md`; decisions `SB-T14-Qn` in `docs/tickets/SB-T14-blockers-levels.md`). Introduced one
+at a time, the pair first, each followed by a rest level, then combined with each other, with stacks and with "a
+dish nobody orders" (section 5); the levels they enter are SB-T14 chat 2's, from the curve. Each looks different
+from everything else on the board.
 
 | Blocker | Looks | Rule |
 |---|---|---|
-| Lid | a cloche over the plate | The first tap lifts the lid and shows the dish; the second tap sends it. |
-| Frozen plate | frost over the plate, melting in two steps | Cannot be tapped until it has gone round the belt **twice (tuning)**; a tap before that is refused. |
-| Linked pair | two plates on one board | Travel and send together. A tap sends both: each to a customer who needs it, or to the tray; if both cannot be placed, the tap is refused. They take two tray slots. |
-| Impatient customer | a patience ring around the face | The ring empties over **a set time (tuning)**. It warns three times as it runs low (colour, shake, tick); if it empties, the level fails. |
+| Linked pair (SB-T14-Q1) | two smaller plates side by side along the belt, on one wooden board | Travel in one belt spot and leave together. A tap sends each plate to a customer who needs it, else to the tray; the tap is refused unless both plates have a place, so a parked pair takes two tray slots. A pair is never stacked and carries no other blocker. |
+| Frozen plate (SB-T14-Q2) | an ice ring with crystals over the plate's rim, the dish still readable; fainter after the first lap | Cannot be tapped until it has gone round the belt **twice (tuning**, `Tuning.frostLaps`**)**, 32 s of play; a tap before that is refused (shake). Only the top plate of a drop can be frozen. 1 or 2 a level (start value). |
+
+What the probe measured: six pairs lower the share of plays tapping everything wins by 7 to 11 points and the
+careful player's by 1 to 4 (the one blocker that rewards planning); frost lowers both about alike (a pressure dial).
+Dropped after their probes, to the backlog: the Lid (a free lift adds nothing, SB-T14-Q4), the Impatient customer
+(a speed fail, against SB-T07-Q1, SB-T14-Q3) and the VIP customer that replaced it (no effect, SB-T14-Q5).
 
 ## 5. Levels and difficulty
 
@@ -127,7 +132,7 @@ Introduced one at a time around levels **6, 9, 13, 17 (tuning)**, each followed 
   - length: the number of customers and their order size;
   - small trims: belt spots, seats;
   - fixed values, not levers: the kitchen rate and how far out of order the kitchen's list runs;
-  - blockers (section 4), decided with SB-T14's probes.
+  - blockers (section 4, SB-T14-Q1, Q2, Q6): linked pairs and frozen plates, a count each per level.
 - **A dish nobody orders** (SB-T07-Q22, Q30): a level rule the generator can set. Every plate nobody orders in that
   level is of one dish that no customer in it orders, so a plate of it in the tray stays there for good. Introduced
   around level 8, used now and then after, never the base.
@@ -231,19 +236,19 @@ pieces with a golden fried coating, a mayo zigzag and tobiko on top (SB-T03-Q12)
 woodblock-sticker style, each drawn from a photo of the real animal. The chef is a mouse in a sushi chef's white coat
 and cap (SB-T10-Q15); the customers are five animals: cat, tanuki, fox, rabbit, bear (SB-T10-Q14), each in a
 kimono, yukata, jinbei or happi coat kept away from the six plate hues. Each character has three moods, one sprite
-each: customers *waiting* (the base sprite), *happy* (a dish arrives, eating), *annoyed* (the Impatient blocker's ring
-runs low), shown with an anger mark drawn in code beside the head (SB-T10-Q16, Q21); the chef *calm*, *alarmed* (the hatch countdown), *happy* (the win).
+each: customers *waiting* (the base sprite), *happy* (a dish arrives, eating), *annoyed* (made for the Impatient blocker's ring,
+dropped by SB-T14-Q3; its use is open for SB-T15), shown with an anger mark drawn in code beside the head (SB-T10-Q16, Q21); the chef *calm*, *alarmed* (the hatch countdown), *happy* (the win).
 Characters are full body; how they show at the seats is SB-T15's question (SB-T10-Q12).
 
 **AI sprites:** the six dishes and their six deluxe versions (Crispy California first), one round plate (its rim
-tinted in code with the dish's plate colour, SB-T10-Q7), the chef and the customers in their moods, the cloche, the
+tinted in code with the dish's plate colour, SB-T10-Q7), the chef and the customers in their moods, the cloche (made, unused since the Lid was dropped, SB-T14-Q4), the
 hint's hand (the chef's paw), the coin, the restaurant backdrop with empty decor slots, decor items (5 slots, 2
 options each, SB-T08-Q3, SB-T10-Q19), the app icon (the chef's face over a plate), the sprite beside the logo (SB-T10-Q6, Q9).
 **SB-T03's check made 10:** the 6 dishes, 1 plain plate, 1 customer, 1 lantern, 1 deluxe dish (Crispy California)
 (Q27).
 
 **Drawn in code** in the same style (ink outline, white cut edge, hard shadow): the belt, panels, buttons, the
-fill meter, the tray, the order bubbles (Q27), the frost, the linked pair's board, the patience ring, the "new dish"
+fill meter, the tray, the order bubbles (Q27), the frost, the linked pair's board, the "new dish"
 card around the dish sprite, the anger mark beside an annoyed customer's head (SB-T10-Q21); the logo's lettering is the game's font (SB-T10-Q6, Q9).
 
 **Art sources** (Q35, Q36): the style LoRA's seed set mixes the two food-icon packs (used with the authors'
@@ -282,7 +287,7 @@ an AI tool; picked from an audio option sheet in the juice ticket.
 | `first_tap` | ms from load (measures criterion 13) |
 | `level_start` | level, attempt |
 | `level_complete` | level, seconds, attempts |
-| `level_fail` | level, cause (overflow or patience), seconds, customers served |
+| `level_fail` | level, cause (overflow; the patience cause left with the Impatient customer, SB-T14-Q3), seconds, customers served |
 | `retry` | level |
 | `hint_shown` | level (the hand icon) |
 | `ad_offer` | placement (continue or x2), shown (the mock ad opened), watched (its reward given); logged when the offer leaves the screen (SB-T08) |

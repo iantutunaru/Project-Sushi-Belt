@@ -50,6 +50,4 @@ export interface Customer {
   state: 'ordering' | 'eating';
   /** Ticks of eating left (state 'eating'). */
   eatLeft: number;
-  /** VIP customer blocker (rules section 4, SB-T14-Q3): an order of 4 or 5 dishes. */
-  vip?: boolean;
 }
