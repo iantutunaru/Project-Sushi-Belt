@@ -79,7 +79,7 @@ changes no game code (SB-Q19).
 | [SB-T12](SB-T12-page-readme.md) | itch.io page and README: zip, icon, 3 to 5 screenshots, 20 to 30 s video, A/B note, hours and cost, AI models, packs and licences | SB-T11, SB-T05 | record the video; upload, check and publish the page | Opus, high | 1 chat | open |
 | [SB-T13](SB-T13-stage-close.md) | Stage close (`stage-close` skill): retro, cleanup of `spikes/`, final hours and cost | SB-T12 | approve the retro | Opus, high | 1 chat | open |
 
-Note (SB-T14 round 1, R8, 2026-12-01): the iPhone heats up and the game runs below 60 FPS on it; not measured yet. A performance check belongs with SB-T15 (size and load measured again) or SB-T11 (portal fit); the choice is the user's, asked in SB-T14 chat 3.
+Note (SB-T14 round 1, R8, 2026-12-01): the iPhone heats up and the game runs below 60 FPS on it; not measured yet. SB-T14-Q18: measured and fixed in SB-T15 (its item 6), re-checked in SB-T09 and SB-T11.
 
 Next: SB-T14 chat 3 (Opus at high effort, the play rounds and the close), from the ticket's Handoff. SB-T10 is done (2026-12-01); SB-T15 waits
 on SB-T14.

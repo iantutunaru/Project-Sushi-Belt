@@ -19,6 +19,11 @@ learns it; until then the skill's default holds.
   the same way, adds the tap rates, how full the reserve ran, every move to the reserve, the board at a fail and
   what the bots do on the same levels.
 - `node tools/shot.mjs <folder> <name>=<url> ...`: phone-sized screenshots of any link, for option sheets.
+- A `round=<name>` link also sends the event log since the page loaded to `docs/sessions/events/` (SB-T14), one
+  file per load; `node tools/pacing_read.mjs <round>` prints the minute of each pacing moment and every event. A
+  play left from Pause is sent as `left` (round t14r1's restarts sent nothing).
+- A test server started before a change to `vite.config.ts` keeps the old file handling: restart it (SB-T14 chat 3
+  found the round 1 preview on 4173 still running the old config, and used 4174).
 
 ## Before a round
 

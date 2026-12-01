@@ -33,8 +33,7 @@ describe('checker: the bar (SB-T07-Q32, Q36 to Q38)', () => {
       const c = checkLevel(row, row.seed, { full: true });
       expect(c.tapsAllWins).toBe(mash);
       for (const side of ['valid', 'idle', 'fast', 'careful', 'slowed', 'neverDigs', 'tapsAll'] as const) expect(ok(c, side)).toBe(true);
-      // Round 2 had 13 customers: shorter than the length planner's target.
-      expect(ok(c, 'length')).toBe(false);
+      // The length side is left out: SB-T14-Q16 moved the length planner to 1.0 s a look after these were recorded.
     }
   });
 
@@ -87,10 +86,10 @@ describe('checker: the bar (SB-T07-Q32, Q36 to Q38)', () => {
   });
 
   // Level 11's seed moved from 11034 to 11098 with SB-T14-Q12's band for the slower player.
-  it('accepts levels with the blockers (SB-T14 Done when 2): the seeds tools/blocker_seeds.probe.ts found', () => {
+  it('accepts levels with the blockers (SB-T14 Done when 2): the seeds tools/blocker_seeds.probe.ts found (L9 re-rolled for the 1.5-lap thaw, SB-T14-Q17)', () => {
     const rows: LevelRow[] = [
       { id: 7, seed: 7107, seats: 3, dishes: 4, customers: 16, order: [1, 3], plates: 7, stackShare: 0.5, beltSpots: 8, traySlots: 4, pairs: 3 },
-      { id: 9, seed: 9057, seats: 3, dishes: 5, customers: 16, order: [1, 3], plates: 9, stackShare: 1, beltSpots: 6, traySlots: 4, frozen: 1 },
+      { id: 9, seed: 9251, seats: 3, dishes: 5, customers: 16, order: [1, 3], plates: 9, stackShare: 1, beltSpots: 6, traySlots: 4, frozen: 1 },
       { id: 11, seed: 11098, seats: 3, dishes: 5, customers: 22, order: [1, 3], plates: 8, stackShare: 1, beltSpots: 6, traySlots: 4, pairs: 3, frozen: 1 },
     ];
     for (const row of rows) {

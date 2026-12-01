@@ -28,7 +28,7 @@ export const TUNING: Tuning = {
   eatSeconds: 1.2,
   overflowSeconds: 6,
   strikes: 3,
-  frostLaps: 2,
+  frostLaps: 1.5,
 };
 
 export const toTicks = (seconds: number, t: Tuning) => Math.max(1, Math.round(seconds * t.ticksPerSecond));

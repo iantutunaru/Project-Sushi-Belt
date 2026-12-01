@@ -176,9 +176,9 @@ export class BeltView {
           .setDepth(this.depth + 0.25 - d * 0.01);
       }
       if (plate.frost) {
-        // Frost (SB-T14-Q2) over the top plate, thinner after the first lap.
+        // Frost (SB-T14-Q2, Q17) over the top plate, thinner after the first of its two steps.
         this.plates
-          .get(frostId(plate.id), frostKey(Math.ceil(plate.frost / sim.belt.loopLen)))
+          .get(frostId(plate.id), frostKey(sim.frostSteps(plate.frost)))
           .setPosition(p.x + dx, p.y)
           .setScale(1 / this.tex)
           .setDepth(this.depth + 0.26);

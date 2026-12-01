@@ -84,8 +84,11 @@ export const SLOWED_GAPS: readonly number[] = slowed(CAREFUL_GAPS, 1.5);
 export const SLOWER_GAPS: readonly number[] = slowed(CAREFUL_GAPS, 2);
 /** The fast planner: a look every 0.33 s. A level it loses is a dead end (or beyond this planner). */
 export const FAST_TICKS = 20;
-/** The length planner: a look every 0.75 s, the user's speed in round 2 (within about 15% of the user's times). */
-export const LENGTH_TICKS = 45;
+/**
+ * The length planner: a look every 1.0 s. SB-T14-Q16: on SB-T14 round 1's levels 6 to 20 its times were 0.99 of the
+ * user's (median; 0.76 to 1.65 a level), where 0.75 s (SB-T07 round 2's speed) gave 0.84.
+ */
+export const LENGTH_TICKS = 60;
 /** Tapping everything: one tap every 0.2 s, measured in round 1. */
 export const MASH_TICKS = 12;
 

@@ -1,6 +1,6 @@
 # SB-T14 Blockers and the 20 levels
 
-**Model:** Opus, high effort. **Size:** 2 chats (blockers; the level table and the play rounds). **Status:** active, chat 2 (the table built; play rounds next).
+**Model:** Opus, high effort. **Size:** 2 chats (blockers; the level table and the play rounds). **Status:** active, chat 3 (round 1 read, table re-checked; round 2, the pacing check, next).
 **Depends on:** SB-T07 (the fail rule, generator, checker, the bot at the user's speed), SB-T08 (the level flow,
 coins, the screens the pacing check needs). **Settles:** the four blockers, the teaching levels, 20 or more levels
 that pass the checker, the difficulty curve shown in numbers, the 5-minute pacing check passed by the user.
@@ -109,6 +109,9 @@ Rounds: at most two in a chat (ticket rule 8); both play rounds are chat 2's.
 | SB-T14-Q13 | **Later blocks rise, then hold:** each block of five after 11 to 15 has its bands 2 wins lower, until the 4th place reaches 12 to 20 (from level 26; `SLOWER_MAX_SHIFT`); then the bands repeat. As recommended (the question said about level 35; the rule gives 26). Basis: Done-when 5's rising curve, and a newer player keeps winning about a third of the later levels [I]. Not taken: a flat sawtooth; a drop with no stop. |
 | SB-T14-Q14 | **The slower score on 100 runs,** bands as shares: breather 75 to 100, then 65 to 85, 55 to 75, 45 to 65, Hard 35 to 65 (wins of 100), 5 lower each later block until the 4th place reaches 30 to 50; the curve table reports 200 fresh runs (bot seeds the checker never used), never the checker's own count. Replaces Q12's 40 runs. Basis: 200 fresh runs on the seeds the 40-run checker kept: level 15 Hard 57% by the checker, 74% fresh; level 19 40% against 54%; level 16 75% against 66% (the checker kept seeds that landed in the band by luck). As recommended. Not taken: 40 runs with the blur fixed by hand; 200 runs in the checker. |
 | SB-T14-Q15 | **Star loss on other levels judged on 20 careful runs, at most 2 losing a star** (was 5 runs, none). Sharpens SB-T07-Q33. Basis: fresh 200-run star loss on ordinary draft levels 2% to 10% (level 19: 20 of 200), Hard 20% to 50%. As recommended. Not taken: 5 runs; 20 runs with none. |
+| SB-T14-Q16 | **The length planner looks every 1.0 s** (`LENGTH_TICKS` 60, was 0.75 s, SB-T07 round 2's speed). Basis: round 1's tap files (`tools/t14r1_read.probe.ts`): on levels 6 to 20 the planner at 0.75 s took 0.84 of the user's time (median), at 1.0 s 0.99 (0.76 to 1.65 a level); ticket rule 8, the bot corrected first. Every row stays inside its length target. As recommended. Not taken: keeping 0.75 s and noting the gap. |
+| SB-T14-Q17 | **The frozen plate thaws in 1.5 laps (24 s),** melting in two equal steps (was 2 laps, 32 s; SB-T14-Q2). Basis: round 1, R5 (the thaw felt long; the user waited out all 32 s on every frozen plate and moved it 1 to 3 s after the thaw); on the 8 frost rows, 200 fresh runs each (`tools/t14r1_fixes.probe.ts`), the slower and careful players moved within noise at 1.5 laps, while at 1 lap tapping everything won far more (level 9: 20 to 37 of 50). Rows 10, 13, 15, 18, 19 re-rolled (level 13 twice: its first seed won 81% fresh against its 55 to 75 band, `tools/fresh_reroll.probe.ts`). As recommended. Not taken: 2 laps; 1 lap. |
+| SB-T14-Q18 | **The phone's heat and below-60 FPS go to SB-T15:** a whole-level frame rate run and the heat noted there, the cause fixed there if it is in the game; SB-T09 and SB-T11 re-check. SB-T15 item 6 and SB-T11 item 6 edited. Basis: round 1, R8; SB-T15 replaces the drawing code anyway, a fix in SB-T11 could redo art or effects. As recommended. Not taken: the fix left in SB-T11. |
 
 ## Run log
 
@@ -151,7 +154,7 @@ Items 3, 4 and 5 are met; 8 is drafted; 6, 7 and 9's close wait for the play rou
   single stack.
 - **Item 4:** `src/data/levels.test.ts` pins all 20 levels, runs the checker on every row and checks what the teaching
   levels hold; `npm run levels`: 0 of 20 rows need a change.
-- **Item 5, the curve in numbers.** Fresh numbers: 200 bot runs a level with seeds the checker never used
+- **Item 5, the curve in numbers** (as built in chat 2; the current table is in Result chat 3). Fresh numbers: 200 bot runs a level with seeds the checker never used
   (`tools/table_draft.probe.ts`, SB-T14-Q14); taps all and length are the checker's (the slope band and the length
   planner at the user's round 2 speed). Slower: the planner at half the careful speed (SB-T14-Q8).
 
@@ -197,6 +200,52 @@ Items 3, 4 and 5 are met; 8 is drafted; 6, 7 and 9's close wait for the play rou
   rows] plus the time to write their lines.
 - **Seen at phone size** (`tools/shot.mjs`, production build): level 3's single seat with the door customer's order
   beside it; level 11's 5-slot tray fits, its 5th slot under the door (for SB-T15's layout pass).
+
+## Result (chat 3)
+
+- **Round 1 read** (`docs/sessions/SB-T14-r1.md`; the tap files replayed: `tools/tap_match.probe.ts` found each file's
+  level, listed in `tools/rounds/t14r1Levels.ts`; numbers from `tools/t14r1_read.probe.ts`). The user played levels 1
+  to 20 in order on the phone and won all 20 with no star lost on the final plays, Hard included; plays of levels 7,
+  8 and 19 were restarted from Pause (no file then: now sent as `left`). Against the bots (fresh seeds): the user took
+  0.7 to 1.0 of the careful bot's time, so the careful bot stays a conservative stand-in for winnability; the length
+  planner at 0.75 s was 16% fast (SB-T14-Q16). Hard: the careful bot loses a star in 17% to 24% of fresh runs; 0 of 3
+  for the user happens about half the time at 20%, so Q33's band is neither confirmed nor contradicted; the user
+  called Hard fair and fun. Frost: three refused taps (levels 9 and 10), none after; the thaw shortened (SB-T14-Q17).
+  The slower player as a stand-in for a newer player is not testable with this user: SB-T11's first-play test with
+  two new people is where it is checked.
+- **Item 6 met:** levels 1 to 10 and three Hard levels played; the numbers the play contradicted corrected in the bot
+  (length) and the rules (thaw), then the table re-checked: `npm run levels`, 0 of 20 rows need a change.
+- **Item 5, the curve in numbers, as it now stands** (fresh: 200 bot runs a level with seeds the checker never used,
+  `tools/table_draft.probe.ts`; taps all and length the checker's, length by the planner at 1.0 s):
+
+| Level | New | Seed | Taps all wins /20 | Slower wins (fresh) | Careful lost a star (fresh) | Length | Lesson (fresh) |
+|---|---|---|---|---|---|---|---|
+| 1 | tapping (1 dish, 1 seat, hint always) | 100 | 20 | 100% | 0% | 4 s |  |
+| 2 | 2nd dish, 2nd seat | 200 | 20 | 100% | 0% | 4 s |  |
+| 3 | the tray (1 seat) | 300 | 20 | 100% | 0% | 13 s | careful parks in 40%, slower sees a warning in 60% |
+| 4 | full belt, hatch warning | 400 | 20 | 100% | 0% | 20 s | warning: careful 44%, slower 85% |
+| 5 | one stack; 3rd dish | 500 | 20 | 100% | 0% | 11 s | 1 stack |
+| 6 | plates nobody orders, digging | 633 | 20 | 99% | 0% | 46 s |  |
+| 7 | linked pair | 799 | 11 | 90% | 3% | 49 s |  |
+| 8 | 4th dish (rest) | 864 | 9 | 86% | 0% | 36 s |  |
+| 9 | frozen plate | 1079 | 9 | 84% | 1% | 46 s |  |
+| 10 Hard | pairs and frost, 3-slot tray | 2034 | 1 | 88% | 26% | 46 s |  |
+| 11 | 5th dish (breather, 5-slot tray) | 1552 | 0 | 85% | 1% | 51 s |  |
+| 12 | a dish nobody orders | 1240 | 0 | 83% | 5% | 62 s |  |
+| 13 | 2 frozen | 1674 | 0 | 72% | 1% | 59 s |  |
+| 14 | pairs and frost | 1946 | 0 | 55% | 2% | 61 s |  |
+| 15 Hard | pairs, 2 frost, 3-slot tray | 4431 | 0 | 62% | 30% | 63 s |  |
+| 16 | 6th dish (breather, 5-slot tray) | 2264 | 0 | 71% | 2% | 57 s |  |
+| 17 | a dish nobody orders and 4 pairs | 1723 | 0 | 68% | 0% | 55 s |  |
+| 18 | 2 frozen | 2002 | 0 | 57% | 1% | 58 s |  |
+| 19 | pairs and 2 frost | 2200 | 0 | 57% | 9% | 61 s |  |
+| 20 Hard | pairs, 2 frost, 3-slot tray | 4895 | 1 | 59% | 25% | 62 s |  |
+
+  Read: tapping everything falls 20, 11, 9, 9, 1 over levels 6 to 10, then 0 or 1. From 11 the slower player's share
+  makes the sawtooth: 85, 83, 72, 55, then 71, 68, 57, 57; Hard shows as the careful player's star loss (25% to 30%
+  against 0% to 9%), and on 15 and 20 the slower share sits above the level before (both inside their bands), as in
+  chat 2. Lengths: 36 to 49 s on 6 to 10 (target 30 to 50), 51 to 63 s from 11 (target 45 to 90); the user's own
+  times in round 1 were 28 to 57 s and 51 to 92 s.
 
 ## Handoff
 

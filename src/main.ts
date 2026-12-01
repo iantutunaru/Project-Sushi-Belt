@@ -32,7 +32,12 @@ try {
 
 // Analytics (rules section 10, SB-Q21): console and local store, nothing on screen. `sbLog()` in the console
 // gives every stored event, `sbLog.json()` the same as text, `sbLog.clear()` empties the store.
-const log = new EventLog(store, readAb(params.get('ab'), store), undefined, (name, data) => console.info('[sb]', name, data ?? ''));
+const loadedAt = new Date().toISOString();
+let onLogged: (() => void) | null = null;
+const log = new EventLog(store, readAb(params.get('ab'), store), undefined, (name, data) => {
+  console.info('[sb]', name, data ?? '');
+  onLogged?.();
+});
 const levelLog = new LevelLog(log);
 const sbLog = Object.assign(() => log.all(), { json: () => JSON.stringify(log.all(), null, 2), clear: () => log.clear() });
 (window as unknown as Record<string, unknown>).sbLog = sbLog;
@@ -56,6 +61,12 @@ if (levelParam !== null && !picked) console.warn(`[sb] no level ${levelParam}; t
 const levelLabel = `L${(picked ?? LEVELS[0]).id}`;
 const roundName = params.get('round');
 const round = roundName ? new RoundLink(roundName, levelLabel) : null;
+// In a round the event log since this load goes to the PC too (docs/sessions/events/), for the pacing check.
+if (round) {
+  onLogged = () =>
+    round.postEvents(() => ({ kind: 'events', round: round.name, browser: browserLabel(), loadedAt, events: log.all().filter((e) => e.at >= loadedAt) }));
+  onLogged();
+}
 const setup: LevelSetup = {
   levelLog,
   clock,

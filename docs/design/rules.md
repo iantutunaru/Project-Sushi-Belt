@@ -104,7 +104,7 @@ from everything else on the board.
 | Blocker | Looks | Rule |
 |---|---|---|
 | Linked pair (SB-T14-Q1) | two smaller plates side by side along the belt, on one wooden board | Travel in one belt spot and leave together. A tap sends each plate to a customer who needs it, else to the tray; the tap is refused unless both plates have a place, so a parked pair takes two tray slots. A pair is never stacked and carries no other blocker. |
-| Frozen plate (SB-T14-Q2) | an ice ring with crystals over the plate's rim, the dish still readable; fainter after the first lap | Cannot be tapped until it has gone round the belt **twice (tuning**, `Tuning.frostLaps`**)**, 32 s of play; a tap before that is refused (shake). Only the top plate of a drop can be frozen. 1 or 2 a level (start value). |
+| Frozen plate (SB-T14-Q2, Q17) | an ice ring with crystals over the plate's rim, the dish still readable; fainter halfway through the thaw | Cannot be tapped until it has gone round the belt **1.5 times (tuning**, `Tuning.frostLaps`**)**, 24 s of play, melting in two equal steps; a tap before that is refused (shake). Only the top plate of a drop can be frozen. 1 or 2 a level (start value). |
 
 What the probe measured: six pairs lower the share of plays tapping everything wins by 7 to 11 points and the
 careful player's by 1 to 4 (the one blocker that rewards planning); frost lowers both about alike (a pressure dial).
@@ -161,7 +161,8 @@ Dropped after their probes, to the backlog: the Lid (a free lift adds nothing, S
   - the slope above, measured by 20 plays of tapping everything (one tap every 0.2 s): 20 of 20 on levels 1 to 5
     (SB-T07-Q38); then, wins of 20, level 6 **15 to 20**, 7 **11 to 16**, 8 **8 to 13**, 9 **5 to 10**, 10 **0 to
     5** (SB-T07-Q36); at most 1 after;
-  - the length above, measured with a planner looking every 0.75 s (the user's round 2 speed);
+  - the length above, measured with a planner looking every 1.0 s (SB-T14-Q16: its times were 0.99 of the user's on
+    SB-T14 round 1's levels 6 to 20; 0.75 s, SB-T07 round 2's speed, gave 0.84);
   - Hard levels: the careful bot at the user's speed wins 60 of 60 runs and loses a star in **12 to 30** of them
     (20% to 50%, tuning; checked in SB-T14's playtest); other levels at most **2 of 20** (SB-T07-Q33, SB-T14-Q9,
     Q15);

@@ -159,7 +159,7 @@ export function checkLevel(row: LevelRow, seed = row.seed, opts: { full?: boolea
     if (!side('slower', ok, `slower won ${slowerWins}/${RUNS.slower}${sb ? ` (band ${sb[0]} to ${sb[1]})` : ''}`)) return check;
   }
 
-  // (5) Length, by the planner looking every 0.75 s.
+  // (5) Length, by the planner looking every 1.0 s (SB-T14-Q16).
   const len = playBot(level, 'plan', LENGTH_TICKS, seed, tuning);
   const lb = lengthBand(row.id);
   check.lengthSecs = len.won ? len.secs : null;

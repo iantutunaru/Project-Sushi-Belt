@@ -46,8 +46,13 @@ Played 2026-12-01 on the iPhone 13, iOS Chrome 158; 22 tap files (`docs/sessions
 | R8 | just the FPS and heat | The phone heats up and runs below 60 FPS: a different problem from this ticket (performance), noted in the tickets index |
 
 Also said: "had to restart some levels not to lose any stars as I made some mistakes sometimes" (retries to keep three
-stars: the Hard star loss of SB-T07-Q33 is felt; the tap files give how often).
+stars; the tap files place them on levels 7, 8 and 19, none on a Hard level).
 
-**Not yet read:** the tap files. Every file is labelled `L1` (the logger labelled each play with the level the link
-opened, not the one played after Next; fixed after the round in `src/scenes/LevelScene.ts`), so chat 3 tells the
-plays apart by replaying each file on every candidate level and keeping the one whose end and end tick match.
+**Tap files, read in SB-T14 chat 3** (`tools/tap_match.probe.ts` found each file's level by replay, listed in
+`tools/rounds/t14r1Levels.ts`; `tools/t14r1_read.probe.ts` gives the numbers). The user played levels 1 to 20 in order,
+not only 1 to 10 and 15, and won all 20 with no strike on the final plays. Plays 7, 9 and 21 sent no file: restarts
+from Pause on levels 7, 8 and 19 (now sent as `left`). Times: 3 to 14 s on levels 1 to 5, 28 to 57 s on 6 to 10, 51
+to 92 s on 11 to 20; 0.7 to 1.0 of the careful bot's time, 1.0 to 1.46 of the length planner's from level 8
+(SB-T14-Q16). Three refused taps on frozen plates (one on level 9, two on 10), none after; every frozen plate the user
+needed was moved 1 to 3 s after its thaw (SB-T14-Q17). The PC file (`L15`, one missed click, left at 0 s) is not a
+play.

@@ -16,7 +16,7 @@ Dependencies point down only. `core` imports nothing from the other folders.
 | `view/` | Phaser drawing, one class per board part (belt, chef, tray, customers with the door's queue badge, flights, the top bar, hint, decor); every coordinate in `layout.ts` | `core`, `data`, `meta`, `ui` |
 | `ui/` | `kit.ts`, the one kit every screen draws with (SB-T08 Done when 2): buttons, round icon buttons, panels, text, icons, the coin, the overlay; the font, sizes and colours by role; the register of live tappables for the headless check | `view/layout` |
 | `screens/` | Overlays drawn with the kit: Win and Fail (`ResultPanels.ts`), Pause, the mock ad and the message sheet (`Sheets.ts`), Shop, Collection, a decor slot's sheet and Settings (`MetaScreens.ts`), the logo, the HARD banner and the new-dish card (`LevelCards.ts`) | `meta`, `ui`, `view` |
-| `platform/` | The browser: automatic pause and resume (`pause.ts`); a guided round's status line and the sending of its tap files (`round.ts`) | `analytics` types |
+| `platform/` | The browser: automatic pause and resume (`pause.ts`); a guided round's status line and the sending of its tap files and event log (`round.ts`) | `analytics` types |
 | `scenes/` | `LevelScene.ts`: makes the Sim and the views, feeds time and taps, turns events into effects, runs the level's screens; `HomeScene.ts`: Home, the board at rest, opens the meta screens; `camera.ts`: the design fitted into the window | all above |
 | `main.ts` | Waits for the font, makes the event log and `Meta`, boots Phaser at device pixels, picks the first scene (`BootScene`: a first visit into level 1 with the logo, a reload mid level back into it, else Home), the pause hooks, the link parameters, the `?test` hook for `tools/play_check.mjs` | all above |
 
@@ -26,7 +26,7 @@ Dependencies point down only. `core` imports nothing from the other folders.
 |---|---|
 | `ab=A` or `ab=B` | The A/B version every logged event carries; remembered for later visits; default A (SB-Q21; what differs is SB-T11's) |
 | `level=<n>` | Opens level n of the table instead of level 1 (SB-T07-Q41); an unknown number logs the numbers there are. SB-T07's round levels are frozen in `tools/rounds/` (SB-T07-Q40) and no longer open in the game |
-| `round=<name>` | A guided round: every play's taps go to the PC as a file (`docs/sessions/taps/`, written by the dev and preview servers; the file names the level as `L<n>`) and one small status line shows |
+| `round=<name>` | A guided round: every play's taps go to the PC as a file (`docs/sessions/taps/`, written by the dev and preview servers; the file names the level as `L<n>`; a play left from Pause or by hiding the page is sent as `left`), the event log since the page loaded goes too (`docs/sessions/events/`, one file per load, read by `tools/pacing_read.mjs`), and one small status line shows |
 | `test` | The headless check's hook (`window.__sb`: `state()` with the scene and the progress, `taps()` every tappable on screen by id, `page(x, y)`, `botTarget()`, `anyPlate()`) |
 | `dpr=<n>` | Overrides the device pixel ratio |
 

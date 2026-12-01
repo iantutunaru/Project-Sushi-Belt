@@ -26,6 +26,8 @@ export class Sim {
   private emitter = new Emitter();
   private plateIds = 0;
   private flightTicks: number;
+  /** Ticks a frozen plate needs to thaw: `Tuning.frostLaps` laps of the belt. */
+  readonly frostTicks: number;
   /** Real time not yet run, in ms x ticksPerSecond, so whole ticks come out exact (no float drift). */
   private acc = 0;
 
@@ -37,6 +39,7 @@ export class Sim {
     if (errs.length) throw new Error(`Level ${level.id} is invalid: ${errs.join('; ')}`);
     this.flightTicks = toTicks(tuning.flightSeconds, tuning);
     this.belt = new Belt(level.beltSpots, toTicks(tuning.lapSeconds, tuning));
+    this.frostTicks = Math.round(tuning.frostLaps * this.belt.loopLen);
     this.kitchen = new Kitchen(
       level.plates,
       toTicks(level.kitchenSeconds, tuning),
@@ -48,7 +51,7 @@ export class Sim {
       level.stackSizes ?? null,
       tuning.strikes,
       level.dropMods ?? null,
-      tuning.frostLaps * this.belt.loopLen,
+      this.frostTicks,
     );
     this.customers = new Customers(level.customers, level.seats, toTicks(tuning.eatSeconds, tuning));
     this.tray = new Tray(level.traySlots);
@@ -215,15 +218,22 @@ export class Sim {
     this.stepKitchen();
   }
 
-  /** Frozen plates on the belt thaw one tick; the frost melts in steps of one lap (rules section 4). */
+  /**
+   * Frost steps left on a plate with `frost` ticks to go: 2, then 1, then 0. The frost melts in two equal visible
+   * steps over `Tuning.frostLaps` laps (rules section 4, SB-T14-Q17).
+   */
+  frostSteps(frost: number): number {
+    return Math.ceil(frost / (this.frostTicks / 2));
+  }
+
+  /** Frozen plates on the belt thaw one tick, melting in two steps (rules section 4). */
   private stepFrost() {
-    const lap = this.belt.loopLen;
     for (let s = 0; s < this.belt.spots; s++) {
       const p = this.belt.slots[s];
       if (!p?.frost) continue;
-      const before = Math.ceil(p.frost / lap);
+      const before = this.frostSteps(p.frost);
       p.frost--;
-      const after = Math.ceil(p.frost / lap);
+      const after = this.frostSteps(p.frost);
       if (after < before) this.emit({ type: 'frostMelted', tick: this.tick, plate: p, slot: s, stepsLeft: after });
     }
   }

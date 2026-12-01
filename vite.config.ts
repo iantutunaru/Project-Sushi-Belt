@@ -19,16 +19,21 @@ function reportPlugin(): Plugin {
       try {
         const data = JSON.parse(body) as {
           kind?: string; lib?: string; browser?: string; mode?: string; iframe?: boolean;
-          round?: string; level?: string; play?: number;
+          round?: string; level?: string; play?: number; loadedAt?: string;
         };
         const clean = (s: unknown) => String(s ?? 'x').replace(/[^a-zA-Z0-9.-]/g, '_').slice(0, 40);
         const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
         // SB-T07: a guided round's tap files (src/analytics/tapFile.ts) go to docs/sessions/taps/.
+        // SB-T14: a round's event log (src/platform/round.ts, EventsFile) goes to docs/sessions/events/, one file per
+        // page load, overwritten by each send.
         const taps = data.kind === 'taps';
+        const events = data.kind === 'events';
         const name = taps
           ? `${stamp}_${clean(data.round)}_${clean(data.level)}_p${clean(data.play)}_${clean(data.browser)}.json`
-          : `${stamp}_${clean(data.lib)}_${clean(data.browser)}_${clean(data.mode)}${data.iframe ? '_iframe' : ''}.json`;
-        const dir = resolve(root, taps ? 'docs/sessions/taps' : 'spikes/results');
+          : events
+            ? `${clean(String(data.loadedAt).replace(/[:.]/g, '-').slice(0, 19))}_${clean(data.round)}_${clean(data.browser)}.json`
+            : `${stamp}_${clean(data.lib)}_${clean(data.browser)}_${clean(data.mode)}${data.iframe ? '_iframe' : ''}.json`;
+        const dir = resolve(root, taps ? 'docs/sessions/taps' : events ? 'docs/sessions/events' : 'spikes/results');
         mkdirSync(dir, { recursive: true });
         writeFileSync(resolve(dir, name), JSON.stringify(data, null, 2));
         res.setHeader('content-type', 'text/plain');

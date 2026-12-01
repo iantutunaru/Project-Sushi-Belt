@@ -34,11 +34,12 @@ const run = (sim: Sim, ticks: number) => {
 };
 
 describe('Frozen plate', () => {
-  it('refuses taps until it has gone round the belt twice, melting in two steps', () => {
+  it('refuses taps until it has gone round the belt frostLaps times, melting in two equal steps', () => {
     const sim = new Sim(level({ plates: [A, C, N, N], dropMods: [null, 'frost', null, null], startPlates: 2 }));
     const ev = events(sim);
-    const lap = sim.belt.loopLen;
-    expect(sim.belt.slots[2]?.frost).toBe(TUNING.frostLaps * lap);
+    const lap = sim.frostTicks / 2; // one step
+    expect(sim.frostTicks).toBe(Math.round(TUNING.frostLaps * sim.belt.loopLen));
+    expect(sim.belt.slots[2]?.frost).toBe(sim.frostTicks);
     expect(sim.preview(2)).toBe('refused');
     expect(sim.tap(2)).toBe('refused'); // also starts the clock
     expect(ev.find((e) => e.type === 'tapRefused')).toMatchObject({ why: 'frozen' });

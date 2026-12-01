@@ -74,7 +74,7 @@ This repo and its files are public. Never, without the user's OK:
   - Probe: `npm run probe` (`tools/*.probe.ts`, specs from `tools/probe_gen.ts` on the game's generator; results `docs/research/difficulty-probe.md`, `docs/research/reserve-choice-probes.md`, `docs/research/lever-sweep.md` and SB-T14's `docs/research/blocker-probe.md` from `tools/blocker_probe.probe.ts`, `blocker_paired.probe.ts` and `blocker_seeds.probe.ts`)
   - Tests: `npm test` (Vitest, `src/**/*.test.ts`), `npm run typecheck`, `node tools/play_check.mjs <url>` (headless play-through)
   - Fairness: the checker's bar, `src/core/checker.ts` (SB-T07-Q32, Q36 to Q38; SB-T14-Q8, Q9, Q12 to Q15; rules section 5): winnable by the careful bot at the user's speed and slowed by half, no dead end, an idle player and (from level 6) one who never digs lose, the slope band for tapping everything, from level 11 the slower player's sawtooth band; bots and speeds in `src/core/bot.ts`
-  - Match length: the checker's length side, the planner at the user's round 2 speed (0.75 s a look): none on the teaching levels 1 to 5 (SB-T07-Q42), 30 to 50 s for levels 6 to 10, 45 to 90 s after (rules section 5)
+  - Match length: the checker's length side, the planner at 1.0 s a look (the user's SB-T14 round 1 times, SB-T14-Q16): none on the teaching levels 1 to 5 (SB-T07-Q42), 30 to 50 s for levels 6 to 10, 45 to 90 s after (rules section 5)
   - Also: none yet
 - **Guided sessions:** `docs/sessions.md` (notes for a round the user does; where the user tests: the user's phone browser and PC desktop browser (local dev server first, later the itch.io page)).
 - **Stage close:**

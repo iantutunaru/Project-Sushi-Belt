@@ -17,8 +17,8 @@ const fingerprint = (o: unknown) => {
  * meant to move levels, which then need SB-T14's playtest again.
  */
 const PINNED: Record<number, string> = {
-  1: 'fc4bff15', 2: 'ff332702', 3: 'b5b32cb6', 4: '94f07724', 5: '12de8240', 6: 'f8358234', 7: 'bd61cbbf', 8: '4d04b46e', 9: 'd9406df2', 10: 'e33cae51',
-  11: '59b6a68c', 12: '9358c83f', 13: '350501fb', 14: '828b8ea9', 15: '7fa4e844', 16: 'dd86fccd', 17: 'c2f5f7a6', 18: '1d93518f', 19: 'a805d146', 20: '8be47c87',
+  1: 'fc4bff15', 2: 'ff332702', 3: 'b5b32cb6', 4: '94f07724', 5: '12de8240', 6: 'f8358234', 7: 'bd61cbbf', 8: '4d04b46e', 9: 'd9406df2', 10: '1141803a',
+  11: '59b6a68c', 12: '9358c83f', 13: '45f2a250', 14: '828b8ea9', 15: 'd14df1b0', 16: 'dd86fccd', 17: 'c2f5f7a6', 18: 'c5403236', 19: 'b3978f76', 20: '8be47c87',
 };
 
 describe('the level table', () => {

@@ -173,7 +173,7 @@ export class LevelScene extends Phaser.Scene {
     return this.setup.clock?.() ?? performance.now();
   }
 
-  /** The page was hidden or closed: a round play still running is sent as it stands. */
+  /** The page was hidden or closed, or the play left from Pause: a round play still running is sent as it stands. */
   leftPage() {
     this.notePaused();
     this.recorder?.snapshot(this.sim.tick, this.now() - this.shownAt);
@@ -234,8 +234,15 @@ export class LevelScene extends Phaser.Scene {
         menu.destroy();
         this.blockers--;
       },
-      restart: () => this.scene.restart({ level: this.level } satisfies LevelSceneData),
-      home: () => this.goHome(),
+      // A round play left from Pause is sent as it stands (SB-T14 round 1's restarts sent nothing).
+      restart: () => {
+        this.leftPage();
+        this.scene.restart({ level: this.level } satisfies LevelSceneData);
+      },
+      home: () => {
+        this.leftPage();
+        this.goHome();
+      },
     });
   }
 

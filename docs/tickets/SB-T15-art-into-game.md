@@ -49,7 +49,9 @@ first tap. Split out of the old SB-T10 row by SB-Q19.
 6. **Load and frame rate measured again** on the production build: bytes to the first level and in total against
    SB-Q13; time to the first tap accepted on the iPhone (the `first_tap` event); a 30 s frame rate run on the
    iPhone against SB-T04's bar (average at least 58, no second under 50), its numbers sent by the page, nothing
-   on screen in a normal run.
+   on screen in a normal run. **Also, by SB-T14-Q18:** a run across a whole level (SB-T14 round 1: the iPhone 13
+   heated up and the game ran below 60 FPS, not measured) and the phone's heat noted; the cause found and fixed
+   here if it is in the game. SB-T09 and SB-T11 then re-check it.
 7. **Checks, docs, close:** `npm test`, `npm run typecheck`, the play check; `src/README.md`; where the sprite
    sheets live and how they are rebuilt in `AGENTS.md`; close by the ticket rules.
 
