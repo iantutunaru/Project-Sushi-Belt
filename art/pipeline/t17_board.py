@@ -49,15 +49,62 @@ HB = BELT["band"] / 2
 RAIL_H = 4  # the side rails stand this far above the band
 BAND_EDGE = 7  # rail width across the band, at each edge
 FLOOR_Z = -26  # the floor the belt and the islands stand on
+COUNTER_BACK = 30  # the counter top reaches this far above COUNTER.top (to the render region's edge)
 COUNTER_FRONT = 22  # design px of the customers' counter's front face (below COUNTER.bottom - this)
 # The chef's waist: where the island's front edge cuts him (SB-T15-Q14); about 63% of him shows above it.
 WAIST_Y = 672
+ISLAND_H = None  # island A's rim height in design px; None = from the layout (the flat view); set for true perspective
+
+
+RAY = None  # set by persp_camera(): land() then casts a ray through the perspective camera instead
 
 
 def land(x, y, z_px=0.0):
-    """World point at height z_px (design px) that projects onto design point (x, y): its top faces land on the layout."""
+    """World point at height z_px (design px) that projects onto design point (x, y): its top faces land on the layout.
+    With a perspective camera (RAY set, chat 2's "depth drawn, play unchanged" option) the point is where the camera's
+    ray through (x, y) meets the plane at that height, so top faces still land on the layout while walls, dropping
+    straight down, splay with the perspective."""
     z = z_px / U
+    if RAY is not None:
+        origin, corners, (x0, y0, x1, y1) = RAY
+        tl, tr, bl = corners
+        u, v = (x - x0) / (x1 - x0), (y - y0) / (y1 - y0)
+        d = tl + (tr - tl) * u + (bl - tl) * v
+        t = (z - origin.z) / d.z
+        p = origin + d * t
+        return (p.x, p.y, z)
     return ((x - 270.0) / U, (-(y - 480.0) / U - z * COS) / SIN, z)
+
+
+def persp_camera(sc, x0, y0, x1, y1, px, elev, dist):
+    """A perspective camera pitched down `elev` degrees, `dist` units from the ground's origin, framing the region; sets
+    RAY so land() maps the layout through it. The vertical field of view makes 1 world unit about 100 design px at
+    the centre, so heights show about as in the flat view there."""
+    global RAY
+    from mathutils import Vector
+    w, h = x1 - x0, y1 - y0
+    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+    cam.data.type = "PERSP"
+    cam.data.sensor_fit = "VERTICAL"
+    cam.data.angle = 2 * math.atan((h / U) / 2 / dist)
+    e = math.radians(elev)
+    cam.rotation_euler = (math.radians(90) - e, 0, 0)
+    cam.location = (0, -dist * math.cos(e), dist * math.sin(e))
+    cam.data.clip_end = 200
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+    sc.render.resolution_x, sc.render.resolution_y = round(w * px), round(h * px)
+    sc.render.resolution_percentage = 100
+    sc.render.engine = "BLENDER_EEVEE"
+    sc.view_settings.view_transform = "Standard"
+    sc.render.image_settings.file_format = "PNG"
+    bpy.context.view_layer.update()
+    mw = cam.matrix_world
+    fr = cam.data.view_frame(scene=sc)  # camera space: top-right, bottom-right, bottom-left, top-left
+    rot = mw.to_3x3()
+    tr, br, bl, tl = (rot @ Vector(c) for c in fr)
+    RAY = (Vector(mw.translation), (tl, tr, bl), (x0, y0, x1, y1))
+    return cam
 
 
 def rounded_rect(left, right, top, bottom, r, steps=24):
@@ -82,6 +129,7 @@ def belt_line(d):
 
 LOOK = "toon"
 INK = (58, 38, 28)
+INK_W = 1.6  # ink line width in design px; the sprites' outlines are about 1.5
 
 
 def srgb(rgb):
@@ -206,8 +254,9 @@ def rect(x0, y0, x1, y1):
     return [(x1, y0), (x1, y1), (x0, y1), (x0, y0)]
 
 
-def build_board(island):
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+def build_board(island, reset=True):
+    if reset:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     band = material("band", (234, 221, 196), (246, 237, 218), "paper", 40.0, rough=0.5)
     rail = material("rail", (43, 58, 103), rough=0.25, metal=0.2)
@@ -215,12 +264,12 @@ def build_board(island):
     floor = material("floor", (120, 82, 54), (140, 98, 64), "grain", 0.7)
     hinoki = material("hinoki", (226, 196, 150), (238, 212, 170), "grain", 0.9)
     hinoki_v = material("hinoki_front", (204, 168, 120), (218, 184, 136), "vgrain", 1.4)
-    well = material("well", (92, 64, 44))
+    well = material("well", (128, 92, 62))
     tatami = material("tatami", (196, 186, 132), (210, 200, 146), "grain", 3.0)
 
     # The customers' counter (SB-T15-Q1): a hinoki top from the wall to its front edge, a front face below it.
     cb = COUNTER["bottom"]
-    mesh_obj("counter_top", lambda bm: face(bm, rect(-60, COUNTER["top"] - 30, 600, cb - COUNTER_FRONT), 0), hinoki, "counter")
+    mesh_obj("counter_top", lambda bm: face(bm, rect(-60, COUNTER["top"] - COUNTER_BACK, 600, cb - COUNTER_FRONT), 0), hinoki, "counter")
     mesh_obj("counter_front", lambda bm: drop(bm, [(600, cb - COUNTER_FRONT), (-60, cb - COUNTER_FRONT)], 0,
                                               -COUNTER_FRONT / COS, closed=False), hinoki_v, "counter")
 
@@ -245,11 +294,13 @@ def build_board(island):
     if island == "A":
         # A raised block: its top face (a hinoki rim round a well) between the inner edge and the chef's waist, its
         # front wall from the waist line down to the floor near the belt (the user's sketch).
-        rim = 18
+        # The rim is a work surface round a well just big enough for the chef (x 215 to 325): wide at the sides and
+        # the back, so the well does not read as a dark box (chat 2, the first composed board).
+        rim, rim_side, rim_back = 18, 40, 50
         wall_px = iy1 - (WAIST_Y + rim)  # the front wall's height on screen
-        h = wall_px / COS + FLOOR_Z  # the rim's height
+        h = wall_px / COS + FLOOR_Z if ISLAND_H is None else ISLAND_H  # the rim's height
         outer = rounded_rect(ix0, ix1, iy0, WAIST_Y + rim, 26)
-        inner = rounded_rect(ix0 + rim, ix1 - rim, iy0 + rim, WAIST_Y, 12)
+        inner = rounded_rect(ix0 + rim_side, ix1 - rim_side, iy0 + rim_back, WAIST_Y, 12)
         # The well's back half (behind the chef) is base; the rim's front strip and the wall are the front layer.
         mesh_obj("island_rim", lambda bm: ring(bm, outer, inner, h), hinoki)
         mesh_obj("island_well", lambda bm: (face(bm, inner, h - 140), drop(bm, inner, h, h - 140, inward=True)), well)
@@ -312,7 +363,7 @@ def camera(sc, x0, y0, x1, y1, px):
 
 
 def ink(sc, px):
-    """Freestyle ink outlines: silhouettes, borders and creases in dark brown, about 1.4 design px."""
+    """Freestyle ink outlines: silhouettes, borders, creases and contours in dark brown, INK_W design px."""
     sc.render.use_freestyle = True
     sc.render.line_thickness_mode = "ABSOLUTE"
     vl = sc.view_layers[0]
@@ -321,18 +372,19 @@ def ink(sc, px):
     ls = fs.linesets[0] if fs.linesets else fs.linesets.new("ink")
     ls.select_by_visibility = True
     ls.select_silhouette = ls.select_border = ls.select_crease = True
-    ls.select_external_contour = True
+    ls.select_contour = ls.select_external_contour = True
     style = ls.linestyle or bpy.data.linestyles.new("ink")
     ls.linestyle = style
-    style.color = [c / 255.0 for c in INK]
-    style.thickness = 1.4 * px
+    # Freestyle's colour is linear: without the conversion the brown renders as a light grey (seen in chat 2).
+    style.color = srgb(INK)[:3]
+    style.thickness = INK_W * px
 
 
 def main():
     global LOOK
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     args = {"--region": ["-10", "240", "550", "960"], "--px": ["2"], "--island": ["A"], "--look": ["toon"],
-            "--out": ["art/work/t17/board/A/render.png"], "--save": [None], "--masks": []}
+            "--out": ["art/work/t17/board/A/render.png"], "--save": [None], "--masks": [], "--persp": []}
     k = None
     for a in argv:
         if a.startswith("--"):
@@ -344,8 +396,14 @@ def main():
     LOOK = args["--look"][0]
     x0, y0, x1, y1 = (float(v) for v in args["--region"])
     px = float(args["--px"][0])
-    sc = build_board(args["--island"][0])
-    camera(sc, x0, y0, x1, y1, px)
+    if args["--persp"]:
+        # --persp ELEV DIST: the perspective camera first, so land() maps the layout through it.
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        persp_camera(bpy.context.scene, x0, y0, x1, y1, px, float(args["--persp"][0]), float(args["--persp"][1]))
+        sc = build_board(args["--island"][0], reset=False)
+    else:
+        sc = build_board(args["--island"][0])
+        camera(sc, x0, y0, x1, y1, px)
     if LOOK == "toon":
         ink(sc, px)
     out = os.path.join(ROOT, args["--out"][0])
@@ -370,4 +428,5 @@ def main():
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, args["--save"][0]))
 
 
-main()
+if __name__ == "__main__":
+    main()

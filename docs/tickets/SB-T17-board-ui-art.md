@@ -88,6 +88,7 @@ every plate stays the same size and in the same place, so the tap areas and the 
 | SB-T17-Q4 | **The woodblock look starts in Blender:** thick brown ink outlines (Freestyle), two-tone flat shading, carved-looking grain and washi paper, then the pass; the board sheet shows it beside the textured render. As recommended. Not taken: a realistic render with a stronger pass (breaks the shapes, measured), painting from text (does not line up). |
 | SB-T17-Q5 | **The island: all three shapes on the board sheet** (A tall front wall, B low work counter, C a well), the pick made there. The user's sketch (`docs/design/sb-t17-user-sketch.png`) shows A: a raised island with a tall front wall and a rim at its top, the chef inside it waist up; A leads. As recommended. |
 | SB-T17-Q6 | **The moving slats stay** as images over the painted band, redrawn as thin ink lines in the style; their motion is SB-T16's. As recommended. Not taken: no slats, painted seams (they would stand still). |
+| SB-T17-Q7 | **The queue count moves to the right of the doorway, centred on it vertically** (the user's instruction, chat 2, on the first board sheet; today `DOOR_BADGE` sits at the door's lower left). The lantern planned on that panel moves. |
 
 ## Run log
 
