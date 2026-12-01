@@ -425,6 +425,11 @@ Chat 10 done: chat 9's items 1 and 2 (the kit in the sheets and in code, see the
      Continue, Home).
    - **Probably every other menu** (Pause, the message sheets, Shop, Collection, Settings, the slot sheet, the new-dish
      card): recentre each inside its panel; the buttons changed size in chat 10 but kept their old positions.
+   - **Use the design skills for all of them** (the user): `design-lenses` (readability, hierarchy, the pillars) for the
+     name, the logo and every panel's layout; `web-look` before each option sheet (the options, which rules each follows
+     or bends); `web-check` on the screenshots after each layout (measured: margins inside the panel, alignment,
+     spacing, contrast, tap sizes); `web-text` for the name and any wording on the panels. Their findings go in a check
+     file beside chat 7's `docs/design/sb-t17-kit-check.md`.
 1. **The every-screen sheet for the user** (`docs/design/sb-t17-screens-c10.png`; remake with `SB_SHOTS=<dir> node
    tools/play_check.mjs <url>` then `python tools/screens_sheet.py <dir> <out>`): the user judges it as one style. Raise
    with it: the order bubbles' overlap at seat 3 and the door (chat 9's run log), the one-dish bubble's tall shape, the
