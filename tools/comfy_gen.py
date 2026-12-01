@@ -4,7 +4,9 @@ Builds the API graph in code (text to image, or edit with 1-2 reference images),
 BiRefNet cut-out (ComfyUI core LoadBackgroundRemovalModel + RemoveBackground), queues it, waits, and copies the
 results into --out. Writes the exact graph next to each result as <name>.workflow.json so any image can be re-made.
 
-Jobs come from a JSON file: a list of {"name", "prompt", "seed"?, "refs"?: [paths], "w"?, "h"?}.
+Jobs come from a JSON file: a list of {"name", "prompt", "seed"?, "refs"?: [paths], "w"?, "h"?, "steps"?,
+"init"?: path, "denoise"?}. With "init" (SB-T17) the job is a partial repaint: the image is the starting latent and only
+the last `denoise` share of the schedule runs (w and h must be the init image's size, multiples of 16).
 
   python tools/comfy_gen.py jobs.json --out art/work/seeds [--lora sb_woodblock.safetensors --lora-strength 1.0]
                             [--cutout] [--steps 4] [--model flux-2-klein-4b-fp8.safetensors]
@@ -48,11 +50,18 @@ def build(job, a):
         neg = [add("ReferenceLatent", conditioning=neg, latent=lat), 0]
     guider = add("CFGGuider", model=model, positive=pos, negative=neg, cfg=a.cfg)
     sampler = add("KSamplerSelect", sampler_name="euler")
-    sigmas = add("Flux2Scheduler", steps=a.steps, width=w, height=h)
+    sigmas = [add("Flux2Scheduler", steps=job.get("steps", a.steps), width=w, height=h), 0]
     noise = add("RandomNoise", noise_seed=job.get("seed", 1))
-    latent = add("EmptyFlux2LatentImage", width=w, height=h, batch_size=1)
+    if job.get("init"):
+        # Partial repaint (SB-T17): start from the init image's latent and run only the last `denoise` share of the
+        # schedule, so its shapes stay where they are.
+        img = add("LoadImage", image=job["init"])
+        latent = add("VAEEncode", pixels=[img, 0], vae=[vae, 0])
+        sigmas = [add("SplitSigmasDenoise", sigmas=sigmas, denoise=job.get("denoise", 0.6)), 1]
+    else:
+        latent = add("EmptyFlux2LatentImage", width=w, height=h, batch_size=1)
     out = add("SamplerCustomAdvanced", noise=[noise, 0], guider=[guider, 0], sampler=[sampler, 0],
-              sigmas=[sigmas, 0], latent_image=[latent, 0])
+              sigmas=sigmas, latent_image=[latent, 0])
     image = add("VAEDecode", samples=[out, 0], vae=[vae, 0])
     prefix = f"sbt03/{a.tag}/{job['name']}"
     add("SaveImage", images=[image, 0], filename_prefix=prefix)
@@ -105,6 +114,8 @@ def main():
     for job in jobs:
         job = dict(job)
         job["refs"] = [stage_ref(r) for r in job.get("refs", [])]
+        if job.get("init"):
+            job["init"] = stage_ref(job["init"])
         graph = build(job, a)
         t0 = time.time()
         pid = post("/prompt", {"prompt": graph, "client_id": client})["prompt_id"]

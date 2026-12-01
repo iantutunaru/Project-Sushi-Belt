@@ -85,4 +85,32 @@ every plate stays the same size and in the same place, so the tap areas and the 
 
 ## Run log
 
+- **Chat 1** (2026-12-01, Opus high; opened on Fable, switched to Opus before any work). Branch `sb-t17` from `main`
+  at `13c5b01`.
+  - **Reference photos (Done when 1):** `tools/commons_search.py` over six subjects (two query rounds; grids in
+    `art/work/t17/refs`, gitignored), 18 picked by `art/pipeline/t17_refs.py`: 3 kaiten belts, 3 chef islands, 4
+    wooden counters, 3 lacquer trays (for the kit), 2 lantern rows, 3 noren doorways. Fetched at 1024 px into
+    `art/references/photos/`, rows in `photos.json` (55 now) and `SOURCES.md`, all 18 re-checked OK by
+    `tools/commons_licence_check.py` [V]. Sheet `docs/design/sb-t17-refs.png`.
+  - **Blender:** 5.2.2 LTS at `D:\Program Files\Blender Foundation\Blender 5.2` (the user; it also has the MCP
+    add-on), run headless from a script so the model is rebuilt by one command: `art/pipeline/t17_board.py` reads
+    `BELT`, `CHEF`, `COUNTER` from `src/view/layout.ts`; an orthographic camera at 50 degrees, the ground stretched in
+    depth by 1 / sin 50 so every top face lands on the layout (plates the same size everywhere, SB-T15-Q13); walls
+    show `height * cos 50` design px. Render 2.4 s.
+  - **The style pass with FLUX.2 Klein:** `tools/comfy_gen.py` takes a job's `init` image and `denoise` (a partial
+    repaint: the image's latent, the last share of the schedule, `SplitSigmasDenoise`). Tried on the belt's bottom
+    straight run (design region 0,752 to 560,960 at 2 px per design px, 1120x416): partial repaint at 0.40, 0.55,
+    0.70; an edit with the render as reference image only; the edit plus a 0.70 repaint; 8 steps; LoRA step 1000.
+    2 to 11 s an image.
+  - **The shape test (Done when 2), measured** by `art/pipeline/t17_shape.py measure` (per image column on the
+    straight run, design x 160 to 380, the centre of the cream band's bright span): the render's centre 873.5 against
+    `BELT.bottom` 875 (-1.5; the rails' 4 px height shifts the visible cream edge). Drift of a pass from its render:
+    repaint 0.40 and 0.55 at most 0.5 px (4 of 4); edit plus 0.70 repaint at most 2.0 px (5 of 5 seeds on the plain
+    render, 1.0 on the textured); repaint 0.70 alone up to 44 px; the edit alone 43 to 50 px (a new belt drawn);
+    edit plus 0.85 up to 26 px. At 8 steps 0.70, 0.75 and 0.80 give the same images (the same split). **Bar met** for
+    the repaint at 0.55 and the edit plus 0.70 repaint. Seen: on flat render colours the pass adds ink edges and paper
+    but little else; with procedural wood grain and paper on the materials (`render2.png`) it paints them, the grain
+    soft rather than carved; LoRA strength 1.3 looks much the same. Sheet `docs/design/sb-t17-shape.png` (the game's
+    plates laid on the centre line).
+
 ## Handoff
