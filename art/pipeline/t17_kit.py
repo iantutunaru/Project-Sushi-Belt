@@ -253,5 +253,94 @@ def sheet():
     print(out, sh.size)
 
 
+ROLE_COLOURS = {"ad": 0xD98A1F, "danger": 0xD8342C, "off": 0x8A8F9C}  # src/ui/kit.ts BUTTON_FILL
+MASTERS = os.path.join(ROOT, "art", "sprites", "t17")
+# SB-T17-Q36, Q37: K3's panel and buttons, K2's indigo cloth bar, B1's bubble. name: (look, piece)
+KIT_PICKS = {"kit_panel": ("K3", "panel"), "kit_button_go": ("K3", "go"), "kit_button_main": ("K3", "main"),
+             "kit_bar": ("K2", "bar"), "kit_bubble": ("B1", "bubble")}
+
+
+def recolour(src, target):
+    """The painted button's fill (inside its white border, not its ink or the light cut edge) in another colour, its
+    light and shade kept: each pixel the target colour times its brightness over the fill's median brightness. The
+    painted orange and grey came out too pale for white labels (chat 6), so ad, danger and off are the go button
+    recoloured to the game's own role colours."""
+    import numpy as np
+    from PIL import Image, ImageFilter
+    a = np.asarray(src).astype(float)
+    rgb = a[..., :3] / 255
+    mx, mn = rgb.max(-1), rgb.min(-1)
+    sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)
+    bw = 2 * round(src.height * 0.07) + 1
+    inner = np.asarray(src.getchannel("A").filter(ImageFilter.MinFilter(bw))) > 200
+    fill = inner & (mx > 0.3) & ~((sat < 0.14) & (mx > 0.78))
+    t = np.array([(target >> 16) & 255, (target >> 8) & 255, target & 255]) / 255
+    new = np.clip(t[None, None, :] * (mx / np.median(mx[fill]))[..., None], 0, 1)
+    out = a.copy()
+    out[..., :3][fill] = new[fill] * 255
+    return Image.fromarray(out.astype("uint8"), "RGBA")
+
+
+def masters():
+    """The picked pieces, cut out, into art/sprites/t17/ with their graphs; the role buttons recoloured from go."""
+    import shutil
+    os.makedirs(MASTERS, exist_ok=True)
+    for name, (look, part) in KIT_PICKS.items():
+        src = os.path.join(KIT, f"{look}_{part}__{PICKS[look][part]}")
+        cut(src + ".png").save(os.path.join(MASTERS, name + ".png"))
+        shutil.copy(src + ".workflow.json", os.path.join(MASTERS, name + ".workflow.json"))
+    go = cut(os.path.join(KIT, f"K3_go__{PICKS['K3']['go']}.png"))
+    for role, col in ROLE_COLOURS.items():
+        recolour(go, col).save(os.path.join(MASTERS, f"kit_button_{role}.png"))
+    print(sorted(f for f in os.listdir(MASTERS) if f.startswith("kit_")))
+
+
+def final():
+    """docs/design/sb-t17-kit-final.png (Done when 4): the picked kit at game size on the board, and every button
+    role."""
+    from PIL import Image, ImageDraw
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import t17_sheet as ts
+    import t17_world as tw
+    os.environ.update({"SB_DECOR": "C", "SB_BUBBLES": "none", "SB_COMPOSED": "kit_board.png"})
+    board = tw.compose("steel", os.path.join(tw.WORK, "steel_ell"))
+    m = lambda n: Image.open(os.path.join(MASTERS, n + ".png")).convert("RGBA")
+    global piece
+    keep = piece
+    piece = lambda look, part: m({"panel": "kit_panel", "go": "kit_button_go", "main": "kit_button_main",
+                                  "bar": "kit_bar", "bubble": "kit_bubble"}[part])
+    screen = mock("K3", "B1", board)
+    S = 2
+    rows = Image.new("RGBA", (540 * S, 960 * S), (246, 240, 228, 255))
+    d = ImageDraw.Draw(rows)
+    for i, (role, text) in enumerate((("go", "Next"), ("main", "Home"), ("ad", "x2"), ("danger", "Reset progress"),
+                                      ("off", "Owned"))):
+        b = m(f"kit_button_{role}")
+        w = 300 if role == "danger" else 230
+        y = 40 + i * 90
+        rows.alpha_composite(nine(b, w * S, 60 * S, b.height * 0.42, 26 * S), ((270 - w // 2) * S, y * S))
+        label(d, 270, y + 30, text, 30, S)
+        d.text((20 * S, (y + 30) * S), role, font=ts.font(18 * S), fill=ts.INK, anchor="lm")
+    pan = m("kit_panel")
+    rows.alpha_composite(nine(pan, 360 * S, 200 * S, pan.width * 0.2, 46 * S), (90 * S, 520 * S))
+    label(d, 270, 600, "Settings", 44, S)
+    d.text((20 * S, 760 * S), "a short panel: the corners keep their size", font=ts.font(16 * S), fill=ts.INK)
+    piece = keep
+    rows = rows.resize((540, 960), Image.LANCZOS)
+    pad, head = 20, 40
+    sh = Image.new("RGB", (pad + 2 * (540 + pad), 50 + head + 960 + pad), (246, 240, 228))
+    dd = ImageDraw.Draw(sh)
+    dd.text((pad, 14), "SB-T17: the UI kit (K3 panels and buttons, K2's indigo bar, B1 bubbles), game size",
+            font=ts.font(22), fill=ts.INK)
+    for i, (t, im) in enumerate((("On the board: top bar, bubbles, the pause menu", screen),
+                                 ("Every button role, a short panel", rows))):
+        x = pad + i * (540 + pad)
+        dd.text((x, 54), t, font=ts.font(18), fill=ts.INK)
+        sh.paste(im.convert("RGB"), (x, 50 + head))
+    out = os.path.join(ROOT, "docs", "design", "sb-t17-kit-final.png")
+    sh.save(out, optimize=True)
+    print(out, sh.size)
+
+
 if __name__ == "__main__":
-    {"jobs": jobs, "sheet": sheet}[sys.argv[1]]()
+    {"jobs": jobs, "sheet": sheet, "masters": masters, "final": final}[sys.argv[1]]()

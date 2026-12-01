@@ -116,6 +116,9 @@ every plate stays the same size and in the same place, so the tap areas and the 
 | SB-T17-Q32 | **A plant at each end of the customers' counter, standing on its top, 90 px tall** (x 32 and 508). As recommended. |
 | SB-T17-Q33 | **The runners: R1 indigo with sashiko stitching for option 0, R2 red with white leaves for option 1** (`docs/design/sb-t17-cloth.png`), masters `art/sprites/t17/decor_indigo_runner.png` and `decor_red_runner.png` with their graphs. The user also: cut the holes better (the first cut was the projected ellipse, which sat left of the painted holes: wood showed on their left, the cloth covered their right); now each hole is cut where it is painted. As recommended. Not taken: R3 cream with waves (a third wave item), R4 kasuri (close to R1). |
 | SB-T17-Q34 | **The shop names become "Indigo runner" and "Red runner"**; ids `decor:sign:0` and `decor:sign:1`, prices (55, 90) and saved purchases unchanged; the shop's picture is the flat runner. Changed in `src/meta/economy.ts` when the runner goes into the game (Done when 5), so the shop and the board change together. As recommended. |
+| SB-T17-Q35 | **The board is approved** as `docs/design/sb-t17-board-final.png` (Done when 3): the plain render, counter D, customers +45, the door customer full body, four lanterns, the picture 100, plants 90, the runners. As recommended. |
+| SB-T17-Q36 | **The kit: K3 washi paper for the panels and buttons, with K2's indigo cloth band as the top bar** (`docs/design/sb-t17-kit.png`; the user: the blue top reads better). The other button roles (ad orange, danger red, off grey) painted in K3's manner. Not taken: K3's dark wooden beam (recommended), K1 lacquer, K2 for everything. |
+| SB-T17-Q37 | **The order bubbles: B1 white paper** (the dish icons stand out most on white). As recommended. |
 
 ## Run log
 
@@ -278,47 +281,67 @@ every plate stays the same size and in the same place, so the tap areas and the 
     Pillow's `MaxFilter(1)` crashes Python (divide by zero, exit 127 with no message).
   - **The board sheet (Done when 3):** `docs/design/sb-t17-board-final.png` (`boardsheet`): game size, every decor slot
     filled, options 0 with every seat taken, options 1 with a seat empty.
+  - **The kit (Done when 4):** `art/pipeline/t17_kit.py` (`jobs`, `sheet`, `masters`, `final`): three looks (K1 lacquer,
+    K2 hinoki and cloth, K3 washi) and two bubbles painted from text (`art/work/t17/kit/jobs.json`, 28 images, LoRA step
+    1000, 4 steps); BiRefNet's cut-out ate the light interiors, so `cut()` flood-fills the cream background from the
+    edges (the white sticker border stops it); `nine()` draws a piece at any size (corners kept), `bubble()` five-slices
+    across so the tail is kept. Sheet `docs/design/sb-t17-kit.png`; round 10: Q35 to Q37. The painted orange and grey
+    buttons came out too pale for white labels, so ad, danger and off are the go button recoloured to `BUTTON_FILL`'s
+    colours (`recolour()`). Masters in `art/sprites/t17/` (`kit_panel`, `kit_button_go|main|ad|danger|off`, `kit_bar`,
+    `kit_bubble`, graphs beside the painted ones); final sheet `docs/design/sb-t17-kit-final.png`. Stopped at the quiet
+    zone (250k).
 
 ## Handoff
 
-Chat 5 done: customers raised and the door customer full body (Q22, Q23), the station props fixed (Q24 to Q26), the
-customers' counter on its own pass (Q13, Q27), the board is the plain render (Q28). `compose steel steel_ell` with no
-env gives the current board (plain render, counter D, customers +45, door full under the short curtain). Done when 3
-(the board sheet) is not met yet. Open, in order:
+Chat 6 done: the decor on the new wall and counter (Q29 to Q34, the sign slot is now a runner under the tray holes), the
+board approved (Q35, Done when 3 met: `docs/design/sb-t17-board-final.png`), the kit picked and its masters made (Q36,
+Q37, Done when 4 met: `docs/design/sb-t17-kit-final.png`). `compose steel steel_ell` with no env gives the approved
+board (layout `C`); `t17_world.py boardsheet` and `t17_kit.py final` remake the two sheets. Open, in order:
 
-1. **Decor on the new wall and counter** (SB-T15-Q16, Q17; Q7, Q11, Q23), then a question round on it. Measured in
-   chat 5 (design px, `compose`'s geometry): the wall shows from y 102 (the top beam's underside) to 244 (its foot); the
-   seated customers' centres at x 97, 228, 358, about 108 wide, heads from y 152, cut by the counter's back edge at 275;
-   order bubbles y 94 to 144, up to 128 wide (3 dishes): fox 33 to 161, bear 164 to 292, cat 294 to 422, so with full
-   orders the gaps between bubbles are 2 to 3 px; the door frame x 403 to 503, the short curtain over its top (Q23).
-   Decor frames (atlas design size): lantern 41x73, wall picture 61x62 (at Q11's 140 wide it is about 143 tall, the
-   whole wall from 102 to 244, mostly behind the raised fox and bear: Q11 was decided before Q22, so put it to the
-   user), plant 51x70 / 51x58, sign 91x39 / 86x39. Plan to draw and show: a cord under the beam at y 104 with 3
-   lanterns at x 18, 293, 392 (none right of the doorway, Q7), the picture centred at x 163, the queue count right of
-   the doorway (x 521, y 171, r 18), a plant at each counter end (x 26 and 514, standing on the counter top, base about
-   sy 335; the counter runs off both screen edges). **The sign has no place yet:** the island's front wall it stood
-   on is gone (Q14, steel counter). Candidates to sheet: standing on the customers' counter's right end (x about 470,
-   clear of tray hole 4 at 402; then one plant only), or small on the station's front edge left of the cutting board
-   (about 60 wide). Ruled out by measuring: the counter's front face (19 px between its top and the far run), the
-   station's back edge (plates on the far run pass over it), the beam (22 px under the top bar). Add the decor to
-   `compose` (wall decor after the backdrop, plants and sign after the counter layer, the badge after the bubbles,
-   both decor sets 0 and 1), then the question round.
-2. **The board sheet** (Done when 3) from `compose`, every decor slot filled; then the kit sheet (Done when 4).
-3. **Into the game** (Done when 5): the view code from `project()`, `scale_at()`, `lap_point()` (the belt path is
-   today's loop, so `src/view/beltPath.ts` keeps its maths on the world rect); the board image is `board.png` (plain,
-   Q28) with the counter from `pass/ctr_d65_s8.png` through its mask, cut into layers by the masks; in
-   `tools/build_sprites.py`: customer frames full body (`CUSTOMER_HIDDEN` 0, Q22), the backdrop's left plank covered
-   (as `compose` does), the short indigo curtain painted short (Q23: on the sheets it is the shop's curtain squashed).
-   Then measurements (Done when 6).
+1. **Into the game (Done when 5).** Read `src/README.md` first.
+   - **View maths:** port `project()`, `scale_at()` and the camera numbers (`t17_world.py fit`: f 2129.1, cz 1755.4,
+     H0 -1173.4) to TypeScript; the belt path stays today's loop on the world rect {-165, 165, -YF, -YN}
+     (`lap_point()` is `src/view/beltPath.ts` pointAt with y = -v), each plate projected and scaled by depth, tap areas
+     scaled with it, flights (plate to tray, plate to customer) along projected paths. Rules and checker unchanged
+     (Q8). Plates 85.7 to 111.8 px.
+   - **Board layers** cut from `art/work/t17/world/steel_ell/` (gitignored; remade by the Blender run below and
+     `ctrjobs`/comfy only if the counter's model changes): `board.png` (plain render, Q28) with the counter from
+     `pass/ctr_d65_s8.png` through `counter_mask.png`; the counter layer over the customers, `front_mask.png` over the
+     chef. Commit the cut layers as masters (the renders are 1080x1760 at 2 px per design px) and build them into the
+     sheets with `tools/build_sprites.py`; bytes against SB-Q13 (under 3 MB to the first level, 5 MB in all).
+   - **`tools/build_sprites.py`:** customer frames full body (`CUSTOMER_HIDDEN` 0, Q22); the backdrop's left plank
+     covered (as `compose` does at its "backdrop_fixed"); decor frames at their new sizes (lantern 58 tall, picture 100
+     wide, plant 90 tall, both curtains short across the door frame (Q23: painted short is still to do; the sheets
+     squash the shop's curtain); the runner as its own frame (`art/sprites/t17/decor_*_runner.png`, warped onto the
+     counter plane in code or pre-warped in the build: `decor_cloth()` in `t17_world.py` has the homography and the
+     hole cut from the painted holes); the kit pieces (`art/sprites/t17/kit_*`).
+   - **Placements** (screen design px, from `DECOR_LAYOUTS["C"]` and `compose`): the cord under the beam at y 105, x 0
+     to 400, lanterns at x 20, 162, 293, 390; the picture at x 163, top 108; plants at x 32 and 508 standing on the
+     counter at y 320; the runner world x -182 to 182, the tray row +-46; the queue count at x 521, y 171, r 18 (Q7); the
+     seated customers 45 px higher (Q22), the door customer full body at 0.65 with feet at y 236 (Q23); the
+     countdown placard on the station's front edge (world x 74). Replace `DECOR_SPOTS` in `src/view/layout.ts`.
+   - **Shop:** `src/meta/economy.ts` names "Indigo runner" and "Red runner" (Q34), ids and prices unchanged.
+   - **Kit in code:** `src/ui/kit.ts` (`sticker`, `KitButton`, `Overlay`), `src/view/HudView.ts` (top bar),
+     `src/view/CustomersView.ts` (bubbles) draw the nine-slice frames (Phaser 4 NineSlice) instead of Graphics; small
+     marks (stars, ticks, spinner) stay in code through `src/view/sketch.ts` (`bakeTexture`). Margins used on the
+     sheets: panel corners 46 design px (0.2 of the master's width), buttons 26 (0.42 of its height), bar ends 14 and
+     30 top and bottom, bubble per `bubble()`.
+   - Then the every-screen sheet again (`tools/screens_sheet.py` from `SB_SHOTS` of `tools/play_check.mjs`) for the user
+     to judge as one style, then the phone (a `guided-session` checklist through the round-checker).
+2. **Measurements (Done when 6):** `npm test`, `npm run typecheck`, `npm run levels`, `node tools/play_check.mjs`
+   against `npm run preview`; `npm run size`; `node tools/frame_profile.mjs` and `frame_trace.mjs` against SB-T15's
+   numbers.
 
-Gotchas: renders in `art/work/t17/world/steel_ell/` (gitignored): `board.png`, `counter_mask.png`, `front_mask.png`,
-`pass/` (the 0.55 board passes, no longer used, and `ctr_*` counter passes; `pass_v1/` holds the first counter run with
-the belt in its input). A change to the counter's model needs `ctrjobs steel_ell`, the comfy run with
-`ctr_jobs.json --tag t17ctr`, `ctrmeasure`, and a new pick: seeds differ a lot (holes 1 to 5 px). `ctrjobs` writes
-`ctr_in.png` and overwrites `ctr_jobs.json`. Blender:
+Questions for chat 7's first round (not asked here, the quiet zone came first): none open on the look; the view code
+may raise how tap areas scale with depth (today a fixed radius, rules section 3) and whether the order bubbles shrink
+with the customers (Q8 says they stay full size, flat).
+
+Gotchas: `python` on PATH works (an exit 127 with no message came from Pillow's `MaxFilter(1)` crashing, not PATH).
+Heredoc Python with quotes can break the Bash tool: use a scratchpad `.py` file. `compose` env: `SB_DECOR` (default
+`C`), `SB_DECOR_SET`, `SB_EMPTY`, `SB_ORDERS`, `SB_CLOTH`, `SB_BUBBLES=none` (boxes in `t17_world.BUBBLES`), `SB_PASS`,
+`SB_CTR_PASS`, `SB_COMPOSED`. Kit candidates in `art/work/t17/kit/` and runner candidates in `art/work/t17/cloth/`
+(gitignored); `t17_kit.PICKS` names the seeds. Blender:
 `"/d/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b -P art/pipeline/t17_world.py -- --station steel --lane ell`
-(4 s). ComfyUI at `E:\AI\ComfyUI_windows_portable` was running (port 8188). The sheet commands (`raise`, `ctrsheet`,
-`fixsheet`, `looksheet`) set env vars inside the process; `compose` reads `SB_PASS` (unset: the plain render),
-`SB_CTR_PASS` (`none` to leave it out). Multi-line Python goes in a scratchpad file.
+(4 s). ComfyUI at `E:\AI\ComfyUI_windows_portable` (port 8188).
 
-**Model:** Opus, high effort. Start line: `Read docs/tickets/SB-T17-board-ui-art.md and do ticket SB-T17 (chat 6).`
+**Model:** Opus, high effort. Start line: `Read docs/tickets/SB-T17-board-ui-art.md and do ticket SB-T17 (chat 7).`
