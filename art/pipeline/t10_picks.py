@@ -13,17 +13,18 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 W = os.path.join(ROOT, "art", "work", "t10")
 OUT = os.path.join(ROOT, "art", "sprites", "t10")
 PICKS = {
-    # the cast (SB-T10-Q14, Q15); waiting / calm = the base sprite (SB-T10-Q16)
+    # the cast (SB-T10-Q14, Q15); waiting / calm = the base sprite (SB-T10-Q16); annoyed without the mark, which is
+    # drawn in code (SB-T10-Q21: moods3)
     "cust_cat": "round1/cust_cat__p0_1", "cust_cat_happy": "moods/mood_cat_happy_1",
-    "cust_cat_annoyed": "moods2/mood_cat_annoyed_1",
+    "cust_cat_annoyed": "moods3/mood_cat_annoyed_1",
     "cust_tanuki": "round1/cust_tanuki__p0_2", "cust_tanuki_happy": "moods2/mood_tanuki_happy_1",
-    "cust_tanuki_annoyed": "moods2/mood_tanuki_annoyed_1",
+    "cust_tanuki_annoyed": "moods3/mood_tanuki_annoyed_1",
     "cust_fox": "round1/cust_fox__p0_1", "cust_fox_happy": "moods2/mood_fox_happy_0",
-    "cust_fox_annoyed": "moods2/mood_fox_annoyed_1",
+    "cust_fox_annoyed": "moods3/mood_fox_annoyed_0",
     "cust_rabbit": "round1/cust_rabbit__p0_1", "cust_rabbit_happy": "moods2/mood_rabbit_happy_2",
-    "cust_rabbit_annoyed": "moods2/mood_rabbit_annoyed_1",
+    "cust_rabbit_annoyed": "moods3/mood_rabbit_annoyed_1",
     "cust_bear": "round1/cust_bear__p0_0", "cust_bear_happy": "moods2/mood_bear_happy_1",
-    "cust_bear_annoyed": "moods2/mood_bear_annoyed_1",
+    "cust_bear_annoyed": "moods3/mood_bear_annoyed_3",
     "chef_mouse": "round1/chef_mouse__p1o1_0", "chef_mouse_alarmed": "moods/mood_chef_alarmed_0",
     "chef_mouse_happy": "moods/mood_chef_happy_1",
     # deluxe dishes (SB-T10-Q17) and the plate (SB-T10-Q18)

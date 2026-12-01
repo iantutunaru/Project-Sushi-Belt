@@ -93,6 +93,9 @@ Rounds: at most two in a chat (ticket rule 8).
 | SB-T10-Q18 | **Plate P2:** the thick rim, so more plate colour shows (`plate_round__p0_2`). As recommended. Not taken: P1's thin rim. |
 | SB-T10-Q19 | **Decor: 5 slots x 2 options (10 sprites), as SB-T08-Q3 decided; SB-T10-Q8's 3 options is withdrawn.** SB-T08's slots, names and prices stand. As recommended. |
 | SB-T10-Q20 | **This chat's round 2:** the picked cast with all three moods (5 customers and the chef, 18 sprites) and the 10 decor items. **Chat 2:** the cloche, the chef's paw, the coin, the backdrop, the app icon, the logo sprite, then the final whole-set sheet. As recommended. Not taken: everything in round 2 here (about 35 sprites, past this chat's planned size). |
+| SB-T10-Q21 | **The anger mark is drawn in code** beside the head (same on every animal, can pop or pulse as an effect); the five annoyed faces are re-made without it. Round 2's model-drawn red mark landed on the face on some animals and read like a scratch. Refines Q16. As recommended. Not taken: the model-drawn marks. |
+| SB-T10-Q22 | **Decor: every A pick** on `docs/design/sb-t10-sheet-r2.png`; Red lantern is SB-T03's lantern. The bamboo, the weakest, is judged again on chat 2's final sheet. As recommended. |
+| SB-T10-Q23 | **The cast stands as picked**; nothing to redo (the chef's happy face a little pinker than calm is small at game size). As recommended. |
 | SB-T10-Q11 | **Size: 2 to 3 chats** instead of 1 to 2: moods triple the character sprites and the test sheet takes round 1 (ticket rule 8: two rounds a chat). |
 
 ## Run log
@@ -134,7 +137,54 @@ plate colour (CIEDE2000, median dish colour): nigiri 33.1, maki 24.1, Philadelph
 **Picks** copied with their graphs to `art/sprites/t10/` by `art/pipeline/t10_picks.py copy` (33 sprites); round 2
 sheet `docs/design/sb-t10-sheet-r2.png` (`t10_picks.py sheet`).
 
+**Round 2 answers** (SB-T10-Q21 to Q23, as recommended): the five annoyed faces re-made without the mark
+(`t10_jobs.py moods ... annoyed`, the new wording; 20 images, `art/work/t10/moods3`), body kept 4.9 to 8.7 for the
+picks; `art/sprites/t10/` updated. Chat 1 total: 166 images generated, about 34 min of generation.
+
+Peak context of chat 1: not measured here (`npm run usage` reads it from the transcript). Helpers: none (the Commons
+search ran as a script, `tools/commons_search.py`).
+
 **Round 1 sheet:** `docs/design/sb-t10-sheet-r1.png` (`art/pipeline/t10_sheet_r1.py`, `tools/option_sheet.py` new:
 rows at game size on washi cream, the round plate's light-grey rim tinted with each plate colour).
 
 ## Handoff
+
+Chat 1 done (two rounds, the most a chat allows). **Chat 2** (Opus, high effort) continues in the same worktree,
+`.claude/worktrees/sb-t10`, branch `sb-t10-sprites`; start ComfyUI first (`E:\AI\ComfyUI_windows_portable`,
+`python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --disable-auto-launch`).
+
+**Made (33 masters in `art/sprites/t10/`, each with its `.workflow.json`; list and sources in
+`art/pipeline/t10_picks.py`):** five customers (cat, tanuki, fox, rabbit, bear) in three moods each
+(`cust_<animal>`, `_happy`, `_annoyed`), the mouse chef (`chef_mouse`, `_alarmed`, `_happy`), five deluxe dishes
+(`deluxe_<dish>`), the round plate (`plate_round`), nine decor items (`decor_<item>`; Red lantern is
+`art/sprites/sbt03/lantern.png`).
+
+**Left for chat 2:**
+1. Reference photos first (Commons via `tools/commons_search.py`, then `--get`, then
+   `tools/commons_licence_check.py`; rows in `art/references/SOURCES.md` and `photos.json`), then generate:
+   - the cloche (Lid blocker), three-quarter view like the dishes, sized to cover a plate;
+   - the hint's hand as the chef's paw (`chef_mouse.png` flattened as image 1, as the moods were);
+   - the coin (a game coin, not a real currency's design);
+   - the restaurant backdrop behind the customers, decor slots left empty (slot positions: SB-T08-Q3 and
+     `src/view/layout.ts` on `sb-t08-meta-screens`); the user's interior photos in
+     `E:\GameDev Assets\2D\References\Sushi photos\user\t10\` are its guide (SB-T10-Q10);
+   - the app icon (the chef's face over a plate) and the sprite beside the logo (the chef holding a plate), Q9.
+2. **The final whole-set sheet** (Done when 4): every master at game size together on the board colours (washi
+   cream belt, indigo frame, rules section 1), judged one style by the user; the bamboo pot judged again (Q22).
+3. Done when 5: the credits list (every CC BY author in `art/references/SOURCES.md`, both food-icon packs) for
+   SB-T12. Done when 6: the masters with their size on screen, for SB-T15.
+4. Close: add `tools/commons_search.py`, `tools/option_sheet.py`, `tools/sprite_check.py` and
+   `art/pipeline/t10_*.py` to the tools list in `AGENTS.md`; the ticket to `closed/`; the worktree merged on the
+   user's OK. Tell SB-T08 (or its successor) about any item name changed (only "Ruby dragon" so far, done).
+
+**Gotchas:**
+- The model draws the animals full body even when asked for head and shoulders (Q12 keeps full body).
+- BiRefNet can cut a white plate centre out as background (2 of 4 round plates); check every cut-out on the sheet.
+- BiRefNet leaves the inside alpha at 254, not 255; `tools/sprite_check.py` counts 8 to 247 as partly transparent.
+- A mood or variant: give the picked sprite flattened on cream as image 1 (`t10_jobs.py flat()`) and ask for
+  "the exact same character ... only the facial expression changed"; measure with `sprite_check.py body` (picked
+  moods 4.9 to 14.3; another candidate 30.8).
+- Words the model turns into something else: a red disc on a white lantern reads as the Japanese flag; "lucky
+  bamboo" gave dry stalks until "bright green ... lush leaves"; any lettering request gives fake kanji, so ask for
+  an emblem instead (`NO_TEXT` in `t10_jobs.py`).
+- This worktree's session refuses complex Bash lines with heredocs; multi-line Python goes in a scratchpad `.py`.

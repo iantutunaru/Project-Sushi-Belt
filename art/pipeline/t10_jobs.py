@@ -169,8 +169,11 @@ MOODS = {
         "waiting": "a calm patient expectant face, looking ahead, mouth closed in a small neutral smile",
         "happy": "a delighted happy face, eyes closed in joyful upturned arcs, mouth wide open in a big smile, rosy "
                  "cheeks",
-        "annoyed": "an annoyed impatient face, eyebrows angled down in a frown, eyes narrowed, mouth a tight wavy "
-                   "line, a clear red anger vein mark beside the head",
+        # SB-T10-Q21: no mark in the art; the anger mark is drawn in code beside the head (round 2 drew it onto
+        # the face, where it read like a scratch). Earlier wordings: "a small anger vein mark beside the head"
+        # (round 1), "a clear red anger vein mark beside the head" (round 2's moods2), kept in their graphs.
+        "annoyed": "an annoyed impatient face, eyebrows sharply angled down in a deep frown, eyes narrowed, cheeks "
+                   "puffed, mouth a tight downturned wavy line, no marks, no symbols, nothing drawn beside the head",
     },
     "chef": {
         "calm": "a calm friendly focused face, a small smile",

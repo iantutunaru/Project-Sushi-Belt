@@ -208,8 +208,8 @@ pieces with a golden fried coating, a mayo zigzag and tobiko on top (SB-T03-Q12)
 woodblock-sticker style, each drawn from a photo of the real animal. The chef is a mouse in a sushi chef's white coat
 and cap (SB-T10-Q15); the customers are five animals: cat, tanuki, fox, rabbit, bear (SB-T10-Q14), each in a
 kimono, yukata, jinbei or happi coat kept away from the six plate hues. Each character has three moods, one sprite
-each: customers *waiting* (the base sprite), *happy* (a dish arrives, eating), *annoyed* with an anger mark (the
-Impatient blocker's ring runs low; SB-T10-Q16); the chef *calm*, *alarmed* (the hatch countdown), *happy* (the win).
+each: customers *waiting* (the base sprite), *happy* (a dish arrives, eating), *annoyed* (the Impatient blocker's ring
+runs low), shown with an anger mark drawn in code beside the head (SB-T10-Q16, Q21); the chef *calm*, *alarmed* (the hatch countdown), *happy* (the win).
 Characters are full body; how they show at the seats is SB-T15's question (SB-T10-Q12).
 
 **AI sprites:** the six dishes and their six deluxe versions (Crispy California first), one round plate (its rim
@@ -221,7 +221,7 @@ options each, SB-T08-Q3, SB-T10-Q19), the app icon (the chef's face over a plate
 
 **Drawn in code** in the same style (ink outline, white cut edge, hard shadow): the belt, panels, buttons, the
 fill meter, the tray, the order bubbles (Q27), the frost, the linked pair's board, the patience ring, the "new dish"
-card around the dish sprite; the logo's lettering is the game's font (SB-T10-Q6, Q9).
+card around the dish sprite, the anger mark beside an annoyed customer's head (SB-T10-Q21); the logo's lettering is the game's font (SB-T10-Q6, Q9).
 
 **Art sources** (Q35, Q36): the style LoRA's seed set mixes the two food-icon packs (used with the authors'
 permission, per the user; pack files never in git), CC0 Japanese references (`art/references/SOURCES.md`) and

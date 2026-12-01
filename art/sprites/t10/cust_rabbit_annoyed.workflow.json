@@ -38,7 +38,7 @@
     "3",
     0
    ],
-   "text": "sbwb sticker, the exact same character from image 1, the same body, clothes, colours, pose, framing, size and drawing style, only the facial expression changed to an annoyed impatient face, eyebrows angled down in a frown, eyes narrowed, mouth a tight wavy line, a clear red anger vein mark beside the head. Centered, alone on a plain flat warm cream background. Thick dark brown ink outline, flat colours with two-tone shading, soft bokashi gradient, washi paper texture, white die-cut sticker border. No text, no shadow."
+   "text": "sbwb sticker, the exact same character from image 1, the same body, clothes, colours, pose, framing, size and drawing style, only the facial expression changed to an annoyed impatient face, eyebrows sharply angled down in a deep frown, eyes narrowed, cheeks puffed, mouth a tight downturned wavy line, no marks, no symbols, nothing drawn beside the head. Centered, alone on a plain flat warm cream background. Thick dark brown ink outline, flat colours with two-tone shading, soft bokashi gradient, washi paper texture, white die-cut sticker border. No text, no shadow."
   }
  },
  "6": {
@@ -142,7 +142,7 @@
  "15": {
   "class_type": "RandomNoise",
   "inputs": {
-   "noise_seed": 4006
+   "noise_seed": 4002
   }
  },
  "16": {
@@ -198,7 +198,7 @@
     "18",
     0
    ],
-   "filename_prefix": "sbt03/t10moods2/mood_rabbit_annoyed_1"
+   "filename_prefix": "sbt03/t10moods3/mood_rabbit_annoyed_1"
   }
  },
  "20": {
@@ -249,7 +249,7 @@
     "23",
     0
    ],
-   "filename_prefix": "sbt03/t10moods2/mood_rabbit_annoyed_1_cut"
+   "filename_prefix": "sbt03/t10moods3/mood_rabbit_annoyed_1_cut"
   }
  }
 }

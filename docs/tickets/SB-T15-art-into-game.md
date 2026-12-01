@@ -25,6 +25,8 @@ first tap. Split out of the old SB-T10 row by SB-Q19.
   user's decision. SB-T10 makes the animal cast full body (head to feet), each in three moods (SB-T10-Q1, Q5), so
   the round chooses the framing: full body behind the counter, a bust crop, or another, and the seat spacing it
   needs.
+- **The anger mark** (SB-T10-Q21): drawn in code beside an annoyed customer's head, the same on every animal,
+  popping or pulsing in; the `cust_<animal>_annoyed` sprites carry no mark.
 - SB-T10's Handoff lists the masters and what its round left to code drawing. Late sprites (a look SB-T07's fail
   rule or a blocker needs) are made here with SB-T10's pipeline, reference photo first.
 
