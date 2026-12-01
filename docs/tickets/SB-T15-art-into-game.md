@@ -82,4 +82,73 @@ Rounds: at most two in a chat (ticket rule 8).
 
 ## Run log
 
+- **Chat 1** (2026-12-01, Opus high, peak context about 265k, no helpers): read the ticket and the code; screenshots
+  of every screen before the art (`art/work/t15/before/`, gitignored); question round SB-T15-Q1 to Q6 on the framing
+  sheet `docs/design/sb-t15-framing.png` and the measured sizes (`tools/sprite_sizes.py`); the build step
+  `tools/build_sprites.py` and the two sheets in `src/assets/sprites/` (art1 24 frames, 2048x2048, 363 KB; art2 21
+  frames, 2048x512, 151 KB; 514 KB in all); `src/view/art.ts` (frame names, the deluxe swap, `addLook`/`setLook`,
+  `queueArt`), `src/view/art.test.ts` (sheets built from the current masters, every named frame present, level 1's
+  frames in art1). Stopped at the quiet zone before the views: the game still draws the placeholders.
+
 ## Handoff
+
+Chat 1 built the sheets; chat 2 puts them into the game. Branch `sb-t15-art` (not merged). Decisions SB-T15-Q1 to
+Q6 above stand.
+
+**Left, in order** (Done when 2 to 7):
+
+1. **Load the groups** (SB-T15-Q4). `BootScene` in `src/main.ts` gets a `preload()`: `queueArt(this.load, 'art1')`,
+   and `'art2'` too unless the first scene is the first visit's level 1. Then a small parallel scene (launched by
+   Boot before it starts the first scene) queues `art2` and emits `ART2_READY` on `game.events`. A gate
+   `whenArt2(scene, go)`: `artReady(scene)` then `go()`, else a kit overlay with a spinner until the event. Call it in
+   `LevelScene.next()` (any level after 1), `LevelScene.goHome()` and `HomeScene.play()`.
+2. **Replace the placeholders in the views** with `addLook`/`setLook` and `ART_SCALE` (art frames carry their own
+   pivot: drop `setOrigin(shapeOrigin(...))` for them; scale `k * ART_SCALE`, not `k / tex`). In `textures.ts` remove
+   the plate, face, chef and hand drawing (keep stars, frost, the pair's board) and the `PlaceholderSymbol` in
+   `data/dishes.ts`; `makeTextures(..., deluxe)` callers call `setDeluxe(meta.deluxe)` instead, and `plateKey` moves
+   to `art.ts`. `KeyedSprites.get(id, key, origin?)` uses `setLook` and sets an origin only when given. Sites: BeltView,
+   TrayView, FlightsView, ChefView (moods: calm; alarmed while `k.warning`; happy on `won`; the glow as an ellipse
+   round the taller chef), CustomersView (rewrite: `customerFrame(animalOf(c.index, level.id), mood)` with origin at
+   the counter line, placed at `(SEATS.xs[s], COUNTER.top + 2)` under the counter's depth, door at `DOOR.faceScale`;
+   mood happy while eating, annoyed for every seated customer while `sim.kitchen.warning` (SB-T15-Q2) with a code
+   anger mark beside the head; remove the code door frame and stools: the backdrop has the doorway), DecorView (the
+   backdrop at `(0, 80)` behind everything, decor as images per slot fitted into `DECOR_SPOTS`, the curtain on the
+   front layer; keep `drawEmptySlot` for Home; delete `drawDecor` from `decorLook.ts`), HintView and HomeScene's
+   guide hand (`PAW`, origin = the fingertip pivot), HudView and HomeScene coins (`COIN` image at `HUD.coins.r`),
+   LevelScene's coin flights, LevelCards (new-dish card plate; the logo banner gets `LOGO_CHEF` beside the
+   lettering, SB-T10-Q9), MetaScreens (Collection plates and `UNKNOWN_PLATE`; `decorCell` as an image),
+   ResultPanels, kit (`drawCoin` and the `coin` icon become the sprite, an image child of the button's container).
+3. **The placeholder check** (Done when 2): `window.__sb.textures()` in the `?test` hook lists every texture key on
+   screen (images in every active scene's display list, containers included); `tools/play_check.mjs` fails on any
+   key not in `art1`, `art2` or the code-drawn style list (stars, frost, board, Phaser's `__DEFAULT`/`__WHITE`).
+4. **Layout to the art**: `CHEF` (the sprite is 160 design px tall at 650: its head meets the bubble's tail, its feet
+   the countdown at `countY` 752; try 150 tall at y 652 with `countY` 770; `CHEF_H` in the build script), the
+   customers 165 tall (SB-T15-Q1). Rebuild with `python tools/build_sprites.py` after any size change.
+5. **Every-screen sheet** (Done when 5): `SB_SHOTS=<folder> node tools/play_check.mjs` against `npm run preview`,
+   then one contact sheet of the 23 shots for the user (round 1), then the same screens on the phone (round 2,
+   `npm run preview:host`). Readability numbers (Done when 4): dish against plate colour is SB-T10's
+   `tools/sprite_check.py`; sizes in px on the phone from the fit (0.72 x 3).
+6. **Load and frame rate** (Done when 6, SB-T14-Q18): bytes with `npm run size` (the sheets are Vite assets now);
+   the `first_tap` event on the phone; a 30 s and a whole-level frame-rate run sent by the page (SB-T04's probe in
+   `spikes/` has the method), the phone's heat noted; look for the heat's cause (Graphics redrawn every frame: the
+   belt slats in `BeltView.render`, the hint rings, the meter) and fix it here.
+7. **Close**: tests, typecheck, play check; `src/README.md` (the art section, `art.ts`, the two groups);
+   `AGENTS.md` (where the sheets live: `src/assets/sprites/`, rebuilt by `python tools/build_sprites.py`, checked by
+   `src/view/art.test.ts`); the ticket rules.
+
+**Gotchas:**
+- The heredoc in Bash collapses backslash escapes (`\r\n` broke `build_sprites.py` once); multi-line Python in a
+  scratchpad file.
+- Python's text mode on Windows writes CRLF: open files with `newline=''` (two docs went CRLF once).
+- The sheet test hashes the masters and `tools/build_sprites.py` (line ends as LF), so any edit to the script needs a
+  rebuild and a commit of the sheets in the same commit.
+- art1 is 2048x2048 although only 1116 px of its height is used (87% of a 2048x1024 by area; the skyline packer
+  could not fit it); WebGL mipmaps need power-of-two sheets (`render.mipmapFilter` is not set yet: set
+  `'LINEAR_MIPMAP_LINEAR'` in the game config so the PC screen, at about 1 device px per design px, stays smooth).
+- Customers were cut at 64% of their height (`CUSTOMER_HIDDEN` 0.36): the pivot is the cut line, which sits at the
+  counter's top edge.
+
+**Start line for chat 2:**
+
+**Model:** Opus, high effort.
+`Read docs/tickets/SB-T15-art-into-game.md and continue ticket SB-T15 from its Handoff (chat 2).`

@@ -1,0 +1,83 @@
+// The game's art (SB-T15): the two sprite sheets built from SB-T10's masters by tools/build_sprites.py, their frame
+// names, and their loading in two groups (SB-T15-Q4): `art1` before the first tap (level 1's board), `art2` behind
+// play (the later dishes, the deluxe dishes, the decor). Every frame is cut at ART_DENSITY device pixels per design
+// pixel with the hard shadow baked in and a pivot where the game places it, so an image shows at its design size
+// with `setScale(k * ART_SCALE)` and needs no origin.
+import type * as Phaser from 'phaser';
+import type { DishId } from '../core/types';
+import art1Atlas from '../assets/sprites/art1.json';
+import art1Url from '../assets/sprites/art1.webp?url';
+import art2Atlas from '../assets/sprites/art2.json';
+import art2Url from '../assets/sprites/art2.webp?url';
+
+export const ART_DENSITY = art1Atlas.meta.density;
+/** Scale that shows an art frame at its design size. */
+export const ART_SCALE = 1 / ART_DENSITY;
+
+export type ArtGroup = 'art1' | 'art2';
+const SHEETS: Record<ArtGroup, { url: string; atlas: typeof art1Atlas | typeof art2Atlas }> = {
+  art1: { url: art1Url, atlas: art1Atlas },
+  art2: { url: art2Url, atlas: art2Atlas },
+};
+/** Frame name -> the sheet that holds it. */
+const SHEET_OF = new Map<string, ArtGroup>();
+for (const g of ['art1', 'art2'] as const) for (const f of Object.keys(SHEETS[g].atlas.frames)) SHEET_OF.set(f, g);
+
+/** Every frame name in the sheets (the tests check the code's names against it). */
+export const artFrames = (): ReadonlyMap<string, ArtGroup> => SHEET_OF;
+
+export const ANIMALS = ['cat', 'tanuki', 'fox', 'rabbit', 'bear'] as const;
+export type Animal = (typeof ANIMALS)[number];
+export type CustomerMood = 'waiting' | 'happy' | 'annoyed';
+export type ChefMood = 'calm' | 'alarmed' | 'happy';
+
+export const COIN = 'coin';
+export const PAW = 'paw';
+export const LOGO_CHEF = 'logoChef';
+export const BACKDROP = 'backdrop';
+export const UNKNOWN_PLATE = 'plate:unknown';
+export const plainPlate = (dish: DishId) => `plate:${dish}:plain`;
+export const deluxePlate = (dish: DishId) => `plate:${dish}:deluxe`;
+export const customerFrame = (animal: Animal, mood: CustomerMood) => `cust:${animal}:${mood}`;
+export const chefFrame = (mood: ChefMood) => `chef:${mood}`;
+/** A decor item's frame is its id (`decor:<slot>:<option>`, src/meta/economy.ts). */
+export const decorFrame = (id: string) => id;
+
+/** The dishes whose deluxe version is bought (rules section 2): their plates play with the deluxe look. */
+let deluxeOwned: ReadonlySet<DishId> = new Set();
+export function setDeluxe(owned: ReadonlySet<DishId>) {
+  deluxeOwned = new Set(owned);
+}
+/** The plate as it plays: the deluxe look once bought, else the plain one. */
+export const plateKey = (dish: DishId) => (deluxeOwned.has(dish) ? deluxePlate(dish) : plainPlate(dish));
+
+/** The customer's animal: fixed by its place in the queue and the level, so neighbours in a queue differ. */
+export const animalOf = (customerIndex: number, levelId: number): Animal => ANIMALS[(customerIndex * 2 + levelId) % ANIMALS.length];
+
+/** True when `key` is an art frame (else it is a texture drawn in code, src/view/textures.ts). */
+export const isArt = (key: string) => SHEET_OF.has(key);
+
+/** An image of an art frame or of a code-drawn texture; an art frame takes its pivot as origin. */
+export function addLook(scene: Phaser.Scene, x: number, y: number, key: string): Phaser.GameObjects.Image {
+  const sheet = SHEET_OF.get(key);
+  return sheet ? scene.add.image(x, y, sheet, key) : scene.add.image(x, y, key);
+}
+
+/** Change an image's look (an art frame's pivot becomes its origin). */
+export function setLook(img: Phaser.GameObjects.Image, key: string): Phaser.GameObjects.Image {
+  const sheet = SHEET_OF.get(key);
+  if (sheet) {
+    if (img.texture.key !== sheet || img.frame.name !== key) img.setTexture(sheet, key);
+  } else if (img.texture.key !== key) img.setTexture(key);
+  return img;
+}
+
+/** Queue a group's sheet on a scene's loader (the atlas data is in the bundle). */
+export function queueArt(load: Phaser.Loader.LoaderPlugin, group: ArtGroup) {
+  if (!load.scene.textures.exists(group)) load.atlas(group, SHEETS[group].url, SHEETS[group].atlas);
+}
+
+export const artReady = (scene: Phaser.Scene, group: ArtGroup = 'art2') => scene.textures.exists(group);
+
+/** Game event sent once `art2` has loaded. */
+export const ART2_READY = 'art2-ready';

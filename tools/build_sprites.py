@@ -1,0 +1,262 @@
+"""Build the game's sprite sheets from the masters (SB-T15 Done when 1; SB-T15-Q3, Q4, Q6).
+
+  python tools/build_sprites.py          # writes src/assets/sprites/ (art1, art2: .webp sheet + .json atlas, manifest)
+  python tools/build_sprites.py --check  # exit 1 if a master or this script changed since the last build
+
+Every frame is cut at DENSITY device pixels per design pixel (the iPhone 13's 0.72 fit x ratio 3 = 2.17), at its
+largest size on screen (src/view/layout.ts), with the style's hard shadow baked in (ink at 35%, 5 design px down and
+right), and a pivot at the point the game places it. Two sheets, one per load group (SB-T15-Q4): `art1` is what
+level 1 and the first screen need, `art2` the rest (the later dishes, the deluxe dishes, the decor). Sheets are
+power-of-two squares or halves, so WebGL makes mipmaps (sharp on a PC screen at 1 device pixel per design pixel).
+Saved as WebP at quality 90 (SB-T15-Q6). The atlas is Phaser's JSON hash with `pivot`; `meta.density` is DENSITY.
+
+The plates are composed here: SB-T10's round plate with its rim tinted in the dish's plate colour (SB-T10-Q7) and
+the dish on it, as on SB-T10's final sheet; the plate of a dish not met yet is a dark rim with the roll's ink
+silhouette. The customers are cut at the counter line (SB-T15-Q1: 165 design px tall, the counter hides 36%).
+"""
+import argparse, hashlib, io, json, os, sys
+from PIL import Image, ImageChops, ImageFilter
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+T10, SBT03 = os.path.join(ROOT, "art", "sprites", "t10"), os.path.join(ROOT, "art", "sprites", "sbt03")
+OUT = os.path.join(ROOT, "src", "assets", "sprites")
+DENSITY = 2.2
+QUALITY = 90
+SHADOW, SHADOW_ALPHA = 5, 90  # design px; 0.35 of 255
+INK = (27, 29, 42)
+PAD = 6  # px between frames, so mipmaps do not bleed
+
+# src/data/dishes.ts: id -> (master, deluxe master, plate colour); src/meta/economy.ts decor ids -> master.
+DISHES = {
+    "california": ("california", "crispy_california", 0x3244A4),
+    "salmonNigiri": ("salmon_nigiri", "deluxe_salmon_nigiri", 0xCF2422),
+    "salmonAvocado": ("salmon_avocado_maki", "deluxe_salmon_avocado_maki", 0xE6C957),
+    "philadelphia": ("philadelphia", "deluxe_philadelphia", 0x4E8364),
+    "shrimpTempura": ("shrimp_tempura", "deluxe_shrimp_tempura", 0x5D324B),
+    "dragon": ("dragon", "deluxe_dragon", 0xE77EA3),
+}
+LEVEL1_DISHES = {"california", "salmonNigiri"}  # levels 1 and 2 (rules section 8): the first visit's dishes
+UNKNOWN_RIM = 0x3A3D4A
+DECOR = {  # id: (master, slot box w, h in design px: layout.ts DECOR_SPOTS)
+    "decor:lantern:0": ("lantern", 36, 76), "decor:lantern:1": ("decor_paper_lantern", 36, 76),
+    "decor:wallArt:0": ("decor_wave_print", 56, 66), "decor:wallArt:1": ("decor_fuji_print", 56, 66),
+    "decor:plant:0": ("decor_bamboo_pot", 46, 84), "decor:plant:1": ("decor_bonsai", 46, 84),
+    "decor:sign:0": ("decor_wooden_sign", 104, 34), "decor:sign:1": ("decor_lit_sign", 104, 34),
+    "decor:curtain:0": ("decor_indigo_curtain", 88, 40), "decor:curtain:1": ("decor_wave_curtain", 88, 40),
+}
+ANIMALS = ["cat", "tanuki", "fox", "rabbit", "bear"]
+MOODS = {"waiting": "", "happy": "_happy", "annoyed": "_annoyed"}
+CHEF_MOODS = {"calm": "", "alarmed": "_alarmed", "happy": "_happy"}
+PLATE_D = 88      # layout.ts PLATE_R 44
+CUSTOMER_H = 165  # SB-T15-Q1
+CUSTOMER_HIDDEN = 0.36
+CHEF_H = 160
+COIN_D = 60
+PAW_H = 72
+LOGO_H = 120
+BACKDROP = (540, 172)  # the strip from the top bar (y 80) to the counter (y 252)
+
+used = {}
+
+
+def master(name):
+    p = os.path.join(T10, name + ".png")
+    if not os.path.exists(p):
+        p = os.path.join(SBT03, name + ".png")
+    used[os.path.relpath(p, ROOT).replace("\\", "/")] = p
+    return Image.open(p).convert("RGBA")
+
+
+def px(design):
+    return max(1, round(design * DENSITY))
+
+
+def trim(im):
+    box = im.getchannel("A").point(lambda a: 255 if a > 16 else 0).getbbox()
+    return im.crop(box) if box else im
+
+
+def fit(im, w, h=None):
+    """Trimmed, scaled to fit inside w x h device px (h defaults to w)."""
+    im = trim(im)
+    k = min(w / im.width, (h or w) / im.height)
+    return im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
+
+
+def tint_plate(plate, colour):
+    """SB-T10's tint (tools/option_sheet.py): multiply the light-grey rim, and only it, by the colour."""
+    rgb = plate.convert("RGB")
+    rim = rgb.convert("L").point(lambda v: 255 if 150 < v < 232 else 0).filter(ImageFilter.MedianFilter(5))
+    col = Image.new("RGB", rgb.size, ((colour >> 16) & 255, (colour >> 8) & 255, colour & 255))
+    mixed = ImageChops.multiply(rgb, ImageChops.add(col, Image.new("RGB", rgb.size, (40, 40, 40))))
+    out = Image.composite(mixed, rgb, rim).convert("RGBA")
+    out.putalpha(plate.getchannel("A"))
+    return out
+
+
+def with_shadow(im):
+    """The image with the hard shadow under it; returns (image, the original's size) so pivots stay on the shape."""
+    off = px(SHADOW)
+    a = im.getchannel("A").point(lambda v: SHADOW_ALPHA if v > 128 else 0)
+    out = Image.new("RGBA", (im.width + off, im.height + off), (0, 0, 0, 0))
+    out.paste(Image.new("RGBA", im.size, INK + (255,)), (off, off), a)
+    out.alpha_composite(im, (0, 0))
+    return out
+
+
+def frame(im, pivot, shadow=True):
+    """A frame: the image (shadow added) and the pivot in pixels of the image before the shadow."""
+    return (with_shadow(im) if shadow else im), pivot
+
+
+def plate_frame(food_name, colour, silhouette=False):
+    s = px(PLATE_D)
+    plate = fit(tint_plate(master("plate_round"), colour), s)
+    food = fit(master(food_name), round(s * 0.72))
+    if silhouette:
+        ink = Image.new("RGBA", food.size, INK + (255,))
+        ink.putalpha(food.getchannel("A").point(lambda v: int(v * 0.55)))
+        food = ink
+    # As SB-T10's final sheet (t10_sheet_c2.plated): the dish's foot 4 px below the plate's centre.
+    top = plate.height // 2 - food.height + 4
+    lift = max(0, -top)
+    im = Image.new("RGBA", (plate.width, plate.height + lift), (0, 0, 0, 0))
+    im.alpha_composite(plate, (0, lift))
+    im.alpha_composite(food, ((plate.width - food.width) // 2, top + lift))
+    return frame(im, (plate.width / 2, lift + plate.height / 2))
+
+
+def frames():
+    """name -> (group, image, pivot px)."""
+    f = {}
+    for dish, (plain, deluxe, colour) in DISHES.items():
+        g = 1 if dish in LEVEL1_DISHES else 2
+        f[f"plate:{dish}:plain"] = (g, *plate_frame(plain, colour))
+        f[f"plate:{dish}:deluxe"] = (2, *plate_frame(deluxe, colour))
+    f["plate:unknown"] = (2, *plate_frame("california", UNKNOWN_RIM, silhouette=True))
+    for a in ANIMALS:
+        for mood, suffix in MOODS.items():
+            im = trim(master(f"cust_{a}{suffix}"))
+            h = px(CUSTOMER_H)
+            im = im.resize((max(1, round(im.width * h / im.height)), h), Image.LANCZOS)
+            keep = round(h * (1 - CUSTOMER_HIDDEN))
+            im = im.crop((0, 0, im.width, keep))
+            # Pivot: the middle of the figure at the counter line (its bottom edge).
+            f[f"cust:{a}:{mood}"] = (1, *frame(im, (im.width / 2, keep)))
+    for mood, suffix in CHEF_MOODS.items():
+        im = fit(master(f"chef_mouse{suffix}"), 10_000, px(CHEF_H))
+        f[f"chef:{mood}"] = (1, *frame(im, (im.width / 2, im.height / 2)))
+    for item, (name, w, h) in DECOR.items():
+        im = fit(master(name), px(w), px(h))
+        f[item] = (2, *frame(im, (im.width / 2, im.height / 2)))
+    coin = fit(master("coin"), px(COIN_D))
+    f["coin"] = (1, *frame(coin, (coin.width / 2, coin.height / 2)))
+    paw = fit(master("paw"), 10_000, px(PAW_H))
+    # Pivot at the fingertip: the middle of the opaque pixels in the top rows.
+    a = paw.getchannel("A")
+    row = [x for x in range(paw.width) if a.getpixel((x, 2)) > 128] or [paw.width // 2]
+    f["paw"] = (1, *frame(paw, ((row[0] + row[-1]) / 2, 0)))
+    logo = fit(master("logo_chef"), 10_000, px(LOGO_H))
+    f["logoChef"] = (1, *frame(logo, (logo.width / 2, logo.height / 2)))
+    bd = master("backdrop").convert("RGB")
+    w, h = px(BACKDROP[0]), px(BACKDROP[1])
+    full_h = round(bd.height * w / bd.width)
+    bd = bd.resize((w, full_h), Image.LANCZOS)
+    top = (full_h - h) // 2
+    f["backdrop"] = (1, bd.crop((0, top, w, top + h)).convert("RGBA"), (0, 0))
+    return f
+
+
+def skyline(items, order, width):
+    """Each frame goes where the top of what is already placed under it is lowest (then leftmost)."""
+    sky = [PAD] * width  # the lowest free y in every column
+    pos = {}
+    for n in order:
+        w, h = items[n].width + PAD, items[n].height + PAD
+        best = None
+        for x in range(PAD, width - w + 1, 2):
+            y = max(sky[x:x + w])
+            if best is None or y < best[1]:
+                best = (x, y)
+        x, y = best
+        pos[n] = (x, y)
+        for i in range(x, x + w):
+            sky[i] = y + h
+    return pos, max(sky)
+
+
+def pack(items, width=2048):
+    """Skyline packing, the lowest of four orders (tallest, widest, largest, longest side first).
+    Returns ({name: (x, y)}, sheet height as a power of two)."""
+    keys = [lambda n: (-items[n].height, -items[n].width, n), lambda n: (-items[n].width, -items[n].height, n),
+            lambda n: (-items[n].width * items[n].height, n), lambda n: (-max(items[n].size), n)]
+    pos, used_h = min((skyline(items, sorted(items, key=k), width) for k in keys), key=lambda r: r[1])
+    h = 1
+    while h < used_h:
+        h *= 2
+    if h > width:
+        sys.exit(f"sheet too tall: {used_h} px > {width}")
+    return pos, h
+
+
+def sha(path):
+    """First 16 hex of SHA-256; text files with their line ends as LF (a Windows checkout may give CRLF)."""
+    b = open(path, "rb").read()
+    if not path.endswith(".png"):
+        b = b.replace(b"\r\n", b"\n")
+    return hashlib.sha256(b).hexdigest()[:16]
+
+
+def inputs_hash():
+    return {"script": sha(os.path.abspath(__file__)), **{k: sha(v) for k, v in sorted(used.items())}}
+
+
+def build():
+    fr = frames()
+    os.makedirs(OUT, exist_ok=True)
+    report = {}
+    for g in (1, 2):
+        names = {n: im for n, (gg, im, _) in fr.items() if gg == g}
+        pos, h = pack(names)
+        sheet = Image.new("RGBA", (2048, h), (0, 0, 0, 0))
+        atlas = {}
+        for n, (x, y) in pos.items():
+            im = names[n]
+            sheet.alpha_composite(im, (x, y))
+            pv = fr[n][2]
+            atlas[n] = {"frame": {"x": x, "y": y, "w": im.width, "h": im.height}, "rotated": False, "trimmed": False,
+                        "spriteSourceSize": {"x": 0, "y": 0, "w": im.width, "h": im.height},
+                        "sourceSize": {"w": im.width, "h": im.height},
+                        "pivot": {"x": round(pv[0] / im.width, 5), "y": round(pv[1] / im.height, 5)}}
+        b = io.BytesIO()
+        sheet.save(b, "WEBP", quality=QUALITY, method=6)
+        open(os.path.join(OUT, f"art{g}.webp"), "wb").write(b.getvalue())
+        meta = {"image": f"art{g}.webp", "size": {"w": 2048, "h": h}, "scale": 1, "density": DENSITY}
+        with open(os.path.join(OUT, f"art{g}.json"), "w", encoding="utf-8", newline="\n") as fh:
+            json.dump({"frames": dict(sorted(atlas.items())), "meta": meta}, fh, indent=1)
+            fh.write("\n")
+        report[f"art{g}"] = {"frames": len(names), "size": f"2048x{h}", "bytes": len(b.getvalue())}
+    manifest = {"density": DENSITY, "quality": QUALITY, "sheets": report, "inputs": inputs_hash()}
+    with open(os.path.join(OUT, "manifest.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(manifest, fh, indent=1)
+        fh.write("\n")
+    for k, v in report.items():
+        print(f"{k}: {v['frames']} frames, {v['size']}, {v['bytes'] / 1024:.0f} KB")
+    print(f"total {sum(v['bytes'] for v in report.values()) / 1024:.0f} KB")
+
+
+def check():
+    frames()  # fills `used` with every master the sheets read
+    old = json.load(open(os.path.join(OUT, "manifest.json"), encoding="utf-8"))["inputs"]
+    new = inputs_hash()
+    stale = sorted(k for k in set(old) | set(new) if old.get(k) != new.get(k))
+    if stale:
+        print("sprite sheets are stale; run python tools/build_sprites.py. Changed: " + ", ".join(stale))
+        sys.exit(1)
+    print("sprite sheets match the masters")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true")
+    check() if ap.parse_args().check else build()
