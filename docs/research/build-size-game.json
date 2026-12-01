@@ -1,0 +1,54 @@
+{
+  "game": {
+    "static": {
+      "raw": 1843597,
+      "gzip": 768405,
+      "brotli": 693901,
+      "files": [
+        {
+          "file": "index.html",
+          "raw": 430,
+          "gzip": 281,
+          "brotli": 185
+        },
+        {
+          "file": "assets/game-HYwl0a6J.js",
+          "raw": 1457307,
+          "gzip": 382641,
+          "brotli": 308299
+        },
+        {
+          "file": "assets/game-BvKmL1hJ.css",
+          "raw": 786,
+          "gzip": 447,
+          "brotli": 334
+        },
+        {
+          "file": "assets/art1-BapsBboo.webp",
+          "raw": 374402,
+          "gzip": 374341,
+          "brotli": 374407
+        },
+        {
+          "file": "assets/lilita-one-latin-87r-Z-Re.woff2",
+          "raw": 10672,
+          "gzip": 10695,
+          "brotli": 10676
+        }
+      ]
+    },
+    "dynamic": {
+      "raw": 255060,
+      "gzip": 253101,
+      "brotli": 252868,
+      "files": [
+        {
+          "file": "assets/art2-VAUUbTZv.webp",
+          "raw": 255060,
+          "gzip": 253101,
+          "brotli": 252868
+        }
+      ]
+    }
+  }
+}
