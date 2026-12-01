@@ -100,7 +100,7 @@ against it by SB-T14 and SB-T08; Continue empties the tray (Q18).
 ## 4. Blockers
 
 **Two blockers (SB-T14-Q6, replacing SB-T01-Q16's four)**, measured before they were built
-(`docs/research/blocker-probe.md`; decisions `SB-T14-Qn` in `docs/tickets/SB-T14-blockers-levels.md`). Introduced one
+(`docs/research/blocker-probe.md`; decisions `SB-T14-Qn` in `docs/tickets/closed/SB-T14-blockers-levels.md`). Introduced one
 at a time, the pair first, each followed by a rest level, then combined with each other, with stacks and with "a
 dish nobody orders" (section 5): the pair at level 7, frost at 9 (SB-T14-Q7). Each looks different
 from everything else on the board.

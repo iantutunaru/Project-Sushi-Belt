@@ -44,7 +44,7 @@ first visit again.
 |---|---|
 | `sim.ts` | `Sim`: composes the parts, `tap(slot)`, `step()` (one tick), `advance(ms)`, `on(listener)`; `preview(slot)`, what a tap would do now as the player can tell (the bots and the hint read it) |
 | `belt.ts` | Spots moving one unit per tick; loop position 0 is the chef's drop point; a spot holds one plate or a stack (`slots` is the top plate, `under` the covered ones; SB-T07) |
-| `kitchen.ts` | The plate list (starts again at the end), the kitchen timer and its catch-up on a low belt, the plate in hand, the slide to the nearest free spot after `Tuning.chefReachSeconds` of waiting (SB-T14-Q19; `plateAdded.slid`, drawn by `BeltView.slide`), the overflow countdown and the strikes (SB-T07-Q23) |
+| `kitchen.ts` | The plate list (starts again at the end), the kitchen timer and its catch-up on a low belt, the plate in hand, the slide to the nearest free spot after `Tuning.chefReachSeconds` of waiting (SB-T14-Q19; `plateAdded.slid`, drawn by `BeltView.slide` from the chef's hands, SB-T14-Q20), the overflow countdown and the strikes (SB-T07-Q23) |
 | `customers.ts` | Seats, door, queue; which seat needs a dish (leftmost first); eating; seating from the door |
 | `tray.ts` | Tray slots (a plate, `'inbound'` while one flies there, or empty) |
 | `level.ts` | `LevelDef` (one level's data, with the optional `stackSizes`) and `validateLevel` |

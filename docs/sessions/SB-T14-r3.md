@@ -28,4 +28,21 @@ lap, mostly on levels 7, 9 and 12).
 
 ## Results
 
-(after the round)
+Played 2026-12-01 on the iPhone 13, iOS Chrome 158; 6 tap files and one event-log file
+(`docs/sessions/events/2026-12-01T11-37-38_t14r3_iOS-Chrome-158.0.8127.35.json`), read with `tools/tap_read.probe.ts`
+(`SB_ROUND=t14r3`).
+
+| Row | Reply | Settles |
+|---|---|---|
+| R1 | all good, felt right | No drag on level 7 |
+| R2 | all good, felt right | No drag on the second level played (see the files below) |
+| R3 | all good | No drag on level 12, the level with the longest waits before |
+| R4 | all good, feels fair for a hard level | Hard level 15 fair under the new drop rule |
+| R5 | the gliding looks odd, maybe the chef will just deposit it into the new location? Conveyor belt does run around him after all | The glide along the belt from the hatch replaced: the plate goes from the chef's hands straight to its spot (SB-T14-Q20) |
+| R6 | all good | Nothing odd |
+
+**The files:** six plays in one page load, all won, none left; the files name levels 7, 11, 12, 13, 14 and 15, and each
+replays as a win on the level it names with no refused tap, so the user went on with Next after some links; level 9
+has no file (unknown why: R2's answer may be about level 11). Lengths 41.5 s (level 7), 57, 47.5, 75, 77.6, 73.6 s,
+each inside its target; the length planner's are 38, 48, 48, 59, 62, 69 s (0.79 to 0.92 of the user's). Countdowns:
+none on 7, 11, 12; four short ones on 13 (0.6 to 1.3 s), two on 14, one on 15, no star lost.

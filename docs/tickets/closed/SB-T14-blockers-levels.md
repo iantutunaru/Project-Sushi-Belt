@@ -1,6 +1,6 @@
 # SB-T14 Blockers and the 20 levels
 
-**Model:** Opus, high effort. **Size:** 2 chats (blockers; the level table and the play rounds). **Status:** active, chat 4 (R4 settled by SB-T14-Q19; round 3 on the new drop rule, then the close).
+**Model:** Opus, high effort. **Size:** 2 chats (blockers; the level table and the play rounds); ran 4. **Status:** done, 2026-12-01.
 **Depends on:** SB-T07 (the fail rule, generator, checker, the bot at the user's speed), SB-T08 (the level flow,
 coins, the screens the pacing check needs). **Settles:** the four blockers, the teaching levels, 20 or more levels
 that pass the checker, the difficulty curve shown in numbers, the 5-minute pacing check passed by the user.
@@ -113,6 +113,7 @@ Rounds: at most two in a chat (ticket rule 8); both play rounds are chat 2's.
 | SB-T14-Q17 | **The frozen plate thaws in 1.5 laps (24 s),** melting in two equal steps (was 2 laps, 32 s; SB-T14-Q2). Basis: round 1, R5 (the thaw felt long; the user waited out all 32 s on every frozen plate and moved it 1 to 3 s after the thaw); on the 8 frost rows, 200 fresh runs each (`tools/t14r1_fixes.probe.ts`), the slower and careful players moved within noise at 1.5 laps, while at 1 lap tapping everything won far more (level 9: 20 to 37 of 50). Rows 10, 13, 15, 18, 19 re-rolled (level 13 twice: its first seed won 81% fresh against its 55 to 75 band, `tools/fresh_reroll.probe.ts`). As recommended. Not taken: 2 laps; 1 lap. |
 | SB-T14-Q18 | **The phone's heat and below-60 FPS go to SB-T15:** a whole-level frame rate run and the heat noted there, the cause fixed there if it is in the game; SB-T09 and SB-T11 re-check. SB-T15 item 6 and SB-T11 item 6 edited. Basis: round 1, R8; SB-T15 replaces the drawing code anyway, a fix in SB-T11 could redo art or effects. As recommended. Not taken: the fix left in SB-T11. |
 | SB-T14-Q19 | **The chef waits at most 4 s for the hatch spot, then slides his plate into the nearest free spot; the kitchen rate 2.0 s (was 1.6 s)** (round 2, R4: "game drags when I have to wait for the chef"). `Tuning.chefReachSeconds` 4, `FIXED.kitchenSeconds` 2.0 (teaching rows 1 to 4 keep their own rates); rules section 1 edited; rows 7, 9, 10, 11, 12, 15, 16, 17, 20 re-rolled; round 3 checks the feel. Basis: `docs/research/chef-wait-options.md` (the wait is a self-adjusting brake: every option that removed it made the levels much harder, and removing it barely cut the idle time; this keeps the short waits and cuts the long ones, the slower player within 19 points of before). As recommended. Pillars 1 and 2; Schell #21 Flow, ch. 10; Fullerton ch. 5, "Feedback". Not taken: a look only (the waits stay); a 2 s cap or a 1-spot reach with the levers re-tuned (less idle, 25 to 40 points harder, a ticket of its own); a faster belt (the waits got longer). |
+| SB-T14-Q20 | **A plate the chef sets down away from his hatch goes straight from his hands to its spot** (0.26 s), not along the belt from the hatch. The user's proposal in round 3, R5 ("the gliding looks odd, maybe the chef will just deposit it into the new location? Conveyor belt does run around him after all"); a look only, the rule of Q19 unchanged. `BeltView.slide`. Not yet seen by the user on the phone: SB-T15's every-screen sheet and phone check cover it. |
 
 ## Run log
 
@@ -142,6 +143,14 @@ Rounds: at most two in a chat (ticket rule 8); both play rounds are chat 2's.
   felt in R4 measured. Checked: `npm test` (102 pass), `npm run typecheck`, `npm run levels` (0 of 20), fresh curve,
   `npm run build`, `node tools/play_check.mjs` on the preview build with `round` on (no errors). Peak context about
   255k by the chat-size hook: past the 250k quiet zone during round 2's reading, so R4's question goes to chat 4.
+
+- **Chat 4, 2026-12-01** (Opus 5.5, high effort; no helpers). R4 measured (`tools/chef_wait_options.probe.ts`, six options
+  and their variants, `docs/research/chef-wait-options.md`), one question round (SB-T14-Q19), built and the table
+  re-rolled; round 3 (`docs/sessions/SB-T14-r3.md`) passed R1 to R4, R5 changed the look (SB-T14-Q20). Checked: `npm
+  test` (106 pass), `npm run typecheck`, `npm run levels` (0 of 20), fresh curve on two fresh sets, `npm run build`,
+  `node tools/play_check.mjs` on the preview build after Q20 (no errors). Not seen in the browser pane: the move itself
+  (the pane's synthetic taps do not reach the canvas). Peak context about 260k by the chat-size hook: past the 250k
+  quiet zone during the close, no question opened after it.
 
 ## Result (chat 1)
 
@@ -303,32 +312,22 @@ Items 3, 4 and 5 are met; 8 is drafted; 6, 7 and 9's close wait for the play rou
   75 s from 11 (target 45 to 90). Waits for the hatch spot over 4 s: none on any level (before: up to 89% of the
   chef's waiting on level 12).
 
+## Result (closing)
+
+- **Round 3 met** (`docs/sessions/SB-T14-r3.md`): no drag on the levels played, Hard 15 fair; the look changed by
+  SB-T14-Q20.
+- **Item 9 met:** `npm test` (106 pass), `npm run typecheck`, `node tools/play_check.mjs` on the production build (no
+  errors); `src/README.md` and rules sections 1, 4 and 5 up to date. Item 8's text (Result chat 2) still holds after
+  the re-roll: `npm run levels` checked 20 rows and re-rolled 9 in 86 s; it goes to SB-T12, whose facts point here.
+- **Not rerun:** `tools/price_table.probe.ts` after SB-T14-Q19 (lengths moved: level 7 49 to 38 s, 12 62 to 48 s, 20
+  62 to 75 s); a price changes only by a new decision, and SB-T12 or a later meta ticket reruns it if the coin pace is
+  questioned.
+
 ## Handoff
 
-For chat 4 (Opus, high effort). Open: R4's question, then item 9's close. Items 1 to 8 are met (8 drafted in Result
-chat 2).
-
-- **First, one question round on round 2's R4** (the user: "game drags when I have to wait for the chef to deposit a
-  dish cause he is waiting for a free space on the conveyor"). The fact: the chef puts a plate only into the spot
-  passing the drop point (`src/core/kitchen.ts`), so a spot freed elsewhere takes up to a lap (16 s) to arrive. From
-  level 7 the chef waits with a free spot elsewhere for 41% to 58% of a level, and 7% to 43% of a level (mostly 18% to
-  33%) the player has nothing to send either (`tools/chef_wait.probe.ts`, numbers in `docs/sessions/SB-T14-r2.md`).
-  Not yet measured, to measure before asking: what each option does to the curve and the checker (the probe pattern of
-  `tools/t14r1_fixes.probe.ts`). Options to weigh (with design-lenses, pillar 1 and the flow the user named as the best
-  moment): a faster belt (`lapSeconds` 16 now; every level and the drop spacing change); the chef places into the
-  nearest free spot with a short slide (a rule change, the hatch warning and strikes re-read); a faster belt only
-  while the chef waits (a visible speed-up); keep the rule, since the wait is also the pressure the full-belt
-  warning is built on (rules section 3), and add only a look (SB-T09); or a new ticket. Any rule change re-rolls the
-  table (`npm run levels`, then `tools/fresh_reroll.probe.ts` for a row whose fresh slower share leaves its band) and
-  needs a play round (the next chat's first, ticket rule 8).
-- **Then the close** (item 9): `npm test`, `npm run typecheck`, `tools/play_check.mjs` on the preview build;
-  `src/README.md` and rules sections 4 and 5 are up to date; the README path-to-100 text (Result chat 2, item 8) goes
-  to SB-T12; move the ticket to `closed/`, Size "2 chats; ran 4" (or more), the index row and Next line.
-- **Gotchas:** publish fresh-run numbers (`tools/table_draft.probe.ts`), never the checker's: level 13's first seed
-  for the new thaw passed at 68 of 100 and won 81% fresh. Round 1's tap files for rows 10, 13, 15, 18, 19 no longer
-  replay (their levels changed): `tools/t14r1_read.probe.ts`'s numbers were measured before the change and are
-  recorded in Result chat 3; a later rule change stops the rest replaying too. The preview server on 4173 belongs to
-  an older chat and runs the old `vite.config.ts` (event logs would land in `spikes/results/`): restart it, or use
-  4174 as round 2 did. Hard rows take up to a minute to re-roll (level 15: 2,362 seeds). Vitest hides `console.log`
-  in probes unless run with `--silent=false`; `-t <name>` keeps an imported probe's own test from running. Files
-  here have mixed line ends; keep each file's.
+Closed. For SB-T15 (art into the game): the chef sets a plate into a spot away from his hatch from his hands
+(`BeltView.slide`, SB-T14-Q20), not yet seen by the user on the phone; draw it with the new art and include it in
+the every-screen sheet. Gotchas kept for later tickets: publish fresh numbers from `tools/table_draft.probe.ts`, and a
+re-roll keeps a seed only when both fresh sets land in the band (`tools/fresh_reroll.probe.ts`); round 1's and 2's
+tap files no longer replay on the changed levels (rows 5 to 20 changed with the 2.0 s kitchen); the round 3 files
+name levels 7 and 11 to 15.

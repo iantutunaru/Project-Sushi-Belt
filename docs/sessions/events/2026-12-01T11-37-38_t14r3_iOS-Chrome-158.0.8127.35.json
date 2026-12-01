@@ -1,0 +1,204 @@
+{
+  "kind": "events",
+  "round": "t14r3",
+  "browser": "iOS-Chrome-158.0.8127.35",
+  "loadedAt": "2026-12-01T11:37:38.939Z",
+  "events": [
+    {
+      "name": "session_start",
+      "at": "2026-12-01T11:37:38.941Z",
+      "ab": "A"
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-01T11:37:39.073Z",
+      "ab": "A",
+      "data": {
+        "level": 7,
+        "attempt": 1
+      }
+    },
+    {
+      "name": "first_tap",
+      "at": "2026-12-01T11:37:42.983Z",
+      "ab": "A",
+      "data": {
+        "ms": 4344
+      }
+    },
+    {
+      "name": "level_complete",
+      "at": "2026-12-01T11:38:24.498Z",
+      "ab": "A",
+      "data": {
+        "level": 7,
+        "seconds": 41.5,
+        "attempts": 1
+      }
+    },
+    {
+      "name": "ad_offer",
+      "at": "2026-12-01T11:38:26.233Z",
+      "ab": "A",
+      "data": {
+        "placement": "x2",
+        "shown": false,
+        "watched": false
+      }
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-01T11:38:26.281Z",
+      "ab": "A",
+      "data": {
+        "level": 11,
+        "attempt": 1
+      }
+    },
+    {
+      "name": "level_complete",
+      "at": "2026-12-01T11:39:26.012Z",
+      "ab": "A",
+      "data": {
+        "level": 11,
+        "seconds": 57,
+        "attempts": 1
+      }
+    },
+    {
+      "name": "ad_offer",
+      "at": "2026-12-01T11:39:28.650Z",
+      "ab": "A",
+      "data": {
+        "placement": "x2",
+        "shown": false,
+        "watched": false
+      }
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-01T11:39:28.692Z",
+      "ab": "A",
+      "data": {
+        "level": 12,
+        "attempt": 1
+      }
+    },
+    {
+      "name": "level_complete",
+      "at": "2026-12-01T11:40:19.283Z",
+      "ab": "A",
+      "data": {
+        "level": 12,
+        "seconds": 47.5,
+        "attempts": 1
+      }
+    },
+    {
+      "name": "ad_offer",
+      "at": "2026-12-01T11:40:21.107Z",
+      "ab": "A",
+      "data": {
+        "placement": "x2",
+        "shown": false,
+        "watched": false
+      }
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-01T11:40:21.176Z",
+      "ab": "A",
+      "data": {
+        "level": 13,
+        "attempt": 1
+      }
+    },
+    {
+      "name": "level_complete",
+      "at": "2026-12-01T11:41:37.558Z",
+      "ab": "A",
+      "data": {
+        "level": 13,
+        "seconds": 75,
+        "attempts": 1
+      }
+    },
+    {
+      "name": "ad_offer",
+      "at": "2026-12-01T11:41:39.374Z",
+      "ab": "A",
+      "data": {
+        "placement": "x2",
+        "shown": false,
+        "watched": false
+      }
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-01T11:41:39.421Z",
+      "ab": "A",
+      "data": {
+        "level": 14,
+        "attempt": 1
+      }
+    },
+    {
+      "name": "level_complete",
+      "at": "2026-12-01T11:42:58.120Z",
+      "ab": "A",
+      "data": {
+        "level": 14,
+        "seconds": 77.6,
+        "attempts": 1
+      }
+    },
+    {
+      "name": "ad_offer",
+      "at": "2026-12-01T11:42:59.580Z",
+      "ab": "A",
+      "data": {
+        "placement": "x2",
+        "shown": false,
+        "watched": false
+      }
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-01T11:42:59.630Z",
+      "ab": "A",
+      "data": {
+        "level": 15,
+        "attempt": 1
+      }
+    },
+    {
+      "name": "level_complete",
+      "at": "2026-12-01T11:44:15.845Z",
+      "ab": "A",
+      "data": {
+        "level": 15,
+        "seconds": 73.6,
+        "attempts": 1
+      }
+    },
+    {
+      "name": "ad_offer",
+      "at": "2026-12-01T11:44:17.415Z",
+      "ab": "A",
+      "data": {
+        "placement": "x2",
+        "shown": false,
+        "watched": false
+      }
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-01T11:44:17.463Z",
+      "ab": "A",
+      "data": {
+        "level": 16,
+        "attempt": 1
+      }
+    }
+  ]
+}

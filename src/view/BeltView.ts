@@ -3,7 +3,7 @@ import type * as Phaser from 'phaser';
 import type { Sim } from '../core/sim';
 import type { Plate } from '../core/types';
 import { pointAt, type Point } from './beltPath';
-import { BELT, COLOURS, HIT_R, PAIR, PLATE_R } from './layout';
+import { BELT, CHEF, COLOURS, HIT_R, PAIR, PLATE_R } from './layout';
 import { KeyedSprites } from './sprites';
 import { stackOffsetY } from './stackLook';
 import { BOARD_KEY, BOARD_ORIGIN, frostKey, plateKey, shapeOrigin } from './textures';
@@ -13,15 +13,18 @@ const SLATS = 36;
 const boardId = (plateId: number) => -1 - plateId;
 const frostId = (plateId: number) => -1_000_000 - plateId;
 const SHAKE_MS = 300;
-/** A plate the chef slides to a free spot away from the hatch (SB-T14-Q19) glides there along the belt. */
-const SLIDE_MS = 280;
+/**
+ * A plate the chef sets into a free spot away from the hatch (SB-T14-Q19) goes straight there from his hands, the
+ * belt running round him (SB-T14-Q20; round 3 found a glide along the belt from the hatch odd).
+ */
+const SLIDE_MS = 260;
 
 export class BeltView {
   private slats: Phaser.GameObjects.Graphics;
   private plates: KeyedSprites;
   /** Plate id -> time its refused-tap shake ends. */
   private shakes = new Map<number, number>();
-  /** Plate id -> time its slide from the hatch started. */
+  /** Plate id -> time the chef set it down away from the hatch. */
   private slides = new Map<number, number>();
   private spilled = false;
 
@@ -61,26 +64,22 @@ export class BeltView {
     this.shakes.set(plateId, this.scene.time.now + SHAKE_MS);
   }
 
-  /** The chef slid this plate into a spot away from the hatch: draw it gliding from the hatch to its spot. */
+  /** The chef set this plate into a spot away from the hatch: draw it moving from his hands to its spot. */
   slide(plateId: number) {
     this.slides.set(plateId, this.scene.time.now);
   }
 
-  /**
-   * Where along the belt (lap fraction) to draw a spot's plate: its spot, or on the way there from the hatch (loop
-   * position 0) while it slides, by the short way round.
-   */
-  private drawFraction(plateId: number, f: number, now: number): number {
+  /** Where to draw a spot's plate: its spot, or on the way there from the chef's hands while he sets it down. */
+  private drawPoint(plateId: number, p: Point, now: number): Point {
     const start = this.slides.get(plateId);
-    if (start === undefined) return f;
+    if (start === undefined) return p;
     const t = (now - start) / SLIDE_MS;
     if (t >= 1) {
       this.slides.delete(plateId);
-      return f;
+      return p;
     }
-    const delta = ((f + 0.5) % 1) - 0.5;
-    const eased = 1 - (1 - t) * (1 - t);
-    return f - delta * (1 - eased);
+    const k = 1 - (1 - t) * (1 - t);
+    return { x: CHEF.x + (p.x - CHEF.x) * k, y: CHEF.bubbleY + (p.y - CHEF.bubbleY) * k };
   }
 
   /** Plates tumble off the belt (overflow fail, rules section 9). */
@@ -161,8 +160,8 @@ export class BeltView {
     for (let s = 0; s < sim.belt.spots; s++) {
       const plate = sim.belt.slots[s];
       if (!plate) continue;
-      const f = this.drawFraction(plate.id, sim.belt.fractionOf(s), now);
-      const p = pointAt(BELT, f);
+      const f = sim.belt.fractionOf(s);
+      const p = this.drawPoint(plate.id, pointAt(BELT, f), now);
       const until = this.shakes.get(plate.id) ?? 0;
       const dx = until > now ? Math.sin(now / 22) * 7 * ((until - now) / SHAKE_MS) : 0;
       if (plate.pair) {

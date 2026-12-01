@@ -28,7 +28,7 @@ Reply in one line, for example: `R1 none · R2 yes, yes · R3 yes, no idea · R4
 
 **Automatic (done).** `npm test` (102 pass), `npm run typecheck`, `npm run levels` (all 20 rows pass the checker),
 `npm run build`, `node tools/play_check.mjs` on the preview build (every screen, no errors), phone-size screenshots
-of levels 1, 3 and 11. The bots' numbers for each level: the curve table in `docs/tickets/SB-T14-blockers-levels.md`.
+of levels 1, 3 and 11. The bots' numbers for each level: the curve table in `docs/tickets/closed/SB-T14-blockers-levels.md`.
 
 ## Results
 
