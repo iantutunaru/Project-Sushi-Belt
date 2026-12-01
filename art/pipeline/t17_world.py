@@ -694,10 +694,11 @@ def compose(st, board_dir=None):
             ps = ps.crop((pad, 0, pad + full.size[0], full.size[1])).convert("RGBA")
             ps.putalpha(full.getchannel("A"))
             full = ps
-        if os.environ.get("SB_CTR_PASS"):
+        ctr_pass = os.environ.get("SB_CTR_PASS", CTR_PICK)
+        if ctr_pass and ctr_pass != "none" and os.path.exists(os.path.join(bd, "pass", ctr_pass)):
             # SB-T17-Q13: the counter from its own stronger pass (a crop of pass_in at CTR_ROWS), through its mask.
             from PIL import ImageFilter
-            cp = Image.open(os.path.join(bd, "pass", os.environ["SB_CTR_PASS"])).convert("RGBA")
+            cp = Image.open(os.path.join(bd, "pass", ctr_pass)).convert("RGBA")
             pad = (cp.size[0] - full.size[0]) // 2
             cp = cp.crop((pad, 0, pad + full.size[0], cp.size[1]))
             mask = Image.open(os.path.join(bd, "counter_mask.png")).convert("RGBA").getchannel("A")
@@ -1000,6 +1001,7 @@ def pass_jobs(st, seeds=(1, 2, 3), denoise=0.55, steps=16):  # SB-T17-Q19: 0.55
 # ---- the customers' counter on its own, a stronger pass (SB-T17-Q13) ----------------------------------------------
 # The crop: the counter's rows of pass_in.png (design y 232 to 408 at 2 px), the full padded width.
 CTR_ROWS = (304, 656)
+CTR_PICK = "ctr_d65_s8.png"  # SB-T17-Q27 (the board itself is the plain render, SB-T17-Q28)
 CTR_PROMPT = ("a long pale hinoki wood sushi counter seen from above at an angle: a thick light wooden slab with fine "
               "straight grain running along its length, a crisp front edge, the front face in vertical planks below it, "
               "four round shallow dark lacquer tray recesses set in the top, a wooden wall behind, a dark plank floor in "
@@ -1105,7 +1107,7 @@ def counter_sheet(st="steel_ell", board_pass="steel_ell_d55_s1.png",
     d.text((pad, 16), "SB-T17-Q13: the customers' counter, its own stronger pass (game size)", font=ts.font(26), fill=ts.INK)
     for i, (label, p, note) in enumerate(tiles):
         os.environ["SB_PASS"] = board_pass
-        os.environ.pop("SB_CTR_PASS", None)
+        os.environ["SB_CTR_PASS"] = "none"
         if p:
             os.environ["SB_CTR_PASS"] = p + ".png"
         os.environ["SB_COMPOSED"] = f"ctr_{p or 'none'}.png"

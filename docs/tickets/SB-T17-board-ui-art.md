@@ -108,6 +108,8 @@ every plate stays the same size and in the same place, so the tap areas and the 
 | SB-T17-Q24 | **The sink remodelled** (a deeper basin with a visible steel rim, a taller curved tap), re-passed and measured; fallback: the render's sink pasted back over the pass through a mask. As recommended. Not taken: no sink. |
 | SB-T17-Q25 | **The kitchen-side steps with ink edges and lighter treads**, re-passed; the same fallback. As recommended. |
 | SB-T17-Q26 | **The lane's turn: the rubber mat carried round it and lighter lane walls.** As recommended. Not taken: a lamp in the passage (one more small thing for the pass to blur); leaving it. |
+| SB-T17-Q27 | **The customers' counter: D of `docs/design/sb-t17-counter.png`** (its own pass at 0.65, seed 8, `ctr_d65_s8`: fine grain with a knot, rimmed tray holes, a front of upright planks; holes within 1.21 design px, widths -0.5 to 2.5 px). The pass input is the counter alone, the belt painted over in the counter's front colour (with the belt in it the pass drew the belt's corners as straight lines that showed through the mask). As recommended. |
+| SB-T17-Q28 | **The board is the plain Blender render, no style pass on it** (the user, chat 5, on `docs/design/sb-t17-render-vs-pass.png`: the render matches the style as well and reads better as a background, not distracting from play). Replaces SB-T17-Q19 for the board (Q4's woodblock look made in Blender stands); the customers' counter keeps its own pass (Q27). A model change is now one Blender run (about 4 s) with no seed to pick. Not taken: the pass at 0.55, seed 1 (recommended: closer to the sprites' painted look). |
 
 ## Run log
 
