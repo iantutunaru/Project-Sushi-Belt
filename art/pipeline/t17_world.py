@@ -743,6 +743,8 @@ def compose(st, board_dir=None):
     dset = int(os.environ.get("SB_DECOR_SET", "0"))
     empty = {int(v) for v in os.environ.get("SB_EMPTY", "").split(",") if v.strip()}
     decor_wall(cv, lay, dset)
+    no_bubbles = os.environ.get("SB_BUBBLES") == "none"  # the kit sheet draws its own; their boxes in BUBBLES
+    BUBBLES.clear()
 
     # Customers behind the counter; the door customer in the doorway. Drawn full body from the masters (the game's
     # frames are cut at the old counter line, tools/build_sprites.py): the counter layer hides what it covers.
@@ -829,6 +831,9 @@ def compose(st, board_dir=None):
         hx, hy = project(0, cyw, STn["floor"] + 155)
         bw_, bh_ = 92, 72
         by_ = hy - bh_ / 2 - 10
+        if no_bubbles:
+            BUBBLES.append({"x": hx, "y": by_, "w": bw_, "h": bh_, "n": 1, "k": 0.62 / (16 / 44), "chef": True})
+            return
         d.polygon([((hx - 8) * Sx, (by_ + bh_ / 2 - 2) * Sx), ((hx + 8) * Sx, (by_ + bh_ / 2 - 2) * Sx), (hx * Sx, (by_ + bh_ / 2 + 12) * Sx)],
                   fill="white", outline=ts.INK)
         ts.rrect(d, (hx - bw_ / 2, by_ - bh_ / 2, hx + bw_ / 2, by_ + bh_ / 2), 14, fill="white")
@@ -859,6 +864,9 @@ def compose(st, board_dir=None):
             kk = 1.0
         w, h = (n * 38 + 14) * kk, (2 * 16 + 18) * kk
         y = top_y - h / 2 - 8
+        if no_bubbles:
+            BUBBLES.append({"x": sx, "y": y, "w": w, "h": h, "n": n, "k": kk})
+            continue
         d.polygon([((sx - 6) * Sx, (y + h / 2 - 2) * Sx), ((sx + 6) * Sx, (y + h / 2 - 2) * Sx), (sx * Sx, (y + h / 2 + 9) * Sx)],
                   fill="white", outline=ts.INK)
         ts.rrect(d, (sx - w / 2, y - h / 2, sx + w / 2, y + h / 2), 10 * kk, fill="white")
@@ -875,6 +883,7 @@ def compose(st, board_dir=None):
 
 
 IX_SIGN = 74
+BUBBLES = []  # compose with SB_BUBBLES=none: each bubble's centre, size, dish count and scale, for the kit sheet
 
 # ---- the decor on the new wall and counter (SB-T15-Q16, Q17; SB-T17-Q7, Q11, Q23) ----------------------------------
 # Screen design px. The wall shows from y 102 (the top beam's underside) to 244; the seated customers stand in front of
