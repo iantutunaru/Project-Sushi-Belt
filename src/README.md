@@ -118,8 +118,9 @@ phase back to `ready`; the view puts the spilled plates back.
   them on a core event missed the screen's refresh (`docs/sessions/SB-T18-r1.md`). A part that changes on a core
   event is images of textures baked when the scene starts, switched with `setTexture`, shown or hidden: the order
   bubbles (one per order size, seat and door), their icons and ticks (`CustomersView`), the belt meter's segments
-  (`HudView`). A spot is touched only when what it shows changed. The one bake left in play is the door count's
-  pill at a width not yet seen in the scene. A `Sketch` is for what is drawn when a scene or a panel opens.
+  (`HudView`), the door count's pill (one width per number of characters, the widest count of that length the
+  level can show, SB-T18-Q1; only its text is drawn again in play, about 0.8 ms on the phone). A spot is touched
+  only when what it shows changed. A `Sketch` is for what is drawn when a scene or a panel opens.
   `python tools/frame_read.py` on a round's frames files counts the renders into textures by trigger.
 - **The tap hint:** `view/hint.ts` (which plates, when; pure, tested) and `view/HintView.ts` (pulse and hand);
   switched per level by `LevelDef.hint` (`'firstMove'` or `'always'`). `HintView.onShown` is the hook for the
@@ -152,4 +153,5 @@ phase back to `ready`; the view puts the spilled plates back.
   tools/price_table.probe.ts`: SB-T08's price table. `node tools/shot.mjs
   <folder> <name>=<url> ...` saves phone-sized screenshots of any link (option sheets). `node tools/board_shot.mjs
   <url> <out.png> [ticks]` and `python tools/board_diff.py`: a level's opening board before and after a change to
-  how it is drawn, compared pixel by pixel (SB-T18).
+  how it is drawn, compared pixel by pixel (SB-T18). `node tools/door_pill_shot.mjs <url> <out.png>`: the door
+  count's pill for every count of a level at iPhone size, as wide as its text against the width the game bakes.

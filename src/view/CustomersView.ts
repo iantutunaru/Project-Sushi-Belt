@@ -31,6 +31,8 @@ const TICK_R = SEATS.iconR;
 const TICK_BOX: Box = { x: -TICK_R * 0.6 - 4, y: -TICK_R * 0.6 - 4, w: TICK_R * 1.3 + 8, h: TICK_R * 1.1 + 8 };
 /** The pill behind the queue count, by its width in design pixels. */
 const badgeKey = (w: number) => `doorBadge:${w}`;
+/** The queue count's text: "+N" behind the door customer, "0" when the door customer is the last. */
+const badgeLabel = (behind: number) => (behind > 0 ? `+${behind}` : '0');
 
 interface Spot {
   x: number;
@@ -111,11 +113,17 @@ export class CustomersView {
   private levelId = 1;
   private warning = false;
   private badgeDrawn = false;
+  /**
+   * The pill's width in design pixels by the count's number of characters (SB-T18-Q1): the widest count of that
+   * length the level can show, so every pill is baked when the scene starts and none during play.
+   */
+  private badgeWidths = new Map<number, number>();
 
   /**
    * `bodyDepth` is under the counter (the counter hides the lower body); `depth` is for the bubbles and the badge,
    * above everything on the board's top half. `orderSizes`: how many dishes the level's orders hold, so only those
-   * bubbles are baked (none on Home).
+   * bubbles are baked (none on Home); its length is the level's number of customers, which sets the counts the door
+   * can show, so their pills are baked here too.
    */
   constructor(
     private scene: Phaser.Scene,
@@ -123,7 +131,7 @@ export class CustomersView {
     private depth: number,
     private bodyDepth: number,
     seats: number,
-    orderSizes: Iterable<number> = [],
+    orderSizes: readonly number[] = [],
   ) {
     bakeTexture(scene, ANGER_KEY, { x: -2 * ANGER.s - 4, y: -2 * ANGER.s - 4, w: 4 * ANGER.s + 8, h: 4 * ANGER.s + 8 }, tex, (g) => drawAnger(g, ANGER.s));
     const sizes = new Set(orderSizes);
@@ -137,6 +145,39 @@ export class CustomersView {
     this.door = this.makeSpot(DOOR.x, DOOR.faceScale, true);
     this.all = [...this.spots, this.door];
     this.badgeText = kitText(scene, tex, DOOR_BADGE.x, DOOR_BADGE.y, '', TEXT_SIZE.small).setDepth(depth + 0.5);
+    // The most customers behind the door: everyone not seated at the start, less the door customer.
+    const behindMax = orderSizes.length - seats - 1;
+    for (let b = 0; b <= behindMax; b++) {
+      const label = badgeLabel(b);
+      const w = this.pillWidth(label);
+      if (w > (this.badgeWidths.get(label.length) ?? 0)) this.badgeWidths.set(label.length, w);
+    }
+    for (const w of this.badgeWidths.values()) this.bakeBadge(w);
+  }
+
+  /**
+   * The pill's width for a count, from the count's text measured as Phaser measures it (`GetTextSize`: the stroke
+   * plus the canvas's `measureText`, rounded up, plus the padding), without drawing the text.
+   */
+  private pillWidth(label: string) {
+    const t = this.badgeText;
+    const textW = Math.ceil(t.style.strokeThickness + t.context.measureText(label).width) + (t.padding.left ?? 0) + (t.padding.right ?? 0);
+    return Math.ceil(Math.max(2 * DOOR_BADGE.r, textW + 14));
+  }
+
+  private badgeBox(w: number): Box {
+    const r = DOOR_BADGE.r;
+    return { x: -w / 2 - 5, y: -r - 5, w: w + 10, h: 2 * r + 10 };
+  }
+
+  private bakeBadge(w: number) {
+    const r = DOOR_BADGE.r;
+    this.bake(badgeKey(w), this.badgeBox(w), (g) => {
+      g.fillStyle(COLOURS.white, 1);
+      g.fillRoundedRect(-w / 2 - 3, -r - 3, w + 6, 2 * r + 6, r + 3);
+      g.fillStyle(COLOURS.ink, 1);
+      g.fillRoundedRect(-w / 2, -r, w, 2 * r, r);
+    });
   }
 
   /** Bake a texture once in this scene. */
@@ -190,7 +231,7 @@ export class CustomersView {
     // "+N" behind the door customer, "0" when the door customer is the last, nothing once the door is empty.
     const show = !!sim.customers.door;
     const behind = sim.customers.waiting - (show ? 1 : 0);
-    const label = show ? (behind > 0 ? `+${behind}` : '0') : '';
+    const label = show ? badgeLabel(behind) : '';
     if (label === this.badgeText.text && this.badgeDrawn === show) return;
     this.badgeText.setText(label);
     this.badgeDrawn = show;
@@ -198,16 +239,12 @@ export class CustomersView {
       this.badge?.setVisible(false);
       return;
     }
-    // The pill is as wide as its text, in whole design pixels: one baked texture per width, a handful in a level.
-    const { x, y, r } = DOOR_BADGE;
-    const w = Math.ceil(Math.max(2 * r, this.badgeText.width + 14));
-    const box = { x: -w / 2 - 5, y: -r - 5, w: w + 10, h: 2 * r + 10 };
-    this.bake(badgeKey(w), box, (g) => {
-      g.fillStyle(COLOURS.white, 1);
-      g.fillRoundedRect(-w / 2 - 3, -r - 3, w + 6, 2 * r + 6, r + 3);
-      g.fillStyle(COLOURS.ink, 1);
-      g.fillRoundedRect(-w / 2, -r, w, 2 * r, r);
-    });
+    // One pill per number of characters, baked when the scene started; a count the scene was not told of is baked
+    // here, once (its own width).
+    const { x, y } = DOOR_BADGE;
+    const w = this.badgeWidths.get(label.length) ?? this.pillWidth(label);
+    const box = this.badgeBox(w);
+    this.bakeBadge(w);
     this.badge ??= this.scene.add.image(0, 0, badgeKey(w)).setOrigin(0).setScale(1 / this.tex).setDepth(this.depth + 0.4);
     this.badge.setTexture(badgeKey(w)).setPosition(x + box.x, y + box.y).setVisible(true);
   }
