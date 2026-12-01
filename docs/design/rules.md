@@ -98,7 +98,7 @@ against it by SB-T14 and SB-T08; Continue empties the tray (Q18).
 **Two blockers (SB-T14-Q6, replacing SB-T01-Q16's four)**, measured before they were built
 (`docs/research/blocker-probe.md`; decisions `SB-T14-Qn` in `docs/tickets/SB-T14-blockers-levels.md`). Introduced one
 at a time, the pair first, each followed by a rest level, then combined with each other, with stacks and with "a
-dish nobody orders" (section 5); the levels they enter are SB-T14 chat 2's, from the curve. Each looks different
+dish nobody orders" (section 5): the pair at level 7, frost at 9 (SB-T14-Q7). Each looks different
 from everything else on the board.
 
 | Blocker | Looks | Rule |
@@ -117,10 +117,15 @@ Dropped after their probes, to the backlog: the Lid (a free lift adds nothing, S
   - L1: one dish, one seat, three customers, slow kitchen, a belt too big to overflow. Matching plates pulse; if
     there is no tap within **2 s**, a hand icon taps a plate.
   - L2: two dishes, two seats.
-  - L3: a door customer wants a dish no seated customer wants (the first tray use).
-  - L4: the first belt fill and hatch warning, in a level still winnable.
-  - L5: the first stack, one only (SB-T07-Q20).
-  - Then one new mechanic per level with a rest level between. Levels 1 to 5 cannot be lost by a player who is
+  - L3: a door customer wants a dish no seated customer wants (the first tray use): **one seat** and a 5-spot belt,
+    so the door customer's plate waits (SB-T14-Q11).
+  - L4: the first belt fill and hatch warning, in a level still winnable: two seats, a 4-spot belt, a 3-slot tray
+    (SB-T14-Q11).
+  - L5: the first stack, one only (SB-T07-Q20), and the 3rd dish.
+  - Then one new thing per level with a rest level between (SB-T14-Q7): 6 plates nobody orders and digging, 7 the
+    linked pair, 8 the 4th dish, 9 the frozen plate, 10 the first Hard level, 11 the 5th dish, 12 "a dish nobody
+    orders", 16 the 6th dish; the others mix what came before. The table: `src/data/levels.ts`; its curve in numbers:
+    SB-T14's ticket. Levels 1 to 5 cannot be lost by a player who is
     present (SB-T07-Q21), also one who taps everything (SB-T07-Q38).
 - **Length (tuning target):** 30 to 50 s for levels 6 to 10, 45 to 90 s after; set by the queue length (Q14). At
   the user's measured speed, about 2.6 s a customer (SB-T07 round 2), that is about 12 to 18 customers, then 18 to
@@ -135,12 +140,13 @@ Dropped after their probes, to the backlog: the Lid (a free lift adds nothing, S
   - blockers (section 4, SB-T14-Q1, Q2, Q6): linked pairs and frozen plates, a count each per level.
 - **A dish nobody orders** (SB-T07-Q22, Q30): a level rule the generator can set. Every plate nobody orders in that
   level is of one dish that no customer in it orders, so a plate of it in the tray stays there for good. Introduced
-  around level 8, used now and then after, never the base.
+  at level 12 (SB-T14-Q7), used now and then after, never the base.
 - **Curve:** a slope, then a sawtooth (SB-T07-Q21, Q15). Levels 1 to 5 teach. From level 6 to about 10 a player who
   taps everything wins less and less; after that such a player loses nearly always. From level 10, every **5th**
   level is **Hard** (10, 15, 20, ...; level 5 stays a teaching level, SB-T07-Q39; red badge on its Level button
-  and intro), the next one a breather: a smaller puzzle, never a level that
-  tapping everything wins. On a Hard level a careful player sometimes loses a star (SB-T07-Q33).
+  and intro), the next one a breather: a smaller puzzle (a 5-slot tray, SB-T14-Q12), never a level that
+  tapping everything wins. On a Hard level a careful player sometimes loses a star (SB-T07-Q33) and is not meant to
+  lose the level (SB-T14-Q9). From level 11 the sawtooth is held by a second score, the slower player's (below).
 - **Pacing check:** within about 5 minutes of play a reviewer has met the core loop, two or more mechanics, a coin
   reward, a shop or decor purchase and the rewarded-ad moment (Q2).
 - **Level making** (Q17): a data table, one row per level (seats, dishes in play, queue length, order sizes, plates
@@ -149,16 +155,23 @@ Dropped after their probes, to the backlog: the Lid (a free lift adds nothing, S
   level opens; the same row and seed give the same level on every phone and every retry, and a test pins every
   level so a generator change cannot move one unnoticed (SB-T07-Q35). The kitchen's list follows the queue. A
   checker plays every level headless and re-rolls it with the next seed when it fails the bar (SB-T07-Q32):
-  - winnable: the careful bot (the user's careful speed of round 1) wins 5 of 5 runs, also slowed by half, and a
-    fast planner wins;
+  - winnable: the careful bot (the user's careful speed of round 1) wins 20 of 20 runs (SB-T14-Q15), slowed by half
+    5 of 5, and a fast planner wins;
   - a player who does nothing loses; from level 6 a player who never moves an unwanted plate loses;
   - the slope above, measured by 20 plays of tapping everything (one tap every 0.2 s): 20 of 20 on levels 1 to 5
     (SB-T07-Q38); then, wins of 20, level 6 **15 to 20**, 7 **11 to 16**, 8 **8 to 13**, 9 **5 to 10**, 10 **0 to
     5** (SB-T07-Q36); at most 1 after;
   - the length above, measured with a planner looking every 0.75 s (the user's round 2 speed);
-  - Hard levels: the careful bot at the user's speed wins 20 of 20 runs and loses a star in **4 to 10** of them
-    (20% to 50%, tuning; checked in SB-T14's playtest), other levels none (SB-T07-Q33, Q37).
-  The checker gives each level a difficulty score (the share tapping everything wins, with the Hard flag). Rows 1
+  - Hard levels: the careful bot at the user's speed wins 60 of 60 runs and loses a star in **12 to 30** of them
+    (20% to 50%, tuning; checked in SB-T14's playtest); other levels at most **2 of 20** (SB-T07-Q33, SB-T14-Q9,
+    Q15);
+  - from level 11, the slower player (the planner at half the careful speed, a stand-in for a newer player) wins a
+    share of **100** plays inside the band of the level's place in its block of five (SB-T14-Q8, Q12 to Q14):
+    breather **75 to 100**, then **65 to 85**, **55 to 75**, **45 to 65**, Hard **35 to 65**; each later block 5
+    lower, until the 4th place reaches 30 to 50 (from level 26), then the bands repeat.
+  The checker gives each level a difficulty score (the share tapping everything wins, with the Hard flag) and, from
+  level 11, the slower player's share. Numbers published for a level come from fresh bot runs, never the checker's
+  own (it keeps seeds that landed in a band, some by luck; SB-T14-Q14). Rows 1
   to 10 are hand-tuned. At least **20 levels** this week; the README's path to about 100 is to extend the table's
   rules, generate and check.
 
@@ -224,10 +237,10 @@ replaced SB-T03-Q10's white rectangular plate; SB-T10 checks that two-piece roll
 |---|---|---|
 | L1 | California roll | two inside-out pieces, rice outside covered in orange tobiko, crab, avocado and cucumber in the cut face |
 | L2 | Salmon nigiri | an oval rice pillow under a draped salmon slice with white fat lines |
-| ~L5 | Salmon avocado maki | a few small pieces in dark nori, salmon and avocado in the cut face |
-| ~L8 | Philadelphia roll | pieces with salmon, cream cheese and cucumber in the cut face |
-| ~L11 | Shrimp tempura roll | pieces with a fried shrimp in the cut face and one golden tail sticking out |
-| ~L15 | Dragon roll | a row of pieces under green avocado scales |
+| L5 | Salmon avocado maki | a few small pieces in dark nori, salmon and avocado in the cut face |
+| L8 | Philadelphia roll | pieces with salmon, cream cheese and cucumber in the cut face |
+| L11 | Shrimp tempura roll | pieces with a fried shrimp in the cut face and one golden tail sticking out |
+| L16 (SB-T14-Q7: off Hard level 15) | Dragon roll | a row of pieces under green avocado scales |
 
 **Deluxe versions** keep the plain dish's arrangement and add detail: Crispy California is the California's two
 pieces with a golden fried coating, a mayo zigzag and tobiko on top (SB-T03-Q12).

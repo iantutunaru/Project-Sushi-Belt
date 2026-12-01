@@ -8,7 +8,7 @@ import { LEVEL_ROWS } from '../src/data/levels';
 
 const line = (c: Check) =>
   `taps all ${c.tapsAllWins}/20 (score ${c.score?.toFixed(2)}), careful lost a star ${c.carefulStarLoss?.lost}/${c.carefulStarLoss?.of}, ` +
-  `length ${c.lengthSecs?.toFixed(0)} s`;
+  `${c.slowerWins !== null ? `slower won ${c.slowerWins}/100, ` : ''}length ${c.lengthSecs?.toFixed(0)} s`;
 
 test('level table: check every row', () => {
   const out: string[] = [];

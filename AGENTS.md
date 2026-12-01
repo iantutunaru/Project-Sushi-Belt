@@ -65,15 +65,15 @@ This repo and its files are public. Never, without the user's OK:
 - **Game design:**
   - Vision: `docs/design/vision.md` (pillars; a feature that serves none is cut, the idea goes to the backlog)
   - Rules: `docs/design/rules.md`; a rule change is a decision with a new id, edited in the same commit; a measured result is recorded in the ticket that measured it
-  - Data: `src/data/levels.ts` (the level table: rows of levers and a seed, built by `src/core/generator.ts` when a level opens; SB-T06's level 1 as a `LevelDef`), `src/data/dishes.ts` (plate colours, placeholder symbols); tuning not per level in `src/core/tuning.ts`; coins, prices and the mock packs in `src/meta/economy.ts` (SB-T08-Q5, Q10, Q15)
+  - Data: `src/data/levels.ts` (the level table, 20 rows of levers and a seed, built by `src/core/generator.ts` when a level opens; SB-T14 chat 2, the curve in numbers in its ticket), `src/data/dishes.ts` (plate colours, placeholder symbols); tuning not per level in `src/core/tuning.ts`; coins, prices and the mock packs in `src/meta/economy.ts` (SB-T08-Q5, Q10, Q15)
   - Backlog: `docs/design/backlog.md`
   - Playtests: none yet
   - Builds: `npm run build` to `dist/` (the game only); played through the dev server (5173) or `npm run preview` (4173)
   - Levers: `LevelRow` in `src/core/generator.ts`; the list and ranges in `docs/design/rules.md` section 5 (SB-T07-Q31): plates nobody orders, reserve slots, share of stacks, dishes, the rule "a dish nobody orders"; the blockers, linked pairs and frozen plates (SB-T14-Q1, Q2, Q6); length by customers and order size
-  - Batch: `npm run levels` (`tools/check_levels.probe.ts`): every table row through the checker, the next passing seed for a row that fails, the curve in numbers
+  - Batch: `npm run levels` (`tools/check_levels.probe.ts`): every table row through the checker, the next passing seed for a row that fails, the curve in numbers; SB-T14's `tools/table_draft.probe.ts`: the curve table on fresh bot runs, a reworked row tried in `tools/table_rows.ts` first
   - Probe: `npm run probe` (`tools/*.probe.ts`, specs from `tools/probe_gen.ts` on the game's generator; results `docs/research/difficulty-probe.md`, `docs/research/reserve-choice-probes.md`, `docs/research/lever-sweep.md` and SB-T14's `docs/research/blocker-probe.md` from `tools/blocker_probe.probe.ts`, `blocker_paired.probe.ts` and `blocker_seeds.probe.ts`)
   - Tests: `npm test` (Vitest, `src/**/*.test.ts`), `npm run typecheck`, `node tools/play_check.mjs <url>` (headless play-through)
-  - Fairness: the checker's bar, `src/core/checker.ts` (SB-T07-Q32, Q36 to Q38; rules section 5): winnable by the careful bot at the user's speed and slowed by half, no dead end, an idle player and (from level 6) one who never digs lose, the slope band for tapping everything; bots and speeds in `src/core/bot.ts`
+  - Fairness: the checker's bar, `src/core/checker.ts` (SB-T07-Q32, Q36 to Q38; SB-T14-Q8, Q9, Q12 to Q15; rules section 5): winnable by the careful bot at the user's speed and slowed by half, no dead end, an idle player and (from level 6) one who never digs lose, the slope band for tapping everything, from level 11 the slower player's sawtooth band; bots and speeds in `src/core/bot.ts`
   - Match length: the checker's length side, the planner at the user's round 2 speed (0.75 s a look): none on the teaching levels 1 to 5 (SB-T07-Q42), 30 to 50 s for levels 6 to 10, 45 to 90 s after (rules section 5)
   - Also: none yet
 - **Guided sessions:** `docs/sessions.md` (notes for a round the user does; where the user tests: the user's phone browser and PC desktop browser (local dev server first, later the itch.io page)).

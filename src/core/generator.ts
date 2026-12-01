@@ -48,6 +48,11 @@ export interface LevelRow {
   kitchenSeconds?: number;
   /** Teaching levels only: the tap hint (rules section 5). */
   hint?: LevelDef['hint'];
+  /**
+   * Teaching levels only: exactly this many stacks of two (level 5's single stack, SB-T07-Q20), placed by their own
+   * random source; use with `stackShare: 0`.
+   */
+  stacks?: number;
   /** Blockers (rules section 4, SB-T14): frozen plates. */
   frozen?: number;
   /** Linked pairs (each takes two plates of the list as one drop). */
@@ -85,6 +90,8 @@ export interface GenSpec {
   startPlates: number;
   kitchen: number;
   rush?: { below: number; seconds: number };
+  /** An exact number of stacks of two (see `LevelRow.stacks`); its own random source, after `stackShare`. */
+  stacks?: number;
   /** Blockers (see `LevelRow`); placed by their own random source, so a level without them is unchanged. */
   frozen?: number;
   pairs?: number;
@@ -92,6 +99,23 @@ export interface GenSpec {
 
 /** The seed of the blockers' own random source: a different stream from the level's, the same for the same seed. */
 const blockerSeed = (seed: number) => (seed ^ 0x5bd1e995) >>> 0;
+/** The seed of the exact stack count's own random source (`GenSpec.stacks`). */
+const stackSeed = (seed: number) => (seed ^ 0x27d4eb2d) >>> 0;
+
+/**
+ * Join `n` pairs of neighbouring single drops into stacks of two, each pair picked at random from `r` (a teaching
+ * level's exact stack count). The plates keep their order; the top plate of a stack is the earlier one.
+ */
+function addStacks(level: LevelDef, n: number, r: () => number) {
+  const sizes = level.stackSizes ?? level.plates.map(() => 1);
+  for (let k = 0; k < n; k++) {
+    const cands = sizes.map((s, i) => (s === 1 && sizes[i + 1] === 1 ? i : -1)).filter((i) => i >= 0);
+    if (!cands.length) break;
+    const i = cands[Math.floor(r() * cands.length)];
+    sizes.splice(i, 2, 2);
+  }
+  level.stackSizes = sizes;
+}
 
 /**
  * Put a spec's drop blockers on a built level (SB-T14). Linked pairs first: a stack of two becomes a pair, or two
@@ -167,6 +191,7 @@ export function buildLevel(c: GenSpec, seed: number, id = 99): LevelDef {
     stackSizes,
     customers,
   };
+  if (c.stacks) addStacks(level, c.stacks, rng(stackSeed(seed)));
   addBlockers(level, c, rng(blockerSeed(seed)));
   return level;
 }
@@ -188,6 +213,7 @@ export function rowSpec(row: LevelRow): GenSpec {
     startPlates: row.startPlates ?? Math.min(FIXED.startPlates, row.beltSpots - 1),
     kitchen: row.kitchenSeconds ?? FIXED.kitchenSeconds,
     rush: { ...FIXED.kitchenRush },
+    stacks: row.stacks,
     frozen: row.frozen,
     pairs: row.pairs,
   };
@@ -204,7 +230,7 @@ export function validateRow(row: LevelRow): string[] {
   if (row.plates < 0) errs.push('plates nobody orders below 0');
   if (row.oneDishNobodyOrders && row.plates < 1) errs.push('the rule "a dish nobody orders" needs plates nobody orders');
   if (row.stackShare < 0 || row.stackShare > 1) errs.push('stackShare outside 0..1');
-  for (const k of ['frozen', 'pairs'] as const) if ((row[k] ?? 0) < 0) errs.push(`${k} below 0`);
+  for (const k of ['stacks', 'frozen', 'pairs'] as const) if ((row[k] ?? 0) < 0) errs.push(`${k} below 0`);
   return errs;
 }
 

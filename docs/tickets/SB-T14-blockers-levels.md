@@ -1,6 +1,6 @@
 # SB-T14 Blockers and the 20 levels
 
-**Model:** Opus, high effort. **Size:** 2 chats (blockers; the level table and the play rounds). **Status:** active, chat 1 done.
+**Model:** Opus, high effort. **Size:** 2 chats (blockers; the level table and the play rounds). **Status:** active, chat 2 (the table built; play rounds next).
 **Depends on:** SB-T07 (the fail rule, generator, checker, the bot at the user's speed), SB-T08 (the level flow,
 coins, the screens the pacing check needs). **Settles:** the four blockers, the teaching levels, 20 or more levels
 that pass the checker, the difficulty curve shown in numbers, the 5-minute pacing check passed by the user.
@@ -36,7 +36,7 @@ checker. Split out of the old SB-T07 row by SB-Q16. Criteria 1, 2 and 11 are met
   orders); a check takes about 10 ms. Blockers: a field on `Plate` or `Customer`, then `planTap` in
   `src/core/bot.ts` must play it, or the checker rejects every level that has it.
 - The first-move hint is built (`LevelDef.hint`); level 1 uses `'always'` (SB-T06-Q14).
-- The six dishes enter at about levels 1, 2, 5, 8, 11, 15 (rules section 8).
+- The six dishes enter at about levels 1, 2, 5, 8, 11, 15 (rules section 8; SB-T14-Q7 moved the 6th to 16).
 - From SB-T08 (Q1 to Q17, `closed/SB-T08-meta-screens.md`): the level flow runs on the `LEVELS` list as it
   stands (Next opens the next row; past the last, "More levels soon" replays it), a row's `hard: true` gives the
   HARD banner, the Level button's tag and the Hard coins, and a dish's first level shows the new-dish card once
@@ -100,6 +100,15 @@ Rounds: at most two in a chat (ticket rule 8); both play rounds are chat 2's.
 | SB-T14-Q4 | **Lid dropped to the backlog;** the silver cloche sprite (SB-T10-Q24) stays in `art/` for later. Basis: findings 4 and 5 (a free lift adds nothing; a blind lid is luck). As recommended. Not taken: a lid that closes again after a lap, probed first; a look-only lid. Pillar 1 (a hidden dish works against reading at a glance). |
 | SB-T14-Q5 | **VIP customer dropped to the backlog; its code removed.** Basis: probe finding 6 and the paired balance check (no effect on tapping everything at 1 to 3 VIPs; chaff): a plate goes to the leftmost customer who needs it, so a big order gives the player nothing to plan. As recommended. Pillar 1; Sellers ch. 4, "Making Intentional Choices"; Fullerton ch. 5, "Deconstructing Set". |
 | SB-T14-Q6 | **Two blockers: Linked pair and Frozen plate.** Later levels get their variety from combining them with stacks and "a dish nobody orders"; the no-strike special level (backlog) is weighed as a level type in chat 2's table; the genre's hidden-until-a-neighbour-leaves form (backlog, Lid line) is the first candidate if chat 2's curve looks thin. Rules section 4 edited. As recommended. Pillar 2; Rogers lvl 12, introduce, combine, rest; Schell #30 Emergence, ch. 12. Not taken: probing that hidden form now; the Junk plate (overlaps plates nobody orders, and clearing it reverses SB-T07-Q3). |
+| SB-T14-Q7 | **Entry levels:** dishes at 1, 2, 5, 8, 11, 16 (rules section 8's plan with the 6th moved off Hard level 15); the linked pair at 7, the frozen plate at 9, "a dish nobody orders" at 12, each followed by a level with nothing new; mixes from level 10. Level 7 uses all-stack drops, since with 3 dishes a player who never digs still won it (`tools/table_draft.probe.ts`: at stack share 0.5 and 3 dishes, three variants needed 1,567 and 1,962 seeds or found none in 2,000, nearly all rejected on that side; all-stack drops passed at the 100th). As recommended. Rogers lvl 12, introduce, rest, combine. Not taken: the 4th dish at 6 (two new things at once); "a dish nobody orders" at 8 (no rest between 7, 8, 9). |
+| SB-T14-Q8 | **A second difficulty score from level 11, held by the checker:** wins of 40 plays by the planner at half the user's careful speed (`slowed(CAREFUL_GAPS, 2)`), with a band per level type (breather easiest, rising inside each block of five, Hard lowest), so "generate and check" makes the sawtooth by itself on the way to about 100 levels. The bands come to the user with numbers before they are fixed. Basis: tapping everything wins 0 or 1 of 20 on every draft level from 11, so the first score is flat there; the slower planner won 10 to 17 of 20 with no pattern. The slower player stands in for a newer player [I]; the play round checks it. As recommended. Not taken: the score in the curve table only; the Hard flag alone. |
+| SB-T14-Q9 | **Hard levels:** a careful player is not meant to lose one (1 to 2% by bad luck is accepted: 2, 3 and 4 of 200 fresh runs on the draft's levels 10, 15, 20); the careful bot's star loss is judged on **60 runs, 12 to 30** (20% to 50%) instead of 20, since the checker kept seeds whose own runs landed in the band (draft level 20 passed at 4 of 20 and lost a star in 18 of 200 fresh runs, 9%). Sharpens SB-T07-Q37. As recommended. Not taken: 20 runs; a Hard level a careful player loses on purpose now and then. |
+| SB-T14-Q10 | **The no-strike special level stays in the backlog;** later levels get their variety from mixing pair, frost, stacks and "a dish nobody orders". The first candidate if the play round finds levels 11 to 20 alike. As recommended. Not taken: one at level 18; one on a breather. |
+| SB-T14-Q11 | **Teaching levels 3 and 4 force their lesson for most players:** level 3 has one seat and a 5-spot belt (the careful bot uses the tray in 8 of 20 runs, the slower planner sees a full belt in 10 of 20; with two seats the careful bot never used it); level 4 two seats, a 4-spot belt and a 3-slot tray (the warning in 8 of 20 careful runs, 18 of 20 slower). No star lost, tapping everything wins 20 of 20. As recommended. Pillar 1. Not taken: two seats on level 3; a stricter level where the lesson always happens. |
+| SB-T14-Q12 | **The slower player's bands, levels 11 to 15** (wins of 40; `SLOWER_BANDS` in `src/core/checker.ts`): breather 30 to 40, 2nd 26 to 34, 3rd 22 to 30, 4th 18 to 26, Hard 14 to 26. Breathers get a 5-slot tray. Basis: over the first passing seeds of each draft row the score spread widely inside one row (level 12: 17 to 33; bot noise about plus or minus 3), so the seed places a level in its band; a breather with a 5-slot tray and 7 plates nobody orders reached 30 or more on 6 of 8 seeds; a Hard row with 14 reached 26 or less on 4 of 8. As recommended. Not taken: 4-wide bands; only breather and Hard bands. |
+| SB-T14-Q13 | **Later blocks rise, then hold:** each block of five after 11 to 15 has its bands 2 wins lower, until the 4th place reaches 12 to 20 (from level 26; `SLOWER_MAX_SHIFT`); then the bands repeat. As recommended (the question said about level 35; the rule gives 26). Basis: Done-when 5's rising curve, and a newer player keeps winning about a third of the later levels [I]. Not taken: a flat sawtooth; a drop with no stop. |
+| SB-T14-Q14 | **The slower score on 100 runs,** bands as shares: breather 75 to 100, then 65 to 85, 55 to 75, 45 to 65, Hard 35 to 65 (wins of 100), 5 lower each later block until the 4th place reaches 30 to 50; the curve table reports 200 fresh runs (bot seeds the checker never used), never the checker's own count. Replaces Q12's 40 runs. Basis: 200 fresh runs on the seeds the 40-run checker kept: level 15 Hard 57% by the checker, 74% fresh; level 19 40% against 54%; level 16 75% against 66% (the checker kept seeds that landed in the band by luck). As recommended. Not taken: 40 runs with the blur fixed by hand; 200 runs in the checker. |
+| SB-T14-Q15 | **Star loss on other levels judged on 20 careful runs, at most 2 losing a star** (was 5 runs, none). Sharpens SB-T07-Q33. Basis: fresh 200-run star loss on ordinary draft levels 2% to 10% (level 19: 20 of 200), Hard 20% to 50%. As recommended. Not taken: 5 runs; 20 runs with none. |
 
 ## Run log
 
@@ -123,6 +132,63 @@ measured effect, which is the order they are taught: linked pair (lowers tapping
 careful player 1 to 4), then frozen plate (lowers both about alike). Item 2: rule and tests (`src/core/blockers.test.ts`),
 events, looks (`view/textures.ts`, `BeltView`, `ChefView`), bots (`core/bot.ts` reads `Sim.preview`), checker
 accepting levels with each (`src/core/checker.test.ts`; seeds found in 34 to 107 tries, under 1 s each).
+
+## Result (chat 2, before the play rounds)
+
+Items 3, 4 and 5 are met; 8 is drafted; 6, 7 and 9's close wait for the play rounds.
+
+- **Item 3, the table:** 20 rows in `src/data/levels.ts` (`LEVEL_ROWS`), every level a generated row (SB-T06's
+  hand-made level 1 replaced, kept as a test fixture). Rows 1 to 10 hand-tuned to the teaching plan of rules section 5
+  and SB-T14-Q7, Q11; no text on any level. A teaching-only lever `stacks` (an exact stack count) gives level 5 its
+  single stack.
+- **Item 4:** `src/data/levels.test.ts` pins all 20 levels, runs the checker on every row and checks what the teaching
+  levels hold; `npm run levels`: 0 of 20 rows need a change.
+- **Item 5, the curve in numbers.** Fresh numbers: 200 bot runs a level with seeds the checker never used
+  (`tools/table_draft.probe.ts`, SB-T14-Q14); taps all and length are the checker's (the slope band and the length
+  planner at the user's round 2 speed). Slower: the planner at half the careful speed (SB-T14-Q8).
+
+| Level | New | Seed | Taps all wins /20 | Slower wins (fresh) | Careful lost a star (fresh) | Length | Lesson (fresh) |
+|---|---|---|---|---|---|---|---|
+| 1 | tapping (1 dish, 1 seat, hint always) | 100 | 20 | 100% | 0% | 5 s |  |
+| 2 | 2nd dish, 2nd seat | 200 | 20 | 100% | 0% | 5 s |  |
+| 3 | the tray (1 seat) | 300 | 20 | 100% | 0% | 13 s | careful parks in 40%, slower sees a warning in 60% |
+| 4 | full belt, hatch warning | 400 | 20 | 100% | 0% | 18 s | warning: careful 44%, slower 85% |
+| 5 | one stack; 3rd dish | 500 | 20 | 100% | 0% | 9 s | 1 stack |
+| 6 | plates nobody orders, digging | 633 | 20 | 99% | 0% | 33 s |  |
+| 7 | linked pair | 799 | 11 | 90% | 3% | 46 s |  |
+| 8 | 4th dish (rest) | 864 | 9 | 86% | 0% | 33 s |  |
+| 9 | frozen plate | 1079 | 9 | 84% | 2% | 43 s |  |
+| 10 Hard | pairs and frost, 3-slot tray | 1899 | 4 | 81% | 22% | 46 s |  |
+| 11 | 5th dish (breather, 5-slot tray) | 1552 | 0 | 85% | 1% | 45 s |  |
+| 12 | a dish nobody orders | 1240 | 0 | 83% | 5% | 47 s |  |
+| 13 | 2 frozen | 1433 | 0 | 65% | 1% | 51 s |  |
+| 14 | pairs and frost | 1946 | 0 | 55% | 2% | 61 s |  |
+| 15 Hard | pairs, 2 frost, 3-slot tray | 2069 | 0 | 55% | 31% | 57 s |  |
+| 16 | 6th dish (breather, 5-slot tray) | 2264 | 0 | 71% | 2% | 48 s |  |
+| 17 | a dish nobody orders and 4 pairs | 1723 | 0 | 68% | 0% | 56 s |  |
+| 18 | 2 frozen | 1971 | 1 | 65% | 3% | 60 s |  |
+| 19 | pairs and 2 frost | 2111 | 1 | 49% | 8% | 63 s |  |
+| 20 Hard | pairs, 2 frost, 3-slot tray | 4895 | 0 | 58% | 31% | 49 s |  |
+
+  Read: tapping everything falls 20, 11, 9, 9, 4 over levels 6 to 10 (each inside its band), then 0 or 1. From 11
+  the slower player's share makes the sawtooth: 85, 83, 65, 55, 55, then 71, 68, 65, 49, 58; Hard shows as the
+  careful player's star loss (22 to 31% against 0 to 8%). Level 20's slower share is above level 19's (both inside
+  their bands, about 3.5 points of noise on 200 runs): Hard there is the star loss, not the slower player. Lengths:
+  33 to 46 s on 6 to 10 (target 30 to 50), 45 to 63 s from 11 (target 45 to 90); the careful bot takes 1.4 to 1.7 times
+  as long (`npm run levels`' careful median). A row passed in 0.3 to 16 s of checking, 61 s for level 20 (2,895 seeds;
+  `REROLL_CAP` raised to 5,000).
+- **The price table** (`tools/price_table.probe.ts` with these lengths and the 6th dish at 16): first purchase after
+  level 3 at about 1:01 of play without x2 (0:56 after level 2 with x2); everything bought at level 60 without x2,
+  30 with x2 on every win, 71 with a star lost on Hard and every 4th level. No price changes.
+- **Item 8, the path to about 100 levels (draft for the README):** Levels from 21 follow the block of five that
+  levels 11 to 20 set (a breather with a 5-slot tray, three rising levels mixing pair, frost, stacks and "a dish
+  nobody orders", a Hard level with a 3-slot tray); a row is a line of levers in a table. The seeded generator builds
+  each level from its row, and the checker plays it with bots at the developer's measured speed and re-rolls the seed
+  until it is fair, winnable and inside its difficulty band, which steps down each block until level 26 and then
+  holds. Checking took 0.3 to 61 s a row here, so 80 more rows are under an hour of machine time [I, from these 20
+  rows] plus the time to write their lines.
+- **Seen at phone size** (`tools/shot.mjs`, production build): level 3's single seat with the door customer's order
+  beside it; level 11's 5-slot tray fits, its 5th slot under the door (for SB-T15's layout pass).
 
 ## Handoff
 

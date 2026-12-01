@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkLevel, findLevel, lengthBand, slopeBand, type SideName } from './checker';
+import { checkLevel, findLevel, lengthBand, slopeBand, slowerBand, type SideName } from './checker';
 import type { LevelRow } from './generator';
 
 /** Round 2's levels as rows (SB-T07-Q28); the generator rebuilds them plate for plate (generator.test.ts). */
@@ -57,10 +57,19 @@ describe('checker: the bar (SB-T07-Q32, Q36 to Q38)', () => {
     expect(firstFail(checkLevel(row))).toBe('neverDigs');
   });
 
-  it('on a Hard level wants the careful bot to lose a star in 4 to 10 of 20 runs', () => {
+  it('on a Hard level wants the careful bot to lose a star in 12 to 30 of 60 runs', () => {
     const plain = checkLevel({ ...R2, id: 10, seed: 7919, hard: true });
-    expect(plain.carefulStarLoss).toEqual({ lost: 0, of: 20 });
+    expect(plain.carefulStarLoss).toEqual({ lost: 0, of: 60 });
     expect(firstFail(plain)).toBe('careful');
+  });
+
+  it('gives the slower player a band from level 11, a sawtooth moving 5 lower a block until level 26', () => {
+    expect(slowerBand(10)).toBeNull();
+    expect([11, 12, 13, 14, 15].map(slowerBand)).toEqual([[75, 100], [65, 85], [55, 75], [45, 65], [35, 65]]);
+    expect(slowerBand(16)).toEqual([70, 95]);
+    expect(slowerBand(20)).toEqual([30, 60]);
+    expect(slowerBand(29)).toEqual([30, 50]);
+    expect(slowerBand(99)).toEqual(slowerBand(29));
   });
 
   it('repeats exactly: the same row and seed give the same check', () => {
@@ -77,11 +86,12 @@ describe('checker: the bar (SB-T07-Q32, Q36 to Q38)', () => {
     expect(Object.values(f.firstFail).reduce((a, b) => a + b, 0)).toBe(f.rerolls);
   });
 
+  // Level 11's seed moved from 11034 to 11098 with SB-T14-Q12's band for the slower player.
   it('accepts levels with the blockers (SB-T14 Done when 2): the seeds tools/blocker_seeds.probe.ts found', () => {
     const rows: LevelRow[] = [
       { id: 7, seed: 7107, seats: 3, dishes: 4, customers: 16, order: [1, 3], plates: 7, stackShare: 0.5, beltSpots: 8, traySlots: 4, pairs: 3 },
       { id: 9, seed: 9057, seats: 3, dishes: 5, customers: 16, order: [1, 3], plates: 9, stackShare: 1, beltSpots: 6, traySlots: 4, frozen: 1 },
-      { id: 11, seed: 11034, seats: 3, dishes: 5, customers: 22, order: [1, 3], plates: 8, stackShare: 1, beltSpots: 6, traySlots: 4, pairs: 3, frozen: 1 },
+      { id: 11, seed: 11098, seats: 3, dishes: 5, customers: 22, order: [1, 3], plates: 8, stackShare: 1, beltSpots: 6, traySlots: 4, pairs: 3, frozen: 1 },
     ];
     for (const row of rows) {
       const c = checkLevel(row);

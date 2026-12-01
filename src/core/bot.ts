@@ -77,6 +77,11 @@ export const CAREFUL_GAPS: readonly number[] = [25, 50, 57, 11, 68, 30, 119, 127
 export const slowed = (gaps: readonly number[], factor: number): number[] => gaps.map((g) => Math.round(g * factor));
 /** The careful gaps slowed by half: the margin of the winnable side. */
 export const SLOWED_GAPS: readonly number[] = slowed(CAREFUL_GAPS, 1.5);
+/**
+ * The slower player of the second difficulty score (SB-T14-Q8): the careful gaps doubled, a stand-in for a newer
+ * player [inferred], checked against the user's play.
+ */
+export const SLOWER_GAPS: readonly number[] = slowed(CAREFUL_GAPS, 2);
 /** The fast planner: a look every 0.33 s. A level it loses is a dead end (or beyond this planner). */
 export const FAST_TICKS = 20;
 /** The length planner: a look every 0.75 s, the user's speed in round 2 (within about 15% of the user's times). */

@@ -4,13 +4,13 @@
 // where everything is bought (must be after level 20).
 // Run: npx vitest run --config vitest.probe.config.ts --reporter=verbose tools/price_table.probe.ts
 //
-// The time model is an estimate until SB-T14 builds the levels, labelled in the ticket:
-// - level 1 about 8 s (SB-T07-Q42); levels 2 to 5 unknown, taken as 15, 20, 25, 25 s;
-// - levels 6 to 10 at 40 s (the middle of the 30 to 50 s target), from 11 at 65 s (45 to 90 s);
+// The time model (SB-T14 chat 2 measured the levels):
+// - levels 1 to 20: the length planner's time (a look every 0.75 s, the user's round 2 speed, within about 15% of
+//   the user's times; SB-T07-Q32), from `npm run levels`; after level 20, their mean over levels 11 to 20, 54 s;
 // - each win's panel 6 s; the x2 ad adds 7 s (5 s countdown, close, the count-up again);
 // - every 5th level from 10 is Hard (rules section 5); stars: 3 on every level (careful play), and a second run
 //   with a star lost on every Hard level and one level in four;
-// - a dish's deluxe version is on sale from the level the dish enters (rules section 8: 1, 2, 5, 8, 11, 15).
+// - a dish's deluxe version is on sale from the level the dish enters (SB-T14-Q7: 1, 2, 5, 8, 11, 16).
 import { test } from 'vitest';
 import type { DishId } from '../src/core/types';
 import { ITEMS as GAME_ITEMS, winCoins, type ShopItem } from '../src/meta/economy';
@@ -19,8 +19,9 @@ import { ITEMS as GAME_ITEMS, winCoins, type ShopItem } from '../src/meta/econom
 const override = new Map((process.env.SB_PRICES ?? '').split(',').filter(Boolean).map((kv) => kv.split('=') as [string, string]));
 const ITEMS: ShopItem[] = GAME_ITEMS.map((i) => (override.has(i.id) ? { ...i, price: Number(override.get(i.id)) } : i));
 
-const DISH_ENTERS: Record<DishId, number> = { california: 1, salmonNigiri: 2, salmonAvocado: 5, philadelphia: 8, shrimpTempura: 11, dragon: 15 };
-const playSeconds = (lv: number) => (lv === 1 ? 8 : lv <= 5 ? [0, 0, 15, 20, 25, 25][lv] : lv <= 10 ? 40 : 65);
+const DISH_ENTERS: Record<DishId, number> = { california: 1, salmonNigiri: 2, salmonAvocado: 5, philadelphia: 8, shrimpTempura: 11, dragon: 16 };
+const LENGTHS = [0, 5, 5, 13, 18, 9, 33, 46, 33, 43, 46, 45, 47, 51, 61, 57, 48, 56, 60, 63, 49];
+const playSeconds = (lv: number) => LENGTHS[lv] ?? 54;
 const hard = (lv: number) => lv >= 10 && lv % 5 === 0;
 const PANEL_S = 6;
 const AD_S = 7;
