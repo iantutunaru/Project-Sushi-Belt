@@ -27,7 +27,13 @@ OPTIONS = [("today", "rim", 0.72, False, False)] + [(f"{f}{round(d * 100)}", f, 
 # --picked: today's plate beside the pick (SB-T15-Q21 to Q23: b, up to 80%, no dish past the plate's edge).
 if "--picked" in sys.argv:
     sys.argv.remove("--picked")
-    OPTIONS = [OPTIONS[0], ("b80", "b", 0.80, True, False), ("b80 inside", "b", 0.80, True, True)]
+    OPTIONS = [OPTIONS[0], ("b80 inside", "b", 0.80, True, True)]
+# --fits 0.72,0.65,...: today's plate beside fill b centred inside the plate at those dish sizes (SB-T15-Q22 reopened).
+if "--fits" in sys.argv:
+    i = sys.argv.index("--fits")
+    fits = [float(v) for v in sys.argv[i + 1].split(",")]
+    del sys.argv[i:i + 2]
+    OPTIONS = [OPTIONS[0]] + [(f"b{round(v * 100)}", "b", v, True, True) for v in fits]
 CREAM, BOARD, COUNTER, WHITE, INK = (239, 227, 204), (214, 196, 160), (190, 150, 105), (255, 255, 255), B.INK
 COL_W, LABEL_W, PAD = 230, 200, 12
 ICON_K = 16 / 44  # layout.ts SEATS.iconR / PLATE_R
