@@ -5,7 +5,7 @@
 // are put in at random places, then drops are paired into stacks of two.
 import type { LevelDef } from './level';
 import { rng } from './rng';
-import type { DishId } from './types';
+import type { DishId, DropMod } from './types';
 
 /** The six dishes, in the order they enter play (rules section 8): a level with n dishes uses the first n. */
 export const DISH_ORDER: readonly DishId[] = ['california', 'salmonNigiri', 'salmonAvocado', 'philadelphia', 'shrimpTempura', 'dragon'];
@@ -48,6 +48,16 @@ export interface LevelRow {
   kitchenSeconds?: number;
   /** Teaching levels only: the tap hint (rules section 5). */
   hint?: LevelDef['hint'];
+  /** Blockers (rules section 4, SB-T14): plates under a lid. */
+  lids?: number;
+  /** Frozen plates. */
+  frozen?: number;
+  /** Linked pairs (each takes two plates of the list as one drop). */
+  pairs?: number;
+  /** Impatient customers. */
+  impatient?: number;
+  /** Seconds of patience of an Impatient customer; absent: `Tuning.patienceSeconds`. */
+  patienceSeconds?: number;
 }
 
 /** Values that are fixed, not levers (SB-T07-Q31): the kitchen's rate, its catch-up and how far out of order it runs. */
@@ -81,6 +91,57 @@ export interface GenSpec {
   startPlates: number;
   kitchen: number;
   rush?: { below: number; seconds: number };
+  /** Blockers (see `LevelRow`); placed by their own random source, so a level without them is unchanged. */
+  lids?: number;
+  frozen?: number;
+  pairs?: number;
+  impatient?: number;
+  patienceSeconds?: number;
+}
+
+/** The seed of the blockers' own random source: a different stream from the level's, the same for the same seed. */
+const blockerSeed = (seed: number) => (seed ^ 0x5bd1e995) >>> 0;
+
+/**
+ * Put a spec's blockers on a built level (SB-T14). Linked pairs first: a stack of two becomes a pair, or two single
+ * drops in a row join into one; then lids and frost, each on the top plate of a drop that has no blocker yet;
+ * then the Impatient customers. A drop carries one blocker at most. Every pick is random from the blockers' own
+ * stream, so the level's plates and customers are the ones `buildLevel` drew.
+ */
+function addBlockers(level: LevelDef, c: GenSpec, seed: number) {
+  const r = rng(blockerSeed(seed));
+  const pickIndex = (n: number) => Math.floor(r() * n);
+  if ((c.pairs ?? 0) + (c.lids ?? 0) + (c.frozen ?? 0) > 0) {
+    const drops = (level.stackSizes ?? level.plates.map(() => 1)).map((n) => ({ n, mod: null as DropMod | null }));
+    for (let k = 0; k < (c.pairs ?? 0); k++) {
+      const cands = drops
+        .map((d, i) => (d.mod === null && (d.n === 2 || (d.n === 1 && drops[i + 1]?.n === 1 && drops[i + 1].mod === null)) ? i : -1))
+        .filter((i) => i >= 0);
+      if (!cands.length) break;
+      const i = cands[pickIndex(cands.length)];
+      if (drops[i].n === 1) {
+        drops.splice(i + 1, 1);
+        drops[i].n = 2;
+      }
+      drops[i].mod = 'pair';
+    }
+    for (const [mod, count] of [['lid', c.lids ?? 0], ['frost', c.frozen ?? 0]] as const) {
+      for (let k = 0; k < count; k++) {
+        const cands = drops.map((d, i) => (d.mod === null ? i : -1)).filter((i) => i >= 0);
+        if (!cands.length) break;
+        drops[cands[pickIndex(cands.length)]].mod = mod;
+      }
+    }
+    level.stackSizes = drops.map((d) => d.n);
+    level.dropMods = drops.map((d) => d.mod);
+  }
+  if ((c.impatient ?? 0) > 0) {
+    const idx = level.customers.map((_, i) => i);
+    const chosen: number[] = [];
+    for (let k = 0; k < Math.min(c.impatient!, idx.length); k++) chosen.push(idx.splice(pickIndex(idx.length), 1)[0]);
+    level.impatient = chosen.sort((a, b) => a - b);
+    if (c.patienceSeconds !== undefined) level.patienceSeconds = c.patienceSeconds;
+  }
 }
 
 /** Builds a level from a full spec. The order of the random draws is fixed: changing it moves every level. */
@@ -113,7 +174,7 @@ export function buildLevel(c: GenSpec, seed: number, id = 99): LevelDef {
       }
     }
   }
-  return {
+  const level: LevelDef = {
     id,
     seats: c.seats,
     traySlots: c.tray,
@@ -125,6 +186,8 @@ export function buildLevel(c: GenSpec, seed: number, id = 99): LevelDef {
     stackSizes,
     customers,
   };
+  addBlockers(level, c, seed);
+  return level;
 }
 
 /** The full spec of a table row: its levers plus the fixed values. */
@@ -144,6 +207,11 @@ export function rowSpec(row: LevelRow): GenSpec {
     startPlates: row.startPlates ?? Math.min(FIXED.startPlates, row.beltSpots - 1),
     kitchen: row.kitchenSeconds ?? FIXED.kitchenSeconds,
     rush: { ...FIXED.kitchenRush },
+    lids: row.lids,
+    frozen: row.frozen,
+    pairs: row.pairs,
+    impatient: row.impatient,
+    patienceSeconds: row.patienceSeconds,
   };
 }
 
@@ -158,6 +226,8 @@ export function validateRow(row: LevelRow): string[] {
   if (row.plates < 0) errs.push('plates nobody orders below 0');
   if (row.oneDishNobodyOrders && row.plates < 1) errs.push('the rule "a dish nobody orders" needs plates nobody orders');
   if (row.stackShare < 0 || row.stackShare > 1) errs.push('stackShare outside 0..1');
+  for (const k of ['lids', 'frozen', 'pairs', 'impatient'] as const) if ((row[k] ?? 0) < 0) errs.push(`${k} below 0`);
+  if ((row.impatient ?? 0) > row.customers) errs.push('more Impatient customers than customers');
   return errs;
 }
 

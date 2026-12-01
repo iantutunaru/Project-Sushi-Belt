@@ -94,6 +94,10 @@ Rounds: at most two in a chat (ticket rule 8); both play rounds are chat 2's.
 
 | Id | Decision |
 |---|---|
+| SB-T14-Q1 | **Linked pair kept, as built:** two plates on one board in one belt spot, leaving together; each to a customer who needs it, else to the tray; refused unless both have a place (a parked pair takes two slots). A pair is never stacked and carries no other blocker. The first blocker taught. Basis: `docs/research/blocker-probe.md`, finding 1 (six pairs: tapping everything 61 to 49%, careful unchanged). As recommended. Pillar 2; Sellers ch. 4, "Making Intentional Choices". |
+| SB-T14-Q2 | **Frozen plate kept: 2 laps (32 s), 1 or 2 a level, the second blocker taught;** only a drop's top plate can be frozen; the frost melts in two visible steps. Basis: finding 2 (harder for every player alike; 1 lap adds nothing measurable; the checker removes the dead ends). As recommended. Pillar 2. |
+| SB-T14-Q3 | **Impatient customer swapped for the VIP customer** (a backlog candidate): one customer with a 4 or 5 dish order who holds a seat long, probed the same way before it is built and kept only if it lowers tapping everything without hurting the careful player. Its order needs a bigger bubble than today's three. The Impatient customer goes to the backlog. Basis: finding 3 (a speed fail: nine in ten of the careful player's losses are patience), against SB-T07-Q1. As recommended. Not taken: an empty ring as a strike; as written with a long ring; dropped with nothing in its place. |
+| SB-T14-Q4 | **Lid dropped to the backlog;** the silver cloche sprite (SB-T10-Q24) stays in `art/` for later. Basis: findings 4 and 5 (a free lift adds nothing; a blind lid is luck). As recommended. Not taken: a lid that closes again after a lap, probed first; a look-only lid. Pillar 1 (a hidden dish works against reading at a glance). |
 
 ## Run log
 

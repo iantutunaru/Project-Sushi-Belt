@@ -1,7 +1,7 @@
 // The chef: makes the next plate from the level's list every `interval` ticks and sets it on the belt at the
 // drop point, into the first free spot that passes. Also owns the overflow countdown (rules section 3).
 import type { Belt } from './belt';
-import type { DishId, Plate } from './types';
+import type { DishId, DropMod, Plate } from './types';
 
 export type KitchenStep =
   | { kind: 'none' }
@@ -14,6 +14,7 @@ export type KitchenStep =
 export class Kitchen {
   private cursor = 0;
   private sizeCursor = 0;
+  private dropCursor = 0;
   private nextId: () => number;
   /** Ticks until the next plate is ready (counts only while no plate is waiting). */
   timer: number;
@@ -33,6 +34,10 @@ export class Kitchen {
     private sizes: readonly number[] | null = null,
     /** Countdowns that may still run out before the level fails (Tuning.strikes). */
     public strikesLeft = 1,
+    /** LevelDef.dropMods: the blocker of each drop, cycling with the drops; null for none. */
+    private mods: readonly (DropMod | null)[] | null = null,
+    /** Ticks a frozen plate needs to thaw (Tuning.frostLaps laps of the belt). */
+    private frostTicks = 0,
   ) {
     this.timer = interval;
     this.nextId = nextId;
@@ -50,10 +55,23 @@ export class Kitchen {
     return this.readyStack ? this.readyStack[this.readyStack.length - 1] : null;
   }
 
-  /** The chef's next drop: one plate, or a stack where the level says so (bottom first). */
+  /**
+   * The chef's next drop: one plate, or a stack where the level says so (bottom first), with the drop's blocker: a
+   * lid or frost on the top plate, or a linked pair (the first plate in the spot, carrying the second).
+   */
   takeStack(): Plate[] {
     const n = this.sizes ? this.sizes[this.sizeCursor++ % this.sizes.length] : 1;
-    return Array.from({ length: n }, () => this.take());
+    const mod = this.mods ? this.mods[this.dropCursor % this.mods.length] : null;
+    this.dropCursor++;
+    const stack = Array.from({ length: n }, () => this.take());
+    if (mod === 'pair' && stack.length === 2) {
+      stack[0].pair = stack[1];
+      return [stack[0]];
+    }
+    const top = stack[stack.length - 1];
+    if (mod === 'lid') top.lid = true;
+    if (mod === 'frost') top.frost = this.frostTicks;
+    return stack;
   }
 
   /** The dish the chef will make after the one in hand (for drawing a preview). */
@@ -93,7 +111,10 @@ export class Kitchen {
       if (this.strikesLeft <= 0) return { kind: 'spill' };
       // A strike (fail form B): the chef pushes his plates into the spot at the drop point; what was there falls.
       const fallen: Plate[] = [];
-      for (let p = belt.take(slot); p; p = belt.take(slot)) fallen.push(p);
+      for (let p = belt.take(slot); p; p = belt.take(slot)) {
+        fallen.push(p);
+        if (p.pair) fallen.push(p.pair);
+      }
       const stack = this.readyStack;
       belt.put(slot, stack);
       this.readyStack = null;

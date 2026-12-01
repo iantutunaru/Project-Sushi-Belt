@@ -9,7 +9,7 @@ import { Tray } from './tray';
 import { TUNING, toTicks, type Tuning } from './tuning';
 import type { Flight, FlightFrom, FlightTo, Phase, Plate } from './types';
 
-export type TapResult = 'seat' | 'tray' | 'refused' | 'empty' | 'ignored';
+export type TapResult = 'seat' | 'tray' | 'lifted' | 'refused' | 'empty' | 'ignored';
 
 export class Sim {
   readonly belt: Belt;
@@ -47,8 +47,13 @@ export class Sim {
         : null,
       level.stackSizes ?? null,
       tuning.strikes,
+      level.dropMods ?? null,
+      tuning.frostLaps * this.belt.loopLen,
     );
-    this.customers = new Customers(level.customers, level.seats, toTicks(tuning.eatSeconds, tuning));
+    const patience = level.impatient?.length
+      ? { indexes: new Set(level.impatient), ticks: toTicks(level.patienceSeconds ?? tuning.patienceSeconds, tuning) }
+      : null;
+    this.customers = new Customers(level.customers, level.seats, toTicks(tuning.eatSeconds, tuning), patience);
     this.tray = new Tray(level.traySlots);
     // Start plates spread evenly over the belt (SB-T06-Q6).
     const n = level.startPlates;
@@ -72,7 +77,11 @@ export class Sim {
     }
   }
 
-  /** Tap the plate in a belt spot. The first tap on a plate starts the clock (rules section 3). */
+  /**
+   * Tap the plate in a belt spot. The first tap on a plate starts the clock (rules section 3). Blockers (section 4):
+   * a frozen plate refuses the tap; a lid is lifted by the first tap; a linked pair leaves only if both plates have
+   * a place.
+   */
   tap(slot: number): TapResult {
     if (this.phase === 'won' || this.phase === 'failed') return 'ignored';
     const plate = this.belt.slots[slot];
@@ -81,7 +90,17 @@ export class Sim {
       this.phase = 'playing';
       this.emit({ type: 'started', tick: this.tick });
     }
+    if (plate.frost) {
+      this.emit({ type: 'tapRefused', tick: this.tick, plate, slot, why: 'frozen' });
+      return 'refused';
+    }
+    if (plate.lid) {
+      plate.lid = false;
+      this.emit({ type: 'lidLifted', tick: this.tick, plate, slot });
+      if (this.tuning.lidLift) return 'lifted';
+    }
     const from: FlightFrom = { kind: 'belt', lapFraction: this.belt.fractionOf(slot) };
+    if (plate.pair) return this.tapPair(slot, plate, from);
     const seat = this.customers.seatNeeding(plate.dish);
     if (seat >= 0) {
       this.belt.take(slot);
@@ -96,8 +115,67 @@ export class Sim {
       this.launch(plate, from, { kind: 'tray', slot: t });
       return 'tray';
     }
-    this.emit({ type: 'tapRefused', tick: this.tick, plate, slot });
+    this.emit({ type: 'tapRefused', tick: this.tick, plate, slot, why: 'full' });
     return 'refused';
+  }
+
+  /** A linked pair: each plate to a customer who needs it, else to a free tray slot; refused unless both have one. */
+  private tapPair(slot: number, front: Plate, from: FlightFrom): TapResult {
+    const plates = [front, front.pair!];
+    const free = this.tray.slots.map((s, t) => (s === null ? t : -1)).filter((t) => t >= 0);
+    const to: FlightTo[] = [];
+    for (const p of plates) {
+      const seat = this.customers.seatNeeding(p.dish);
+      if (seat >= 0) {
+        this.customers.reserve(seat, p.dish);
+        to.push({ kind: 'seat', seat });
+      } else if (free.length) {
+        to.push({ kind: 'tray', slot: free.shift()! });
+      } else {
+        to.forEach((d, i) => d.kind === 'seat' && this.customers.unreserve(d.seat, plates[i].dish));
+        this.emit({ type: 'tapRefused', tick: this.tick, plate: front, slot, why: 'full' });
+        return 'refused';
+      }
+    }
+    this.belt.take(slot);
+    delete front.pair;
+    plates.forEach((p, i) => {
+      const d = to[i];
+      if (d.kind === 'tray') this.tray.slots[d.slot] = 'inbound';
+      this.launch(p, from, d);
+    });
+    return to.some((d) => d.kind === 'tray') ? 'tray' : 'seat';
+  }
+
+  /**
+   * What a tap on this spot would do now, as far as the player can tell (the bots and the hint read this):
+   * 'serve', a plate goes to a seated customer; 'park', to the tray only; 'lift', a lid comes off (its dish is not
+   * known); 'blind', a lidded plate leaves unseen (the probe variant `Tuning.lidLift` false); 'refused'; null for an
+   * empty spot.
+   */
+  preview(slot: number): 'serve' | 'park' | 'lift' | 'blind' | 'refused' | null {
+    const p = this.belt.slots[slot];
+    if (!p) return null;
+    if (p.frost) return 'refused';
+    if (p.lid) return this.tuning.lidLift ? 'lift' : 'blind';
+    const free = this.tray.slots.filter((s) => s === null).length;
+    if (!p.pair) return this.customers.seatNeeding(p.dish) >= 0 ? 'serve' : free > 0 ? 'park' : 'refused';
+    const q = p.pair;
+    const seated = q.dish === p.dish ? Math.min(2, this.openLines(p.dish)) : +(this.openLines(p.dish) > 0) + +(this.openLines(q.dish) > 0);
+    if (2 - seated > free) return 'refused';
+    return seated > 0 ? 'serve' : 'park';
+  }
+
+  /** Order lines for a dish, over the seated customers, with nothing arrived or flying to them. */
+  openLines(dish: Plate['dish']): number {
+    let n = 0;
+    for (const c of this.customers.seats) {
+      if (!c || c.state !== 'ordering') continue;
+      c.order.forEach((d, i) => {
+        if (d === dish && !c.delivered[i] && !c.inbound[i]) n++;
+      });
+    }
+    return n;
   }
 
   /** Continue is offered: the level failed and Continue was not used in this attempt. */
@@ -124,6 +202,8 @@ export class Sim {
     }
     this.kitchen.strikesLeft = 1;
     this.kitchen.warning = null;
+    // A patience fail: the customer whose ring ran out gets it back full.
+    for (const c of this.customers.seats) if (c?.patience && c.patience.left <= 0) c.patience.left = c.patience.total;
     this.continued = true;
     this.phase = 'ready';
     this.emit({ type: 'continued', tick: this.tick, cleared });
@@ -141,11 +221,26 @@ export class Sim {
     if (this.phase !== 'playing') return;
     this.tick++;
     this.belt.advance();
+    this.stepFrost();
     this.stepFlights();
     if (this.phase !== 'playing') return;
     this.stepCustomers();
+    if (this.phase !== 'playing') return;
     this.stepTray();
     this.stepKitchen();
+  }
+
+  /** Frozen plates on the belt thaw one tick; the frost melts in steps of one lap (rules section 4). */
+  private stepFrost() {
+    const lap = this.belt.loopLen;
+    for (let s = 0; s < this.belt.spots; s++) {
+      const p = this.belt.slots[s];
+      if (!p?.frost) continue;
+      const before = Math.ceil(p.frost / lap);
+      p.frost--;
+      const after = Math.ceil(p.frost / lap);
+      if (after < before) this.emit({ type: 'frostMelted', tick: this.tick, plate: p, slot: s, stepsLeft: after });
+    }
   }
 
   private stepFlights() {
@@ -181,6 +276,12 @@ export class Sim {
       this.emit({ type: 'customerLeft', tick: this.tick, customer, seat });
       const sat = this.customers.seatFromDoor(seat);
       if (sat) this.emit({ type: 'customerSeated', tick: this.tick, customer: sat, seat });
+    }
+    const { warnings, emptied } = this.customers.stepPatience(this.tuning.patienceWarnings);
+    for (const w of warnings) this.emit({ type: 'patienceWarning', tick: this.tick, ...w });
+    if (emptied >= 0) {
+      this.phase = 'failed';
+      this.emit({ type: 'failed', tick: this.tick, cause: 'patience' });
     }
   }
 
