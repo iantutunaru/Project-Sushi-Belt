@@ -14,7 +14,7 @@ import { probe } from '../platform/frameProbe';
 import { BoardBanner, NewDishCard } from '../screens/LevelCards';
 import { FailPanel, WinPanel } from '../screens/ResultPanels';
 import { AdScreen, PauseMenu } from '../screens/Sheets';
-import { coinImage } from '../ui/kit';
+import { coinImage, topBar } from '../ui/kit';
 import { setDeluxe } from '../view/art';
 import { BeltView } from '../view/BeltView';
 import { BoardView } from '../view/BoardView';
@@ -117,7 +117,7 @@ export class LevelScene extends Phaser.Scene {
     setDeluxe(meta.deluxe);
     // Behind the painted board only the floor's dark colour.
     this.add.rectangle(0, 0, DESIGN_W, DESIGN_H, COLOURS.floor).setOrigin(0).setDepth(DEPTH.wall);
-    this.add.rectangle(0, 0, DESIGN_W, HUD.h, COLOURS.beltFrame).setOrigin(0).setDepth(DEPTH.hud - 1);
+    topBar(this, DEPTH.hud - 1);
 
     const { levelLog, round } = this.setup;
     this.sim = new Sim(this.level, { ...TUNING, ...this.setup.tuning });

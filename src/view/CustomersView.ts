@@ -6,7 +6,7 @@
 //
 // Nothing here renders into a texture during play (SB-T18): on the iPhone each such render costs about 1.2 ms of
 // script, and redrawing every bubble on every core event (about 12 renders) was the game's frame stall. The bubbles
-// are baked when the scene starts, one per order size and spot size; a spot keeps its dish icons and its ticks as
+// are painted frames (SB-T17-Q37, B1 white paper), one per order size and spot size; a spot keeps its dish icons and its ticks as
 // images and only switches what they show, and only when its order or what was delivered changed. Moods, the
 // eating hop and the mark's pulse run every frame.
 import type * as Phaser from 'phaser';
@@ -22,10 +22,9 @@ const ANGER = { dx: 46, dy: -159, s: 13 };
 /** Where a plate lands at a seat: this far above the feet. */
 const SEAT_POINT_DY = 130;
 const ANGER_KEY = 'anger';
-/** An order holds 1 to 3 dishes (`validateLevel`, src/core/level.ts). */
-const ORDER_SIZES = [1, 2, 3] as const;
-/** The baked bubble for an order of `n` dishes, at a seat or at the door (the door customer is smaller). */
-const bubbleKey = (door: boolean, n: number) => `bubble:${door ? 'door' : 'seat'}:${n}`;
+/** The painted bubble for an order of `n` dishes, at a seat or at the door (the door customer is smaller); placed by
+ * its body's centre (tools/build_sprites.py `kit_frames`: body n 38 k + 14 k by 50 k, the tail 12 k under it). */
+const bubbleKey = (door: boolean, n: number) => `kit:bubble:${door ? 'door' : 'seat'}:${n}`;
 /** The tick over a delivered dish, baked at a seat's size and shown scaled at the door. */
 const TICK_KEY = 'tick';
 const TICK_R = SEATS.iconR;
@@ -71,29 +70,6 @@ function drawAnger(g: Phaser.GameObjects.Graphics, s: number) {
   }
 }
 
-/** An order bubble for `n` dishes at scale `k`: its size, and the area round its centre that its texture covers
- * (the shadow to the right and below, the tail under it). */
-function bubbleShape(n: number, k: number) {
-  const w = n * SEATS.iconGap * k + 14 * k;
-  const h = 2 * SEATS.iconR * k + 18 * k;
-  return { w, h, box: { x: -w / 2 - 4, y: -h / 2 - 4, w: w + 12, h: h + 12 * k + 10 } satisfies Box };
-}
-
-/** The bubble round (0, 0): hard shadow, white body, ink outline, the tail pointing down at the head. */
-function drawBubble(g: Phaser.GameObjects.Graphics, n: number, k: number) {
-  const { w, h } = bubbleShape(n, k);
-  g.fillStyle(COLOURS.ink, 0.3);
-  g.fillRoundedRect(-w / 2 + 4, -h / 2 + 4, w, h, 12 * k);
-  g.fillStyle(COLOURS.white, 1);
-  g.fillRoundedRect(-w / 2, -h / 2, w, h, 12 * k);
-  g.lineStyle(3, COLOURS.ink, 1);
-  g.strokeRoundedRect(-w / 2, -h / 2, w, h, 12 * k);
-  g.fillStyle(COLOURS.white, 1);
-  g.fillTriangle(-8 * k, h / 2 - 2, 8 * k, h / 2 - 2, 0, h / 2 + 12 * k);
-  g.lineBetween(-8 * k, h / 2, 0, h / 2 + 12 * k);
-  g.lineBetween(8 * k, h / 2, 0, h / 2 + 12 * k);
-}
-
 function drawTick(g: Phaser.GameObjects.Graphics) {
   const r = TICK_R;
   g.lineStyle(5, COLOURS.tick, 1);
@@ -125,9 +101,9 @@ export class CustomersView {
 
   /**
    * `bodyDepth` is under the counter (the counter hides the lower body); `depth` is for the bubbles and the badge,
-   * above everything on the board's top half. `orderSizes`: how many dishes the level's orders hold, so only those
-   * bubbles are baked (none on Home); its length is the level's number of customers, which sets the counts the door
-   * can show, so their pills are baked here too.
+   * above everything on the board's top half. `orderSizes`: how many dishes the level's orders hold (none on Home:
+   * no tick is baked); its length is the level's number of customers, which sets the counts the door can show, so
+   * their pills are baked here.
    */
   constructor(
     private scene: Phaser.Scene,
@@ -138,13 +114,7 @@ export class CustomersView {
     orderSizes: readonly number[] = [],
   ) {
     bakeTexture(scene, ANGER_KEY, { x: -2 * ANGER.s - 4, y: -2 * ANGER.s - 4, w: 4 * ANGER.s + 8, h: 4 * ANGER.s + 8 }, tex, (g) => drawAnger(g, ANGER.s));
-    const sizes = new Set(orderSizes);
-    for (const n of ORDER_SIZES) {
-      if (!sizes.has(n)) continue;
-      this.bakeBubble(false, n);
-      this.bakeBubble(true, n);
-    }
-    if (sizes.size) this.bake(TICK_KEY, TICK_BOX, drawTick);
+    if (orderSizes.length) this.bake(TICK_KEY, TICK_BOX, drawTick);
     for (let s = 0; s < seats; s++) this.spots.push(this.makeSpot(SEATS.xs[s], SEATS.feet, SEATS.bubbleY, 1, false));
     this.door = this.makeSpot(DOOR.x, DOOR.feet, DOOR.bubbleY, DOOR.faceScale, true);
     this.all = [...this.spots, this.door];
@@ -189,11 +159,6 @@ export class CustomersView {
     if (this.baked.has(key)) return;
     this.baked.add(key);
     bakeTexture(this.scene, key, box, this.tex, draw);
-  }
-
-  private bakeBubble(door: boolean, n: number) {
-    const k = door ? DOOR.faceScale : 1;
-    this.bake(bubbleKey(door, n), bubbleShape(n, k).box, (g) => drawBubble(g, n, k));
   }
 
   private makeSpot(x: number, feet: number, bubbleY: number, scale: number, door: boolean): Spot {
@@ -277,12 +242,9 @@ export class CustomersView {
     const k = spot.scale;
     const by = spot.bubbleY;
     const key = bubbleKey(spot.door, n);
-    const { box } = bubbleShape(n, k);
-    // A size the scene was not told of (`orderSizes`) is baked here, once.
-    this.bakeBubble(spot.door, n);
     this.bake(TICK_KEY, TICK_BOX, drawTick);
-    spot.bubble ??= this.scene.add.image(0, 0, key).setOrigin(0).setScale(1 / this.tex).setDepth(this.depth + 0.1);
-    spot.bubble.setTexture(key).setPosition(spot.x + box.x, by + box.y).setVisible(true);
+    spot.bubble ??= addLook(this.scene, spot.x, by, key).setScale(ART_SCALE).setDepth(this.depth + 0.1);
+    setLook(spot.bubble, key).setVisible(true);
     const gap = SEATS.iconGap * k;
     for (let i = 0; i < n; i++) {
       const x = spot.x - ((n - 1) * gap) / 2 + i * gap;

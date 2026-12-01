@@ -1,7 +1,7 @@
 // Small overlays drawn with the kit: the Pause menu (rules section 7), the mock rewarded ad (rules section 6), and a
 // message sheet with buttons (the "no payment is taken" sheet, the reset confirm).
 import type * as Phaser from 'phaser';
-import { Overlay, TEXT_SIZE, type ButtonRole } from '../ui/kit';
+import { BUTTON_H, BUTTON_TEXT, Overlay, TEXT_SIZE, type ButtonRole } from '../ui/kit';
 import { DESIGN_W } from '../view/layout';
 
 /** Draw order of overlays above the board's panels. */
@@ -16,9 +16,9 @@ export class PauseMenu {
   constructor(scene: Phaser.Scene, tex: number, homeDot: boolean, actions: { resume: () => void; restart: () => void; home: () => void }) {
     const o = (this.overlay = new Overlay(scene, SHEET_DEPTH.menu, 0.5));
     o.panel(tex, CX, 480, 380, 380);
-    o.button(tex, { id: 'resume', x: CX, y: 380, w: 290, h: 84, label: 'Resume', icon: 'play', role: 'go', onTap: actions.resume });
-    o.button(tex, { id: 'restart', x: CX, y: 480, w: 290, h: 76, label: 'Restart', icon: 'restart', onTap: actions.restart });
-    o.button(tex, { id: 'pauseHome', x: CX, y: 575, w: 290, h: 76, label: 'Home', icon: 'home', onTap: actions.home }).setDot(homeDot);
+    o.button(tex, { id: 'resume', x: CX, y: 380, w: 290, h: BUTTON_H.go, label: 'Resume', icon: 'play', role: 'go', onTap: actions.resume });
+    o.button(tex, { id: 'restart', x: CX, y: 480, w: 250, h: BUTTON_H.main, label: 'Restart', icon: 'restart', textSize: BUTTON_TEXT.main, onTap: actions.restart });
+    o.button(tex, { id: 'pauseHome', x: CX, y: 575, w: 250, h: BUTTON_H.main, label: 'Home', icon: 'home', textSize: BUTTON_TEXT.main, onTap: actions.home }).setDot(homeDot);
   }
 
   destroy() {
@@ -53,7 +53,7 @@ export class AdScreen {
           return;
         }
         count.destroy();
-        o.button(tex, { id: 'adClose', x: CX, y: 480, w: 240, h: 84, label: 'Close', icon: 'close', role: 'main', onTap: () => {
+        o.button(tex, { id: 'adClose', x: CX, y: 480, w: 240, h: BUTTON_H.main, label: 'Close', icon: 'close', role: 'main', textSize: BUTTON_TEXT.main, onTap: () => {
           this.destroy();
           onClose();
         } });
@@ -84,7 +84,8 @@ export class MessageSheet {
     const w = buttons.length > 1 ? 170 : 220;
     buttons.forEach((b, i) => {
       const x = CX + (i - (buttons.length - 1) / 2) * (w + 24);
-      o.button(tex, { id: b.id, x, y: 550, w, h: 70, label: b.label, role: b.role ?? 'main', onTap: () => {
+      const role = b.role ?? 'main';
+      o.button(tex, { id: b.id, x, y: 550, w, h: role === 'go' ? BUTTON_H.go : BUTTON_H.main, label: b.label, role, textSize: role === 'go' ? undefined : BUTTON_TEXT.main, onTap: () => {
         this.destroy();
         b.onTap();
       } });

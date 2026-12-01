@@ -18,6 +18,9 @@ counter layer hides what it covers), 165 design px tall, the pivot at their feet
 SB-T17: a third sheet, `board`, holds the painted board's layers (art/sprites/t17/board/, cut by
 art/pipeline/t17_layers.py: base, counter, front, the two runners) and the tray hole (art/sprites/t17/tray_hole.png)
 at the render's own 2 device px per design px (its `meta.density`), not resampled; it loads with art1.
+The kit (SB-T17-Q36 to Q45, `kit_frames`): panel, buttons by role with the shadow, round buttons, the whole top bar,
+the bubbles at their sizes, the 9 icons (art1), the flat runners for the shop (art2); it uses art/pipeline's
+t17_kit and t17_pop (nine, bubble, recolour, the bar's darkening), tracked as inputs.
 """
 import argparse, hashlib, io, json, os, sys
 from PIL import Image, ImageChops, ImageFilter
@@ -316,6 +319,115 @@ def board_frames():
     return f
 
 
+# SB-T17's kit (Q36 to Q45): painted pieces in art/sprites/t17/, cut as stretchable frames. Design px; the code
+# nine-slices the panel and the buttons (src/ui/kit.ts KIT_SLICE holds the same margins).
+KIT_PANEL_W, KIT_PANEL_M = 230, 46  # the panel's width in the frame, its corner (0.2 of the width)
+KIT_BUTTON_H, KIT_BUTTON_M = 62, 26  # every long button's height in the frame, its corner (0.42 of the height)
+KIT_ROUND_D = 74
+KIT_SHADOW_PAD, KIT_SHADOW_BLUR, KIT_SHADOW_ALPHA = 8, 2.5, 0.45  # Q38's soft cast shadow
+KIT_ICON = 46  # an icon's drawn part at its largest
+KIT_SHOP_SIGN_W = 84  # the flat runner in the shop's cell (Q34)
+# Q38, Q42: go in the game's green, main a lighter indigo; ad, danger, off are masters already in their colours.
+KIT_RECOLOUR = {"go": 0x2F8F4E, "main": 0x4F67A8}
+KIT_ROUND = {"main": 0x4F67A8, "danger": 0xD8342C, "off": 0x8A8F9C}
+ICONS = ["pause", "home", "shop", "collection", "settings", "close", "restart", "play", "ad"]
+# The order bubbles (src/view/CustomersView.ts bubbleShape: w = n 38 k + 14 k, h 50 k, the tail 12 k under it), the
+# chef's (src/view/layout.ts CHEF: 92 x 72, the tail 14 under it).
+BUBBLE_ICON_GAP, BUBBLE_BODY_H, BUBBLE_TAIL = 38, 50, 12
+DOOR_K = 0.65
+CHEF_BUBBLE = (92, 72, 14)
+
+
+def pipeline():
+    """art/pipeline's kit helpers (t17_kit: nine, bubble, recolour, cut; t17_pop: the bar's darkening), tracked as
+    inputs."""
+    pdir = os.path.join(ROOT, "art", "pipeline")
+    if pdir not in sys.path:
+        sys.path.insert(0, pdir)
+    import t17_kit, t17_pop
+    for m in (t17_kit, t17_pop):
+        used[os.path.relpath(m.__file__, ROOT).replace("\\", "/")] = m.__file__
+    return t17_kit, t17_pop
+
+
+def silhouette_shadow(face):
+    """Q38's soft cast shadow: the piece's silhouette in ink, padded, blurred."""
+    pad = px(KIT_SHADOW_PAD)
+    a = face.getchannel("A").point(lambda v: round(v * KIT_SHADOW_ALPHA))
+    out = Image.new("RGBA", (face.width + 2 * pad, face.height + 2 * pad), INK + (0,))
+    alpha = Image.new("L", out.size, 0)
+    alpha.paste(a, (pad, pad))
+    out.putalpha(alpha.filter(ImageFilter.GaussianBlur(KIT_SHADOW_BLUR * DENSITY)))
+    return out
+
+
+def bubble_frame(tk, src, w, h, tail):
+    """The B1 bubble at body w x h design px with its tail `tail` under it, pivot the body's centre."""
+    W, H = px(w), px(h + tail)
+    k = H * 0.9 / src.height  # the kept corners and tail, as chat 6's mock (t17_kit.mock)
+    return tk.bubble(src, W, H, k), (W / 2, px(h) / 2)
+
+
+def kit_frames():
+    """The kit's frames: name -> (group, image, pivot px). Group 1 (level 1 shows the bar, the pause button and the
+    panels); the shop's runner pictures in group 2."""
+    tk, tp = pipeline()
+    f = {}
+    pan = master("kit_panel")
+    pan = pan.resize((px(KIT_PANEL_W), round(pan.height * px(KIT_PANEL_W) / pan.width)), Image.LANCZOS)
+    f["kit:panel"] = (1, pan, (pan.width / 2, pan.height / 2))
+    for role in ("go", "main", "ad", "danger", "off"):
+        b = master(f"kit_button_{role}")
+        if role in KIT_RECOLOUR:
+            b = tk.recolour(b, KIT_RECOLOUR[role])
+        h = px(KIT_BUTTON_H)
+        b = b.resize((round(b.width * h / b.height), h), Image.LANCZOS)
+        f[f"kit:button:{role}"] = (1, b, (b.width / 2, b.height / 2))
+        if role == "go":
+            s = silhouette_shadow(b)
+            f["kit:button:shadow"] = (1, s, (s.width / 2, s.height / 2))
+    rnd = master("kit_round")
+    for role, col in KIT_ROUND.items():
+        r = tk.recolour(rnd, col).resize((px(KIT_ROUND_D), px(KIT_ROUND_D)), Image.LANCZOS)
+        f[f"kit:round:{role}"] = (1, r, (r.width / 2, r.height / 2))
+        if role == "main":
+            s = silhouette_shadow(r)
+            f["kit:round:shadow"] = (1, s, (s.width / 2, s.height / 2))
+    # The top bar, whole (Q41, T2): its ends squashed sideways, which a nine-slice in code cannot do.
+    bar = master("kit_bar")
+    mb = bar.height * 0.42
+    img = tk.nine(bar, px(540), px(80), (bar.height * 0.4, mb, bar.height * 0.4, mb), (px(14), px(30), px(14), px(30)))
+    import numpy as np
+    a = np.asarray(img).astype(float)
+    blue = a[..., 2] > a[..., 0] + 25  # the cloth, not its white hem or the ink
+    a[..., :3][blue] = np.clip(a[..., :3][blue] * (np.array(tp.OLD_BAR) / np.array(tp.PAINTED_BAR)), 0, 255)
+    f["kit:bar"] = (1, Image.fromarray(a.astype("uint8"), "RGBA"), (0, 0))
+    bsrc = master("kit_bubble")
+    for door, k in ((False, 1.0), (True, DOOR_K)):
+        for n in (1, 2, 3):
+            im, pv = bubble_frame(tk, bsrc, (n * BUBBLE_ICON_GAP + 14) * k, BUBBLE_BODY_H * k, BUBBLE_TAIL * k)
+            f[f"kit:bubble:{'door' if door else 'seat'}:{n}"] = (1, im, pv)
+    im, pv = bubble_frame(tk, bsrc, *CHEF_BUBBLE)
+    f["kit:bubble:chef"] = (1, im, pv)
+    for name in ICONS:
+        ic = master(f"icon_{name}")
+        x0, y0, x1, y1 = ic.getchannel("A").getbbox()
+        cx, cy = ic.width / 2, ic.height / 2  # the master is centred on its weight (t17_icons.masters)
+        half = max(cx - x0, x1 - cx, cy - y0, y1 - cy)
+        ic = ic.crop((round(cx - half), round(cy - half), round(cx + half), round(cy + half)))
+        k = px(KIT_ICON) / max(x1 - x0, y1 - y0)
+        ic = ic.resize((max(1, round(ic.width * k)),) * 2, Image.LANCZOS)
+        f[f"icon:{name}"] = (1, ic, (ic.width / 2, ic.height / 2))
+    for opt, name in enumerate(("decor_indigo_runner", "decor_red_runner")):
+        im = master(name).convert("RGB")
+        x0, y0, x1, y1 = im.convert("L").point(lambda v: 255 if v < 80 else 0).getbbox()
+        im = im.crop((x0 + 3, y0 + 3, x1 - 3, y1 - 3)).convert("RGBA")  # inside its ink line (t17_world.cloth_texture)
+        w = px(KIT_SHOP_SIGN_W)
+        im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+        f[f"shop:sign:{opt}"] = (2, *frame(im, (im.width / 2, im.height / 2)))
+    return f
+
+
 def skyline(items, order, width):
     """Each frame goes where the top of what is already placed under it is lowest (then leftmost)."""
     sky = [PAD] * width  # the lowest free y in every column
@@ -362,6 +474,7 @@ def inputs_hash():
 
 def build():
     fr = frames()
+    fr.update(kit_frames())
     for n, (im, pv) in board_frames().items():
         fr[n] = ("board", im, pv)
     os.makedirs(OUT, exist_ok=True)
@@ -401,6 +514,7 @@ def build():
 
 def check():
     frames()  # fills `used` with every master the sheets read
+    kit_frames()
     board_frames()
     old = json.load(open(os.path.join(OUT, "manifest.json"), encoding="utf-8"))["inputs"]
     new = inputs_hash()

@@ -8,7 +8,7 @@ import { DECOR, DELUXE, DECOR_SLOTS, type DecorItem, type DecorSlot } from '../m
 import type { Meta } from '../meta/Meta';
 import { owns } from '../meta/progress';
 import { coinImage, Overlay, TEXT_SIZE, type KitButton } from '../ui/kit';
-import { addLook, ART_SCALE, artScale, decorFrame, deluxePlate, plainPlate, UNKNOWN_PLATE } from '../view/art';
+import { addLook, ART_SCALE, artScale, deluxePlate, plainPlate, shopFrame, UNKNOWN_PLATE } from '../view/art';
 import { Sketch } from '../view/sketch';
 import { DESIGN_W } from '../view/layout';
 import { MessageSheet, SHEET_DEPTH } from './Sheets';
@@ -119,9 +119,9 @@ function decorCell(ctx: ScreenCtx, overlay: Overlay, item: DecorItem, x: number,
   overlay.add(g);
   body.push(g);
   // The item's sprite fitted into the cell's left part (84 x 84 design px), no larger than twice its slot size.
-  // Centred whatever its pivot; the runners are on the board sheet, at its own density (SB-T17).
-  const img = addLook(scene, x - 62, y, decorFrame(item.id)).setOrigin(0.5);
-  const sc = artScale(decorFrame(item.id));
+  // Centred whatever its pivot; the runners show flat (SB-T17-Q34: `shopFrame`), not as they lie on the counter.
+  const img = addLook(scene, x - 62, y, shopFrame(item.id)).setOrigin(0.5);
+  const sc = artScale(shopFrame(item.id));
   const k = Math.min(2, 84 / (img.width * sc), 84 / (img.height * sc));
   overlay.add(img.setScale(k * sc));
   body.push(img);

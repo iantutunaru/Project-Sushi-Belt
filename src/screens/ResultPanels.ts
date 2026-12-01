@@ -2,7 +2,7 @@
 // Win: the stars kept (SB-T07-Q27), the coins counted up, a big Next, x2 by the ad, a small Home.
 // Fail: a big Retry (one tap, the same level), Continue by the ad (once per attempt), a small Home.
 import type * as Phaser from 'phaser';
-import { coinImage, kitText, Overlay, TEXT_SIZE, type KitButton } from '../ui/kit';
+import { BUTTON_H, BUTTON_TEXT, coinImage, kitText, Overlay, TEXT_SIZE, type KitButton } from '../ui/kit';
 import { COLOURS, PANEL } from '../view/layout';
 import { STAR_KEY, STAR_LOST_KEY, STAR_ORIGIN } from '../view/textures';
 
@@ -51,9 +51,9 @@ export class WinPanel {
     }
     o.add(coinImage(scene, PX - 56, ROW.coins, 24));
     this.coinText = o.add(kitText(scene, tex, PX - 22, ROW.coins, '+0', TEXT_SIZE.title, '#1b1d2a', false).setOrigin(0, 0.5));
-    o.button(tex, { id: 'next', x: PX, y: ROW.main, w: 300, h: 88, label: 'Next', icon: 'play', role: 'go', onTap: actions.next });
-    this.x2 = o.button(tex, { id: 'x2', x: PX - 60, y: ROW.second, w: 220, h: 72, label: 'x2', icon: 'ad', role: 'ad', onTap: actions.double });
-    this.home = o.button(tex, { id: 'home', x: PX + 125, y: ROW.second, w: 72, h: 72, round: true, icon: 'home', onTap: actions.home });
+    o.button(tex, { id: 'next', x: PX, y: ROW.main, w: 300, h: BUTTON_H.go, label: 'Next', icon: 'play', role: 'go', onTap: actions.next });
+    this.x2 = o.button(tex, { id: 'x2', x: PX - 60, y: ROW.second, w: 200, h: BUTTON_H.main, label: 'x2', icon: 'ad', role: 'ad', textSize: BUTTON_TEXT.main, onTap: actions.double });
+    this.home = o.button(tex, { id: 'home', x: PX + 125, y: ROW.second, w: 64, h: 64, round: true, icon: 'home', onTap: actions.home });
     this.countTo(coins);
   }
 
@@ -107,9 +107,9 @@ export class FailPanel {
     g.lineStyle(16, COLOURS.warn, 1);
     g.lineBetween(PX - 44, my - 44, PX + 44, my + 44);
     g.lineBetween(PX + 44, my - 44, PX - 44, my + 44);
-    o.button(tex, { id: 'retry', x: PX, y: ROW.main - 40, w: 300, h: 92, label: 'Retry', icon: 'restart', role: 'go', onTap: actions.retry });
-    o.button(tex, { id: 'continue', x: PX - 60, y: ROW.second - 40, w: 240, h: 72, label: 'Continue', icon: 'ad', role: 'ad', textSize: TEXT_SIZE.body + 2, onTap: actions.continue }).setEnabled(canContinue);
-    this.home = o.button(tex, { id: 'home', x: PX + 135, y: ROW.second - 40, w: 72, h: 72, round: true, icon: 'home', onTap: actions.home });
+    o.button(tex, { id: 'retry', x: PX, y: ROW.main - 40, w: 300, h: BUTTON_H.go, label: 'Retry', icon: 'restart', role: 'go', onTap: actions.retry });
+    o.button(tex, { id: 'continue', x: PX - 60, y: ROW.second - 40, w: 230, h: BUTTON_H.main, label: 'Continue', icon: 'ad', role: 'ad', textSize: TEXT_SIZE.body + 2, onTap: actions.continue }).setEnabled(canContinue);
+    this.home = o.button(tex, { id: 'home', x: PX + 135, y: ROW.second - 40, w: 64, h: 64, round: true, icon: 'home', onTap: actions.home });
   }
 
   destroy() {

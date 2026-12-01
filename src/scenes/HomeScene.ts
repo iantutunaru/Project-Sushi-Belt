@@ -6,13 +6,13 @@ import * as Phaser from 'phaser';
 import type { DecorSlot } from '../meta/economy';
 import type { Meta } from '../meta/Meta';
 import { CollectionScreen, SettingsScreen, ShopScreen, SlotSheet, type ScreenCtx } from '../screens/MetaScreens';
-import { coinImage, kitButton, kitText, TEXT_SIZE, type KitButton } from '../ui/kit';
+import { coinImage, KIT, kitButton, kitText, TEXT_SIZE, topBar, type KitButton } from '../ui/kit';
 import { BeltView } from '../view/BeltView';
 import { BoardView } from '../view/BoardView';
 import { CustomersView } from '../view/CustomersView';
 import { decorCopies, DecorView } from '../view/DecorView';
 import { BOARD_DEPTH, COLOURS, DESIGN_H, DESIGN_W, HOME, HUD } from '../view/layout';
-import { addLook, ART_SCALE, PAW, setDeluxe } from '../view/art';
+import { addLook, addSlice, ART_SCALE, PAW, setDeluxe } from '../view/art';
 import { makeTextures } from '../view/textures';
 import { TrayView } from '../view/TrayView';
 import { whenArt2 } from './artGate';
@@ -55,7 +55,10 @@ export class HomeScene extends Phaser.Scene {
     makeTextures(this, tex);
     setDeluxe(meta.deluxe);
     this.add.rectangle(0, 0, DESIGN_W, DESIGN_H, COLOURS.floor).setOrigin(0).setDepth(DEPTH.wall);
-    this.add.rectangle(0, 0, DESIGN_W, HUD.h, COLOURS.beltFrame).setOrigin(0).setDepth(DEPTH.ui - 1);
+    topBar(this, DEPTH.ui - 1);
+    // SB-T17-Q43 (H1): the menu on the washi panel, the restaurant in full colour round it.
+    const { panel } = HOME;
+    addSlice(this, panel.x, panel.y, KIT.panel, panel.w, panel.h, KIT.panelCorner).setDepth(DEPTH.ui - 0.5);
 
     new BoardView(this);
     new BeltView(this, tex);

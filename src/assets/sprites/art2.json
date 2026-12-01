@@ -599,6 +599,54 @@
     "x": 0.47317,
     "y": 0.46259
    }
+  },
+  "shop:sign:0": {
+   "frame": {
+    "x": 680,
+    "y": 528,
+    "w": 196,
+    "h": 62
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 196,
+    "h": 62
+   },
+   "sourceSize": {
+    "w": 196,
+    "h": 62
+   },
+   "pivot": {
+    "x": 0.47194,
+    "y": 0.41129
+   }
+  },
+  "shop:sign:1": {
+   "frame": {
+    "x": 882,
+    "y": 528,
+    "w": 196,
+    "h": 62
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 196,
+    "h": 62
+   },
+   "sourceSize": {
+    "w": 196,
+    "h": 62
+   },
+   "pivot": {
+    "x": 0.47194,
+    "y": 0.41129
+   }
   }
  },
  "meta": {

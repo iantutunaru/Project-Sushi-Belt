@@ -3,14 +3,14 @@
  "quality": 90,
  "sheets": {
   "art1": {
-   "frames": 25,
+   "frames": 53,
    "size": "2048x2048",
-   "bytes": 490542
+   "bytes": 671018
   },
   "art2": {
-   "frames": 25,
+   "frames": 27,
    "size": "2048x1024",
-   "bytes": 258930
+   "bytes": 266224
   },
   "board": {
    "frames": 6,
@@ -19,7 +19,9 @@
   }
  },
  "inputs": {
-  "script": "edd6f0f21b01734e",
+  "script": "e821938580b1ab1d",
+  "art/pipeline/t17_kit.py": "46544194d859791c",
+  "art/pipeline/t17_pop.py": "bf94106f0ab64066",
   "art/sprites/sbt03/california.png": "20ee8f4639b680e7",
   "art/sprites/sbt03/crispy_california.png": "6477bce8ee6cb250",
   "art/sprites/sbt03/dragon.png": "1abd6f83514cb20c",
@@ -68,6 +70,26 @@
   "art/sprites/t17/board/front.png": "1d34fcf2753b024e",
   "art/sprites/t17/board/runner0.png": "44aaf9cd89886bd2",
   "art/sprites/t17/board/runner1.png": "db9a15e5ba858c5c",
+  "art/sprites/t17/decor_indigo_runner.png": "bdf3c7c4e9a9fcb5",
+  "art/sprites/t17/decor_red_runner.png": "e6f2a6804fc702f4",
+  "art/sprites/t17/icon_ad.png": "826fdcea229e8bf4",
+  "art/sprites/t17/icon_close.png": "7e89a34ea4b91367",
+  "art/sprites/t17/icon_collection.png": "92845abc5be16080",
+  "art/sprites/t17/icon_home.png": "980e22adf4899844",
+  "art/sprites/t17/icon_pause.png": "6bc3b740fa6e24ed",
+  "art/sprites/t17/icon_play.png": "dbda489982b4cf1e",
+  "art/sprites/t17/icon_restart.png": "9608fdb38f34a0c4",
+  "art/sprites/t17/icon_settings.png": "39ed6bea5a584214",
+  "art/sprites/t17/icon_shop.png": "4bcffd0c34e14b0c",
+  "art/sprites/t17/kit_bar.png": "085fa4f0c5da24a1",
+  "art/sprites/t17/kit_bubble.png": "b629d0de64c5c303",
+  "art/sprites/t17/kit_button_ad.png": "bb341c3dbe540621",
+  "art/sprites/t17/kit_button_danger.png": "8f7909999d647b3e",
+  "art/sprites/t17/kit_button_go.png": "fe00f743fd5f3273",
+  "art/sprites/t17/kit_button_main.png": "e4c34bc0247e9108",
+  "art/sprites/t17/kit_button_off.png": "6d984c81b3154ba6",
+  "art/sprites/t17/kit_panel.png": "f7cbb4fdf843e219",
+  "art/sprites/t17/kit_round.png": "16cbb768c574ed95",
   "art/sprites/t17/tray_hole.png": "c0610eda4e8754c8"
  }
 }

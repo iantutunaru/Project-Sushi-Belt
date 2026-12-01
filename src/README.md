@@ -89,7 +89,12 @@ phase back to `ready`; the view puts the spilled plates back.
 - **An item or a price:** a row in `meta/economy.ts`, then rerun `tools/price_table.probe.ts` and record the table
   in the ticket that changed it. A third decor option per slot is one row per slot and its master in
   `tools/build_sprites.py` (`DECOR`), then a sheet rebuild (below).
-- **The look of buttons, panels and text:** `ui/kit.ts` only (painted pieces in SB-T17, SB-T15-Q15).
+- **The look of buttons, panels and text:** `ui/kit.ts` only. SB-T17: painted frames (`KIT`: `kit:panel` and
+  `kit:button:<role>` nine-sliced by `addSlice` in `view/art.ts` with their painted corners, round buttons
+  `kit:round:<main|danger|off>`, each on its lip (the face tinted) and soft shadow; `kit:bar` the whole top bar;
+  `icon:<name>` the 9 painted icons; `kit:bubble:<seat|door>:<n>` and `kit:bubble:chef` the order bubbles), built
+  into `art1` by `tools/build_sprites.py` `kit_frames` (sizes and corners there and in `KIT`). Sizes by role:
+  `BUTTON_H` (go 72, main 52). Badges, tags, dots, stars and the cards stay code-drawn (`sticker`).
 - **An effect (SB-T16), a sound, haptics (SB-T09):** a listener on `sim.on(...)` in its own module, attached in
   `LevelScene`; the core does not change.
 - **An analytics event:** `log.log(name, data)` on the `EventLog` made in `main.ts`; an event of a level goes

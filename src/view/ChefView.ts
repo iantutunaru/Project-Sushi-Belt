@@ -18,9 +18,8 @@ import { CHEF_W } from './world';
 const HELD_SCALE = 0.62;
 const GLOW_KEY = 'chefGlow';
 const COUNT_KEY = 'chefCount';
-const bubbleKey = (warn: boolean) => (warn ? 'chefBubble:warn' : 'chefBubble');
-/** The bubble's baked area round the chef's x and the bubble's y: the bubble, its shadow, its tail. */
-const BUBBLE_BOX = { x: CHEF.x - CHEF.bubbleW / 2 - 4, y: CHEF.bubbleY - CHEF.bubbleH / 2 - 4, w: CHEF.bubbleW + 12, h: CHEF.bubbleH + 26 };
+/** The painted bubble (SB-T17-Q37), placed by its body's centre; tinted red in the countdown. */
+const BUBBLE_KEY = 'kit:bubble:chef';
 
 /** The countdown's placard round (0, 0): a wooden board with an ink edge on two short legs. */
 function drawPlacard(g: Phaser.GameObjects.Graphics) {
@@ -36,20 +35,6 @@ function drawPlacard(g: Phaser.GameObjects.Graphics) {
   g.fillRoundedRect(-w / 2 + 3, -h / 2 + 3, w - 6, h - 6, 4);
   g.lineStyle(2.5, COLOURS.ink, 1);
   g.strokeRoundedRect(-w / 2, -h / 2, w, h, 6);
-}
-
-/** The chef's speech bubble at `x`, filled `fill` (white, or red in the countdown). */
-function drawBubble(g: Phaser.GameObjects.Graphics, x: number, fill: number) {
-  const { bubbleY: y, bubbleW: w, bubbleH: h } = CHEF;
-  g.fillStyle(COLOURS.ink, 0.3);
-  g.fillRoundedRect(x - w / 2 + 4, y - h / 2 + 4, w, h, 14);
-  g.fillStyle(fill, 1);
-  g.fillRoundedRect(x - w / 2, y - h / 2, w, h, 14);
-  g.fillTriangle(x - 10, y + h / 2 - 2, x + 10, y + h / 2 - 2, x, y + h / 2 + 14);
-  g.lineStyle(3, COLOURS.ink, 1);
-  g.strokeRoundedRect(x - w / 2, y - h / 2, w, h, 14);
-  g.lineBetween(x - 10, y + h / 2, x, y + h / 2 + 14);
-  g.lineBetween(x + 10, y + h / 2, x, y + h / 2 + 14);
 }
 
 export class ChefView {
@@ -78,12 +63,11 @@ export class ChefView {
       g.fillStyle(COLOURS.warn, 1);
       g.fillEllipse(0, 0, gw, gh);
     });
-    for (const warn of [false, true]) bakeTexture(scene, bubbleKey(warn), BUBBLE_BOX, tex, (g) => drawBubble(g, CHEF.x, warn ? COLOURS.warn : COLOURS.white));
     const { w: cw, h: ch } = CHEF.count;
     bakeTexture(scene, COUNT_KEY, { x: -cw / 2 - 2, y: -ch / 2 - 2, w: cw + 7, h: ch + 12 }, tex, drawPlacard);
     this.glow = scene.add.image(CHEF.x, CHEF.y, GLOW_KEY).setScale(CHEF.s / tex).setDepth(body - 0.0005).setVisible(false);
     this.chef = addLook(scene, CHEF.x, CHEF.y, chefFrame('calm')).setScale(CHEF.s * ART_SCALE).setDepth(body);
-    this.bubble = scene.add.image(0, BUBBLE_BOX.y, bubbleKey(false)).setOrigin(0).setScale(1 / tex).setDepth(depth + 0.2).setVisible(false);
+    this.bubble = addLook(scene, CHEF.x, CHEF.bubbleY, BUBBLE_KEY).setScale(ART_SCALE).setDepth(depth + 0.2).setVisible(false);
     const held = (z: number) =>
       addLook(scene, CHEF.x, CHEF.bubbleY, plateKey('california'))
         .setScale(HELD_SCALE * ART_SCALE)
@@ -111,7 +95,7 @@ export class ChefView {
   }
 
   private showBubble(x: number, warn: boolean) {
-    this.bubble.setTexture(bubbleKey(warn)).setVisible(true).setX(BUBBLE_BOX.x + x - CHEF.x);
+    this.bubble.setTint(warn ? COLOURS.warn : COLOURS.white).setVisible(true).setX(x);
   }
 
   render(sim: Sim, time: number) {

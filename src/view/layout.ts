@@ -58,12 +58,13 @@ export const HUD = {
   y: 40,
   /** Height of the indigo bar. */
   h: 80,
-  pause: { x: 40, d: 54 },
-  level: { x: 96 },
+  // SB-T17-Q41: the group recentred, 26 px right of SB-T08's places, for equal margins of 39 on the painted bar.
+  pause: { x: 66, d: 54 },
+  level: { x: 122 },
   /** The strike markers (SB-T07-Q24); `r` is the star's outer radius. */
-  stars: { xs: [148, 180, 212], r: 14 },
-  meter: { x: 240, w: 140, h: 18 },
-  coins: { iconX: 410, textX: 428, r: 13 },
+  stars: { xs: [174, 206, 238], r: 14 },
+  meter: { x: 266, w: 140, h: 18 },
+  coins: { iconX: 436, textX: 454, r: 13 },
 };
 
 /**
@@ -146,6 +147,8 @@ export const PANEL = { x: 270, y: 500, w: 440, h: 420 };
 export const HOME = {
   level: { x: 270, y: 600, w: 300, h: 100 },
   round: { y: 735, xs: [178, 270, 362], d: 74, captionY: 790 },
+  /** The washi panel behind the menu (SB-T17-Q43), by its centre. */
+  panel: { x: 270, y: 675, w: 360, h: 300 },
   logo: { x: 200, y: 40 },
 };
 

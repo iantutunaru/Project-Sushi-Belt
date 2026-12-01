@@ -68,6 +68,8 @@ export const customerFrame = (animal: Animal, mood: CustomerMood) => `cust:${ani
 export const chefFrame = (mood: ChefMood) => `chef:${mood}`;
 /** A decor item's frame is its id (`decor:<slot>:<option>`, src/meta/economy.ts). */
 export const decorFrame = (id: string) => id;
+/** A decor item's picture in the shop: its frame, except the runners, shown flat (`shop:sign:<option>`, SB-T17-Q34). */
+export const shopFrame = (id: string) => (id.startsWith('decor:sign:') ? `shop:sign:${id.slice('decor:sign:'.length)}` : id);
 
 /** The dishes whose deluxe version is bought (rules section 2): their plates play with the deluxe look. */
 let deluxeOwned: ReadonlySet<DishId> = new Set();
@@ -87,6 +89,23 @@ export const isArt = (key: string) => SHEET_OF.has(key);
 export function addLook(scene: Phaser.Scene, x: number, y: number, key: string): Phaser.GameObjects.Image {
   const sheet = SHEET_OF.get(key);
   return sheet ? scene.add.image(x, y, sheet, key) : scene.add.image(x, y, key);
+}
+
+/**
+ * A nine-slice of an art frame (SB-T17's kit, SB-T15-Q15): `w` x `h` design px, its corners `m` design px kept at their
+ * painted size. A size smaller than two corners is drawn larger and scaled down, so a corner is never cut.
+ */
+export function addSlice(scene: Phaser.Scene, x: number, y: number, key: string, w: number, h: number, m: number): Phaser.GameObjects.NineSlice {
+  const d = 1 / artScale(key);
+  const f = Math.max(1, (2 * m) / w, (2 * m) / h);
+  const c = m * d;
+  return scene.add.nineslice(x, y, SHEET_OF.get(key) ?? 'art1', key, w * d * f, h * d * f, c, c, c, c).setScale(artScale(key) / f);
+}
+
+/** Change a nine-slice's frame (frames of one kind share their size and corners, src/ui/kit.ts). */
+export function setSliceLook(ns: Phaser.GameObjects.NineSlice, key: string) {
+  if (ns.frame.name !== key) ns.setFrame(key);
+  return ns;
 }
 
 /** Change an image's look (an art frame's pivot becomes its origin). */
@@ -113,13 +132,13 @@ export const coinScale = (r: number) => ((2 * r) / COIN_D) * ART_SCALE;
 
 /** Every texture key the game draws in code (src/view/textures.ts) or Phaser makes; anything else must be art. */
 export const CODE_TEXTURES: readonly string[] = ['star', 'starLost', 'frost:1', 'frost:2', 'board', '__DEFAULT', '__WHITE', '__NORMAL',
-  // Code-drawn shapes baked into textures (src/view/sketch.ts): the slat, the anger mark, the chef's glow and bubbles, the hint's rings,
+  // Code-drawn shapes baked into textures (src/view/sketch.ts): the slat, the anger mark, the chef's glow, the hint's rings,
   // the order bubbles' tick, the top bar's meter.
-  'slat', 'anger', 'chefGlow', 'chefBubble', 'chefBubble:warn', 'hintDisc', 'hintRing', 'tick', 'meter:on', 'meter:warn', 'meter:off', 'meter:frame',
+  'slat', 'anger', 'chefGlow', 'hintDisc', 'hintRing', 'tick', 'meter:on', 'meter:warn', 'meter:off', 'meter:frame',
   // SB-T17: the countdown's placard, the lanterns' cord.
   'chefCount', 'decorCord'];
-/** Baked by size: a Sketch, an order bubble (seat or door, 1 to 3 dishes), the door badge's pill by its width. */
-const SIZED_TEXTURE = /^(sketch:\d+|bubble:(seat|door):[123]|doorBadge:\d+)$/;
+/** Baked by size: a Sketch, the door badge's pill by its width. */
+const SIZED_TEXTURE = /^(sketch:\d+|doorBadge:\d+)$/;
 /** The texture keys an image may show: the two sheets and the code-drawn style parts (the placeholder check). */
 export const allowedTexture = (key: string) => key === 'art1' || key === 'art2' || key === 'boardSheet' || CODE_TEXTURES.includes(key) || SIZED_TEXTURE.test(key);
 
