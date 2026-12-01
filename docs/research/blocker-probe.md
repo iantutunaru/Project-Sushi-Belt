@@ -101,6 +101,37 @@ Why the careful and slowed runs lost, on the Impatient lines: patience in 82 of 
    so a big order is just more wanted plates at one seat: more of the careless taps land on a customer, which
    offsets the seat it holds.
 
+## Balance check: paired effects
+
+The `balance-check` skill's option check (is a blocker useless or dominant, and is the measurement sound), run
+after round 1. `tools/blocker_paired.probe.ts`, raw output `blocker-paired-2026-12-01.txt`: 300 seeds a line (i x
+7919), per seed 10 plays tapping everything and 5 careful runs with and without the blocker; the effect is the mean
+per-seed difference with its 95% range, so a real effect is told from noise. [V] all.
+
+| Line | L8: taps all | L8: careful | L11: taps all | L11: careful |
+|---|---|---|---|---|
+| pairs 6 | -6.6 (-10.0 to -3.1) | -1.1 (-2.3 to +0.1), none shown | -10.8 (-14.5 to -7.2) | -3.9 (-6.5 to -1.3) |
+| frozen 2 | -4.2 (-8.3 to 0.0), none shown | -6.3 (-8.9 to -3.7) | -6.7 (-10.2 to -3.1) | -4.5 (-7.4 to -1.6) |
+| frozen 4 | -7.6 (-12.4 to -2.8) | -11.1 (-14.2 to -8.1) | -15.4 (-19.8 to -11.0) | -14.6 (-18.7 to -10.5) |
+| vip 1 | +5.8 (-0.1 to +11.7), none shown | -0.3, none shown | +2.6, none shown | +2.9, none shown |
+| vip 2 | +0.1, none shown | -1.5, none shown | +0.3, none shown | +5.6 (+0.2 to +11.0), easier |
+| vip 3 | +3.2, none shown | -0.5, none shown | +2.2, none shown | +2.9, none shown |
+
+Verdicts:
+
+- **Linked pair: useful, not dominant.** It lowers tapping everything on both bases and costs the careful player
+  about a third as much (none shown on L8, 4 points on L11): the one blocker that widens the gap between careless
+  and careful play.
+- **Frozen plate: useful, a pressure lever.** It lowers both players about equally (on L8 the careful player more):
+  it acts like a difficulty dial, not a skill test.
+- **VIP customer: chaff** (an option that adds nothing; Sirlin, "Wheat from the Chaff"). No effect on tapping
+  everything at any count; on one line the careful player wins more.
+- **The measurement is sound for these bots:** paired seeds, one change per line, deterministic (the frost and
+  pair lines of the probe's two runs are identical), and the two planners (careful and fast) agree on frost's
+  direction. Bot finding, not a game finding: the player who taps everything taps a frozen plate as often as any
+  other, and each refused tap parks nothing; a careless person who sees frost would tap it less, so frost's effect
+  on careless play is if anything understated. [I]
+
 ## Known gaps
 
 - The planner's handling of each blocker is one simple policy; a stronger planner could lower the dead-end counts
