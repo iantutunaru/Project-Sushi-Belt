@@ -231,40 +231,71 @@ every plate stays the same size and in the same place, so the tap areas and the 
     tray holes even; the sink still comes out as a wooden paddle, the kitchen-side steps as a box; the lane's turn
     shows only as a grey wall right of the chef's bubble. Stopped at the quiet zone (250k).
 
+- **Chat 5** (2026-12-01, Opus high).
+  - **The user on the lane sheet:** the seated customers higher so more of them shows, the door customer full body.
+    Measured: the customer masters are full-body figures, cut at the old counter line only by `tools/build_sprites.py`
+    (`CUSTOMER_HIDDEN` 0.36 of 165 design px); the doorway's floor lands at sy 225 to 240, above the counter's back edge
+    (275), so the raccoon was cut by the frame, not by the counter [V]. `compose` now draws customers full body from the
+    masters (`SB_CUST_RAISE`, `SB_DOOR`, `SB_NOREN`); sheet `docs/design/sb-t17-raise.png` (`t17_world.py raise`).
+  - **Question round 6** (SB-T17-Q22 to Q26, all as recommended): +45 px, door customer full at 0.65 under a short
+    curtain, sink, steps, lane walls.
+  - **The fixes in Blender:** a raised steel basin (rim, darker inside, blue-grey water; the brown bottom was what the
+    pass painted as wood), a goose-neck tap, steps as light treads on dark risers (`step()`), lane walls in `steel`.
+    Projection check 0.0 px. Pass 0.55 seeds 1 to 3: belt drift 0.75, 0.75, 0.5 px [V]; seed 1 kept all three props,
+    seed 2 turned the kitchen steps into a cutting board, seed 3 a grey box and a wooden sink
+    (`docs/design/sb-t17-fixes.png`, `fixsheet`).
+  - **The customers' counter on its own pass (Q13):** `ctrjobs`, `ctrmeasure` (each tray hole's centre: the centroid of
+    the pixels darker than halfway between hole and wood, inside 1.35 times its projected ellipse; the render's centres
+    within 0.23 px of `project()` [V]). First run (the crop with the belt in it): the pass drew the belt's corners as
+    straight lines that showed through the counter's mask; the input is now the counter alone (the rest below its back
+    edge filled with its front colour, the belt's ink outline too). 0.80 breaks the holes (up to 9 px); 0.65 and 0.70
+    seeds 1 to 8: 7 of 16 within 2 px [V]. Sheet `docs/design/sb-t17-counter.png` (`ctrsheet`); the composer pastes the
+    pick through the counter's mask (`SB_CTR_PASS`, default `CTR_PICK`).
+  - **Question round 7:** Q27 counter D (0.65 seed 8); Q28 the plain render for the board (the user's call, against the
+    recommendation; `docs/design/sb-t17-render-vs-pass.png`, `looksheet`). The user also pointed at the backdrop's white
+    left plank again: covered in `compose` as `t17_sheet.py` did; the game's frame still has it.
+  - **Decor started, not drawn:** the free wall measured (below). Stopped at the quiet zone (253k).
+
 ## Handoff
 
-Chat 4 done: the belt layout reopened and settled (Q17: today's loop, the chef ducks under it; Q20 lane back then
-right; Q21 steps down), the 2D sketch (Q18), the pass strength (Q19: 0.55), the L lane modelled, rendered and passed
-(within 2 px). Done when 3 (the board sheet) is not met yet. Open, in order:
+Chat 5 done: customers raised and the door customer full body (Q22, Q23), the station props fixed (Q24 to Q26), the
+customers' counter on its own pass (Q13, Q27), the board is the plain render (Q28). `compose steel steel_ell` with no
+env gives the current board (plain render, counter D, customers +45, door full under the short curtain). Done when 3
+(the board sheet) is not met yet. Open, in order:
 
-1. **Judge the lane render with the user** (`docs/design/sb-t17-lane-ell.png`): this chat ended before showing it.
-   Fix first what the pass breaks: the sink (a paddle at 0.55 too: model a deeper basin with a visible rim and a
-   taller tap, or paint it on the pass afterwards from a sprite) and the kitchen-side steps (a box: give the treads
-   ink edges or lighter tops). The lane's turn reads only as a grey wall; if the user wants it read better, lighter
-   lane walls or a lamp in the passage. Then re-run `passjobs steel_ell` and `passmeasure steel_ell`.
-2. **The customers' counter on its own with a stronger pass** (Q13), from the wooden-counter photos; only the tray
-   holes must line up (2 px); a crop sheet.
-3. **Decor** (Q7, Q11, Q12 and the curtain numbers kept below), then **the board sheet** (Done when 3), the kit sheet
-   (Done when 4), into the game (Done when 5: the view code from `project()`, `scale_at()`, `lap_point()`; the belt
-   path is today's loop, so `src/view/beltPath.ts` keeps its maths on the world rect), measurements (Done when 6).
+1. **Decor on the new wall and counter** (SB-T15-Q16, Q17; Q7, Q11, Q23), then a question round on it. Measured in
+   chat 5 (design px, `compose`'s geometry): the wall shows from y 102 (the top beam's underside) to 244 (its foot); the
+   seated customers' centres at x 97, 228, 358, about 108 wide, heads from y 152, cut by the counter's back edge at 275;
+   order bubbles y 94 to 144, up to 128 wide (3 dishes): fox 33 to 161, bear 164 to 292, cat 294 to 422, so with full
+   orders the gaps between bubbles are 2 to 3 px; the door frame x 403 to 503, the short curtain over its top (Q23).
+   Decor frames (atlas design size): lantern 41x73, wall picture 61x62 (at Q11's 140 wide it is about 143 tall, the
+   whole wall from 102 to 244, mostly behind the raised fox and bear: Q11 was decided before Q22, so put it to the
+   user), plant 51x70 / 51x58, sign 91x39 / 86x39. Plan to draw and show: a cord under the beam at y 104 with 3
+   lanterns at x 18, 293, 392 (none right of the doorway, Q7), the picture centred at x 163, the queue count right of
+   the doorway (x 521, y 171, r 18), a plant at each counter end (x 26 and 514, standing on the counter top, base about
+   sy 335; the counter runs off both screen edges). **The sign has no place yet:** the island's front wall it stood
+   on is gone (Q14, steel counter). Candidates to sheet: standing on the customers' counter's right end (x about 470,
+   clear of tray hole 4 at 402; then one plant only), or small on the station's front edge left of the cutting board
+   (about 60 wide). Ruled out by measuring: the counter's front face (19 px between its top and the far run), the
+   station's back edge (plates on the far run pass over it), the beam (22 px under the top bar). Add the decor to
+   `compose` (wall decor after the backdrop, plants and sign after the counter layer, the badge after the bubbles,
+   both decor sets 0 and 1), then the question round.
+2. **The board sheet** (Done when 3) from `compose`, every decor slot filled; then the kit sheet (Done when 4).
+3. **Into the game** (Done when 5): the view code from `project()`, `scale_at()`, `lap_point()` (the belt path is
+   today's loop, so `src/view/beltPath.ts` keeps its maths on the world rect); the board image is `board.png` (plain,
+   Q28) with the counter from `pass/ctr_d65_s8.png` through its mask, cut into layers by the masks; in
+   `tools/build_sprites.py`: customer frames full body (`CUSTOMER_HIDDEN` 0, Q22), the backdrop's left plank covered
+   (as `compose` does), the short indigo curtain painted short (Q23: on the sheets it is the shop's curtain squashed).
+   Then measurements (Done when 6).
 
-Chat 2's item 4, kept: the wall picture about 140 design px wide (Q11); the default indigo curtain in the doorway with
-the next customer behind it in the shade, his bubble on top (Q12); the queue count right of the doorway, centred on it
-vertically (Q7); the lanterns off that panel. Curtain centring, measured in chat 2: the curtain frames' pivot is the
-centre of their opaque box (0.457 of the width, the baked shadow included); the backdrop's doorway at its row 200 runs
-from frame 886 to 1106 px (design x 403 to 503, centre 453), its light opening 910 to 1075 (design 414 to 489, centre
-451); centre the cloth's non-shadow pixels on the opening, not the frame's opaque box. In the new view the backdrop is
-drawn across the screen on the wall plane (`compose`), so these design x values hold.
+Gotchas: renders in `art/work/t17/world/steel_ell/` (gitignored): `board.png`, `counter_mask.png`, `front_mask.png`,
+`pass/` (the 0.55 board passes, no longer used, and `ctr_*` counter passes; `pass_v1/` holds the first counter run with
+the belt in its input). A change to the counter's model needs `ctrjobs steel_ell`, the comfy run with
+`ctr_jobs.json --tag t17ctr`, `ctrmeasure`, and a new pick: seeds differ a lot (holes 1 to 5 px). `ctrjobs` writes
+`ctr_in.png` and overwrites `ctr_jobs.json`. Blender:
+`"/d/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b -P art/pipeline/t17_world.py -- --station steel --lane ell`
+(4 s). ComfyUI at `E:\AI\ComfyUI_windows_portable` was running (port 8188). The sheet commands (`raise`, `ctrsheet`,
+`fixsheet`, `looksheet`) set env vars inside the process; `compose` reads `SB_PASS` (unset: the plain render),
+`SB_CTR_PASS` (`none` to leave it out). Multi-line Python goes in a scratchpad file.
 
-Gotchas: renders go to `art/work/t17/world/<station>[_<lane>]/` (gitignored): `board.png` (RGBA, transparent above the
-floor's far edge, where the backdrop goes), `counter_mask.png`, `front_mask.png`; `compose <station> [<dir>]` reads
-them; `SB_PASS=<file>` composes from a pass in `<dir>/pass/`, `SB_COMPOSED` names the output. The pass:
-`python tools/comfy_gen.py art/work/t17/world/steel_ell/jobs.json --out art/work/t17/world/steel_ell/pass --tag t17world
---lora "sbt03\sb_woodblock_v1_000001000.safetensors"` (about 17 s an image; ComfyUI at `E:\AI\ComfyUI_windows_portable`
-was running). Blender 5.2.2 at `D:\Program Files\Blender Foundation\Blender 5.2lender.exe`, run as
-`blender -b -P art/pipeline/t17_world.py -- --station steel --lane ell`. The station top with the lane is one concave
-polygon (Blender tessellates it); walls of the old well code still run for `--lane none`. The countdown sign stands on
-the counter's front edge (Q14). Customers are drawn at 1.0 (Q15). Multi-line Python goes in a scratchpad file.
-`t17_ubelt.py one <option>` did not finish within 2 minutes after its unfinished plan-view warp was added (stopped, cause not checked; the sheet was made before the warp); not needed again.
-
-**Model:** Opus, high effort. Start line: `Read docs/tickets/SB-T17-board-ui-art.md and do ticket SB-T17 (chat 5).`
+**Model:** Opus, high effort. Start line: `Read docs/tickets/SB-T17-board-ui-art.md and do ticket SB-T17 (chat 6).`
