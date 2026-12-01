@@ -909,7 +909,7 @@ DECOR_LAYOUTS["L4"] = dict(DECOR_LAYOUTS["A"], lanterns={"xs": [20, 162, 293, 39
 # Chat 6 picks: four lanterns (Q30, they may overlap the picture), the picture 100 wide (Q31), plants 90 (Q32), the
 # sign slot a runner on the counter under the tray holes (Q29).
 DECOR_LAYOUTS["C"] = dict(DECOR_LAYOUTS["L4"], picture={"x": 163, "top": 108, "w": 100}, sign=None,
-                          cloth={"x": 182, "dy": 46, "hole": 34, "names": "indigo__3,asanoha__1"})
+                          cloth={"x": 182, "dy": 46, "grow": 1, "names": "decor_indigo_runner,decor_red_runner"})
 DECOR_LAYOUTS["P100"] = dict(DECOR_LAYOUTS["A"], picture={"x": 163, "top": 108, "w": 100})
 
 
@@ -929,7 +929,7 @@ def cloth_sheet():
         os.environ.update({"SB_DECOR": "C", "SB_DECOR_SET": "0", "SB_CLOTH": f"{name},{name}", "SB_EMPTY": "",
                            "SB_ORDERS": "3,2,1,1", "SB_COMPOSED": f"cloth_{name}.png"})
         ims.append((label, compose("steel", bd).convert("RGB")))
-    os.environ.update({"SB_CLOTH": "indigo__3,asanoha__1", "SB_DECOR_SET": "1", "SB_EMPTY": "1",
+    os.environ.update({"SB_CLOTH": "decor_indigo_runner,decor_red_runner", "SB_DECOR_SET": "1", "SB_EMPTY": "1",
                        "SB_COMPOSED": "cloth_board1.png"})
     board1 = compose("steel", bd).convert("RGB")
     os.environ.update({"SB_DECOR_SET": "0", "SB_EMPTY": "", "SB_COMPOSED": "cloth_board0.png"})
@@ -957,6 +957,33 @@ def cloth_sheet():
         d.text((x, 88), "4 lanterns, picture 100, plants 90, R1 / R2", font=ts.font(14), fill=(110, 90, 70))
         sh.paste(im.resize((tw, th), Image.LANCZOS), (x, 60 + head + 26))
     out = os.path.join(ROOT, "docs", "design", "sb-t17-cloth.png")
+    sh.save(out, optimize=True)
+    print(out, sh.size)
+
+
+def board_sheet():
+    """docs/design/sb-t17-board-final.png (Done when 3): the board with depth at game size, every decor slot filled,
+    shop options 0 with every seat taken, options 1 with the bear's seat empty."""
+    from PIL import Image, ImageDraw
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import t17_sheet as ts
+    bd = os.path.join(WORK, "steel_ell")
+    tiles = []
+    for dset, empty, label in ((0, "", "Shop options 0, every seat taken"), (1, "1", "Shop options 1, the bear's seat empty")):
+        os.environ.update({"SB_DECOR": "C", "SB_DECOR_SET": str(dset), "SB_EMPTY": empty,
+                           "SB_COMPOSED": f"final_{dset}.png"})
+        tiles.append((label, compose("steel", bd).convert("RGB")))
+    for v in ("SB_DECOR", "SB_DECOR_SET", "SB_EMPTY", "SB_COMPOSED"):
+        os.environ.pop(v, None)
+    pad, head = 20, 40
+    sh = Image.new("RGB", (pad + 2 * (540 + pad), 50 + head + 960 + pad), (246, 240, 228))
+    d = ImageDraw.Draw(sh)
+    d.text((pad, 14), "SB-T17: the board with depth, every decor slot filled (game size)", font=ts.font(22), fill=ts.INK)
+    for i, (label, im) in enumerate(tiles):
+        x = pad + i * (540 + pad)
+        d.text((x, 54), label, font=ts.font(18), fill=ts.INK)
+        sh.paste(im, (x, 50 + head))
+    out = os.path.join(ROOT, "docs", "design", "sb-t17-board-final.png")
     sh.save(out, optimize=True)
     print(out, sh.size)
 
@@ -1057,9 +1084,10 @@ CLOTH_DIR = os.path.join(ROOT, "art", "work", "t17", "cloth")
 
 
 def cloth_texture(name):
-    """A painted runner (art/work/t17/cloth/cloth_<name>.png) cropped to its ink outline (the sticker margin cut off)."""
+    """A painted runner (a master in art/sprites/t17/, or a candidate art/work/t17/cloth/cloth_<name>.png) cropped to its ink outline (the sticker margin cut off)."""
     from PIL import Image
-    im = Image.open(os.path.join(CLOTH_DIR, f"cloth_{name}.png")).convert("RGB")
+    picked = os.path.join(ROOT, "art", "sprites", "t17", f"{name}.png")  # the masters (SB-T17-Q33)
+    im = Image.open(picked if os.path.exists(picked) else os.path.join(CLOTH_DIR, f"cloth_{name}.png")).convert("RGB")
     dark = im.convert("L").point(lambda v: 255 if v < 80 else 0)
     x0, y0, x1, y1 = dark.getbbox()
     return im.crop((x0 + 3, y0 + 3, x1 - 3, y1 - 3)).convert("RGBA")  # inside the ink line's outer edge
@@ -1092,11 +1120,27 @@ def decor_cloth(cv, lay, opt):
     src = [(0, 0), (tex.width, 0), (tex.width, tex.height), (0, tex.height)]
     layer = tex.transform(cv.size, Image.PERSPECTIVE, homography(src, dst), Image.BICUBIC)
     mask = Image.new("L", cv.size, 0)
-    md = ImageDraw.Draw(mask)
-    md.polygon(dst, fill=255)
+    ImageDraw.Draw(mask).polygon(dst, fill=255)
+    # The holes cut where they are painted (the counter's pass moves them up to about 1.2 design px from project()):
+    # per hole, the pixels of the composed counter darker than halfway between the hole and the wood round it, inside
+    # 1.35 times its projected ellipse, closed and grown 1 design px so the hole's ink edge stays on top.
+    import numpy as np
+    from PIL import ImageFilter
+    L = np.asarray(cv.convert("L"), dtype=float)
+    X, Y = np.meshgrid(np.arange(L.shape[1]), np.arange(L.shape[0]))
+    holes = np.zeros(L.shape, bool)
     for hx in TRAY["xs"]:
-        md.polygon([tuple(v * S_ for v in project(hx + c["hole"] * math.cos(a), TRAY["y"] + c["hole"] * math.sin(a), h))
-                    for a in [i * math.pi / 24 for i in range(48)]], fill=0)
+        cx, cy = project(hx, TRAY["y"], h)
+        rx = (project(hx + TRAY["r"], TRAY["y"], h)[0] - project(hx - TRAY["r"], TRAY["y"], h)[0]) / 2
+        ry = (project(hx, TRAY["y"] - TRAY["r"], h)[1] - project(hx, TRAY["y"] + TRAY["r"], h)[1]) / 2
+        e = ((X - cx * S_) / (rx * S_ * 1.35)) ** 2 + ((Y - cy * S_) / (ry * S_ * 1.35)) ** 2
+        thr = (np.median(L[e < 0.3]) + np.median(L[(e > 0.75) & (e < 1.0)])) / 2
+        holes |= (e < 1.0) & (L < thr)
+    hm = Image.fromarray((holes * 255).astype("uint8"))
+    hm = hm.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(3))
+    if c["grow"] > 1:  # MaxFilter(1) crashes Pillow (divide by zero)
+        hm = hm.filter(ImageFilter.MaxFilter(c["grow"]))
+    mask = Image.fromarray(np.minimum(np.asarray(mask), 255 - np.asarray(hm)).astype("uint8"))
     layer.putalpha(mask)
     cv.alpha_composite(layer)
 
@@ -1532,6 +1576,9 @@ try:
 except ImportError:
     if __name__ == "__main__":
         cmd = sys.argv[1]
+        if cmd == "boardsheet":
+            board_sheet()
+            sys.exit(0)
         if cmd == "clothsheet":
             cloth_sheet()
             sys.exit(0)

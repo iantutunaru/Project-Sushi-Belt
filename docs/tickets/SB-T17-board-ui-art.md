@@ -114,6 +114,8 @@ every plate stays the same size and in the same place, so the tap areas and the 
 | SB-T17-Q30 | **Four lanterns** on a cord under the top beam, at x 20, 162, 293, 390, about 58 px tall; the one at 162 hangs in front of the wall picture (the user: "it's nice if they overlap"). Not taken: three, none in front of the picture (recommended). |
 | SB-T17-Q31 | **The wall picture 100 wide** at x 163, top y 108, behind the fox and the bear; replaces Q11's 140 (decided before the customers were raised, Q22). Not taken: 140 (recommended). |
 | SB-T17-Q32 | **A plant at each end of the customers' counter, standing on its top, 90 px tall** (x 32 and 508). As recommended. |
+| SB-T17-Q33 | **The runners: R1 indigo with sashiko stitching for option 0, R2 red with white leaves for option 1** (`docs/design/sb-t17-cloth.png`), masters `art/sprites/t17/decor_indigo_runner.png` and `decor_red_runner.png` with their graphs. The user also: cut the holes better (the first cut was the projected ellipse, which sat left of the painted holes: wood showed on their left, the cloth covered their right); now each hole is cut where it is painted. As recommended. Not taken: R3 cream with waves (a third wave item), R4 kasuri (close to R1). |
+| SB-T17-Q34 | **The shop names become "Indigo runner" and "Red runner"**; ids `decor:sign:0` and `decor:sign:1`, prices (55, 90) and saved purchases unchanged; the shop's picture is the flat runner. Changed in `src/meta/economy.ts` when the runner goes into the game (Done when 5), so the shop and the board change together. As recommended. |
 
 ## Run log
 
@@ -259,6 +261,23 @@ every plate stays the same size and in the same place, so the tap areas and the 
     recommendation; `docs/design/sb-t17-render-vs-pass.png`, `looksheet`). The user also pointed at the backdrop's white
     left plank again: covered in `compose` as `t17_sheet.py` did; the game's frame still has it.
   - **Decor started, not drawn:** the free wall measured (below). Stopped at the quiet zone (253k).
+
+- **Chat 6** (2026-12-01, Opus high).
+  - **Decor in `compose`** (`t17_world.py`: `DECOR_LAYOUTS`, `decor_wall`, `decor_counter`, `decor_station`,
+    `door_badge`; env `SB_DECOR` layout, `SB_DECOR_SET` shop option, `SB_EMPTY` seats left empty, `SB_ORDERS` dishes
+    per bubble): drawn from the masters at full resolution (the atlas frames are cut at the old slot sizes). The free
+    wall measured: x 0 to 43, two gaps of about 22 px between the customers, and right of the doorway (the queue
+    count); everything else is behind a customer and shows when a seat empties. Sheet `docs/design/sb-t17-decor.png`
+    (`decorsheet`). Question round 8: Q29 to Q32.
+  - **The runner (Q29):** 12 candidates painted from text (`art/work/t17/cloth/jobs.json`, 4 designs, 3 seeds, LoRA
+    step 1000, 1024x320, 4 steps), cropped inside their ink line, warped onto the counter's top plane by a homography
+    from `project()` (world x -182 to 182, the tray row's y +-46), the holes cut out. Reserve plates drawn in the holes
+    read on every runner (the hole's dark ring separates them). Sheet `docs/design/sb-t17-cloth.png` (`clothsheet`).
+    Round 9: Q33, Q34. The holes are now cut from the composed counter's own pixels (darker than halfway between hole
+    and wood, inside 1.35 times the projected ellipse, closed); a 1 design px grow left a cream hairline, so none.
+    Pillow's `MaxFilter(1)` crashes Python (divide by zero, exit 127 with no message).
+  - **The board sheet (Done when 3):** `docs/design/sb-t17-board-final.png` (`boardsheet`): game size, every decor slot
+    filled, options 0 with every seat taken, options 1 with a seat empty.
 
 ## Handoff
 
