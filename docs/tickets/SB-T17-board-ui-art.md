@@ -1,7 +1,7 @@
 # SB-T17 Board and UI art
 
-**Model:** Opus, high effort. **Size:** 2 to 3 chats (photos, the shape test and the option sheet; the pieces made
-and judged; into the game, the phone round and the measurements).
+**Model:** Opus, high effort. **Size:** 2 to 3 chats planned (photos, the shape test and the option sheet; the pieces made
+and judged; into the game, the phone round and the measurements); after SB-T17-Q8 (perspective) about 4 to 5.
 **Depends on:** SB-T15 (the sprites in the game), SB-T18 (the frame stalls on the phone, SB-T15-Q24).
 **Settles:** the board and the UI kit in the same painted woodblock style as the sprites: the belt and the chef's
 island with depth, the counter and its tray, the top bar, the buttons, the panels and the bubbles. SB-T16 then
