@@ -351,43 +351,87 @@ every plate stays the same size and in the same place, so the tap areas and the 
     `docs/tickets/sb-t17-chat8-layout.patch` (`git apply` it); the BeltView rewrite was planned, not applied. Stopped at
     the quiet zone (251k).
 
+- **Chat 9** (2026-12-02, Opus high).
+  - **The views on the camera** (chat 8's hand-over item 2, all of it): chat 8's `layout.ts` patch applied; `BoardView`
+    (new: `board:base`, `board:counter` over the customers, `board:front` over the chef); `BeltView` (slats as projected
+    ink lines, plates at `beltScreen` scaled by depth and drawn at `depthAt`, the tap area `HIT_R` times the plate's
+    scale, the slide from the chef's centre); `TrayView` (one `board:hole` per slot, centred; Home shows the holes of
+    the level to play); `FlightsView` (scale from start to end); `ChefView` (body at `CHEF.s` among the plates, bubble
+    and held plates at an overlay depth 39, the countdown on a baked wooden placard `chefCount` on the station's
+    front edge, shown only while it runs); `CustomersView` (pivot at the feet, bubbles per spot); `DecorView` (the
+    backdrop on `WALL_FOOT`, the cord `decorCord`, every copy per purchase, the runner, the plain curtain when none is
+    bought; `decorCopies(slot)` gives Home's outlines, zones and the guide's hand); `HintView` (rings by depth and
+    scale). The scenes fill only the floor colour (`COLOURS.floor`) behind the board.
+  - **Checked:** typecheck clean, `npm test` 122 pass; `node tools/play_check.mjs` against the dev server passes every
+    screen, no placeholder (shots in `art/work/t17/c9/shots/`, gitignored); board shots of levels 4, 11 and 12 with
+    decor 0 and 1 beside `docs/design/sb-t17-board-final.png`: the board, customers, holes (3, 4, 5), runner, plants,
+    lanterns, picture, curtain and plates land where the sheet has them [V, by eye on the shots].
+    `tools/board_shot.mjs` now reopens a level that opened with the new-dish card and takes `decor=0|1`.
+  - **Found:** a 3-dish bubble at seat 3 (x 358, 128 wide) and the door's 3-dish bubble (x 453, 83 wide at 0.65)
+    overlap by about 11 design px (the door's 2-dish bubble just touches); seen on the level 12 shot. For the
+    every-screen sheet's judgement.
+  - **Shop:** names "Indigo runner" and "Red runner" (Q34); the shop cell centres a decor frame at its own sheet's
+    scale (the runners are on the board sheet at 2 px per design px). The flat runner picture for the shop (Q34) is
+    still to do (below).
+  - Stopped at the quiet zone (251k).
+
 ## Handoff
 
-**The game is mid-change:** the sheets hold the new frames (customers full body, decor resized, runners on the board
-sheet) but the views still place them the old way, so the game looks wrong (customers drawn with their feet at the old
-counter line) until item 1 is done. `npm run typecheck` clean, `npm test` 122 pass.
+Chat 9 done: chat 8's items 1 and 2 (the layout and every view on the camera; the game draws the approved board
+again, see the run log), the shop names (Q34). `npm run typecheck` clean, `npm test` 122 pass, the play check passes.
+No question is open. Left, in order:
 
-Chat 8 done: Q47 to Q49, the camera in TypeScript, the holeless counter and the hole sprite, the board layers and the
-board sheet. Item 1 of chat 6's hand-over is still open; what is left of it, in order:
+1. **The kit into the sheets** (`tools/build_sprites.py`, group `art1`: level 1 shows the bar, the pause button and the
+   panels), worked out in chat 9 (not built):
+   - `kit:panel`: `kit_panel` scaled so its width is 230 design px (corners 46 = 0.2 of the width), nine-sliced in
+     code with 46 design px margins.
+   - `kit:button:<role>` for go, main, ad, danger, off: go is `kit_button_go` recoloured to 0x2F8F4E and main is
+     `kit_button_main` recoloured to 0x4F67A8 (`t17_kit.recolour`, as `t17_pop.button_img` P3 does); ad, danger, off
+     are their masters. Each scaled to 62 design px high (corners 0.42 of the height = 26 design px on all four
+     sides). `kit:button:shadow`: the button's silhouette in ink at alpha 0.45, padded 8 design px a side, blurred
+     2.5 design px (nine-sliced with 34 px margins, drawn 3 below the lip).
+   - `kit:round:<main|danger|off>`: `kit_round` recoloured (main 0x4F67A8, danger 0xD8342C, off 0x8A8F9C) at 74 design
+     px; `kit:round:shadow` the same way as the button's.
+   - `kit:bar`: the whole top bar pre-rendered at 540 x 80 design px (`t17_pop.bar_img("T2")`: nine-sliced with
+     margins 0.4 / 0.42 of its height to 14 / 30 design px, the blue darkened by 43,58,103 over 65,99,141). Not a
+     nine-slice in code: its corners are squashed sideways, which Phaser's NineSlice cannot do, and it is always
+     full width.
+   - `kit:bubble:seat:<1..3>`, `kit:bubble:door:<1..3>`, `kit:bubble:chef`: `t17_kit.bubble()` pre-rendered at the
+     sizes `CustomersView.bubbleShape` and `ChefView` use (seat k 1, door k 0.65; chef 92 x 72); the chef's warn
+     bubble is the same frame tinted `COLOURS.warn`. Replaces the baked code bubbles (`bubble:*`, `chefBubble*`).
+   - `icon:<name>` for the 9 icons (`art/sprites/t17/icon_*.png`): the square canvas scaled so the drawn part (alpha
+     bbox) is 46 design px at its largest, pivot the centre; in code drawn at 0.6 of the round button's diameter
+     (scale = 0.6 d / 46), and on long buttons at about 0.55 of the height left of the label.
+   - `shop:sign:<0|1>`: the flat runner masters (`decor_*_runner.png`, trimmed) at 84 design px wide, group `art2`,
+     for the shop cell (Q34); `decorCell` picks it for the sign slot.
+   - Then `npm run size`: art1 against SB-Q13 (under 3 MB to the first level).
+2. **The kit in code** (`src/ui/kit.ts`): `KitButton` as a container of shadow (NineSlice of `kit:button:shadow`,
+   3 + 5 px down), lip (the face's NineSlice tinted 0x8C8C8C, 5 down), face (NineSlice of the role's frame, object
+   size w x h times 2.2, `setScale(ART_SCALE)`), icon image, coin, text, tag and dot as now; pressed (Q46): face,
+   icon, text and tag 4 px down, the shadow 2 up; disabled shows the off frame. Round buttons the same with plain
+   images. Sizes by role at the call sites (Q38: go 72 high and wider, main 52; Next and Retry lead, x2 and
+   Continue smaller, Q39): `ResultPanels.ts`, `Sheets.ts`, `MetaScreens.ts` (the shop's item buttons, 54 to 58
+   high, stay their size), `HomeScene.ts`. `Overlay.panel` the panel NineSlice (fill colours other than the wall's,
+   the ad sheet's 0x2b2f3d, stay a Sketch). Tabs and toggles (Q40) as role buttons already do (active go, inactive
+   main; On go, Off off). `HudView`: the bar image, every element 26 px right (`HUD` in `layout.ts`: pause 66, level
+   122, stars 174/206/238, meter x 266, coins iconX 436, textX 454); check the queue count and the lost-star flight
+   from the new places. `HomeScene`: the washi panel (`kit:panel`, about 360 x 300 from x 90, y 525, H1) behind the
+   Level button and the round row. `CODE_TEXTURES` loses the keys no longer baked; `drawIcon`, `sticker` and
+   `stickerCircle` go once nothing calls them.
+3. **The short curtains** (Q23): plain, indigo and wave painted short (106 x 32) with SB-T10's pipeline, a small
+   option sheet first (the visual-picks rule); until then the long ones squashed.
+4. **The every-screen sheet** (`python tools/screens_sheet.py art/work/t17/c10/shots <out>` from `SB_SHOTS` of
+   `tools/play_check.mjs`) for the user to judge as one style; raise the order bubbles' overlap at seat 3 and the
+   door (run log, chat 9) there. Then the phone round (a `guided-session` checklist through the round-checker).
+5. **Measurements (Done when 6):** `npm test`, `npm run typecheck`, `npm run levels`, `node tools/play_check.mjs`
+   against `npm run preview`; `npm run size`; `node tools/frame_profile.mjs` and `frame_trace.mjs` against SB-T15's
+   numbers.
 
-1. **`git apply docs/tickets/sb-t17-chat8-layout.patch`** (delete the file after): `SEATS` (xs from the camera, `feet`,
-   `bubbleY`), `DOOR` (x 453, feet 236, scale 0.65, `bubbleY`, `curtainTop` 93), `DOOR_BADGE` (521, 171),
-   `DECOR_LAYOUT` (replaces `DECOR_SPOTS`), `WALL_FOOT`, `CHEF` from `CHEF_SCREEN` (with `s`, `count` placard),
-   `BOARD_DEPTH` and `depthAt(y)` (plates 10.6 far to 13.9 near; chef at `depthAt(CHEF_W.y)`). `BELT`, `TRAY`,
-   `COUNTER` are removed: every user moves to `world.ts`.
-2. **The views** (planned in chat 8):
-   - `BoardView` (new): `board:base` at `BOARD_DEPTH.base`, `board:counter` at `.counter` over the customers,
-     `board:front` at the chef's depth + 0.001, each at its `BOARD_LAYERS` top-left with `artScale`.
-   - `BeltView`: no band sketch; slats are a baked ink line (1.3 px, ink at 0.35), each stretched between its two
-     projected ends (`beltWorld`, `project`); plates at `beltScreen(f)` scaled `s * ART_SCALE`, depth `depthAt`;
-     stack offsets, pair board and offsets, frost and shake times `s`; `slotPoint` returns the `ScreenPoint`; the tap
-     test compares `distance / s` with `HIT_R`; the slide starts at the chef's centre.
-   - `TrayView`: `TRAY_HOLE` per slot at `trayScreen(i, slots)`, plates at `0.72 * s`; `FlightsView` takes the slot
-     count from `sim.tray.slots.length`; a flight's scale from the start's `s` to the end's.
-   - `ChefView`: body at `CHEF` with scale `CHEF.s`, glow under him; the bubble, held plates and "!" at an overlay
-     depth (about 39) so the front layer never covers them; the countdown on a baked wooden placard at `CHEF.count`,
-     shown only while it runs.
-   - `CustomersView`: pivot at the feet (`SEATS.feet`, `DOOR.feet`), bubbles at `bubbleY` per spot, the anger mark's
-     `dy` from the feet (about -159), `seatPoint` y about feet - 130.
-   - `DecorView`: the backdrop at `WALL_FOOT - 172`; the cord (baked line, x 0 to 400 at y 105) and 4 lanterns, the
-     picture, both plants, the runner (`decor:sign:*` at its `BOARD_LAYERS` place, `artScale`), the curtain or
-     `CURTAIN_PLAIN` in the doorway; Home's outlines and zones per copy (`DECOR_LAYOUT` boxes).
-   - `HintView`: rings per plate at `depthAt - 0.003`, sized by `s`. `LevelScene`/`HomeScene`: new depths, the wall
-     fill only the dark floor colour; `main.ts`'s `?test` hooks keep using `slotPoint().x/.y`.
-   - Check with `node tools/board_shot.mjs` and the composed board (`t17_world.py compose`) side by side.
-3. **Still to paint:** the short curtains (Q23: plain, indigo, wave; now the long ones squashed).
-4. Then chat 6's item 1 from **Shop** on (names, Q34), the **kit** (chat 7's list), the every-screen sheet, the phone
-   round, and item 2 (measurements).
+Gotchas (chat 9): the five dev-server slots of this folder were taken by other chats, so `preview_start` failed; a
+dev server for this folder answered on 5173 and served this checkout, so headless shots (`board_shot.mjs`,
+`play_check.mjs`) ran against it. Python that writes a source file must open it with `newline=""` (else CRLF; git
+normalises it, but the working copy changes). A Bash heredoc holding Python with quotes broke again: write the script
+with the Write tool and run it by path.
 
 Chat 7 done: the kit checked against the design skills and reworked (Q38 to Q45): buttons that pop (go in the game's
 green, lip and shadow, go 72 tall, main lighter and 52 tall), Next leads, the top bar T2 recentred, round buttons R2, the
@@ -466,4 +510,4 @@ Heredoc Python with quotes can break the Bash tool: use a scratchpad `.py` file.
 Gotcha (chat 8): `cat > file` with no input in a Bash command waits forever on stdin; a heredoc with quotes inside
 a Python triple-quoted string broke again: edits go through a scratchpad `.py` file or the Edit tool.
 
-**Model:** Opus, high effort. Start line: `Read docs/tickets/SB-T17-board-ui-art.md and do ticket SB-T17 (chat 9).`
+**Model:** Opus, high effort. Start line: `Read docs/tickets/SB-T17-board-ui-art.md and do ticket SB-T17 (chat 10).`
