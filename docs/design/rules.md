@@ -272,13 +272,15 @@ tool, never a hosted one (Q29).
 
 ## 9. Juice
 
-(Q25) Feedback lands within 100 to 250 ms of its cause; strong effects only for full state changes.
+(Q25) Feedback lands within 100 to 250 ms of its cause; strong effects only for full state changes. SB-T16
+replaces this table with its cue list (the moment, its event, what is seen, its strength; SB-T16-Q1 to Q16);
+SB-T09 fills the sound and haptic columns.
 
 | Event | Feedback |
 |---|---|
 | Tap a plate | squash, arc flight to the customer or tray |
 | Dish arrives | customer bounces and switches to the *happy* face (SB-T10-Q5); bubble ticks |
-| Order complete | eat, coin burst flying to the coin counter |
+| Order complete | eat, a burst that is not money (SB-T16-Q6: coins are paid only at the win, SB-T08-Q5; before, a coin burst flying to the counter) |
 | Refused tap | plate shake, soft bonk |
 | Plate to tray | thunk |
 | Hatch warning | glow, shake, tick; the chef's *alarmed* face (SB-T10-Q5) |

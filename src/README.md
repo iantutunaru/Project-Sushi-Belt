@@ -90,7 +90,7 @@ phase back to `ready`; the view puts the spilled plates back.
   in the ticket that changed it. A third decor option per slot is one row per slot (and its look in
   `view/decorLook.ts`, until SB-T15's sprites).
 - **The look of buttons, panels and text (SB-T15):** `ui/kit.ts` only.
-- **An effect, a sound, haptics (SB-T09):** a listener on `sim.on(...)` in its own module, attached in
+- **An effect (SB-T16), a sound, haptics (SB-T09):** a listener on `sim.on(...)` in its own module, attached in
   `LevelScene`; the core does not change.
 - **An analytics event:** `log.log(name, data)` on the `EventLog` made in `main.ts`; an event of a level goes
   into `analytics/levelLog.ts` (it listens on `sim.on(...)`), an event of a screen is logged by that screen.
