@@ -64,9 +64,68 @@ half waiting on the graphics chip; work started by a tap (tweens, objects made a
 
 ## Run log
 
+- **Chat 1** (2026-12-01, Fable high, peak context about 300k, no helpers): read round 3's file, the board's views and
+  Phaser 4.2.1's renderer; planned and built the step split (Done when 1); wrote round 1's checklist. Not played yet.
+  - **Read, as facts.** Round 3: about 1.7 frames over 34 ms per tap (level 7: 28 taps, 54 long frames; level 13: 53
+    taps, 88), and a window's longest step sits at 60 to 75 ms on 13 of 14 levels. The phone's clock ticks in whole
+    ms (round 3's file holds no fraction). The phone's step averages 3.1 to 4.2 ms; the PC's, headless, 0.39 ms.
+    The code: every core event (`plateSent`, `plateLanded`, `plateAdded` every 2 s, ...) sets `dirty`, and the next
+    frame redraws **every** order bubble (`CustomersView.refresh`): per spot two renders to clear its two off-screen
+    textures, then up to two more to draw them, and its icons destroyed and made again. Measured headless on a
+    play-through: a frame with a core event does 5 to 9 renders into textures (38 of 47 such frames), about 19
+    framebuffer binds and 16 buffer uploads; 302 renders into textures in 70 s of levels. Phaser makes no
+    synchronous WebGL call in a normal frame (`checkFramebufferStatus` only when a framebuffer is made,
+    `getProgramParameter` when a shader is linked: 39 calls, 212 ms on the PC over one play-through); it uploads each
+    batch with `bufferSubData` at offset 0 of one buffer sized for 16384 quads; mipmaps are regenerated only for
+    power-of-two textures, which the bubbles' are not (WebGL 1).
+  - **Leads, still not facts on the phone:** the renders into off-screen textures on every core event (the frequency
+    fits: about 2 core events per tap); the repeated uploads into one large vertex buffer; shader links; Text
+    redraws (too rare for 1.5 long frames a second: about 100 in a whole play-through); the browser stopping the
+    script (garbage collection, scheduling).
+  - **Built.** `src/platform/frameProbe.ts` (pure, tested) and `src/platform/probeHooks.ts`: in a round, every WebGL
+    function is wrapped before Phaser builds its renderer (count and ms by name), and per frame the page records the
+    logic and drawing halves, the level scene's parts (`probe.lap` in `LevelScene.update`: core, redraw, views), the
+    renders into textures and Text redraws (count and ms), objects made and gone, the core's events, the time since
+    the last touch, the scene. A frame with a gap of 25 ms or more, a step of 8 ms or more, a render into a texture,
+    a Text redraw or a core event is one line; every 10 s one line sums all frames. Lines go to
+    `docs/sessions/frames/<load>_<round>_<browser>.jsonl` (new `frames` kind in `vite.config.ts`), read by
+    `tools/frame_read.py`. The file's head holds a plain JavaScript speed test and the clock's step. The status line
+    shows `frames N`, the lines the PC has taken. Two experiment switches, link parameter `x`: `lean` (a bubble is
+    redrawn only when what it shows changed, one render instead of two) and `batch` (Phaser's batch at 512 quads).
+    Without `x` the game is as shipped; without `round` the probe is off.
+  - **Checked headless** (preview build, port 4177): `node tools/play_check.mjs` in a round passes as shipped and with
+    `x=lean`; the frames files arrive and read; `x=lean` cuts the renders into textures in a level from 302 to 67 on
+    the same play-through; the probe's cost under 0.1 ms a frame (step 0.39 ms with it; SB-T15 measured 0.29 ms
+    without, another tool). `npm test` 118 pass, typecheck clean. **Not checked by eye:** the bubbles under `x=lean`
+    (round 1's R3 asks the user).
+  - `tools/frame_trace.mjs` did not run against a round link (its frame list came back empty); not looked into,
+    `play_check.mjs` was used instead.
+
 ## Handoff
 
-Not started. **Start line:** **Model:** Fable, high effort.
+**Done:** Done when 1 (the step split, checked headless). Round 1's checklist is written with how its numbers will
+be read: `docs/sessions/SB-T18-r1.md`.
+
+**Left:** Done when 2 to 4. Round 1 on the phone (the user's step, about 12 min; it may already be played when the
+next chat starts: look in `docs/sessions/frames/` for `*_t18r1_iOS-*.jsonl`). Then: read the files
+(`python tools/frame_read.py docs/sessions/frames/*t18r1_iOS*`, and `tools/fps_read.py` on the events file), fill in
+the checklist's Results, name the cause from the numbers by the reading rules set in the checklist, fix it if it is
+the game's, measure again in round 2 (a whole first visit against SB-T04's bar), docs, close. If `x=lean` proves the
+bubbles' renders, the fix to weigh is not the switch itself but bubbles that need no render at all: the bubble baked
+once per order size, the ticks and icons as images shown and hidden.
+
+**Gotchas:**
+- The round needs a preview server started **after** this chat's `vite.config.ts` change: the older ones on 4173 and
+  4174 would write the frames into `spikes/results/`. This chat's runs on **4177** (launch entry `preview-4175`; the
+  app moved it to 4177). If nothing listens on 4177, start `preview-4175` again and put its port into the checklist's
+  links before the user plays.
+- The checklist was written in round 3's format without loading the `guided-session` skill (the chat was past its
+  quiet zone); load it before reading the results.
+- `frame_read.py`'s "redraw without texture renders" can read below zero on frames where a scene is built (its
+  renders happen outside the redraw); read it on the slow steps of play.
+- A Browser pane tab left on a `round=` link keeps sending files; this chat's headless files are deleted.
+
+**Start line:** **Model:** Fable, high effort.
 
 ```
 Read docs/tickets/SB-T18-frame-stalls.md and do ticket SB-T18.

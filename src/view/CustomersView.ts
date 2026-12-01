@@ -30,6 +30,8 @@ interface Spot {
   ticks: Sketch;
   icons: Phaser.GameObjects.Image[];
   customer: Customer | null;
+  /** What the bubble shows now, as text (the `lean` switch compares it). */
+  sig: string;
 }
 
 /** The anger mark (SB-T10-Q21): four red curved strokes round a centre, ink edged, the same on every animal. */
@@ -55,6 +57,11 @@ export class CustomersView {
   private levelId = 1;
   private warning = false;
   private badgeDrawn = false;
+  /**
+   * SB-T18's experiment switch (`x=lean`): a spot's bubble is redrawn only when what it shows changed, with one
+   * render into its texture instead of two. Off, every core event redraws every bubble, as shipped.
+   */
+  lean = false;
 
   /**
    * `bodyDepth` is under the counter (the counter hides the lower body); `depth` is for the bubbles and the badge,
@@ -84,6 +91,7 @@ export class CustomersView {
       ticks: new Sketch(this.scene, this.bubbleBox(x, scale), this.tex, this.depth + 0.3),
       icons: [],
       customer: null,
+      sig: '',
     };
   }
 
@@ -135,11 +143,28 @@ export class CustomersView {
   private drawSpot(spot: Spot, c: Customer | null) {
     spot.customer = c;
     spot.body.setVisible(!!c);
-    spot.bubble.clear();
-    spot.ticks.clear();
+    const lean = this.lean;
+    const shown = !!c && c.state !== 'eating';
+    if (lean) {
+      const sig = shown ? `${c.order.join(',')}|${c.delivered.map((d) => (d ? 1 : 0)).join('')}` : '';
+      if (sig === spot.sig) return;
+      spot.sig = sig;
+      // The drawings are emptied here; their textures are rendered once below.
+      spot.bubble.g.clear();
+      spot.ticks.g.clear();
+    } else {
+      spot.bubble.clear();
+      spot.ticks.clear();
+    }
     for (const i of spot.icons) i.destroy();
     spot.icons = [];
-    if (!c || c.state === 'eating') return;
+    if (!c || !shown) {
+      if (lean) {
+        spot.bubble.clear();
+        spot.ticks.clear();
+      }
+      return;
+    }
 
     const n = c.order.length;
     const k = spot.scale;
@@ -180,6 +205,7 @@ export class CustomersView {
     });
     spot.bubble.commit();
     if (c.delivered.some(Boolean)) spot.ticks.commit();
+    else if (lean) spot.ticks.clear();
   }
 
   /** Per-frame: each customer's look and mood, eating customers hop, the anger mark pulses. */

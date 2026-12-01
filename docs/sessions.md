@@ -26,6 +26,10 @@ learns it; until then the skill's default holds.
   `python tools/fps_read.py <events file>` prints the first tap and SB-T04's bar (average at least 58, no second under
   50) for the first 30 s and the whole of each level, and the trend minute by minute (heat shows as falling numbers).
   The file names the browser: `iOS-Chrome-...` is the iPhone, `Chrome-158.0.0.0` the PC.
+- A `round=<name>` link also sends the step split (SB-T18): one line per frame worth reading, to
+  `docs/sessions/frames/`, one file per page load; the status line ends in `frames N` once the PC has taken lines.
+  `python tools/frame_read.py <files>` prints where a slow step's time goes. `x=lean` or `x=batch` in the link changes
+  one suspect for that load.
 - A test server started before a change to `vite.config.ts` keeps the old file handling: restart it (SB-T14 chat 3
   found the round 1 preview on 4173 still running the old config, and used 4174).
 

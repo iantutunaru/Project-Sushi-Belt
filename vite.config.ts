@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
@@ -19,13 +19,25 @@ function reportPlugin(): Plugin {
       try {
         const data = JSON.parse(body) as {
           kind?: string; lib?: string; browser?: string; mode?: string; iframe?: boolean;
-          round?: string; level?: string; play?: number; loadedAt?: string;
+          round?: string; level?: string; play?: number; loadedAt?: string; head?: object; lines?: object[];
         };
         const clean = (s: unknown) => String(s ?? 'x').replace(/[^a-zA-Z0-9.-]/g, '_').slice(0, 40);
         const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
         // SB-T07: a guided round's tap files (src/analytics/tapFile.ts) go to docs/sessions/taps/.
         // SB-T14: a round's event log (src/platform/round.ts, EventsFile) goes to docs/sessions/events/, one file per
         // page load, overwritten by each send.
+        // SB-T18: the frame probe's lines (src/platform/frameProbe.ts) go to docs/sessions/frames/, one file per page
+        // load, each send appended as JSON lines under the file's head line.
+        if (data.kind === 'frames') {
+          const dir = resolve(root, 'docs/sessions/frames');
+          const file = resolve(dir, `${clean(String(data.loadedAt).replace(/[:.]/g, '-').slice(0, 19))}_${clean(data.round)}_${clean(data.browser)}.jsonl`);
+          mkdirSync(dir, { recursive: true });
+          const head = existsSync(file) ? '' : JSON.stringify({ ...data.head, round: data.round, browser: data.browser, loadedAt: data.loadedAt }) + '\n';
+          appendFileSync(file, head + (data.lines ?? []).map((l) => JSON.stringify(l) + '\n').join(''));
+          res.setHeader('content-type', 'text/plain');
+          res.end('ok');
+          return;
+        }
         const taps = data.kind === 'taps';
         const events = data.kind === 'events';
         const name = taps
