@@ -119,6 +119,9 @@ every plate stays the same size and in the same place, so the tap areas and the 
 | SB-T17-Q35 | **The board is approved** as `docs/design/sb-t17-board-final.png` (Done when 3): the plain render, counter D, customers +45, the door customer full body, four lanterns, the picture 100, plants 90, the runners. As recommended. |
 | SB-T17-Q36 | **The kit: K3 washi paper for the panels and buttons, with K2's indigo cloth band as the top bar** (`docs/design/sb-t17-kit.png`; the user: the blue top reads better). The other button roles (ad orange, danger red, off grey) painted in K3's manner. Not taken: K3's dark wooden beam (recommended), K1 lacquer, K2 for everything. |
 | SB-T17-Q37 | **The order bubbles: B1 white paper** (the dish icons stand out most on white). As recommended. |
+| SB-T17-Q38 | **The buttons pop: P3 of `docs/design/sb-t17-buttons-pop.png`**: go recoloured to `BUTTON_FILL.go` like the other roles, a darker lip and a soft cast shadow under every button, go taller (72 against 60) and the main buttons a lighter indigo (0x4F67A8) and smaller (52), so the way on leads also in greyscale. The check behind it: `docs/design/sb-t17-kit-check.md` (the painted go was the palest button on the panel, 2.78:1 against main's 10.27, and as dull as off). As recommended. Not taken: P0 as picked, P1 colour only, P2 colour and depth without rank. |
+| SB-T17-Q39 | **Next and Retry lead on the win and fail panels**; the ad buttons (x2, Continue) stay orange, smaller and second. As recommended. Not taken: the ad button first. |
+| SB-T17-Q40 | **The missing kit pieces painted (A):** round buttons (navy, and a red close) painted in K3's manner; the tabs, toggles and price tags drawn with the painted button frames by role (active and On go, inactive and Off off); badges, stars and other small marks stay in code (SB-T15-Q15). As recommended. Not taken: B, the round buttons, tabs and toggles kept code-drawn. |
 
 ## Run log
 
