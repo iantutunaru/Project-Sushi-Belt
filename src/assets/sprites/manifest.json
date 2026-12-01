@@ -5,16 +5,16 @@
   "art1": {
    "frames": 24,
    "size": "2048x1024",
-   "bytes": 374918
+   "bytes": 373520
   },
   "art2": {
    "frames": 27,
    "size": "2048x1024",
-   "bytes": 246036
+   "bytes": 235880
   }
  },
  "inputs": {
-  "script": "6d995c86a823fbd2",
+  "script": "ba0603bc1d6e1310",
   "art/sprites/sbt03/california.png": "20ee8f4639b680e7",
   "art/sprites/sbt03/crispy_california.png": "6477bce8ee6cb250",
   "art/sprites/sbt03/dragon.png": "1abd6f83514cb20c",

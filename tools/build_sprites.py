@@ -115,8 +115,9 @@ def frame(im, pivot, shadow=True):
 # rim); DISH_FIT is the dish's larger side against the plate's width; DISH_CENTRED puts the dish's middle on the
 # plate's middle (else SB-T10's: the dish's foot 4 px below the plate's centre); DISH_INSIDE shrinks a dish that
 # would reach past the plate's edge until none of it does (SB-T15-Q22: no dish hangs off the plate).
-# SB-T15-Q21 to Q23: fill b, the dish centred at up to 80% of the plate's width, inside the plate.
-FILL, DISH_FIT, DISH_CENTRED, DISH_INSIDE = "b", 0.80, True, True
+# SB-T15-Q21 to Q23: fill b, the dish centred at up to 65% of the plate's width (Q22 reopened, chat 5), inside the
+# plate.
+FILL, DISH_FIT, DISH_CENTRED, DISH_INSIDE = "b", 0.65, True, True
 _plate_masks = {}
 
 
