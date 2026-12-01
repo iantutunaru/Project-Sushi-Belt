@@ -739,7 +739,7 @@ def compose(st, board_dir=None):
     d = ImageDraw.Draw(cv)
     # SB_DECOR: a layout of DECOR_LAYOUTS ("none" for no decor); SB_DECOR_SET: the shop option (0 or 1) of every slot;
     # SB_EMPTY: seat indexes left empty (comma separated), to show what the customers hide.
-    lay = DECOR_LAYOUTS.get(os.environ.get("SB_DECOR", "A"), {})
+    lay = DECOR_LAYOUTS.get(os.environ.get("SB_DECOR", "C"), {})
     dset = int(os.environ.get("SB_DECOR_SET", "0"))
     empty = {int(v) for v in os.environ.get("SB_EMPTY", "").split(",") if v.strip()}
     decor_wall(cv, lay, dset)
@@ -906,7 +906,59 @@ DECOR_LAYOUTS = {
           "sign": {"where": "counter", "x": 452, "base": 322, "w": 84}},
 }
 DECOR_LAYOUTS["L4"] = dict(DECOR_LAYOUTS["A"], lanterns={"xs": [20, 162, 293, 390], "h": 58})
+# Chat 6 picks: four lanterns (Q30, they may overlap the picture), the picture 100 wide (Q31), plants 90 (Q32), the
+# sign slot a runner on the counter under the tray holes (Q29).
+DECOR_LAYOUTS["C"] = dict(DECOR_LAYOUTS["L4"], picture={"x": 163, "top": 108, "w": 100}, sign=None,
+                          cloth={"x": 182, "dy": 46, "hole": 34, "names": "indigo__3,asanoha__1"})
 DECOR_LAYOUTS["P100"] = dict(DECOR_LAYOUTS["A"], picture={"x": 163, "top": 108, "w": 100})
+
+
+CLOTHS = [("R1  indigo, sashiko stitch", "indigo__3"), ("R2  red, white leaves", "asanoha__1"),
+          ("R3  cream, indigo waves at the ends", "seigaiha__3"), ("R4  dark blue kasuri", "kasuri__1")]
+
+
+def cloth_sheet():
+    """docs/design/sb-t17-cloth.png: the sign slot as a runner under the tray holes (SB-T17-Q29), four painted designs on
+    the counter at game size, and the whole board with chat 6's picks (Q30 to Q32)."""
+    from PIL import Image, ImageDraw
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import t17_sheet as ts
+    bd = os.path.join(WORK, "steel_ell")
+    ims = []
+    for label, name in CLOTHS:
+        os.environ.update({"SB_DECOR": "C", "SB_DECOR_SET": "0", "SB_CLOTH": f"{name},{name}", "SB_EMPTY": "",
+                           "SB_ORDERS": "3,2,1,1", "SB_COMPOSED": f"cloth_{name}.png"})
+        ims.append((label, compose("steel", bd).convert("RGB")))
+    os.environ.update({"SB_CLOTH": "indigo__3,asanoha__1", "SB_DECOR_SET": "1", "SB_EMPTY": "1",
+                       "SB_COMPOSED": "cloth_board1.png"})
+    board1 = compose("steel", bd).convert("RGB")
+    os.environ.update({"SB_DECOR_SET": "0", "SB_EMPTY": "", "SB_COMPOSED": "cloth_board0.png"})
+    board0 = compose("steel", bd).convert("RGB")
+    for v in ("SB_CLOTH", "SB_DECOR", "SB_DECOR_SET", "SB_EMPTY", "SB_ORDERS", "SB_COMPOSED"):
+        os.environ.pop(v, None)
+    crop = (0, 236, 540, 352)
+    pad, head, k = 20, 30, 0.6
+    tw, th = round(540 * k), round(960 * k)
+    W = pad + 2 * (540 + pad) + 2 * (tw + pad)
+    ch = crop[3] - crop[1]
+    H = 60 + max(2 * (head + ch + pad), head + 26 + th) + pad
+    sh = Image.new("RGB", (W, H), (246, 240, 228))
+    d = ImageDraw.Draw(sh)
+    d.text((pad, 16), "SB-T17 chat 6: the sign slot as a runner under the tray holes (counters at game size)",
+           font=ts.font(24), fill=ts.INK)
+    for i, (label, im) in enumerate(ims):
+        x, y = pad + (i % 2) * (540 + pad), 60 + (i // 2) * (head + ch + pad)
+        d.text((x, y + 4), label, font=ts.font(18), fill=ts.INK)
+        sh.paste(im.crop(crop), (x, y + head))
+    x0 = pad + 2 * (540 + pad)
+    for j, (label, im) in enumerate((("Board, shop options 0", board0), ("Options 1, the bear's seat empty", board1))):
+        x = x0 + j * (tw + pad)
+        d.text((x, 64), label, font=ts.font(18), fill=ts.INK)
+        d.text((x, 88), "4 lanterns, picture 100, plants 90, R1 / R2", font=ts.font(14), fill=(110, 90, 70))
+        sh.paste(im.resize((tw, th), Image.LANCZOS), (x, 60 + head + 26))
+    out = os.path.join(ROOT, "docs", "design", "sb-t17-cloth.png")
+    sh.save(out, optimize=True)
+    print(out, sh.size)
 
 
 def decor_sheet():
@@ -1001,8 +1053,57 @@ def decor_wall(cv, lay, opt):
             put(cv, m, x, cy + 4, h=lay["lanterns"]["h"])
 
 
+CLOTH_DIR = os.path.join(ROOT, "art", "work", "t17", "cloth")
+
+
+def cloth_texture(name):
+    """A painted runner (art/work/t17/cloth/cloth_<name>.png) cropped to its ink outline (the sticker margin cut off)."""
+    from PIL import Image
+    im = Image.open(os.path.join(CLOTH_DIR, f"cloth_{name}.png")).convert("RGB")
+    dark = im.convert("L").point(lambda v: 255 if v < 80 else 0)
+    x0, y0, x1, y1 = dark.getbbox()
+    return im.crop((x0 + 3, y0 + 3, x1 - 3, y1 - 3)).convert("RGBA")  # inside the ink line's outer edge
+
+
+def homography(src, dst):
+    """PIL PERSPECTIVE coefficients mapping output points dst[i] to input points src[i]."""
+    import numpy as np
+    A, B = [], []
+    for (u, v), (x, y) in zip(src, dst):
+        A.append([x, y, 1, 0, 0, 0, -u * x, -u * y]); B.append(u)
+        A.append([0, 0, 0, x, y, 1, -v * x, -v * y]); B.append(v)
+    return list(np.linalg.solve(np.array(A, float), np.array(B, float)))
+
+
+def decor_cloth(cv, lay, opt):
+    """SB-T17-Q29: a runner lying on the customers' counter under the tray holes (the sign slot's place), warped onto
+    the counter's top plane, the holes cut out so their rims stay on top."""
+    from PIL import Image, ImageDraw
+    import t17_sheet as ts
+    c = lay.get("cloth")
+    if not c:
+        return
+    names = os.environ.get("SB_CLOTH", c["names"]).split(",")
+    tex = cloth_texture(names[opt])
+    S_, h = ts.S, COUNTER["h"]
+    y0, y1 = TRAY["y"] - c["dy"], TRAY["y"] + c["dy"]
+    corners = [(-c["x"], y1), (c["x"], y1), (c["x"], y0), (-c["x"], y0)]  # far left, far right, near right, near left
+    dst = [tuple(v * S_ for v in project(x, y, h)) for x, y in corners]
+    src = [(0, 0), (tex.width, 0), (tex.width, tex.height), (0, tex.height)]
+    layer = tex.transform(cv.size, Image.PERSPECTIVE, homography(src, dst), Image.BICUBIC)
+    mask = Image.new("L", cv.size, 0)
+    md = ImageDraw.Draw(mask)
+    md.polygon(dst, fill=255)
+    for hx in TRAY["xs"]:
+        md.polygon([tuple(v * S_ for v in project(hx + c["hole"] * math.cos(a), TRAY["y"] + c["hole"] * math.sin(a), h))
+                    for a in [i * math.pi / 24 for i in range(48)]], fill=0)
+    layer.putalpha(mask)
+    cv.alpha_composite(layer)
+
+
 def decor_counter(cv, lay, opt):
     """The plants standing on the counter's ends (after the counter layer), and the sign if it stands there."""
+    decor_cloth(cv, lay, opt)
     if lay.get("plants"):
         m = decor_master("plant", opt)
         for x in lay["plants"]["xs"]:
@@ -1431,6 +1532,9 @@ try:
 except ImportError:
     if __name__ == "__main__":
         cmd = sys.argv[1]
+        if cmd == "clothsheet":
+            cloth_sheet()
+            sys.exit(0)
         if cmd == "decorsheet":
             decor_sheet()
             sys.exit(0)
