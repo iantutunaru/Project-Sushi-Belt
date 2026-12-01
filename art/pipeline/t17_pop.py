@@ -222,7 +222,7 @@ def bar_img(kind):
     return img
 
 
-def hud(cv, bar_kind, round_kind, atlas):
+def hud(cv, bar_kind, round_kind, atlas, shift=0):
     """The top bar with its marks at HUD's places (src/view/layout.ts): pause, level, 3 stars (one lost), the meter
     (12 spots, 8 filled), the coin and 335."""
     from PIL import ImageDraw
@@ -231,25 +231,25 @@ def hud(cv, bar_kind, round_kind, atlas):
     d = ImageDraw.Draw(cv)
     y = 40
     if bar_kind == "T3":
-        d.rounded_rectangle((132 * S, (y - 19) * S, 388 * S, (y + 19) * S), 12 * S, fill=(22, 32, 61), outline=INK,
+        d.rounded_rectangle(((132 + shift) * S, (y - 19) * S, (388 + shift) * S, (y + 19) * S), 12 * S, fill=(22, 32, 61), outline=INK,
                             width=2 * S)
     pr = round_img(round_kind, 54, MAIN_LIGHT)
-    cv.alpha_composite(pr, ((40 - 27) * S, (y - 27) * S))
-    icon(ImageDraw.Draw(cv), "pause", 40 * S, y * S, 17 * S)
+    cv.alpha_composite(pr, ((40 + shift - 27) * S, (y - 27) * S))
+    icon(ImageDraw.Draw(cv), "pause", (40 + shift) * S, y * S, 17 * S)
     d = ImageDraw.Draw(cv)
-    tk.label(d, 96, y, "2", 30, S)
+    tk.label(d, 96 + shift, y, "2", 30, S)
     for i, x in enumerate((148, 180, 212)):
         fill = (246, 193, 59) if i < 2 else (138, 143, 156)
-        star(d, x, y, 14, fill)
+        star(d, x + shift, y, 14, fill)
     seg = 140 / 12
-    d.rectangle(((240 - 2) * S, (y - 9 - 2) * S, (380 + 2) * S, (y + 9 + 2) * S), outline=INK, width=3 * S)
+    d.rectangle(((240 + shift - 2) * S, (y - 9 - 2) * S, (380 + shift + 2) * S, (y + 9 + 2) * S), outline=INK, width=3 * S)
     for i in range(12):
         col = (239, 227, 204) if i < 8 else (22, 32, 61)
-        d.rectangle(((240 + i * seg) * S, (y - 9) * S, (240 + (i + 1) * seg - 2) * S, (y + 9) * S), fill=col)
+        d.rectangle(((240 + shift + i * seg) * S, (y - 9) * S, (240 + shift + (i + 1) * seg - 2) * S, (y + 9) * S), fill=col)
     ts.S, keep = S, ts.S
-    atlas.place(cv, "coin", 410, y, 26 / atlas.size("coin")[1])  # HUD.coins.r 13
+    atlas.place(cv, "coin", 410 + shift, y, 26 / atlas.size("coin")[1])  # HUD.coins.r 13
     ts.S = keep
-    tk.label(ImageDraw.Draw(cv), 455, y, "335", 26, S)
+    tk.label(ImageDraw.Draw(cv), 455 + shift, y, "335", 26, S)
 
 
 def star(d, x, y, r, fill):
