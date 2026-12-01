@@ -89,6 +89,12 @@ every plate stays the same size and in the same place, so the tap areas and the 
 | SB-T17-Q5 | **The island: all three shapes on the board sheet** (A tall front wall, B low work counter, C a well), the pick made there. The user's sketch (`docs/design/sb-t17-user-sketch.png`) shows A: a raised island with a tall front wall and a rim at its top, the chef inside it waist up; A leads. As recommended. |
 | SB-T17-Q6 | **The moving slats stay** as images over the painted band, redrawn as thin ink lines in the style; their motion is SB-T16's. As recommended. Not taken: no slats, painted seams (they would stand still). |
 | SB-T17-Q7 | **The queue count moves to the right of the doorway, centred on it vertically** (the user's instruction, chat 2, on the first board sheet; today `DOOR_BADGE` sits at the door's lower left). The lantern planned on that panel moves. |
+| SB-T17-Q8 | **The board in one-point perspective, seen from about 40 degrees** (option 3 of `docs/design/sb-t17-perspective.png`), replacing SB-T15-Q13 (tilted, no perspective). First job: refit the layout so the whole belt is on screen and no plate is under about 85 px; plate size changes with depth only (near bigger). Rules and checker unchanged (the core counts spots and seconds a lap, `src/core/belt.ts`, `tuning.ts` [V]); the view code changes (belt path on screen, plate scale by depth, tap areas scaled, flights). The order bubbles stay full size as flat overlays. As recommended, plus the user: **remake the chef station from the reference photos**, it does not look right yet. Not taken: 1 (no depth), 2 (depth drawn on a flat play area: still reads as seen from high up), 4 and 5 (plates 66 to 88 px, customers small). |
+| SB-T17-Q9 | **Island A** (a raised island with a front wall, the chef waist up inside), remade from the reference photos per Q8. As recommended. |
+| SB-T17-Q10 | **The style pass becomes a repaint without the reference image** (16 steps, denoise 0.65, LoRA step 1000), measured on every board and seed, a seed over 2 design px thrown out. Replaces SB-T17-Q3's method: the edit with the render as reference copies the render almost exactly even at 0.90 and 20 steps (measured chat 2). As recommended. |
+| SB-T17-Q11 | **The wall picture about 3 times wider than now** (about 140 design px on today's wall), between seats 1 and 2, behind the customers' heads. As recommended. |
+| SB-T17-Q12 | **A plain indigo curtain always hangs in the doorway** (the shop's curtains replace its look; shop and prices unchanged); the next customer stands behind it, half hidden in the doorway's shade, his order bubble still shown. As recommended. |
+| SB-T17-Q13 | **The customers' counter repainted on its own with a stronger pass** in the new view, from the wooden-counter photos; only the tray holes must line up (within 2 px); judged on a crop sheet. As recommended. |
 
 ## Run log
 
@@ -129,33 +135,65 @@ every plate stays the same size and in the same place, so the tap areas and the 
     shading and the carved grain work; the Freestyle ink lines barely show; no style pass run on the boards yet.
     Stopped at the quiet zone (260k).
 
+- **Chat 2** (2026-12-01, Opus high).
+  - **Ink lines:** Freestyle runs under EEVEE headless; the line colour is linear, so `INK` rendered light grey. Fixed
+    (`srgb(INK)`, `INK_W` 1.6 design px, contour lines on) in `art/pipeline/t17_board.py`.
+  - **Island A's height:** checked on the composed board: the chef shows waist up over the rim, as the user's sketch.
+    The well read as a big dark box: the rim is now 40 px at the sides and 50 at the back, the well lighter.
+  - **The composer** `art/pipeline/t17_sheet.py` (`board A`, `sheet`): the board image with its layer masks (grown 2
+    image px) and the game's atlas frames: backdrop (its plain left plank covered by the next plank), decor,
+    customers, counter layer, slats as ink lines, plates on the belt, chef, front layer, sign and countdown on the
+    wall, bubbles and top bar as flat placeholders. Decor tried: 3 lanterns on a cord (x 22, 290, 524), the wall
+    picture at x 160, the curtain in the doorway, the sign on the island's front wall, a plant at each counter end.
+  - **Style pass on every board** (`art/pipeline/t17_pass.py jobs|measure`, the band's centre on the four straight
+    runs): A, B, C at seeds 1 to 3 with SB-T17-Q3's method: worst drift 0.5 to 1.25 design px, all pass [V]. But the
+    pass hardly changes the image; with more steps and denoise (16 steps 0.75 to 0.85, 20 steps 0.90) still a copy
+    (0.90 drifts 2.75 px). Without the reference image, 16 steps: 0.55 and 0.65 drift 0.5 px and paint the grain and
+    paper more; 0.75 drifts 1.75 px and starts changing materials. Hence SB-T17-Q10.
+  - **The user's notes on the board sheet:** the wall picture too small (3 to 3.5 times), the curtain not centred on
+    the doorway, the view still from high up (one- or two-point perspective wanted), the counter with the customers
+    low quality, the queue count to the right of the doorway (SB-T17-Q7), the next customer beyond the curtain.
+  - **Perspective mock-up** `art/pipeline/t17_persp.py` (`frames`, Blender `--camera ortho|one|two`, `sheet`): the
+    board with the sprites as cards standing in the scene, facing the camera; the ortho camera reproduces the game's
+    layout exactly (every plate 93.2 px at its spot) [V]. Plate widths measured per view: one-point 40 degrees 80 to
+    109 px, 32 degrees 66 to 85, two-point turned 15 degrees 66 to 88. Also `t17_board.py --persp ELEV DIST`: a
+    perspective camera with every top face landed on the layout by ray casting (option 2, "depth drawn"). Sheet
+    `docs/design/sb-t17-perspective.png`.
+  - **Question round 2** (SB-T17-Q8 to Q13, all as recommended; Q8 and Q9 with the user's note: remake the chef
+    station from the reference photos). Stopped at the quiet zone (251k).
+
 ## Handoff
 
-Chat 1 done: Done when 1 and 2 met (photos, shape test), round 1 answered (SB-T17-Q1 to Q6). Open, in order:
+Chat 2 done: ink lines fixed, the composer, the style pass measured on all boards, the perspective mock-up, round 2
+answered (SB-T17-Q7 to Q13). Done when 3 (the board sheet) is not met yet: the view changed (Q8). Open, in order:
 
-1. **Ink lines:** the Freestyle lines in `art/pipeline/t17_board.py` (`ink()`) barely show on the board renders.
-   Check that Freestyle runs under EEVEE in Blender 5.2 headless (look at a crop at full size); if not, use Cycles for
-   the line pass or an inverted-hull outline. The sprites' outlines are about 1.5 design px, dark brown.
-2. **Island A's height:** its rim lands from y 479 to 690 and its front wall 690 to 811 (`WAIST_Y` 672); the chef
-   (y 577 to 727) shows about 95 px above the rim. Check it against the chef sprite on the sheet.
-3. **Style pass on each board** (SB-T17-Q3: edit with the render as reference plus 0.70 repaint, 8 steps, 1120x1440;
-   job keys `init`, `denoise`, `steps` in `tools/comfy_gen.py`); measure the band's centre on the four straight runs
-   (generalise `art/pipeline/t17_shape.py measure`), throw out a seed over 2 px.
-4. **Layers:** cut the passed image by the masks (`counter_mask.png` over the customers, `front_mask.png` over the
-   chef, the rest the base under the plates), each mask grown about 2 px for the outline.
-5. **The board option sheet** (Done when 3, 4's decor part): A, B, C side by side at 1 px per design px, composed in
-   Python from the atlas frames (`src/assets/sprites/art1.json`, `art2.json`, frames at 2.2 px per design px): the
-   backdrop (y 80 to 252), customers waist up (SB-T15-Q1), the counter layer over them, the base, plates on the belt,
-   the moving slats as thin ink lines (SB-T17-Q6), the chef, the island's front over him, the countdown as a small
-   sign on the wall's face (CHEF.countY 770), the order bubble over his head. Decor with every slot filled per
-   SB-T15-Q16 and Q17: 3 or 4 lanterns in a row from a beam or cord, a plant at each end of the counter, the curtain
-   over the doorway (centred at x 455 in the backdrop), the sign larger and centred; the backdrop's light plank at its
-   left edge fixed. Mind the order bubbles (y about 77 to 147 over the seats) and the customers (y about 107 to 272):
-   the free wall is the gaps between them and the door area.
-6. Then the kit sheet (Done when 4), into the game (5), measurements (6), per the ticket.
+1. **The chef station from the references** (Q8, Q9: island A remade). Look at the three `chef_island` photos and
+   the three `kaiten_belt` photos in `art/references/photos/` (prefix `chef_island--`, `kaiten_belt--`; rows in
+   `photos.json`) and say what the real ones have (height against the belt, the work surface, the rim, materials,
+   what stands on it). Then an option sheet of 2 to 4 chef stations in the new view (Q8), a recommendation, the user
+   picks. This is chat 3's question round: ask it early, with the photos on the sheet (tickets README rule 8).
+2. **Refit the layout for one-point perspective from about 40 degrees** (Q8): a world in real proportions (not
+   `land()`'s flat-view world: its island wall is 188 px high in 3D, a tower in perspective; `ISLAND_H` in
+   `t17_board.py` is the stopgap the mock-up used), so the whole belt is on screen in 540x960 and no plate is under
+   about 85 px. Out of it, the numbers the code needs: the belt's centre line on screen (a polyline or per-lap-fraction
+   table to replace `pointAt` on `BELT` in `src/view/beltPath.ts`), the plate scale per lap fraction, the seats, the
+   door, the counter and tray holes, the chef, all written from the Blender scene so nothing is placed by eye.
+   `t17_persp.py`'s cards and its plate-width measurement are the start.
+3. **The style pass per Q10** (repaint without reference, 16 steps, 0.65) on the new renders, measured (generalise
+   `t17_pass.py` to the new belt path), and the counter on its own per Q13.
+4. **Decor** on the new board: the wall picture about 140 px wide (Q11); the default indigo curtain in the doorway
+   with the next customer behind it in the shade, his bubble on top (Q12); the queue count right of the doorway,
+   centred on it vertically (Q7); the lanterns off that panel. **Curtain centring, measured:** the curtain frames'
+   pivot is already the centre of their opaque box (0.457 of the width, the baked shadow included); the backdrop's
+   doorway at its row 200 runs from frame 886 to 1106 px (design x 403 to 503, centre 453) and its light opening
+   910 to 1075 (design 414 to 489, centre 451). So the cloth itself, without its baked shadow, sits right of the
+   pivot: centre the cloth (its non-shadow pixels) on the opening, not the frame's opaque box.
+5. **The board option sheet** (Done when 3, 4's decor part) in the new view with every slot filled, then the kit
+   sheet (Done when 4), into the game (5: the view code per item 2), measurements (6).
 
-Gotchas: `art/work/` is gitignored (renders, grids, passes); the ComfyUI server was started from this chat
-(`E:\AI\ComfyUI_windows_portable`, log `E:\AI\comfyui-sbt17.log`); the dev server on 5173 belonged to another chat
-(the app allows 5 per folder). At 8 steps, denoise 0.70, 0.75 and 0.80 give the same images.
+Gotchas: `art/work/` is gitignored (renders, passes, the mock-up's renders and frames); `t17_persp.py frames` must
+run before its Blender step; Blender writes a relative `--out` somewhere else, so the scripts join it to the repo root;
+the ComfyUI server was started in chat 1 (`E:\AI\ComfyUI_windows_portable`) and still ran in chat 2. The composed
+sheets (`art/work/t17/board/sheet.png`, `A/composed.png`) are the flat view, superseded by Q8.
 
-**Model:** Opus, high effort. Start line: `Read docs/tickets/SB-T17-board-ui-art.md and do ticket SB-T17 (chat 2).`
+**Model:** Opus, high effort. Start line: `Read docs/tickets/SB-T17-board-ui-art.md and do ticket SB-T17 (chat 3).`
