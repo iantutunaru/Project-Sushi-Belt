@@ -202,7 +202,7 @@ Items 3, 4 and 5 are met; 8 is drafted; 6, 7 and 9's close wait for the play rou
 
 For chat 3 (the play rounds and the close; Opus, high effort). Open: items 6, 7, 9 (8 is drafted in Result chat 2).
 
-- **Round 1 is written:** `docs/sessions/SB-T14-r1.md` (levels 1 to 10 and Hard level 15 on the phone, tap files to
+- **Round 1 is played (2026-12-01), every row passed:** results in `docs/sessions/SB-T14-r1.md`. Left for chat 3: read its 22 tap files (all labelled `L1` by a logger bug, fixed after the round: tell the plays apart by replay); R5 felt the 2-lap thaw as long; the user retried levels to keep three stars; R8 heat and below 60 FPS (a different problem: ask the user where the performance check goes, SB-T15 or SB-T11; noted in the index). The round was (levels 1 to 10 and Hard level 15 on the phone, tap files to
   `docs/sessions/taps/` under round `t14r1`). If the user has played it, record the reply and read the tap files
   (`SB_ROUND=t14r1`, `tools/tap_read.probe.ts`, `tools/tap_detail.probe.ts`; the round levels are now table rows, so
   check those probes find `L<n>` levels in `LEVELS`, not only `tools/rounds/`). Numbers the play contradicts go into

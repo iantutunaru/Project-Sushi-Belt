@@ -134,7 +134,8 @@ export class LevelScene extends Phaser.Scene {
     this.shownAt = this.now();
     this.shownWall = performance.now();
     this.plays++;
-    this.recorder = round ? new TapRecorder({ ...round.meta, play: this.plays }, round.post) : null;
+    // The level played, not the one the link opened (SB-T14 round 1 labelled every play after Next as L1).
+    this.recorder = round ? new TapRecorder({ ...round.meta, level: `L${this.level.id}`, play: this.plays }, round.post) : null;
 
     // Before the first tap (SB-T08-Q9): the logo on a first visit, HARD on a Hard level, the new-dish card.
     if (this.logo) this.banners.push(new BoardBanner(this, tex, DEPTH.banner, 'logo'));

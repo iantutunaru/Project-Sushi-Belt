@@ -32,4 +32,22 @@ of levels 1, 3 and 11. The bots' numbers for each level: the curve table in `doc
 
 ## Results
 
-(Recorded by the next chat from the reply and the tap files in `docs/sessions/taps/`.)
+Played 2026-12-01 on the iPhone 13, iOS Chrome 158; 22 tap files (`docs/sessions/taps/*_t14r1_*`). The user's words:
+
+| Row | Reply | Settles |
+|---|---|---|
+| R1 | all good, pass | Levels 1 to 5 read without text |
+| R2 | I did, to make more space | The tray lesson happens, used for belt room |
+| R3 | it did | The warning shows on level 4 |
+| R4 | yes, all good | The pair reads as one object (watch-list item closed) |
+| R5 | yes, but dish had to do more than 1 round around to thaw | Frost readable; the 2-lap thaw (SB-T14-Q2) is felt as long. Not a fail: the rule as decided; whether it is too long is open for chat 3 with the tap files |
+| R6 | all felt good, always felt right in the concentration zone | Levels 6 to 10 and Hard level 10 fair |
+| R7 | felt fair to me, I didn't feel that it was too difficult and overall felt fun | Hard level 15 fair, not too hard |
+| R8 | just the FPS and heat | The phone heats up and runs below 60 FPS: a different problem from this ticket (performance), noted in the tickets index |
+
+Also said: "had to restart some levels not to lose any stars as I made some mistakes sometimes" (retries to keep three
+stars: the Hard star loss of SB-T07-Q33 is felt; the tap files give how often).
+
+**Not yet read:** the tap files. Every file is labelled `L1` (the logger labelled each play with the level the link
+opened, not the one played after Next; fixed after the round in `src/scenes/LevelScene.ts`), so chat 3 tells the
+plays apart by replaying each file on every candidate level and keeping the one whose end and end tick match.
