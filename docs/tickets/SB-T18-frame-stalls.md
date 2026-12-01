@@ -108,7 +108,8 @@ half waiting on the graphics chip; work started by a tap (tweens, objects made a
     to 0.34 a second; `x=batch` changes nothing; the phone cool. The probe did not change the picture (R1 against
     round 3). Not fixed yet.
 
-- **Chat 2** (2026-12-01, Fable high, peak context about 290k, one helper: the round-checker): the fix built and
+- **Chat 2** (2026-12-01, Fable high, peak context about 290k; helper: the round-checker, two runs, the first 139k tokens, the second's count not
+  reported to the chat before the hand-over): the fix built and
   checked headless, the look measured unchanged, round 2's checklist written. Not played yet.
   - **Built (Done when 3, the fix).** `src/view/CustomersView.ts`: no render into a texture on a core event. The
     bubbles are baked when the scene starts, one per order size the level has, for a seat and for the door

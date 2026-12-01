@@ -30,11 +30,12 @@ Reply in one line, for example: `R1 smooth · R2 right · R3 done · R4 cool · 
 `npm run typecheck` clean, `node tools/play_check.mjs` through every screen with no error and no placeholder, also in
 a round (the frames files arrive and read). The look, measured: the opening boards of levels 12 and 7 with a tick on
 every seat, shot on the build before the fix and after it (`node tools/board_shot.mjs`, `python tools/board_diff.py`):
-0.07% of the pixels differ by more than 8 of 255, all of them on the edge lines of the ticks, the door's bubble, the
-meter's frame and the door count's pill, which is up to 1 design pixel wider than before (`docs/sessions/SB-T18-shots/bubbles-before-after-l12.png`: before, after, the differences in red). The
+0.07% of the pixels differ by more than 8 of 255, all of them on the edge lines of the ticks, the door's bubble and the
+meter's frame; on other levels (the round check's shots of levels 1, 3, 4, 6 and 15) also on the door count's pill,
+which is up to 1 design pixel wider than before (`docs/sessions/SB-T18-shots/bubbles-before-after-l12.png`: before, after, the differences in red). The
 view against the rules, by the round check's own script during real-touch play (level 12 idle to the fail, Retry,
 won; levels 13, 2 and 6): 188 comparisons of the bubbles, icons, ticks, the door count and the meter, 0 mismatches.
-**The round check** (one run, then one more on its fixes): 4 findings, 4 fixed (R3 said 20 seconds but the level
+**The round check** (one run, then one more on its fixes): 4 findings, 4 fixed, and the second run found the sheet does not show the pill's difference, now said above (R3 said 20 seconds but the level
 fails after about 26, so there was no Retry yet; three more frame kinds given a target; the pill named in the
 look's differences; the build committed), none open. It could not tell: whether the phone reaches port 4175 (from
 the PC the Wi-Fi address answers). The renders into textures, headless on one play-through: in play one (the door count's pill at a new width), the rest when
