@@ -15,7 +15,7 @@ export class PauseMenu {
 
   constructor(scene: Phaser.Scene, tex: number, homeDot: boolean, actions: { resume: () => void; restart: () => void; home: () => void }) {
     const o = (this.overlay = new Overlay(scene, SHEET_DEPTH.menu, 0.5));
-    o.panel(CX, 480, 380, 380);
+    o.panel(tex, CX, 480, 380, 380);
     o.button(tex, { id: 'resume', x: CX, y: 380, w: 290, h: 84, label: 'Resume', icon: 'play', role: 'go', onTap: actions.resume });
     o.button(tex, { id: 'restart', x: CX, y: 480, w: 290, h: 76, label: 'Restart', icon: 'restart', onTap: actions.restart });
     o.button(tex, { id: 'pauseHome', x: CX, y: 575, w: 290, h: 76, label: 'Home', icon: 'home', onTap: actions.home }).setDot(homeDot);
@@ -38,7 +38,7 @@ export class AdScreen {
 
   constructor(scene: Phaser.Scene, tex: number, onClose: () => void) {
     const o = (this.overlay = new Overlay(scene, SHEET_DEPTH.ad, 0.88));
-    o.panel(CX, 470, 440, 460, 0x2b2f3d);
+    o.panel(tex, CX, 470, 440, 460, 0x2b2f3d);
     o.text(tex, CX, 330, 'An ad would play here', TEXT_SIZE.body + 4, '#ffffff');
     const count = o.text(tex, CX, 480, String(AD_SECONDS), TEXT_SIZE.logo + 40, '#ffffff');
     o.text(tex, CX, 655, 'Portfolio demo: no real ad', TEXT_SIZE.small, '#c9cdd8');
@@ -79,7 +79,7 @@ export class MessageSheet {
 
   constructor(scene: Phaser.Scene, tex: number, message: string, buttons: SheetButton[]) {
     const o = (this.overlay = new Overlay(scene, SHEET_DEPTH.sheet, 0.55));
-    o.panel(CX, 480, 440, 300);
+    o.panel(tex, CX, 480, 440, 300);
     o.text(tex, CX, 430, message, TEXT_SIZE.body, '#1b1d2a').setWordWrapWidth(380).setLineSpacing(4);
     const w = buttons.length > 1 ? 170 : 220;
     buttons.forEach((b, i) => {

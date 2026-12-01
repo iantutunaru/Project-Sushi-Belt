@@ -87,9 +87,11 @@ const COIN_D = 60;
 export const coinScale = (r: number) => ((2 * r) / COIN_D) * ART_SCALE;
 
 /** Every texture key the game draws in code (src/view/textures.ts) or Phaser makes; anything else must be art. */
-export const CODE_TEXTURES: readonly string[] = ['star', 'starLost', 'frost:1', 'frost:2', 'board', '__DEFAULT', '__WHITE', '__NORMAL'];
+export const CODE_TEXTURES: readonly string[] = ['star', 'starLost', 'frost:1', 'frost:2', 'board', '__DEFAULT', '__WHITE', '__NORMAL',
+  // Code-drawn shapes baked into textures (src/view/sketch.ts): the slat, the anger mark, the chef's glow and bubbles, the hint's rings.
+  'slat', 'anger', 'chefGlow', 'chefBubble', 'chefBubble:warn', 'hintDisc', 'hintRing'];
 /** The texture keys an image may show: the two sheets and the code-drawn style parts (the placeholder check). */
-export const allowedTexture = (key: string) => key === 'art1' || key === 'art2' || CODE_TEXTURES.includes(key);
+export const allowedTexture = (key: string) => key === 'art1' || key === 'art2' || CODE_TEXTURES.includes(key) || /^sketch:\d+$/.test(key);
 
 /** Game event sent once `art2` has loaded. */
 export const ART2_READY = 'art2-ready';

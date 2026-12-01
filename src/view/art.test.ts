@@ -44,8 +44,8 @@ describe('sprite sheets', () => {
   });
 
   it('let the placeholder check pass the sheets and the code-drawn style parts only', () => {
-    expect(['art1', 'art2', 'star', 'starLost', 'frost:1', 'frost:2', 'board'].every(allowedTexture)).toBe(true);
+    expect(['art1', 'art2', 'star', 'starLost', 'frost:1', 'frost:2', 'board', 'sketch:12', 'slat', 'hintRing'].every(allowedTexture)).toBe(true);
     // The placeholders SB-T15 removed (src/view/textures.ts before it).
-    expect(['plate:california', 'plate:california:plain', 'plate:unknown', 'face', 'chef', 'hand', '__MISSING'].some(allowedTexture)).toBe(false);
+    expect(['plate:california', 'plate:california:plain', 'plate:unknown', 'face', 'chef', 'hand', 'sketch:', 'sketch:x', '__MISSING'].some(allowedTexture)).toBe(false);
   });
 });

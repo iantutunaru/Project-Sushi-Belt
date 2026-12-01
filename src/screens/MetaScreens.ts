@@ -9,6 +9,7 @@ import type { Meta } from '../meta/Meta';
 import { owns } from '../meta/progress';
 import { coinImage, Overlay, TEXT_SIZE, type KitButton } from '../ui/kit';
 import { addLook, ART_SCALE, decorFrame, deluxePlate, plainPlate, UNKNOWN_PLATE } from '../view/art';
+import { Sketch } from '../view/sketch';
 import { DESIGN_W } from '../view/layout';
 import { MessageSheet, SHEET_DEPTH } from './Sheets';
 
@@ -33,7 +34,7 @@ abstract class MetaScreen {
     panel: { y: number; h: number },
   ) {
     this.overlay = new Overlay(ctx.scene, SHEET_DEPTH.menu, 0.5);
-    this.overlay.panel(CX, panel.y, 500, panel.h);
+    this.overlay.panel(ctx.tex, CX, panel.y, 500, panel.h);
     this.overlay.button(ctx.tex, { id: 'close', x: CX + 222, y: panel.y - panel.h / 2 + 18, w: 60, h: 60, round: true, icon: 'close', role: 'danger', onTap: () => this.close() });
   }
 
@@ -83,9 +84,7 @@ export class ShopScreen extends MetaScreen {
     const { meta, tex, scene } = this.ctx;
     meta.packs.forEach((pack, i) => {
       const y = 280 + i * 125;
-      const g = this.keep(scene.add.graphics());
-      g.fillStyle(0xe8dcc4, 1);
-      g.fillRoundedRect(CX - 220, y - 52, 440, 104, 18);
+      this.keep(cell(scene, tex, CX - 220, y - 52, 440, 104, 18));
       this.text(CX - 70, y - 18, pack.name, TEXT_SIZE.body).setOrigin(0.5);
       if (pack.coins > 0) {
         this.keep(coinImage(scene, CX - 130, y + 22, 13));
@@ -105,14 +104,20 @@ export class ShopScreen extends MetaScreen {
   }
 }
 
+/** A list cell's light rounded ground, baked (src/view/sketch.ts). */
+function cell(scene: Phaser.Scene, tex: number, x: number, y: number, w: number, h: number, r: number) {
+  const s = new Sketch(scene, { x: x - 2, y: y - 2, w: w + 4, h: h + 4 }, tex);
+  s.g.fillStyle(0xe8dcc4, 1);
+  s.g.fillRoundedRect(x, y, w, h, r);
+  return s.commit().image;
+}
+
 /** One decor option: its look, its name, and Buy (price), Place or Placed. Used by Collection and the slot sheet. */
 function decorCell(ctx: ScreenCtx, overlay: Overlay, item: DecorItem, x: number, y: number, after: () => void, body: Phaser.GameObjects.GameObject[]) {
   const { scene, tex, meta } = ctx;
-  const g = scene.add.graphics();
+  const g = cell(scene, tex, x - 108, y - 56, 216, 112, 16);
   overlay.add(g);
   body.push(g);
-  g.fillStyle(0xe8dcc4, 1);
-  g.fillRoundedRect(x - 108, y - 56, 216, 112, 16);
   // The item's sprite fitted into the cell's left part (84 x 84 design px), no larger than twice its slot size.
   const img = addLook(scene, x - 62, y, decorFrame(item.id));
   const k = Math.min(2, 84 / (img.width * ART_SCALE), 84 / (img.height * ART_SCALE));
@@ -169,9 +174,7 @@ export class CollectionScreen extends MetaScreen {
     const met = meta.met;
     DISH_IDS.forEach((dish: DishId, i) => {
       const y = 215 + i * 112;
-      const g = this.keep(scene.add.graphics());
-      g.fillStyle(0xe8dcc4, 1);
-      g.fillRoundedRect(CX - 225, y - 50, 450, 100, 16);
+      this.keep(cell(scene, tex, CX - 225, y - 50, 450, 100, 16));
       const known = met.has(dish);
       const deluxe = DELUXE.find((d) => d.dish === dish)!;
       const img = (key: string, x: number) => this.keep(addLook(scene, x, y + 4, key).setScale(0.7 * ART_SCALE));

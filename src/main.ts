@@ -7,6 +7,7 @@ import { EventLog, readAb, type KeyValueStore } from './analytics/log';
 import { LEVELS, levelByNumber } from './data/levels';
 import { Meta } from './meta/Meta';
 import { PauseController } from './platform/pause';
+import { FrameRate } from './platform/frameRate';
 import { RoundLink, browserLabel } from './platform/round';
 import { ArtLoaderScene } from './scenes/artGate';
 import { HomeScene } from './scenes/HomeScene';
@@ -142,6 +143,15 @@ const game = new Phaser.Game({
 game.registry.set('dpr', dpr);
 game.registry.set('setup', setup);
 game.registry.set('meta', meta);
+// In a round, the frame rate goes to the PC with the event log (SB-T15 Done when 6): one `fps` event per 10 s.
+if (round) {
+  const fps = new FrameRate(
+    (w) => log.log('fps', { ...w, s: w.s.join(',') }),
+    () => (game.scene.isActive('level') ? 'level' : game.scene.isActive('home') ? 'home' : 'boot'),
+  );
+  game.events.on(Phaser.Core.Events.POST_RENDER, () => fps.frame(performance.now()));
+  document.addEventListener('visibilitychange', () => document.hidden && fps.flush());
+}
 
 // A session ends when the page is hidden or closed, and a new one starts when it shows again (rules section 10).
 // A play still running in a round is sent as it stands.

@@ -7,12 +7,18 @@ import { BeltView } from './BeltView';
 import { hintActive, wantedSlots } from './hint';
 import { addLook, ART_SCALE, PAW } from './art';
 import { COLOURS, PLATE_R } from './layout';
+import { bakeTexture } from './sketch';
 
 /** Seconds without a tap before the hand shows (rules section 5). */
 const HAND_AFTER_MS = 2000;
+/** The ring's largest radius (it pulses between PLATE_R + 8 and this); baked once at this size and scaled down. */
+const RING_R = PLATE_R + 16;
+const DISC_KEY = 'hintDisc';
+const RING_KEY = 'hintRing';
 
 export class HintView {
-  private rings: Phaser.GameObjects.Graphics;
+  /** A disc and its outline per wanted plate, made as needed. */
+  private rings: { disc: Phaser.GameObjects.Image; ring: Phaser.GameObjects.Image }[] = [];
   private hand: Phaser.GameObjects.Image;
   private lastTap = 0;
   private handShown = false;
@@ -20,10 +26,19 @@ export class HintView {
 
   constructor(
     private scene: Phaser.Scene,
-    ringDepth: number,
+    private tex: number,
+    private ringDepth: number,
     handDepth: number,
   ) {
-    this.rings = scene.add.graphics().setDepth(ringDepth);
+    const box = { x: -RING_R - 3, y: -RING_R - 3, w: 2 * RING_R + 6, h: 2 * RING_R + 6 };
+    bakeTexture(scene, DISC_KEY, box, tex, (g) => {
+      g.fillStyle(COLOURS.hint, 1);
+      g.fillCircle(0, 0, RING_R);
+    });
+    bakeTexture(scene, RING_KEY, box, tex, (g) => {
+      g.lineStyle(3, COLOURS.ink, 1);
+      g.strokeCircle(0, 0, RING_R);
+    });
     // The paw's pivot is its fingertip (tools/build_sprites.py).
     this.hand = addLook(scene, 0, 0, PAW).setScale(ART_SCALE).setDepth(handDepth).setVisible(false);
     this.lastTap = scene.time.now;
@@ -39,22 +54,34 @@ export class HintView {
     this.handShown = false;
   }
 
+  private addRing() {
+    const r = {
+      disc: this.scene.add.image(0, 0, DISC_KEY).setDepth(this.ringDepth),
+      ring: this.scene.add.image(0, 0, RING_KEY).setDepth(this.ringDepth).setAlpha(0.6),
+    };
+    this.rings.push(r);
+    return r;
+  }
+
   render(sim: Sim, time: number) {
-    this.rings.clear();
     const active = hintActive(sim);
     const slots = active ? wantedSlots(sim) : [];
+    this.rings.forEach((r, i) => {
+      r.disc.setVisible(i < slots.length);
+      r.ring.setVisible(i < slots.length);
+    });
     if (!slots.length) {
       this.hand.setVisible(false);
       return;
     }
     const pulse = 0.5 + 0.5 * Math.sin(time / 160);
-    for (const s of slots) {
+    const k = (PLATE_R + 8 + 8 * pulse) / RING_R / this.tex;
+    slots.forEach((s, i) => {
       const p = BeltView.slotPoint(sim, s);
-      this.rings.fillStyle(COLOURS.hint, 0.45 + 0.45 * pulse);
-      this.rings.fillCircle(p.x, p.y, PLATE_R + 8 + 8 * pulse);
-      this.rings.lineStyle(3, COLOURS.ink, 0.6);
-      this.rings.strokeCircle(p.x, p.y, PLATE_R + 8 + 8 * pulse);
-    }
+      const r = this.rings[i] ?? this.addRing();
+      r.disc.setPosition(p.x, p.y).setScale(k).setAlpha(0.45 + 0.45 * pulse);
+      r.ring.setPosition(p.x, p.y).setScale(k);
+    });
 
     const idle = time - this.lastTap >= HAND_AFTER_MS;
     this.hand.setVisible(idle);

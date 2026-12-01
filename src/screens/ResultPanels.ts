@@ -39,7 +39,7 @@ export class WinPanel {
     actions: WinActions,
   ) {
     const o = (this.overlay = new Overlay(scene, depth, 0.45));
-    o.panel(PX, PY, PW, PH);
+    o.panel(tex, PX, PY, PW, PH);
     if (stars) {
       const gap = 104;
       for (let i = 0; i < stars.of; i++) {
@@ -97,7 +97,7 @@ export class FailPanel {
 
   constructor(scene: Phaser.Scene, tex: number, depth: number, canContinue: boolean, actions: FailActions) {
     const o = (this.overlay = new Overlay(scene, depth, 0.45));
-    o.panel(PX, PY, PW, PH - 90);
+    o.panel(tex, PX, PY, PW, PH - 90);
     // A spill cross instead of words.
     const g = o.add(scene.add.graphics());
     const my = ROW.mark + 40;

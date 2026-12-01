@@ -60,7 +60,7 @@ export class HomeScene extends Phaser.Scene {
     wall.fillRect(0, 0, DESIGN_W, HUD.h);
 
     new BeltView(this, tex, DEPTH.belt);
-    new TrayView(this, DEPTH.tray, 0);
+    new TrayView(this, tex, DEPTH.tray, 0);
     new CustomersView(this, tex, DEPTH.customers, DEPTH.customerBody, 3).empty();
     this.decor = new DecorView(this, DEPTH.decor, DEPTH.decorFront, meta.progress.placed, { onSlot: (s) => this.openSlot(s) });
 

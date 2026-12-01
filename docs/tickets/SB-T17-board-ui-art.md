@@ -41,6 +41,9 @@ every plate stays the same size and in the same place, so the tap areas and the 
   and `HomeScene.ts`; the kit (`sticker`, `stickerCircle`, `drawIcon`, `KitButton`, `Overlay`) in `src/ui/kit.ts`;
   the order bubbles in `src/view/CustomersView.ts`; the top bar in `src/view/HudView.ts`. The backdrop is already a
   painted sprite (`BACKDROP` in `src/view/art.ts`).
+- **Code-drawn shapes are baked** (SB-T15, the phone's heat): Phaser 4 rebuilds every Graphics object's triangles
+  every frame, which was over 90% of the frame's work; `src/view/sketch.ts` (`Sketch`, `bakeTexture`) draws a shape
+  once into a texture. Any code-drawn part this ticket keeps goes through it; check with `node tools/frame_profile.mjs`.
 - **The sprite route** (SB-T15): masters in `art/sprites/`, sheets built by `python tools/build_sprites.py` into
   `src/assets/sprites/`, checked by `src/view/art.test.ts`; frames at 2.2 device px per design px, shown at
   `ART_SCALE`; two load groups (`art1` before the first tap, `art2` behind play, `src/scenes/artGate.ts`).

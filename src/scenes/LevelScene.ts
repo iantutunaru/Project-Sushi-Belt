@@ -125,12 +125,12 @@ export class LevelScene extends Phaser.Scene {
     this.decor = new DecorView(this, DEPTH.decor, DEPTH.decorFront, meta.progress.placed);
     this.belt = new BeltView(this, tex, DEPTH.belt);
     this.chef = new ChefView(this, tex, DEPTH.chef);
-    this.tray = new TrayView(this, DEPTH.tray, this.level.traySlots);
+    this.tray = new TrayView(this, tex, DEPTH.tray, this.level.traySlots);
     this.customers = new CustomersView(this, tex, DEPTH.customers, DEPTH.customerBody, this.level.seats);
     this.flights = new FlightsView(this, DEPTH.flights);
     this.shownCoins = meta.coins;
     this.hud = new HudView(this, tex, DEPTH.hud, this.level.id, this.sim.tuning.strikes, meta.coins, () => this.openPause());
-    this.hint = new HintView(this, DEPTH.hintRing, DEPTH.hintHand);
+    this.hint = new HintView(this, tex, DEPTH.hintRing, DEPTH.hintHand);
     this.sim.on((e) => this.onEvent(e));
     levelLog?.attach(this.sim);
     this.hint.onShown(() => levelLog?.hintShown(this.level.id));

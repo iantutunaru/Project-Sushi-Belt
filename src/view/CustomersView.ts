@@ -2,27 +2,32 @@
 // Each customer is an animal shown waist up behind the counter (SB-T15-Q1), its animal fixed by its place in the
 // queue; moods (SB-T10-Q5): happy while eating, annoyed on every seated customer while the chef's countdown runs
 // (SB-T15-Q2) with the anger mark drawn in code beside the head (SB-T10-Q21), else waiting. Bubbles are redrawn when
-// the core reports a change; moods, the eating hop and the mark's pulse run every frame.
+// the core reports a change (baked, src/view/sketch.ts); moods, the eating hop and the mark's pulse run every frame.
 import type * as Phaser from 'phaser';
 import type { Sim } from '../core/sim';
 import type { Customer } from '../core/types';
 import { kitText, TEXT_SIZE } from '../ui/kit';
 import { addLook, animalOf, ART_SCALE, customerFrame, plateKey, setLook, type CustomerMood } from './art';
 import { COLOURS, COUNTER, DOOR, DOOR_BADGE, PLATE_R, SEATS } from './layout';
+import { bakeTexture, Sketch } from './sketch';
 
 /** The customer's pivot (the counter line in the frame) sits this far below the counter's top edge, hidden by it. */
 const BODY_Y = COUNTER.top + 2;
 /** The anger mark beside the head: offset from the pivot at scale 1, and its size. */
 const ANGER = { dx: 46, dy: -100, s: 13 };
+const ANGER_KEY = 'anger';
+/** The widest order (3 dishes, `order` in src/data/levels.ts) and the bubble's height with its tail and shadow. */
+const BUBBLE_MAX_W = 3 * SEATS.iconGap + 14;
+const BUBBLE_H = 2 * SEATS.iconR + 18;
 
 interface Spot {
   x: number;
   scale: number;
   body: Phaser.GameObjects.Image;
-  anger: Phaser.GameObjects.Graphics;
-  bubble: Phaser.GameObjects.Graphics;
+  anger: Phaser.GameObjects.Image;
+  bubble: Sketch;
   /** Ticks over delivered dishes, above the icons. */
-  ticks: Phaser.GameObjects.Graphics;
+  ticks: Sketch;
   icons: Phaser.GameObjects.Image[];
   customer: Customer | null;
 }
@@ -45,10 +50,11 @@ function drawAnger(g: Phaser.GameObjects.Graphics, s: number) {
 export class CustomersView {
   private spots: Spot[] = [];
   private door: Spot;
-  private badge: Phaser.GameObjects.Graphics;
+  private badge: Sketch;
   private badgeText: Phaser.GameObjects.Text;
   private levelId = 1;
   private warning = false;
+  private badgeDrawn = false;
 
   /**
    * `bodyDepth` is under the counter (the counter hides the lower body); `depth` is for the bubbles and the badge,
@@ -56,14 +62,15 @@ export class CustomersView {
    */
   constructor(
     private scene: Phaser.Scene,
-    tex: number,
+    private tex: number,
     private depth: number,
     private bodyDepth: number,
     seats: number,
   ) {
+    bakeTexture(scene, ANGER_KEY, { x: -2 * ANGER.s - 4, y: -2 * ANGER.s - 4, w: 4 * ANGER.s + 8, h: 4 * ANGER.s + 8 }, tex, (g) => drawAnger(g, ANGER.s));
     for (let s = 0; s < seats; s++) this.spots.push(this.makeSpot(SEATS.xs[s], 1));
     this.door = this.makeSpot(DOOR.x, DOOR.faceScale);
-    this.badge = scene.add.graphics().setDepth(depth + 0.4);
+    this.badge = new Sketch(scene, { x: DOOR_BADGE.x - 44, y: DOOR_BADGE.y - DOOR_BADGE.r - 6, w: 88, h: 2 * DOOR_BADGE.r + 12 }, tex, depth + 0.4);
     this.badgeText = kitText(scene, tex, DOOR_BADGE.x, DOOR_BADGE.y, '', TEXT_SIZE.small).setDepth(depth + 0.5);
   }
 
@@ -72,12 +79,19 @@ export class CustomersView {
       x,
       scale,
       body: addLook(this.scene, x, BODY_Y, customerFrame('cat', 'waiting')).setScale(scale * ART_SCALE).setDepth(this.bodyDepth).setVisible(false),
-      anger: this.scene.add.graphics().setDepth(this.bodyDepth + 0.01).setVisible(false),
-      bubble: this.scene.add.graphics().setDepth(this.depth + 0.1),
-      ticks: this.scene.add.graphics().setDepth(this.depth + 0.3),
+      anger: this.scene.add.image(0, 0, ANGER_KEY).setDepth(this.bodyDepth + 0.01).setVisible(false),
+      bubble: new Sketch(this.scene, this.bubbleBox(x, scale), this.tex, this.depth + 0.1),
+      ticks: new Sketch(this.scene, this.bubbleBox(x, scale), this.tex, this.depth + 0.3),
       icons: [],
       customer: null,
     };
+  }
+
+  /** The area a bubble at `x` may cover: the widest order, the tail, the shadow, a little room. */
+  private bubbleBox(x: number, k: number) {
+    const w = BUBBLE_MAX_W * k + 16;
+    const h = BUBBLE_H * k;
+    return { x: x - w / 2, y: SEATS.bubbleY - h / 2 - 6, w: w + 6, h: h + 16 * k + 14 };
   }
 
   /** No customers (Home, the board at rest): bodies, bubbles and the door badge hidden. */
@@ -101,15 +115,20 @@ export class CustomersView {
     // "+N" behind the door customer, "0" when the door customer is the last, nothing once the door is empty.
     const show = !!sim.customers.door;
     const behind = sim.customers.waiting - (show ? 1 : 0);
+    const label = show ? (behind > 0 ? `+${behind}` : '0') : '';
+    if (label === this.badgeText.text && this.badgeDrawn === show) return;
+    this.badgeText.setText(label);
+    this.badgeDrawn = show;
     this.badge.clear();
-    this.badgeText.setText(show ? (behind > 0 ? `+${behind}` : '0') : '');
     if (show) {
       const { x, y, r } = DOOR_BADGE;
       const w = Math.max(2 * r, this.badgeText.width + 14);
-      this.badge.fillStyle(COLOURS.white, 1);
-      this.badge.fillRoundedRect(x - w / 2 - 3, y - r - 3, w + 6, 2 * r + 6, r + 3);
-      this.badge.fillStyle(COLOURS.ink, 1);
-      this.badge.fillRoundedRect(x - w / 2, y - r, w, 2 * r, r);
+      const g = this.badge.g;
+      g.fillStyle(COLOURS.white, 1);
+      g.fillRoundedRect(x - w / 2 - 3, y - r - 3, w + 6, 2 * r + 6, r + 3);
+      g.fillStyle(COLOURS.ink, 1);
+      g.fillRoundedRect(x - w / 2, y - r, w, 2 * r, r);
+      this.badge.commit();
     }
   }
 
@@ -129,7 +148,7 @@ export class CustomersView {
     const w = n * gap + 14 * k;
     const h = 2 * r + 18 * k;
     const by = SEATS.bubbleY;
-    const g = spot.bubble;
+    const g = spot.bubble.g;
     g.fillStyle(COLOURS.ink, 0.3);
     g.fillRoundedRect(spot.x - w / 2 + 4, by - h / 2 + 4, w, h, 12 * k);
     g.fillStyle(COLOURS.white, 1);
@@ -150,7 +169,7 @@ export class CustomersView {
         .setAlpha(c.delivered[i] ? 0.35 : 1);
       spot.icons.push(icon);
       if (c.delivered[i]) {
-        const t = spot.ticks;
+        const t = spot.ticks.g;
         t.lineStyle(5 * k, COLOURS.tick, 1);
         t.beginPath();
         t.moveTo(x - r * 0.6, by);
@@ -159,6 +178,8 @@ export class CustomersView {
         t.strokePath();
       }
     });
+    spot.bubble.commit();
+    if (c.delivered.some(Boolean)) spot.ticks.commit();
   }
 
   /** Per-frame: each customer's look and mood, eating customers hop, the anger mark pulses. */
@@ -177,11 +198,10 @@ export class CustomersView {
       const hop = eating ? Math.abs(Math.sin(time / 110)) * 0.08 : 0;
       s.body.setScale(s.scale * (1 - hop * 0.5) * ART_SCALE, s.scale * (1 + hop) * ART_SCALE);
       const angry = mood === 'annoyed';
-      if (angry && !s.anger.visible) drawAnger(s.anger, ANGER.s);
       s.anger.setVisible(angry);
       if (angry) {
         const pulse = 1 + 0.18 * Math.abs(Math.sin(time / 150));
-        s.anger.setPosition(s.x + ANGER.dx * s.scale, BODY_Y + ANGER.dy * s.scale).setScale(pulse);
+        s.anger.setPosition(s.x + ANGER.dx * s.scale, BODY_Y + ANGER.dy * s.scale).setScale(pulse / this.tex);
       }
     });
   }
