@@ -55,8 +55,8 @@ export const DECOR: readonly DecorItem[] = [
   decor('wallArt', 1, 'Mount Fuji print', 80),
   decor('plant', 0, 'Bamboo pot', 50),
   decor('plant', 1, 'Bonsai', 85),
-  decor('sign', 0, 'Wooden sign', 55),
-  decor('sign', 1, 'Lit sign', 90),
+  decor('sign', 0, 'Indigo runner', 55),
+  decor('sign', 1, 'Red runner', 90),
   decor('curtain', 0, 'Indigo curtain', 60),
   decor('curtain', 1, 'Wave curtain', 95),
 ];
