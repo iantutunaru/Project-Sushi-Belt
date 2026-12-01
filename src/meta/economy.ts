@@ -1,5 +1,5 @@
 // The meta layer's numbers (rules section 6): coins for a win and the price of everything coins buy. Pure data and
-// arithmetic, no Phaser, no DOM. The prices come from the price table in docs/tickets/SB-T08-meta-screens.md
+// arithmetic, no Phaser, no DOM. The prices come from the price table in docs/tickets/closed/SB-T08-meta-screens.md
 // (tools/price_table.probe.ts prints it), not from feel.
 import type { DishId } from '../core/types';
 

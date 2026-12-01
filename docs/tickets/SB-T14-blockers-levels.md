@@ -37,6 +37,12 @@ checker. Split out of the old SB-T07 row by SB-Q16. Criteria 1, 2 and 11 are met
   `src/core/bot.ts` must play it, or the checker rejects every level that has it.
 - The first-move hint is built (`LevelDef.hint`); level 1 uses `'always'` (SB-T06-Q14).
 - The six dishes enter at about levels 1, 2, 5, 8, 11, 15 (rules section 8).
+- From SB-T08 (Q1 to Q17, `closed/SB-T08-meta-screens.md`): the level flow runs on the `LEVELS` list as it
+  stands (Next opens the next row; past the last, "More levels soon" replays it), a row's `hard: true` gives the
+  HARD banner, the Level button's tag and the Hard coins, and a dish's first level shows the new-dish card once
+  per dish. The price table's time model is an estimate until this ticket measures the level lengths: rerun
+  `tools/price_table.probe.ts` with them; a price changes only by a new decision. The first purchase sends Next
+  to Home once (SB-T08-Q8), so the pacing check's purchase depends on the coins the first levels pay.
 
 ## Done when
 

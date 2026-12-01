@@ -35,10 +35,24 @@ If it starts on Home instead, open Settings, Reset progress, Clear.
 
 Reply in one line, for example: `R1 yes, yes · R2 yes, yes · R3 yes, yes · R4 yes, clear · R5 yes, yes · R6 yes, names small · R7 yes, yes · R8 yes, yes · R9 nothing`.
 
-**Automatic (done):** `npm test` (88 pass), `npm run typecheck`, `npm run build`, and `node tools/play_check.mjs`
+**Automatic (done):** `npm test` (87 pass), `npm run typecheck`, `npm run build`, and `node tools/play_check.mjs`
 on the preview server: every row above played headless with real touches, from a first visit to the reset, no
 errors; screenshots in `docs/sessions/SB-T08-shots/`.
 
 ## Results
 
-(after the round)
+2026-12-01, the user's reply (the phone and the PC, Chrome, on the preview build):
+
+| Row | Result | The user's words |
+|---|---|---|
+| R1 | pass | "yes, all works" |
+| R2 | pass | "all worked, pass" |
+| R3 | pass | "yes, pass" |
+| R4 | pass | "all good" |
+| R5 | pass | "yes, all good" |
+| R6 | pass | "yes, all good" |
+| R7 | pass | "yes, all worked" |
+| R8 | pass | "Yes, all works" |
+| R9 | nothing odd | "all good" |
+
+Every row passed, nothing to fix: no round 2 (the ticket planned one only for fixes).

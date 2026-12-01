@@ -144,16 +144,15 @@ SB-T14 reruns the probe with its measured level lengths; a price changes only by
   and on the preview build: every screen with real touches from a first visit to the reset, all checks true, no
   errors, 23 screenshots in `docs/sessions/SB-T08-shots/`. Round 1's checklist: `docs/sessions/SB-T08-r1.md`.
   Peak context 375k by `npm run usage` (past the 320k plan: chat 2 starts fresh from this hand-over); $11.66.
+- **Chat 2** (2026-12-01, Opus 5.5, high effort). Round 1's reply read into `docs/sessions/SB-T08-r1.md`: all nine
+  rows passed on the phone and the PC, R9 nothing odd, so no fix list and no round 2 (done when 8). Close: rules
+  section 6's stale decor note fixed (SB-T10-Q19 keeps 2 options), SB-T14's Facts given this ticket's level flow and
+  the price probe rerun, the round checklist's test count corrected to 87. Checked again on the commit before the
+  close: `npm test` (87 pass), `npm run typecheck`, `npm run build` (JS 1,439 kB, 382 kB gzip), `node
+  tools/play_check.mjs` on the preview build (every check true, no errors, 126 s). No helpers. Peak context about
+  110k by `npm run usage`; about $1.
 
 ## Handoff
 
-**For chat 2** (Opus, high effort), after the user's round 1 (`docs/sessions/SB-T08-r1.md`):
-
-- Read the round's reply into the checklist's Results, a fix list for failed rows as a grilling round, then the fixes
-  and round 2 (ticket rule 8: chat 1 built and set up round 1; the fixes and the second round are chat 2's).
-- Done when still open: 8 (the user's click-through on phone and PC) and 9 (close: the ticket file to `closed/`, the
-  index row, the next ticket marked ready). Items 1 to 7 are built and checked (run log).
-- Gotchas: the queue badge moved to the door's lower-left (say so if the user asks about Q14's "top-left"); the
-  levels are SB-T07's samples (1, 6, 8, 10, 11), so Next after level 1 opens level 6 and the price table's time model
-  is an estimate; the new-dish card shows once per dish; a reload on Home returns to Home, mid level to that level's
-  start; Phaser text waits up to 2.5 s for the font at boot; files have mixed line ends (keep each file's own).
+Closed in chat 2 (2026-12-01): nothing open. What SB-T14 needs from this ticket is in its Facts (the level flow on
+`LEVELS`, `hard: true`, the new-dish card once per dish, the price probe to rerun with measured level lengths).

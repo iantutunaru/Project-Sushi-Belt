@@ -15,7 +15,7 @@ level is a puzzle, reached over a slope (Q17, Q21), and figuring a level out is 
 orders are the pressure (Q18); the fail is three strikes (Q23). Sections 4 and 6 (blockers, Continue) are re-read
 against it by SB-T14 and SB-T08; Continue empties the tray (Q18).
 
-**Meta and screens settled in SB-T08 (decisions `SB-T08-Qn` in `docs/tickets/SB-T08-meta-screens.md`):** sections 1,
+**Meta and screens settled in SB-T08 (decisions `SB-T08-Qn` in `docs/tickets/closed/SB-T08-meta-screens.md`):** sections 1,
 6 and 7 below: the top bar, coins by stars, Continue, the screens, the decor slots and the prices.
 
 ## 1. The board
@@ -178,7 +178,7 @@ Introduced one at a time around levels **6, 9, 13, 17 (tuning)**, each followed 
 - **Decor (SB-T08-Q3):** **5 fixed slots**, **2 options** each, empty at the start: 1 lantern (left edge), 2 wall
   art (between seats 1 and 2), 3 plant (between seats 2 and 3), 4 sign (above the door), 5 curtain (over the top of
   the door). Shown behind the customers in every level and on Home. A bought item places itself; Collection swaps
-  between owned ones. No free placement. (SB-T10 puts 2 against its own SB-T10-Q8, 3 options, to the user.)
+  between owned ones. No free placement. (SB-T10-Q19 keeps 2 options a slot.)
 - **Prices (SB-T08-Q15, tuning; the table in the ticket, `tools/price_table.probe.ts`):** decor 40, 45, 50, 55, 60
   (first options: lantern, wall art, plant, sign, curtain) and 75, 80, 85, 90, 95 (second options); deluxe 50, 55,
   60, 65, 70, 75 in the order the dishes enter; 1,050 in all. The first purchase comes after level 3 (level 2 with
