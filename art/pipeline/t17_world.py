@@ -90,7 +90,7 @@ CHEF_WAIST = 47  # px above his feet in the sprite at scale 1
 
 STATIONS = {
     # top: the work surface's height; floor: where the chef's feet are; chef_y: his depth (just behind the front strip)
-    "steel": {"top": 56, "floor": 0, "front": 74},
+    "steel": {"top": 48, "floor": -8, "front": 74},  # the top just above the rails (44), the chef's lane sunk
     "wood": {"top": 56, "floor": 0, "front": 74},  # steel's layout with a hinoki top (steel only in the sink)
     "case": {"top": 50, "floor": 22, "front": 78, "cut": 81},  # cut: the case's top shelf, not the island top
     "raised": {"top": 96, "floor": 40, "front": 40},
@@ -340,24 +340,40 @@ def blender_main():
     if st in ("steel", "wood", "case"):
         surf = "steel" if st == "steel" else "hinoki"
         side = "dark_wood" if st in ("steel", "wood") else "hinoki_v"
-        out_pts = outline(-IX, IX, IY0, IY1, 18)
-        # The top round the well: back part (behind the chef's front) is base; the strip in front of the well is front.
-        def top_back(bm):
-            top_face(bm, [(-IX + 18, wy0), (-wx, wy0), (-wx, wy1), (wx, wy1), (wx, wy0), (IX - 18, wy0), (IX, wy0 + 18),
-                          (IX, IY1 - 18), (IX - 18, IY1), (-IX + 18, IY1), (-IX, IY1 - 18), (-IX, wy0 + 18)][::1], top)
-        obj("station_top", top_back, surf)
-        obj("station_top_front", lambda bm: top_face(bm, [(-IX, IY0 + 18), (-IX + 18, IY0), (IX - 18, IY0), (IX, IY0 + 18),
-                                                             (IX, wy0), (-IX, wy0)], top + 0.2), surf, "front")
-        obj("station_walls", lambda bm: walls(bm, out_pts, 0, top), side, "front")
-        obj("well", lambda bm: (walls(bm, [(-wx, wy0), (wx, wy0), (wx, wy1), (-wx, wy1)], S["floor"], top, outward=False),
-                                top_face(bm, [(-wx, wy0), (wx, wy0), (wx, wy1), (-wx, wy1)], S["floor"])), "duckboard")
         if st in ("steel", "wood"):
-            # A sink left of the chef (a recess with a tap), a rice tub right, plate stacks at the back corners, a
-            # cutting board on the front strip.
-            obj("sink", lambda bm: (walls(bm, [(-IX + 14, wy0 + 6), (-wx - 10, wy0 + 6), (-wx - 10, wy0 + 70), (-IX + 14, wy0 + 70)],
-                                          top - 14, top + 0.3, outward=False),
-                                    top_face(bm, [(-IX + 14, wy0 + 6), (-wx - 10, wy0 + 6), (-wx - 10, wy0 + 70), (-IX + 14, wy0 + 70)], top - 14)),
-                "steel_dark")
+            # The counter meets the belt's inner rail (no floor between, the user on the stations sheet, SB-T17-Q14): its
+            # outline is the rail's inner edge, its walls start at the rail's top (below it the belt body covers them).
+            out_pts = belt_line(-hb, 16)
+            wall_z0 = BELT_H + RAIL_H
+        else:
+            out_pts = outline(-IX, IX, IY0, IY1, 18)
+            wall_z0 = 0
+        # The well: the same point count as the outline, so the top is one ring bridged point to point.
+        well_pts = outline(-wx, wx, wy0, wy1, 1.0, 16)
+
+        def top_ring(bm):
+            n = len(out_pts)
+            for i in range(n):
+                j = (i + 1) % n
+                quad(bm, [(*p, top) for p in (out_pts[i], out_pts[j], well_pts[j], well_pts[i])], (0, 0, 1))
+        # One object, so Freestyle draws no border where a front part would meet a back part (the diagonal lines on
+        # the second render). The front layer's mask comes from a stand-in over the strip in front of the well, drawn
+        # only in the mask render.
+        obj("station_top", top_ring, surf)
+        strip = [p for p in out_pts if p[1] < wy0] + [(BELT_WH - hb, wy0), (-BELT_WH + hb, wy0)]
+        scx = sum(p[0] for p in strip) / len(strip)
+        scy = sum(p[1] for p in strip) / len(strip)
+        strip.sort(key=lambda p: math.atan2(p[1] - scy, p[0] - scx))
+        proxy = obj("front_proxy", lambda bm: top_face(bm, strip, top + 0.1), surf, "front")
+        proxy["mask_only"] = True
+        obj("station_walls", lambda bm: walls(bm, out_pts, wall_z0, top), side, "front")
+        obj("well", lambda bm: (walls(bm, well_pts, S["floor"], top, outward=False), top_face(bm, well_pts, S["floor"])), "duckboard")
+        if st in ("steel", "wood"):
+            # A sink left of the chef (a raised steel basin, its hole darker, a tap), a rice tub right, plate stacks at the
+            # back corners, a cutting board on the front strip.
+            sx0, sx1, sy0, sy1 = -IX + 14, -wx - 10, wy0 + 6, wy0 + 70
+            obj("sink", lambda bm: box(bm, sx0, sx1, sy0, sy1, top, top + 2.5), "steel_dark")
+            obj("sink_hole", lambda bm: top_face(bm, [(sx0 + 4, sy0 + 4), (sx1 - 4, sy0 + 4), (sx1 - 4, sy1 - 4), (sx0 + 4, sy1 - 4)], top + 2.7), "well")
             tapx = (-IX - wx) / 2
 
             def tap(bm):
@@ -459,20 +475,40 @@ def blender_main():
 
     tb.ink(sc, px)
     sc.render.image_settings.file_format = "PNG"
+    for ob in sc.objects:
+        if ob.get("mask_only"):
+            ob.hide_render = True
     # Transparent where nothing is (above the floor's far edge): the backdrop goes there.
     sc.render.film_transparent = True
     sc.render.image_settings.color_mode = "RGBA"
     sc.render.filepath = os.path.join(out_dir, "board.png")
     bpy.ops.render.render(write_still=True)
     print("RENDERED", sc.render.filepath)
-    # Each layer alone: its objects drawn, every other object held out, transparent elsewhere.
+    # One mask per layer: its objects flat white, every other object held out, no ink. The layer is then cut out of the
+    # full render (compose), so it keeps the full render's ink lines: Freestyle ignores held-out objects when it hides
+    # lines, so a layer rendered alone showed hidden edges (the stray black lines on the first stations sheet).
+    sc.render.use_freestyle = False
+    white = bpy.data.materials.new("mask_white")
+    white.use_nodes = True
+    wn = white.node_tree
+    for n in list(wn.nodes):
+        if n.type != "OUTPUT_MATERIAL":
+            wn.nodes.remove(n)
+    wem = wn.nodes.new("ShaderNodeEmission")
+    wem.inputs["Color"].default_value = (1, 1, 1, 1)
+    wn.links.new(wem.outputs["Emission"], [n for n in wn.nodes if n.type == "OUTPUT_MATERIAL"][0].inputs["Surface"])
+    for ob in sc.objects:
+        ob.hide_render = False
+        if ob.type == "MESH":
+            ob.data.materials.clear()
+            ob.data.materials.append(white)
     for layer in ("counter", "front"):
         for ob in sc.objects:
             if ob.type == "MESH":
                 ob.is_holdout = layer_of.get(ob.name, "base") != layer
-        sc.render.filepath = os.path.join(out_dir, f"{layer}.png")
+        sc.render.filepath = os.path.join(out_dir, f"{layer}_mask.png")
         bpy.ops.render.render(write_still=True)
-        print("LAYER", sc.render.filepath)
+        print("MASK", sc.render.filepath)
 
 
 # ---- compose ----------------------------------------------------------------------------------------------------
@@ -493,6 +529,14 @@ def compose(st, board_dir=None):
 
     def paste(name):
         im = Image.open(os.path.join(bd, name)).convert("RGBA")
+        if name != "board.png":
+            # A layer: the full render through the layer's mask, grown 2 image px so its outline's ink comes along.
+            from PIL import ImageFilter
+            mask = Image.open(os.path.join(bd, name.replace(".png", "_mask.png"))).convert("RGBA").getchannel("A")
+            mask = mask.filter(ImageFilter.MaxFilter(5))
+            full = Image.open(os.path.join(bd, "board.png")).convert("RGBA")
+            im = Image.new("RGBA", full.size, (0, 0, 0, 0))
+            im.paste(full, (0, 0), mask)
         im = im.resize((W * Sx, (H - TOP_Y) * Sx), Image.LANCZOS)
         cv.alpha_composite(im, (0, TOP_Y * Sx))
 

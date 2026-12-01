@@ -95,6 +95,8 @@ every plate stays the same size and in the same place, so the tap areas and the 
 | SB-T17-Q11 | **The wall picture about 3 times wider than now** (about 140 design px on today's wall), between seats 1 and 2, behind the customers' heads. As recommended. |
 | SB-T17-Q12 | **A plain indigo curtain always hangs in the doorway** (the shop's curtains replace its look; shop and prices unchanged); the next customer stands behind it, half hidden in the doorway's shade, his order bubble still shown. As recommended. |
 | SB-T17-Q13 | **The customers' counter repainted on its own with a stronger pass** in the new view, from the wooden-counter photos; only the tray holes must line up (within 2 px); judged on a crop sheet. As recommended. |
+| SB-T17-Q14 | **The chef station: the steel work counter** (option 1 of `docs/design/sb-t17-stations.png`, from the photos): the inner counter at about belt height with a stainless steel top, a sink with a tap, a rice tub, plate stacks and a cutting board, the chef waist up in a gap in its middle. The countdown moves from the wall (SB-T15-Q14) to a small wooden sign standing on the counter's front edge. The user: also fix the stray black lines and the floor gaps between the station and the belt. Not taken: 2 (the same with a hinoki top, recommended), 3 (glass fish case), 4 (raised wooden island). |
+| SB-T17-Q15 | **The customers at their natural size** (1.0, faces 108 px), not true perspective (0.84) (`docs/design/sb-t17-customers.png`, B). As recommended. |
 
 ## Run log
 
