@@ -36,6 +36,29 @@ The bar (SB-T04): an average of at least 58 frames a second and no second under 
 to 4. First tap accepted 1851 ms and 1488 ms after load; every window meets the bar (average 169 to 170, worst second
 152). A PC reference only: the phone rows below are the ones that count.
 
+**The phone (2026-12-01, iPhone 13, iOS Chrome 158):** one event file
+(`docs/sessions/events/2026-12-01T15-34-59_t15r2_iOS-Chrome-158.0.8127.35.json`): a first visit in an Incognito tab
+played from level 1 to level 15 with Next, every level won, 10.6 minutes, so levels 6 and 12 were played inside it,
+not as their own loads. Read with `python tools/fps_read.py`:
+
+- **Load:** level 1 on screen and playable 0.46 s after the page's time origin (its `level_start`, logged once `art1`
+  has loaded; the phone's own clock); the first tap accepted at 5035 ms, which includes the first visit's logo and
+  the player's own reaction (SB-T14 round 3, before the art: 4344 ms).
+- **Frame rate:** 639 s in 10 s windows, average 58.4, worst second 51; no second under 50 anywhere. The average side
+  of the bar (at least 58) misses narrowly on 7 of the 28 level windows (57.8 to 57.9: levels 2, 4, 5, 6, 7's
+  whole level, 15's first 30 s); about 1.2 frames a second take over 34 ms (772 in 639 s), longest 170 ms (in the
+  first window, while level 2 opened). SB-T04's empty Phaser scene on the same phone: average 59.9 to 60.0, worst
+  second 59 to 60, so the game still drops about 1.5 frames a second that the engine alone does not.
+- **Heat:** no trend: minute 0 average 58.1, minute 10 59.0; the user felt the phone cool after 5 minutes (R5).
+  Before the fix (SB-T14 round 1) the phone heated and ran below 60, not measured.
+
 | Row | Reply | Settles |
 |---|---|---|
+| R1 | loaded better now and kept almost 60 FPS always, and almost no heat, good job! | Load fine on the phone; the heat fix holds (numbers above) |
+| R2 | looks great | The new-dish card's larger plates are sharp (SB-T15-Q10) |
+| R3 | smooth | Level 6 to 10 smooth by eye |
+| R4 | smooth | Level 11 to 15 smooth by eye |
+| R5 | cool | No heat after 5 minutes (and none over 10.6, by the trend) |
+| R6 | all good; and: "we need to make the plates fully colored and recenter and enlarge dishes on them for easier readability" | The sprites read on the phone; a plate change asked for (the next round) |
+| R8 | just my first comment | Nothing else odd |
 | R7 | (on the PC, a level with every slot filled) a white gap at the left; the lamp is not connected to anything and there should be 3 or 4; the bonsai and bamboo are small and there should be 2, on the counter left and right; the curtain is too small and covers nothing; the sign is off centre and too small | Fail. The decor layout is reworked in SB-T17 on the new wall and counter (SB-T15-Q16); one purchase shows several copies (Q17). Measured: the gap is the wall picture's light left plank; the sign and curtain slots sit at x 470, the doorway at x 455. |

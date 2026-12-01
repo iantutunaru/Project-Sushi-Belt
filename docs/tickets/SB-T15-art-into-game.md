@@ -1,6 +1,6 @@
 # SB-T15 Art into the game
 
-**Model:** Opus, high effort. **Size:** 1 to 2 chats.
+**Model:** Opus, high effort. **Size:** 4 chats (was 1 to 2; chat 4 for the plates and the frame rate, SB-T15-Q18 to Q20, a third round by ticket rule 8).
 **Depends on:** SB-T10 (the sprites), SB-T08 (the screens and the shared button and panel kit), SB-T14 (the
 blockers and levels). **Settles:** no placeholder art left, the Woodblock Stickers style held on every screen
 (criteria 4 and 15), with the download size and the time to the first tap still inside their targets.
@@ -90,6 +90,9 @@ Rounds: at most two in a chat (ticket rule 8).
 | SB-T15-Q15 | **The UI kit as painted pieces**: panels, buttons and the top bar cut as stretchable frames (nine-slice), picked from an option sheet; small marks (stars, ticks, the spinner) stay in code. As recommended. Not taken: code-drawn with a paper texture and shading. |
 | SB-T15-Q16 | **The decor layout is reworked in SB-T17**, on the new wall and counter (round 2, R7: the light plank at the wall's left edge reads as a white gap; the lantern hangs from nothing; the plant is small and alone; the curtain does not cover the doorway; the sign is small and off centre, its slot at x 470 while the wall's doorway is centred at x 455). As recommended. Not taken: moving the slots on today's wall now (done twice). |
 | SB-T15-Q17 | **One decor purchase shows several copies:** a lantern hangs as 3 or 4 in a row from a beam or cord, a plant stands at both ends of the counter; the shop and prices unchanged. As recommended. Not taken: each copy bought separately (the price table, SB-T08-Q15, redone). |
+| SB-T15-Q18 | **The plates change in SB-T15 chat 4** (round 2, R6: "make the plates fully colored and recenter and enlarge dishes on them for easier readability"): readability is Done when 4, and chat 4's phone round checks them. As recommended. Not taken: in SB-T17 (the fix waits behind the board work). |
+| SB-T15-Q19 | **The plate option sheet:** every option centres the dish on the plate; two fills (a: the whole plate in the dish colour with a darker rim; b: the whole plate in the colour with a lighter inner ring) by three dish sizes (80%, 88%, 95% of the plate's width), today's plate beside them; at game size, all six dishes, the deluxe looks, a linked pair and a tray plate; each option measured (dish against plate colour, bar 15) and the bubble icons kept matching the plates. As recommended. |
+| SB-T15-Q20 | **The narrow frame-rate miss is looked into in chat 4** (the average 57.8 to 57.9 against 58 on 7 of 28 windows; about 1.2 frames a second over 34 ms): headless Chrome slowed to phone speed, the cause fixed if it is in the game, measured again in chat 4's phone round. As recommended. Not taken: accepting it now, SB-T16 and SB-T11 re-checking it. |
 
 ## Run log
 
@@ -119,47 +122,68 @@ Rounds: at most two in a chat (ticket rule 8).
   first tap), checked end to end on a short headless round. Checks: `npm test` 113 pass (one checker test failed once
   under load and passed on rerun, `src/core` untouched), typecheck clean, play check ok against the dev server.
 
+- **Chat 3** (2026-12-01, Opus high, peak context about 150k, no helpers): round 2 (`docs/sessions/SB-T15-r2.md`) on
+  the PC and the iPhone 13. **Load:** level 1 playable 0.46 s after the page's time origin on the phone; the first
+  tap at 5035 ms (with the logo and the player's reaction). **Frame rate** (one iOS Chrome file, a first visit played
+  from level 1 to 15, 10.6 min): average 58.4, worst second 51, none under 50; the average side of SB-T04's bar
+  misses narrowly on 7 of 28 level windows (57.8 to 57.9); about 1.2 frames a second over 34 ms; no downward trend,
+  the phone cool (before: heated, SB-T14 round 1). **Bytes** (`npm run size`, now on the game; art2 apart): 0.768 MB
+  gzip before the first tap, 1.021 MB in all, against 3 and 5 MB (SB-Q13); written to
+  `docs/research/build-size-game.json`. The user: the art reads, the card plates sharp, smooth, cool; R7 the decor
+  layout fails (SB-T15-Q16, Q17: to SB-T17, one purchase shows several copies); R6 asks for fully coloured plates
+  with the dish centred and larger (SB-T15-Q18 to Q20: chat 4, with the frame-rate miss). Docs: `src/README.md`
+  (art, sketch, test hook, frame rate), `AGENTS.md` (the sheets and SB-T15's tools), `docs/sessions.md`
+  (`fps_read.py`). Checks: `npm test` 113 pass, typecheck clean, play check ok on the preview build.
+
 ## Handoff
 
-Chats 1 and 2 put the sprites into the game, found and fixed the cause of the phone's heat, and built the frame-rate
-logging. Branch `sb-t15-art` (not merged). Decisions SB-T15-Q1 to Q15 stand; the board and UI art is SB-T17
-(SB-Q26), so Done when 3 ("code-drawn parts in the style") is settled there, not here: say so at the close.
+Chats 1 to 3 put the sprites into the game, fixed the phone's heat, measured load, bytes and frame rate on the
+iPhone (chat 3's run log), and docs are done. Branch `sb-t15-art` (not merged). Decisions SB-T15-Q1 to Q20 stand.
+Done when 3 ("code-drawn parts in the style") is settled in SB-T17 (SB-Q26), and the decor layout too (Q16, Q17):
+say so at the close. Chat 4 is the last chat: one round (round 3, rule 8 allows two in this chat).
 
 **Left, in order:**
 
-1. **The phone round (round 2 of this ticket, the last one allowed, rule 8):** one round covers the look and the
-   numbers. Build (`npm run build`), serve with `npm run preview:host` (4174), and give the user a checklist through
-   the `guided-session` skill: open `http://<PC>:4174/?round=t15r2` on the iPhone 13 from a cold start (a first
-   visit: reset progress first, or a private tab), play level 1 to level 3, then levels 6 and 12 via
-   `&level=6` and `&level=12` (each a fresh load, so each sends its own file) for at least 2 minutes of play
-   each, and note the phone's heat by hand (cool, warm, hot) after 5 minutes. On the same visit they look at the
-   screens on the phone: the sprites' sharpness (the new-dish card's plate, SB-T15-Q10), the customers, the decor,
-   the anger mark. The files land in `docs/sessions/events/`; read each with `python tools/fps_read.py <file>`.
-   Bar (SB-T04): average at least 58, no second under 50, over the first 30 s and the whole level; the trend
-   shows heat as falling numbers over the minutes. If it misses, profile the screen that misses with
-   `node tools/frame_profile.mjs <url> <level>`; the 3 Graphics left are the wall, the HUD meter (plain rects) and
-   the fail panel's cross; Home's empty decor outlines (`DecorView`) still redraw while one pulses.
-2. **Bytes** (Done when 6): `npm run size` reads `dist/spikes/` too, so run `npm run build:spikes` first (or fix
-   the script to skip missing spike pages), then `npm run build` and `npm run size`; against SB-Q13 (under 3 MB to
-   the first level, under 5 MB in all). The sheets are 615 KB.
-3. **`first_tap`** comes from the round 1 file (`fps_read.py` prints it).
-4. **Close (Done when 7):** `src/README.md`: the art section (`src/view/art.ts`, the two groups and
-   `src/scenes/artGate.ts`, `ui` imports `view/art`, the test hook's `textures`, `placeholders` and `game`), and
-   `src/view/sketch.ts` (every code-drawn shape that does not change each frame goes through it; why). `AGENTS.md`:
-   the sheets in `src/assets/sprites/`, rebuilt by `python tools/build_sprites.py`, checked by
-   `src/view/art.test.ts`; the new tools `tools/screens_sheet.py`, `tools/frame_profile.mjs`, `tools/fps_read.py`.
-   Then `npm test`, `npm run typecheck`, `node tools/play_check.mjs` against `npm run preview`; the run log; close by
-   the ticket rules (row in `docs/tickets/README.md`, SB-T17 marked ready, the file to `closed/`, paths fixed).
+1. **The frame-rate miss (SB-T15-Q20).** The phone drops about 1.2 frames a second over 34 ms; SB-T04's empty Phaser
+   scene dropped almost none (average 59.9 to 60.0). Unknown: the cause. Measure first: extend
+   `tools/frame_profile.mjs` with CDP `Emulation.setCPUThrottlingRate` (try 4x to 6x, to come near the phone) and
+   a long-task or trace capture (`Tracing` or `PerformanceObserver` for `longtask`, and GC) over a whole level, and
+   find what the long frames hold. Candidates to rule in or out, none measured: garbage from per-frame allocations
+   (`KeyedSprites.begin/end` in `src/view/sprites.ts`, arrays in the views' `render`), Phaser `Text` objects whose
+   text is set each frame (a canvas redraw and texture upload; `HudView.coinText` sets only on change), the three
+   Graphics left (the wall, the HUD meter, the fail panel's cross), the event log's local-store write on each event
+   (`src/analytics/log.ts`, synchronous `localStorage`). Fix what is in the game; the phone round below measures it.
+2. **The plates (SB-T15-Q18, Q19).** In `tools/build_sprites.py` `plate_frame`: today `tint_plate` multiplies only
+   the light-grey rim; the dish is fitted to 0.72 of the plate and its foot sits 4 px below the plate's centre. Make
+   the option sheet first (rule 8: the kaiten plate photos in `art/references/photos.json` on the table with it):
+   fills a (whole plate in the dish colour, darker rim) and b (the colour with a lighter inner ring) by dish sizes
+   80%, 88%, 95%, the dish centred, today's plate beside them; at game size (`tools/option_sheet.py` or
+   `tools/contact_sheet.py`), all six dishes, deluxe looks, a linked pair (`PAIR.scale` 0.68) and a tray plate
+   (`TRAY.plateScale` 0.72). Measure each with `python tools/sprite_check.py dish` (bar 15; lowest today dragon 21.7,
+   on the rim colour) and the dish's size in pixels. The order bubbles draw the plate frames (`plateKey` in
+   `src/view/CustomersView.ts`), so they follow. The `plate:unknown` silhouette and the card plates
+   (`CARD_SCALE`) follow the same function. Then the user picks (round 3, part 1), rebuild the sheets
+   (`python tools/build_sprites.py`), `npm test` (the art test), bytes again (`npm run size`).
+3. **Round 3 on the phone** (`guided-session`, `docs/sessions/SB-T15-r3.md`): the new plates read at a glance (the six
+   dishes told apart, a bubble matched to its plate), and a frame-rate run (a first visit, levels 1 to 15 in one
+   load is what the user did in round 2 and gives every level). `npm run build`, `npm run preview:host` (4174),
+   `python tools/fps_read.py <file>`; bar: average at least 58, no second under 50.
+4. **Close (Done when 7):** `npm test`, `npm run typecheck`, `node tools/play_check.mjs` against `npm run preview`;
+   the every-screen sheet again if the plates changed (`SB_SHOTS=... node tools/play_check.mjs`, then
+   `python tools/screens_sheet.py`); the run log; close by the ticket rules (row in `docs/tickets/README.md`, SB-T17
+   marked ready, the file to `closed/`, paths fixed, SB-T17's link to this file).
 
 **Gotchas:**
 - Do not edit `src/` while a headless check runs against the dev server: the reload breaks the run.
-- A baked shape's texture is freed with its image (`Sketch` listens for the image's `destroy`); `bakeTexture` keys
-  are remade on every scene start. A new baked key must be added to `CODE_TEXTURES` in `src/view/art.ts`, or the
-  placeholder check fails (Sketches, `sketch:<n>`, pass by pattern).
+- `npm run size` writes the game's numbers to `docs/research/build-size-game.json`; with spike pages named it writes
+  `spikes/results/build-size.json` (SB-T04's record), so do not run it bare after `npm run build:spikes` without
+  meaning to.
+- A baked shape's texture is freed with its image; a new baked key goes into `CODE_TEXTURES` in `src/view/art.ts`.
 - The browser pane runs hidden here, so its frames are throttled: profile in headless Chrome, not in the pane.
+- The phone's events file names the browser `iOS-Chrome-...`; `Chrome-158.0.0.0` is the PC.
 
-**Start line for chat 3:** **Model:** Opus, high effort.
+**Start line for chat 4:** **Model:** Opus, high effort.
 
 ```
-Read docs/tickets/SB-T15-art-into-game.md and continue ticket SB-T15 from its Handoff (chat 3).
+Read docs/tickets/SB-T15-art-into-game.md and continue ticket SB-T15 from its Handoff (chat 4).
 ```
