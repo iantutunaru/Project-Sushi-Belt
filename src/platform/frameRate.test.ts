@@ -28,6 +28,26 @@ describe('FrameRate', () => {
     expect(out[0].maxGap).toBe(50);
   });
 
+  it('says for its long frames whether a touch came just before or the step was slow (SB-T15-Q20)', () => {
+    const out: FpsWindow[] = [];
+    const fr = new FrameRate((w) => out.push(w), () => 'level');
+    let t = 1000;
+    for (let i = 0; i < 60; i++) fr.frame((t += 1000 / 60), 1);
+    fr.touch(t - 5, 2.5); // a touch just before the next gap
+    fr.frame((t += 40), 2); // long, near the touch, quick step
+    for (let i = 0; i < 30; i++) fr.frame((t += 1000 / 60), 1);
+    fr.frame((t += 50), 12); // long, no touch near, slow step
+    for (let i = 0; i < 30; i++) fr.frame((t += 1000 / 60), 1);
+    fr.flush();
+    expect(out[0].long34).toBe(2);
+    expect(out[0].longTouch).toBe(1);
+    expect(out[0].longSlow).toBe(1);
+    expect(out[0].touches).toBe(1);
+    expect(out[0].inputMax).toBe(2.5);
+    expect(out[0].stepMax).toBe(12);
+    expect(out[0].stepAvg).toBeGreaterThan(1);
+  });
+
   it('cuts the window where the game stopped drawing, and drops a window under a second', () => {
     const { out, fr } = run([...Array(150).fill(1000 / 60), 3000, ...Array(30).fill(1000 / 60)]);
     fr.flush();

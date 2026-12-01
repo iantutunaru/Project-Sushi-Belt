@@ -8,6 +8,8 @@ separated), the window's average, frames over 34 ms, the longest gap. Printed ag
   - each level played: its first 30 s (the 30 s run) and the whole level, from `level_start` to its end;
   - the trend over the session, minute by minute (a phone that heats up slows down as the minutes pass);
   - the first tap accepted (`first_tap`, ms since the page started loading).
+From SB-T15 chat 4 each window also says what its long frames held (SB-T15-Q20): how many came just after a touch,
+how many had a slow step of the game's own (10 ms or more), the touches and their longest handling, the longest step.
 """
 import json, sys
 from datetime import datetime
@@ -28,7 +30,14 @@ def stats(wins):
     long34 = sum(int(w["data"]["long34"]) for w in wins)
     gap = max(float(w["data"]["maxGap"]) for w in wins)
     ok = "meets" if avg >= BAR_AVG and worst >= BAR_MIN else "MISSES"
-    return f"{len(secs):4d} s  avg {avg:5.1f}  worst second {worst:3d}  frames >34 ms {long34:4d}  longest gap {gap:6.1f} ms  {ok} the bar"
+    line = f"{len(secs):4d} s  avg {avg:5.1f}  worst second {worst:3d}  frames >34 ms {long34:4d}  longest gap {gap:6.1f} ms  {ok} the bar"
+    # SB-T15-Q20 (chat 4 on): what the long frames hold, when the page sent it.
+    if all("longTouch" in w["data"] for w in wins):
+        n = lambda k: sum(int(w["data"][k]) for w in wins)
+        mx = lambda k: max(float(w["data"][k]) for w in wins)
+        line += (f"\n{'':16}long: {n('longTouch')} near a touch, {n('longSlow')} with a slow step;"
+                 f" touches {n('touches')}, input max {mx('inputMax')} ms; step max {mx('stepMax')} ms")
+    return line
 
 
 def main():

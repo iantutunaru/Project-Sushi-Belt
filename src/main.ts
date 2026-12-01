@@ -149,7 +149,20 @@ if (round) {
     (w) => log.log('fps', { ...w, s: w.s.join(',') }),
     () => (game.scene.isActive('level') ? 'level' : game.scene.isActive('home') ? 'home' : 'boot'),
   );
-  game.events.on(Phaser.Core.Events.POST_RENDER, () => fps.frame(performance.now()));
+  // Each frame's step: from Phaser's PRE_STEP to its POST_RENDER (SB-T15-Q20).
+  let stepAt = 0;
+  game.events.on(Phaser.Core.Events.PRE_STEP, () => (stepAt = performance.now()));
+  game.events.on(Phaser.Core.Events.POST_RENDER, () => {
+    const now = performance.now();
+    fps.frame(now, now - stepAt);
+  });
+  // Each touch's handling: from the window's capture phase (before Phaser's canvas listener) to its bubble phase
+  // (after it). Passive, so the measuring adds no wait to the touch.
+  for (const type of ['touchstart', 'touchend'] as const) {
+    let at = 0;
+    window.addEventListener(type, () => (at = performance.now()), { capture: true, passive: true });
+    window.addEventListener(type, () => fps.touch(at, performance.now() - at), { passive: true });
+  }
   document.addEventListener('visibilitychange', () => document.hidden && fps.flush());
 }
 
