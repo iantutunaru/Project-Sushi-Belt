@@ -10,9 +10,9 @@ level 1 and the first screen need, `art2` the rest (the later dishes, the deluxe
 power-of-two squares or halves, so WebGL makes mipmaps (sharp on a PC screen at 1 device pixel per design pixel).
 Saved as WebP at quality 90 (SB-T15-Q6). The atlas is Phaser's JSON hash with `pivot`; `meta.density` is DENSITY.
 
-The plates are composed here: SB-T10's round plate with its rim tinted in the dish's plate colour (SB-T10-Q7) and
-the dish on it, as on SB-T10's final sheet; the plate of a dish not met yet is a dark rim with the roll's ink
-silhouette. The customers are cut at the counter line (SB-T15-Q1: 165 design px tall, the counter hides 36%).
+The plates are composed here: SB-T10's round plate in the dish's plate colour (SB-T10-Q7; the fill and the dish's
+size and place: FILL, DISH_FIT, DISH_CENTRED, SB-T15-Q18, Q19) with the dish on it; the plate of a dish not met yet
+is the same plate in dark grey with the roll's ink silhouette. The customers are cut at the counter line (SB-T15-Q1: 165 design px tall, the counter hides 36%).
 """
 import argparse, hashlib, io, json, os, sys
 from PIL import Image, ImageChops, ImageFilter
@@ -110,18 +110,91 @@ def frame(im, pivot, shadow=True):
     return (with_shadow(im) if shadow else im), pivot
 
 
-def plate_frame(food_name, colour, silhouette=False, scale=1.0):
+# The plate's look (SB-T15-Q18, Q19): FILL is "rim" (SB-T10's: only the grey rim tinted, the centre white), "a" (the
+# whole plate in the dish colour, the rim darker) or "b" (the whole plate in the colour, a lighter ring inside the
+# rim); DISH_FIT is the dish's larger side against the plate's width; DISH_CENTRED puts the dish's middle on the
+# plate's middle (else SB-T10's: the dish's foot 4 px below the plate's centre).
+FILL, DISH_FIT, DISH_CENTRED = "rim", 0.72, False
+_plate_masks = {}
+
+
+def plate_masks():
+    """The round plate master split into its parts, at master size: (plate RGBA, luminance, centre, rim, inner ring).
+    The ink outline and the white cut edge outside it are the pixels in neither the centre nor the rim."""
+    if not _plate_masks:
+        plate = master("plate_round")
+        lum = plate.convert("RGB").convert("L")
+        a = plate.getchannel("A")
+        # Inside the ink outline: flood the non-ink pixels from the middle (the ink ring, thickened by 2 px, walls it).
+        ink = Image.composite(lum.point(lambda v: 255 if v < 140 else 0), Image.new("L", plate.size, 0), a)
+        wall = ink.filter(ImageFilter.MaxFilter(5))
+        flood = Image.eval(wall, lambda v: 0 if v else 255).convert("RGB")
+        from PIL import ImageDraw
+        ImageDraw.floodfill(flood, (plate.width // 2, plate.height // 2), (128, 0, 0), thresh=0)
+        inside = flood.getchannel("R").point(lambda v: 255 if v == 128 else 0).filter(ImageFilter.MaxFilter(5))
+        inside = ImageChops.multiply(inside, Image.eval(ink, lambda v: 255 - v))
+        centre = ImageChops.multiply(inside, lum.point(lambda v: 255 if v >= 232 else 0).filter(ImageFilter.MedianFilter(5)))
+        rim = ImageChops.subtract(inside, centre)
+        # The inner ring: a band along the centre's edge, 2.5% of the plate's width wide.
+        k = max(3, round(plate.width * 0.025)) | 1
+        ring = ImageChops.subtract(centre, centre.filter(ImageFilter.MinFilter(k)))
+        _plate_masks.update(plate=plate, lum=lum, centre=centre, rim=rim, ring=ring)
+    m = _plate_masks
+    return m["plate"], m["lum"], m["centre"], m["rim"], m["ring"]
+
+
+def rgb_of(colour):
+    return ((colour >> 16) & 255, (colour >> 8) & 255, colour & 255)
+
+
+def fill_plate(colour, fill):
+    """The plate master in one of the fills (see FILL), at master size, with the master's own shading kept."""
+    if fill == "rim":
+        return tint_plate(master("plate_round"), colour)
+    plate, lum, centre, rim, ring = plate_masks()
+    c = rgb_of(colour)
+
+    def shaded(rgb, ref):
+        # The colour times the master's light (its luminance over the part's typical value), so the rim keeps its
+        # highlight band and the centre its soft shading.
+        col = Image.new("RGB", plate.size, rgb)
+        k = lum.point(lambda v: min(255, round(255 * v / ref)))
+        return ImageChops.multiply(col, Image.merge("RGB", (k, k, k)))
+
+    out = plate.convert("RGB")
+    out = Image.composite(shaded(c, 244), out, centre)
+    if fill == "a":
+        dark = tuple(round(v * 0.68) for v in c)
+        out = Image.composite(shaded(dark, 205), out, rim)
+    else:  # "b"
+        out = Image.composite(shaded(c, 205), out, rim)
+        light = tuple(round(v + (255 - v) * 0.55) for v in c)
+        out = Image.composite(Image.new("RGB", plate.size, light), out, ring)
+    out = out.convert("RGBA")
+    out.putalpha(plate.getchannel("A"))
+    return out
+
+
+def plate_frame(food_name, colour, silhouette=False, scale=1.0, fill=None, dish_fit=None, centred=None):
+    fill = FILL if fill is None else fill
+    dish_fit = DISH_FIT if dish_fit is None else dish_fit
+    centred = DISH_CENTRED if centred is None else centred
     s = px(PLATE_D * scale)
-    plate = fit(tint_plate(master("plate_round"), colour), s)
-    food = fit(master(food_name), round(s * 0.72))
+    plate = fit(fill_plate(colour, fill), s)
+    food = fit(master(food_name), round(s * dish_fit))
     if silhouette:
-        ink = Image.new("RGBA", food.size, INK + (255,))
-        ink.putalpha(food.getchannel("A").point(lambda v: int(v * 0.55)))
+        # Ink on today's white centre; on a full dark plate the ink would vanish, so there it is light (washi cream).
+        ink = Image.new("RGBA", food.size, (INK if fill == "rim" else (239, 227, 204)) + (255,))
+        ink.putalpha(food.getchannel("A").point(lambda v: int(v * (0.55 if fill == "rim" else 0.5))))
         food = ink
-    # As SB-T10's final sheet (t10_sheet_c2.plated): the dish's foot 4 px below the plate's centre.
-    top = plate.height // 2 - food.height + round(4 * scale)
+    if centred:
+        top = plate.height // 2 - food.height // 2
+    else:
+        # As SB-T10's final sheet (t10_sheet_c2.plated): the dish's foot 4 px below the plate's centre.
+        top = plate.height // 2 - food.height + round(4 * scale)
     lift = max(0, -top)
-    im = Image.new("RGBA", (plate.width, plate.height + lift), (0, 0, 0, 0))
+    drop = max(0, top + food.height - plate.height)
+    im = Image.new("RGBA", (plate.width, plate.height + lift + drop), (0, 0, 0, 0))
     im.alpha_composite(plate, (0, lift))
     im.alpha_composite(food, ((plate.width - food.width) // 2, top + lift))
     return frame(im, (plate.width / 2, lift + plate.height / 2))
