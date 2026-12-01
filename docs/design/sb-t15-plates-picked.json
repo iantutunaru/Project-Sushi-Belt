@@ -1,0 +1,116 @@
+{
+ "today": {
+  "california": {
+   "plain": 59.9,
+   "deluxe": 54.4,
+   "shows": 0.32,
+   "dishPx": 140
+  },
+  "salmonNigiri": {
+   "plain": 23.3,
+   "deluxe": 25.9,
+   "shows": 0.34,
+   "dishPx": 140
+  },
+  "salmonAvocado": {
+   "plain": 36.3,
+   "deluxe": 37.3,
+   "shows": 0.32,
+   "dishPx": 140
+  },
+  "philadelphia": {
+   "plain": 38.8,
+   "deluxe": 27.9,
+   "shows": 0.37,
+   "dishPx": 140
+  },
+  "shrimpTempura": {
+   "plain": 37.6,
+   "deluxe": 38.4,
+   "shows": 0.32,
+   "dishPx": 140
+  },
+  "dragon": {
+   "plain": 21.7,
+   "deluxe": 39.9,
+   "shows": 0.34,
+   "dishPx": 140
+  }
+ },
+ "b80": {
+  "california": {
+   "plain": 59.9,
+   "deluxe": 54.4,
+   "shows": 0.2,
+   "dishPx": 155
+  },
+  "salmonNigiri": {
+   "plain": 23.3,
+   "deluxe": 25.9,
+   "shows": 0.37,
+   "dishPx": 155
+  },
+  "salmonAvocado": {
+   "plain": 36.3,
+   "deluxe": 37.3,
+   "shows": 0.4,
+   "dishPx": 155
+  },
+  "philadelphia": {
+   "plain": 38.8,
+   "deluxe": 27.9,
+   "shows": 0.25,
+   "dishPx": 155
+  },
+  "shrimpTempura": {
+   "plain": 37.6,
+   "deluxe": 38.4,
+   "shows": 0.22,
+   "dishPx": 155
+  },
+  "dragon": {
+   "plain": 21.7,
+   "deluxe": 39.9,
+   "shows": 0.27,
+   "dishPx": 155
+  }
+ },
+ "b80 inside": {
+  "california": {
+   "plain": 59.9,
+   "deluxe": 54.4,
+   "shows": 0.2,
+   "dishPx": 155
+  },
+  "salmonNigiri": {
+   "plain": 23.3,
+   "deluxe": 25.9,
+   "shows": 0.37,
+   "dishPx": 155
+  },
+  "salmonAvocado": {
+   "plain": 36.3,
+   "deluxe": 37.3,
+   "shows": 0.4,
+   "dishPx": 155
+  },
+  "philadelphia": {
+   "plain": 38.8,
+   "deluxe": 27.9,
+   "shows": 0.25,
+   "dishPx": 155
+  },
+  "shrimpTempura": {
+   "plain": 37.6,
+   "deluxe": 38.4,
+   "shows": 0.35,
+   "dishPx": 130
+  },
+  "dragon": {
+   "plain": 21.7,
+   "deluxe": 39.9,
+   "shows": 0.27,
+   "dishPx": 155
+  }
+ }
+}

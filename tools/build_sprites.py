@@ -113,8 +113,10 @@ def frame(im, pivot, shadow=True):
 # The plate's look (SB-T15-Q18, Q19): FILL is "rim" (SB-T10's: only the grey rim tinted, the centre white), "a" (the
 # whole plate in the dish colour, the rim darker) or "b" (the whole plate in the colour, a lighter ring inside the
 # rim); DISH_FIT is the dish's larger side against the plate's width; DISH_CENTRED puts the dish's middle on the
-# plate's middle (else SB-T10's: the dish's foot 4 px below the plate's centre).
-FILL, DISH_FIT, DISH_CENTRED = "rim", 0.72, False
+# plate's middle (else SB-T10's: the dish's foot 4 px below the plate's centre); DISH_INSIDE shrinks a dish that
+# would reach past the plate's edge until none of it does (SB-T15-Q22: no dish hangs off the plate).
+# SB-T15-Q21 to Q23: fill b, the dish centred at up to 80% of the plate's width, inside the plate.
+FILL, DISH_FIT, DISH_CENTRED, DISH_INSIDE = "b", 0.80, True, True
 _plate_masks = {}
 
 
@@ -175,23 +177,52 @@ def fill_plate(colour, fill):
     return out
 
 
-def plate_frame(food_name, colour, silhouette=False, scale=1.0, fill=None, dish_fit=None, centred=None):
+def place_dish(plate, food_name, s, dish_fit, centred, inside, scale=1.0):
+    """The dish cut for a plate image `plate` (s px wide) and the y of its top edge on the plate. With `inside`, the
+    largest size up to dish_fit at which no opaque pixel of the dish falls outside the plate's own opaque pixels."""
+    src = master(food_name)
+
+    def at(k):
+        food = fit(src, round(s * k))
+        top = plate.height // 2 - food.height // 2 if centred else plate.height // 2 - food.height + round(4 * scale)
+        return food, top
+
+    def off_plate(food, top):
+        x0 = (plate.width - food.width) // 2
+        pa, fa = plate.getchannel("A"), food.getchannel("A")
+        for y in range(food.height):
+            py = top + y
+            for x in range(food.width):
+                if fa.getpixel((x, y)) > 128 and not (0 <= py < plate.height and pa.getpixel((x0 + x, py)) > 128):
+                    return True
+        return False
+
+    food, top = at(dish_fit)
+    if not inside or not off_plate(food, top):
+        return food, top
+    lo, hi = 0.3, dish_fit  # lo fits, hi does not
+    while hi - lo > 0.004:
+        mid = (lo + hi) / 2
+        if off_plate(*at(mid)):
+            hi = mid
+        else:
+            lo = mid
+    return at(lo)
+
+
+def plate_frame(food_name, colour, silhouette=False, scale=1.0, fill=None, dish_fit=None, centred=None, inside=None):
     fill = FILL if fill is None else fill
     dish_fit = DISH_FIT if dish_fit is None else dish_fit
     centred = DISH_CENTRED if centred is None else centred
+    inside = DISH_INSIDE if inside is None else inside
     s = px(PLATE_D * scale)
     plate = fit(fill_plate(colour, fill), s)
-    food = fit(master(food_name), round(s * dish_fit))
+    food, top = place_dish(plate, food_name, s, dish_fit, centred, inside, scale)
     if silhouette:
         # Ink on today's white centre; on a full dark plate the ink would vanish, so there it is light (washi cream).
         ink = Image.new("RGBA", food.size, (INK if fill == "rim" else (239, 227, 204)) + (255,))
         ink.putalpha(food.getchannel("A").point(lambda v: int(v * (0.55 if fill == "rim" else 0.5))))
         food = ink
-    if centred:
-        top = plate.height // 2 - food.height // 2
-    else:
-        # As SB-T10's final sheet (t10_sheet_c2.plated): the dish's foot 4 px below the plate's centre.
-        top = plate.height // 2 - food.height + round(4 * scale)
     lift = max(0, -top)
     drop = max(0, top + food.height - plate.height)
     im = Image.new("RGBA", (plate.width, plate.height + lift + drop), (0, 0, 0, 0))

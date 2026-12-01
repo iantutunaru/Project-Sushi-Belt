@@ -22,7 +22,12 @@ import build_sprites as B  # noqa: E402
 from option_sheet import font  # noqa: E402
 from sprite_check import dish as dish_de  # noqa: E402
 
-OPTIONS = [("today", "rim", 0.72, False)] + [(f"{f}{round(d * 100)}", f, d, True) for f in "ab" for d in (0.80, 0.88, 0.95)]
+OPTIONS = [("today", "rim", 0.72, False, False)] + [(f"{f}{round(d * 100)}", f, d, True, False) for f in "ab"
+                                                    for d in (0.80, 0.88, 0.95)]
+# --picked: today's plate beside the pick (SB-T15-Q21 to Q23: b, up to 80%, no dish past the plate's edge).
+if "--picked" in sys.argv:
+    sys.argv.remove("--picked")
+    OPTIONS = [OPTIONS[0], ("b80", "b", 0.80, True, False), ("b80 inside", "b", 0.80, True, True)]
 CREAM, BOARD, COUNTER, WHITE, INK = (239, 227, 204), (214, 196, 160), (190, 150, 105), (255, 255, 255), B.INK
 COL_W, LABEL_W, PAD = 230, 200, 12
 ICON_K = 16 / 44  # layout.ts SEATS.iconR / PLATE_R
@@ -34,15 +39,15 @@ def scaled(im, k):
 
 def plate(dish, opt, deluxe=False):
     plain, dl, colour = B.DISHES[dish]
-    _, fill, fit, centred = opt
-    im, pv = B.plate_frame(dl if deluxe else plain, colour, fill=fill, dish_fit=fit, centred=centred)
+    _, fill, fit, centred, inside = opt
+    im, pv = B.plate_frame(dl if deluxe else plain, colour, fill=fill, dish_fit=fit, centred=centred, inside=inside)
     return im, pv
 
 
 def measure(opt):
     """Per dish: CIEDE2000 of the dish's median colour against the colour shown around it, and the share of the plate
     (its coloured area: centre and rim) the dish leaves showing."""
-    _, fill, fit, centred = opt
+    _, fill, fit, centred, inside = opt
     out = {}
     for dish, (plain, dl, colour) in B.DISHES.items():
         row = {}
@@ -63,8 +68,8 @@ def measure(opt):
         size = B.fit(plate_m, s).size
         mask = coloured.crop(box).resize(size, Image.LANCZOS)
         base = whole.crop(box).resize(size, Image.LANCZOS)
-        food = B.fit(B.master(plain), round(s * fit)).getchannel("A")
-        top = size[1] // 2 - food.height // 2 if centred else size[1] // 2 - food.height + 4
+        food, top = B.place_dish(B.fit(B.fill_plate(colour, fill), s), plain, s, fit, centred, inside)
+        food = food.getchannel("A")
         hole = Image.new("L", size, 0)
         hole.paste(food, ((size[0] - food.width) // 2, top))
         m, h = list(mask.get_flattened_data()), list(hole.get_flattened_data())
@@ -130,8 +135,9 @@ def main():
                     gx = cx + (j - 1) * B.px(38) * 0.8
                     sheet.alpha_composite(im, (round(gx - pv[0] * ICON_K), round(cy - pv[1] * ICON_K)))
             else:
-                _, fill, fit, centred = o
-                im, pv = B.plate_frame("california", B.UNKNOWN_RIM, silhouette=True, fill=fill, dish_fit=fit, centred=centred)
+                _, fill, fit, centred, inside = o
+                im, pv = B.plate_frame("california", B.UNKNOWN_RIM, silhouette=True, fill=fill, dish_fit=fit,
+                                       centred=centred, inside=inside)
                 sheet.alpha_composite(im, (round(cx - pv[0]), round(cy - pv[1])))
         y += h
     # The measures, under the sheet.
