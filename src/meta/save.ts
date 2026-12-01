@@ -2,11 +2,12 @@
 // number. Storage may be missing (private mode), blocked or cleared (Safari inside itch.io's frame,
 // docs/research/itchio-html5.md): then the game starts fresh and runs without saving, never with an error.
 import type { KeyValueStore } from '../analytics/log';
+import { DISHES } from '../data/dishes';
 import { DECOR_SLOTS, itemById } from './economy';
 import { freshProgress, type Progress } from './progress';
 
 export const SAVE_KEY = 'sb.save';
-/** Raised when the saved shape changes; an older save is read through `migrate`, an unknown one is dropped. */
+/** Raised when the saved shape changes; a save of another version is dropped and the game starts fresh. */
 export const SAVE_VERSION = 1;
 
 interface SaveFile {
@@ -69,5 +70,6 @@ function sanitise(s: Partial<Progress>, firstLevel: number, isLevel: (id: number
   p.noAds = s.noAds === true;
   p.guided = s.guided === true;
   p.inLevel = s.inLevel === true;
+  if (Array.isArray(s.cardsSeen)) p.cardsSeen = s.cardsSeen.filter((d) => typeof d === 'string' && d in DISHES);
   return p;
 }

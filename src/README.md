@@ -11,12 +11,14 @@ Dependencies point down only. `core` imports nothing from the other folders.
 |---|---|---|
 | `core/` | The rules (`docs/design/rules.md` section 3): no Phaser, no DOM, fixed 60 ticks a second, typed events | nothing |
 | `data/` | The level table (`levels.ts`: SB-T06's hand-made level 1 and rows built by the core's generator from row and seed, SB-T07-Q35; `levels.test.ts` pins every level and runs the checker on every row) and dish looks (`dishes.ts`: plate colour, placeholder symbol) | `core` |
+| `meta/` | The meta layer (rules section 6, SB-T08): `economy.ts` (coins a star, the decor and deluxe items with their prices, the mock packs), `progress.ts` (the progress and every rule that changes it, pure), `save.ts` (the local save with a version, safe on missing storage), `flow.ts` (the next level, new dishes, dishes met), `Meta.ts` (one instance: progress, save after every change, the meta's analytics events); no Phaser, no DOM | `core`, `data`, `analytics` types |
 | `analytics/` | The event log (`log.ts`: console and local store, A/B version on every event), a level's events (`levelLog.ts`, on `sim.on`), the tap file of a guided round (`tapFile.ts`); no Phaser, no DOM | `core` |
-| `view/` | Phaser drawing, one class per board part (belt, chef, tray, customers, flights, HUD with the strike stars, hint); every coordinate in `layout.ts` | `core`, `data` |
-| `screens/` | Panels over the board: Win (with the stars kept, SB-T07-Q27) and Fail (`ResultPanel.ts`) | `view/layout` |
+| `view/` | Phaser drawing, one class per board part (belt, chef, tray, customers with the door's queue badge, flights, the top bar, hint, decor); every coordinate in `layout.ts` | `core`, `data`, `meta`, `ui` |
+| `ui/` | `kit.ts`, the one kit every screen draws with (SB-T08 Done when 2): buttons, round icon buttons, panels, text, icons, the coin, the overlay; the font, sizes and colours by role; the register of live tappables for the headless check | `view/layout` |
+| `screens/` | Overlays drawn with the kit: Win and Fail (`ResultPanels.ts`), Pause, the mock ad and the message sheet (`Sheets.ts`), Shop, Collection, a decor slot's sheet and Settings (`MetaScreens.ts`), the logo, the HARD banner and the new-dish card (`LevelCards.ts`) | `meta`, `ui`, `view` |
 | `platform/` | The browser: automatic pause and resume (`pause.ts`); a guided round's status line and the sending of its tap files (`round.ts`) | `analytics` types |
-| `scenes/` | `LevelScene.ts`: makes the Sim and the views, feeds time and taps, turns events into effects | all above |
-| `main.ts` | Boots Phaser at device pixels, the pause hooks, the event log and its console command, the link parameters, the `?test` hook for `tools/play_check.mjs` | all above |
+| `scenes/` | `LevelScene.ts`: makes the Sim and the views, feeds time and taps, turns events into effects, runs the level's screens; `HomeScene.ts`: Home, the board at rest, opens the meta screens; `camera.ts`: the design fitted into the window | all above |
+| `main.ts` | Waits for the font, makes the event log and `Meta`, boots Phaser at device pixels, picks the first scene (`BootScene`: a first visit into level 1 with the logo, a reload mid level back into it, else Home), the pause hooks, the link parameters, the `?test` hook for `tools/play_check.mjs` | all above |
 
 ## Link parameters and the console
 
@@ -25,12 +27,16 @@ Dependencies point down only. `core` imports nothing from the other folders.
 | `ab=A` or `ab=B` | The A/B version every logged event carries; remembered for later visits; default A (SB-Q21; what differs is SB-T11's) |
 | `level=<n>` | Opens level n of the table instead of level 1 (SB-T07-Q41); an unknown number logs the numbers there are. SB-T07's round levels are frozen in `tools/rounds/` (SB-T07-Q40) and no longer open in the game |
 | `round=<name>` | A guided round: every play's taps go to the PC as a file (`docs/sessions/taps/`, written by the dev and preview servers; the file names the level as `L<n>`) and one small status line shows |
-| `test` | The headless check's hook (`window.__sb`) |
+| `test` | The headless check's hook (`window.__sb`: `state()` with the scene and the progress, `taps()` every tappable on screen by id, `page(x, y)`, `botTarget()`, `anyPlate()`) |
 | `dpr=<n>` | Overrides the device pixel ratio |
 
 In the browser console: `sbLog()` gives every stored event, `sbLog.json()` the same as text, `sbLog.clear()` empties
 the store. Events (rules section 10) logged so far: `session_start`, `session_end`, `first_tap`, `level_start`,
-`level_complete`, `level_fail`, `retry`, `hint_shown`; a later ticket logs its own through the same `EventLog`.
+`level_complete`, `level_fail`, `retry`, `hint_shown`, and SB-T08's `ad_offer`, `shop_open`, `mock_purchase`,
+`item_buy` (through `Meta`); a later ticket logs its own through the same `EventLog`.
+
+The save: `localStorage['sb.save']`, `{ v, progress }` (`meta/save.ts`). Clear it (or Settings, Reset progress) for a
+first visit again.
 
 ## core/
 
@@ -55,6 +61,8 @@ the store. Events (rules section 10) logged so far: `session_start`, `session_en
 strikes, SB-T07-Q23): a countdown ran out with strikes left; it carries the fallen plates and the strikes left, and
 the view drops the plates and flies a star to the chef (SB-T07-Q26). Each carries `tick`;
 `plateAdded` also carries `covered`, the plates under the one set down (empty unless the level stacks plates).
+`continued` (SB-T08-Q6): `Sim.continueAfterFail()` emptied the tray (`cleared`), gave one strike back and set the
+phase back to `ready`; the view puts the spilled plates back.
 
 ## Where to add things
 
@@ -66,15 +74,22 @@ the view drops the plates and flies a star to the chef (SB-T07-Q26). Each carrie
 - **A blocker (SB-T14):** its state on `Plate` or `Customer` in `core/types.ts`, its rule in the part it changes
   (a tap rule in `Sim.tap`, a timer in `Sim.step`), a new event in `events.ts` if the view must react, its look in
   the matching `view/` class.
-- **A screen (SB-T08):** a class in `screens/`; a new Phaser scene in `scenes/` for Home, Shop, Collection.
+- **A screen:** a class in `screens/` drawn with `ui/kit.ts` (an `Overlay`, kit buttons with an id); never its own
+  button. Home is a scene; Shop, Collection, Settings and the slot sheet are overlays over it, so a purchase shows
+  behind them at once. A rule it needs goes in `meta/` with a test, a change of progress through `Meta`.
+- **An item or a price:** a row in `meta/economy.ts`, then rerun `tools/price_table.probe.ts` and record the table
+  in the ticket that changed it. A third decor option per slot is one row per slot (and its look in
+  `view/decorLook.ts`, until SB-T15's sprites).
+- **The look of buttons, panels and text (SB-T15):** `ui/kit.ts` only.
 - **An effect, a sound, haptics (SB-T09):** a listener on `sim.on(...)` in its own module, attached in
   `LevelScene`; the core does not change.
 - **An analytics event:** `log.log(name, data)` on the `EventLog` made in `main.ts`; an event of a level goes
   into `analytics/levelLog.ts` (it listens on `sim.on(...)`), an event of a screen is logged by that screen.
 - **How a stack is drawn (SB-T07-Q16):** `view/stackLook.ts` (pure, tested) gives each plate of a pile its
   height; `BeltView` and `ChefView` draw from it.
-- **Art (SB-T15; SB-T10 makes the sprites):** replace the texture keys made in `view/textures.ts` (`plate:<dish>`, `face`, `chef`) with
-  sprites; positions stay in `layout.ts`.
+- **Art (SB-T15; SB-T10 makes the sprites):** replace the texture keys made in `view/textures.ts` (`plate:<dish>`, its
+  `:plain` and `:deluxe` looks, `plate:unknown`, `face`, `chef`) and the decor drawn in `view/decorLook.ts` with
+  sprites; positions stay in `layout.ts` (the seats' round faces are placeholders, re-evaluated in SB-T15, SB-T10-Q12).
 - **The tap hint:** `view/hint.ts` (which plates, when; pure, tested) and `view/HintView.ts` (pulse and hand);
   switched per level by `LevelDef.hint` (`'firstMove'` or `'always'`). `HintView.onShown` is the hook for the
   `hint_shown` analytics event.
@@ -82,8 +97,9 @@ the view drops the plates and flies a star to the chef (SB-T07-Q26). Each carrie
 
 ## Checks
 
-- `npm test`: Vitest on `core/` (with the generator and the checker), `data/` (every level pinned, every row through
-  the checker), `analytics/`, `view/beltPath.ts`, `view/hint.ts` and `view/stackLook.ts`.
+- `npm test`: Vitest on `core/` (with the generator, the checker and Continue), `data/` (every level pinned, every
+  row through the checker), `meta/` (coins, buying and placing, packs, the save on missing or damaged storage, the
+  level flow), `analytics/`, `view/beltPath.ts`, `view/hint.ts` and `view/stackLook.ts`.
 - `npm run typecheck`.
 - `npm run probe`: measurement sweeps on the core (`tools/*.probe.ts`, `vitest.probe.config.ts`); they print
   numbers and are not part of `npm test`. Results: `docs/research/difficulty-probe.md`,
@@ -93,6 +109,9 @@ the view drops the plates and flies a star to the chef (SB-T07-Q26). Each carrie
   `tools/rounds/`) and prints the timing numbers, `tools/tap_detail.probe.ts` the tap rates, the reserve's use,
   every move to the reserve and the bots on the same levels; `tools/round_levels.probe.ts` and
   `tools/round2_levels.probe.ts` printed the rounds' picks (their writers are retired).
-- `node tools/play_check.mjs <url>`: headless Chrome with real touches on the built or dev page (pause and tap,
-  win and Play again, two strikes then the overflow fail, and Retry); `SB_SHOTS=<folder>` saves screenshots. `node tools/shot.mjs
+- `node tools/play_check.mjs <url>`: headless Chrome with real touches on the built or dev page, from a first
+  visit, through every screen (first visit, pause, win, x2 ad, the next level's card, fail, Continue ad, Retry,
+  Pause menu, Home, Shop, Settings, the first-purchase detour, Collection, reloads, reset); `SB_SHOTS=<folder>`
+  saves a screenshot of each. `npx vitest run --config vitest.probe.config.ts --reporter=verbose
+  tools/price_table.probe.ts`: SB-T08's price table. `node tools/shot.mjs
   <folder> <name>=<url> ...` saves phone-sized screenshots of any link (option sheets).

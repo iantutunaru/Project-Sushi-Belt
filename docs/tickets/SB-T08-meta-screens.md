@@ -93,11 +93,67 @@ and the second.
 | SB-T08-Q11 | **Collection:** Dishes tab, every dish met so far with plain and deluxe side by side (deluxe price or Owned), unmet dishes a dark shape with "?"; Decor tab, the 5 slots with 2 options each (Buy, Place, Placed). |
 | SB-T08-Q12 | **Words on screen** as put in round 1: Level N, Next, Retry, x2, Continue, Resume, Restart, Home, Shop, Collection, Settings, Sound, Music, Haptics, Reset progress ("Clear all progress? This cannot be undone.", Clear, Keep), "An ad would play here", Close, "Portfolio demo: no real ad", "Portfolio demo: no payment is taken.", OK, the pack names, Dishes, Decor, Buy, Place, Placed, Owned, "New dish", HARD; past the last level that exists, "More levels soon" on the Level button, which replays the last level. |
 | SB-T08-Q13 | **A coin counter at the right of the top bar** (the space SB-T08-Q4 freed): Pause, level number, stars, meter, coins. The Win panel's coins fly from each star into it. Keeps rules section 7's coins in the top bar. |
-| SB-T08-Q14 | **The queue count is a round badge on the door's top-left corner:** "+N" for the customers waiting behind the door customer, "0" once the door customer is the last, gone when the door is empty. The sign (slot 4) stays above the door. |
+| SB-T08-Q14 | **The queue count is a round badge on the door's top-left corner:** "+N" for the customers waiting behind the door customer, "0" once the door customer is the last, gone when the door is empty. The sign (slot 4) stays above the door. **Built at the door's lower-left corner**: the door customer's order bubble covers the top-left (found in chat 1; for the user's round 1). |
 | SB-T08-Q15 | **Prices, the middle set (total 1,050):** decor 40, 45, 50, 55, 60 (first options: lantern, wall art, plant, sign, curtain) and 75, 80, 85, 90, 95 (second options); deluxe 50, 55, 60, 65, 70, 75 in the order the dishes enter. First purchase after level 3 at about 1:21 (level 2 with x2); everything bought at level 30 with x2 on every win, level 60 without. Table and time model under Price table below. Not taken: short (865, done at level 25, a Home detour after level 1); long (1,420, 3 items in 10 minutes without x2). |
-| SB-T08-Q16 | **Item names:** Red lantern, Paper lantern; Wave print, Mount Fuji print; Bamboo pot, Bonsai; Wooden sign, Lit sign; Indigo curtain, Wave curtain; Crispy California, Torched salmon nigiri, Deluxe salmon avocado, Deluxe Philadelphia, Deluxe shrimp tempura, Golden dragon. SB-T10 may rename one to fit its art; one table, `src/meta/economy.ts`. |
+| SB-T08-Q16 | **Item names:** Red lantern, Paper lantern; Wave print, Mount Fuji print; Bamboo pot, Bonsai; Wooden sign, Lit sign; Indigo curtain, Wave curtain; Crispy California, Torched salmon nigiri, Deluxe salmon avocado, Deluxe Philadelphia, Deluxe shrimp tempura, Golden dragon. SB-T10 may rename one to fit its art; one table, `src/meta/economy.ts`. SB-T10-Q17 renamed Golden dragon to **Ruby dragon** (it is topped with orange roe; nothing on it is gold). SB-T10-Q19 keeps 2 options a slot. |
 | SB-T08-Q17 | **SB-T10 is told** the decor slots, 2 options each, their spots and the names (the user agreed; a note to its session). |
+
+## Price table
+
+Done when 4, for SB-T08-Q15. Printed by `npx vitest run --config vitest.probe.config.ts --reporter=verbose
+tools/price_table.probe.ts` (2026-12-01) for a player who buys the cheapest item on sale after each win, coins by
+`src/meta/economy.ts` (5 a star, 10 on Hard; SB-T08-Q5). **The time model is an estimate until SB-T14 builds the
+levels [I]:** level 1 about 8 s (SB-T07-Q42); levels 2 to 5 unknown, taken as 15, 20, 25, 25 s; levels 6 to 10 at
+40 s (the middle of 30 to 50 s), from 11 at 65 s (45 to 90 s); each Win panel 6 s, an x2 ad 7 s more; every 5th
+level from 10 Hard; deluxe on sale from the level its dish enters (rules section 8: 1, 2, 5, 8, 11, 15). Earned
+coins only (the mock packs are left out).
+
+Earned by level 5, 10, 20, three stars every level: 75, 165, 345 without x2; 150, 330, 690 with x2 on every win.
+
+| Set (total) | First purchase, no x2 | First purchase, x2 every win | Items by ~5 min, no x2 / x2 | Items by ~10 min | All bought, x2 every win | All bought, no x2 |
+|---|---|---|---|---|---|---|
+| Short (865) | L2, 0:55 | L1, 0:41 | 3 / 5 | 4 / 9 | L25 | L50 |
+| **Middle (1,050), picked** | **L3, 1:21** | **L2, 1:09** | **2 / 5** | **4 / 7** | **L30** (L36 losing a star on Hard levels and every 4th level) | **L60** (L71) |
+| Long (1,420) | L3, 1:21 | L2, 1:09 | 2 / 4 | 3 / 7 | L41 | L80 |
+
+The middle set's purchases, three stars, x2 on every win: L2 1:09 Red lantern 40, L3 1:42 Wave print 45, L5 2:58
+Bamboo pot 50, L7 4:44 Crispy California 50, L8 5:37 Wooden sign 55, L10 7:23 Torched salmon nigiri 55, L11 8:41
+Indigo curtain 60, L13 11:17 Deluxe salmon avocado 60, L15 13:53 Deluxe Philadelphia 65, L17 16:29 Deluxe shrimp
+tempura 70, L19 19:05 Paper lantern 75, L21 21:41 Ruby dragon 75, L23 24:17 Mount Fuji print 80, L25 26:53 Bonsai 85,
+L28 30:47 Lit sign 90, L30 33:23 Wave curtain 95. Without x2 the first three come at L3 1:21, L6 3:09, L9 5:27.
+
+SB-T14 reruns the probe with its measured level lengths; a price changes only by a new decision.
 
 ## Run log
 
+- **Chat 1** (2026-12-01, Opus 5.5, high effort; branch `sb-t08-meta-screens`). Two question rounds (SB-T08-Q1 to
+  Q17) with two option sheets (`docs/design/font-options.png`, `docs/design/home-options.png`; Lilita One measured
+  10.7 KB, Dela Gothic One 13.8 KB, Mochiy Pop One 18.3 KB, all OFL by their `OFL.txt` in google/fonts). Lilita One
+  downloaded with the user's OK into `src/assets/fonts/` with its licence. The price table probe and three price
+  sets; the user picked the middle one. SB-T10 was told the decor decisions (SB-T08-Q17); it answered that the user
+  keeps 2 options a slot (SB-T10-Q19), renamed Golden dragon to Ruby dragon (SB-T10-Q17), and that the seats' round
+  faces are placeholders to be re-evaluated in SB-T15 (SB-T10-Q12).
+  Built: `src/meta/` (economy, progress, save, flow, `Meta`), `Sim.continueAfterFail` with the `continued` event,
+  `src/ui/kit.ts`, the top bar with Pause and coins, the door's queue badge, decor drawn in its slots, deluxe plate
+  looks, Home (`HomeScene`), the Win, Fail, Pause, mock ad, message, Shop, Collection, slot and Settings screens, the
+  logo, HARD and new-dish cards, the boot choice of first scene, the save on every change, the four new events.
+  Found while building: the door customer's order bubble covers the door's top-left, so the queue badge sits at its
+  lower-left (rules section 1); the new-dish card showed on every retry and swallowed the next tap, so it now shows
+  once per dish (`cardsSeen` in the save). Checked: `npm test` (87 pass), `npm run typecheck`, `npm run build`
+  (the font is a 10.67 KB asset; the game's JS 1,439 kB, 382 kB gzip), `node tools/play_check.mjs` on the dev server
+  and on the preview build: every screen with real touches from a first visit to the reset, all checks true, no
+  errors, 23 screenshots in `docs/sessions/SB-T08-shots/`. Round 1's checklist: `docs/sessions/SB-T08-r1.md`.
+  Peak context 375k by `npm run usage` (past the 320k plan: chat 2 starts fresh from this hand-over); $11.66.
+
 ## Handoff
+
+**For chat 2** (Opus, high effort), after the user's round 1 (`docs/sessions/SB-T08-r1.md`):
+
+- Read the round's reply into the checklist's Results, a fix list for failed rows as a grilling round, then the fixes
+  and round 2 (ticket rule 8: chat 1 built and set up round 1; the fixes and the second round are chat 2's).
+- Done when still open: 8 (the user's click-through on phone and PC) and 9 (close: the ticket file to `closed/`, the
+  index row, the next ticket marked ready). Items 1 to 7 are built and checked (run log).
+- Gotchas: the queue badge moved to the door's lower-left (say so if the user asks about Q14's "top-left"); the
+  levels are SB-T07's samples (1, 6, 8, 10, 11), so Next after level 1 opens level 6 and the price table's time model
+  is an estimate; the new-dish card shows once per dish; a reload on Home returns to Home, mid level to that level's
+  start; Phaser text waits up to 2.5 s for the font at boot; files have mixed line ends (keep each file's own).

@@ -15,6 +15,9 @@ level is a puzzle, reached over a slope (Q17, Q21), and figuring a level out is 
 orders are the pressure (Q18); the fail is three strikes (Q23). Sections 4 and 6 (blockers, Continue) are re-read
 against it by SB-T14 and SB-T08; Continue empties the tray (Q18).
 
+**Meta and screens settled in SB-T08 (decisions `SB-T08-Qn` in `docs/tickets/SB-T08-meta-screens.md`):** sections 1,
+6 and 7 below: the top bar, coins by stars, Continue, the screens, the decor slots and the prices.
+
 ## 1. The board
 
 - **Portrait.** From top to bottom: HUD, customer row and counter with the tray, the belt loop with the chef
@@ -34,9 +37,11 @@ against it by SB-T14 and SB-T08; Continue empties the tray (Q18).
 - **Tray (the reserve):** on the counter, **4 slots (tuning)**; 2 to 5 per level, a difficulty lever
   (SB-T07-Q31).
 - **Seats:** **3** at most (fewer in teaching levels). The **door** shows the next customer with their order.
-- **Customer row (HUD):** small faces for the customers left in the level's queue, at most **6** then a "+N"
-  count (SB-T06-Q16, SB-T07-Q25). Beside them **three stars**, the strikes left (SB-T07-Q24, Q25), and the belt's
-  fill meter.
+- **Top bar (HUD, SB-T08-Q4, Q13):** the Pause button, the level number, **three stars** (the strikes left,
+  SB-T07-Q24), the belt's fill meter, the coins.
+- **Queue count (SB-T08-Q14):** a round badge on the door: "+N" for the customers waiting behind the door
+  customer, "0" once the door customer is the last, gone when the door is empty (replaces the faces of SB-T06-Q16
+  and SB-T07-Q25). At the door's lower-left corner, since the door customer's order bubble covers the top-left.
 
 ## 2. Dishes and plates
 
@@ -154,34 +159,52 @@ Introduced one at a time around levels **6, 9, 13, 17 (tuning)**, each followed 
 
 ## 6. Meta
 
-- **Coins:** **10** per win, **20** per Hard win, none on a fail **(tuning, against prices)** (Q19).
-- **Win screen:** coins counted up, then **x2 (watch ad)** or **Next** (Q18).
-- **Fail screen:** a big **Retry** (one tap, replays the same level) and **Continue (watch ad)** beside it. Continue
-  clears **4 plates (tuning)** from the belt and resets the hatch; **once per attempt** (Q18).
+- **Coins (SB-T08-Q5, replacing Q19's 10 and 20 a win):** **5 a star kept**, **10 a star on a Hard level** (15,
+  10, 5; Hard 30, 20, 10), none on a fail **(tuning, against prices)**. x2 doubles a win.
+- **Win screen (SB-T08-Q7):** the stars kept, the coins counted up and flying to the top bar's counter, a big
+  **Next**, **x2 (watch ad)** and a small Home. **Next** goes straight into the next level; after the last level, to
+  Home.
+- **Fail screen (SB-T08-Q7):** a big **Retry** (one tap, replays the same level), **Continue (watch ad)** beside it
+  and a small Home. **Continue (SB-T08-Q6, replacing Q18's 4 plates):** the tray is emptied, one star comes back,
+  the countdown starts again from 6 s, and the board waits frozen for the next tap; with one star left the next
+  strike fails. **Once per attempt.** In the core: `Sim.continueAfterFail()`.
 - **Mock ad:** a full-screen panel saying an ad would play here, a **5 s** countdown, then a close button. No real
   brand. Grants its reward on close (Q18).
-- **Dishes:** new dishes join play by level progress (each first appearance gets a "new dish" card). Coins buy each
-  dish's deluxe version (prices tuning) (Q20).
-- **Decor:** about **5 fixed slots** (wall art, lantern, plant, door curtain, sign), **2 or 3 options** each, bought
-  with coins; shown behind the customers in every level and on Home. No free placement. Final counts follow the
-  SB-T03 art budget (Q21).
-- **Mock shop:** coin packs and No ads at made-up prices. A tap opens a mock sheet ("Portfolio demo: no payment is
-  taken"), grants the coins, and logs an event (Q22).
+- **The first purchase (SB-T08-Q8):** the first time an item is affordable, Next goes to Home once; the affordable
+  slot pulses and the hint's hand taps it. After that a dot on the Home buttons shows something is affordable.
+- **Dishes:** new dishes join play by level progress; a dish's first level opens with a "new dish" card, once per
+  dish (SB-T08-Q9; level 1's dishes get none, the level teaches them). Coins buy each dish's deluxe version, on sale
+  once the dish is met (Q20, SB-T08-Q11).
+- **Decor (SB-T08-Q3):** **5 fixed slots**, **2 options** each, empty at the start: 1 lantern (left edge), 2 wall
+  art (between seats 1 and 2), 3 plant (between seats 2 and 3), 4 sign (above the door), 5 curtain (over the top of
+  the door). Shown behind the customers in every level and on Home. A bought item places itself; Collection swaps
+  between owned ones. No free placement. (SB-T10 puts 2 against its own SB-T10-Q8, 3 options, to the user.)
+- **Prices (SB-T08-Q15, tuning; the table in the ticket, `tools/price_table.probe.ts`):** decor 40, 45, 50, 55, 60
+  (first options: lantern, wall art, plant, sign, curtain) and 75, 80, 85, 90, 95 (second options); deluxe 50, 55,
+  60, 65, 70, 75 in the order the dishes enter; 1,050 in all. The first purchase comes after level 3 (level 2 with
+  x2); everything is bought at level 30 with x2 on every win, level 60 without.
+- **Mock shop (SB-T08-Q10):** Handful of coins 500 for $0.99, Bag of coins 1,500 for $2.99, Chest of coins 5,000
+  for $7.99, No ads $3.99 (x2 and Continue then reward at once). A tap opens a mock sheet ("Portfolio demo: no
+  payment is taken."), its OK grants the pack and logs an event (Q22).
 - **Not in the game:** boosters, lives (Q23).
-- **Save:** progress (level reached, coins, owned and placed items, settings) saves locally between visits.
+- **Save:** progress (level reached, coins, owned and placed items, settings) saves locally between visits, with a
+  version number; a reload mid level returns to that level; missing or cleared storage starts a fresh game.
 
 ## 7. Screens
 
 (Q24, Q12)
 
 - **First visit:** straight into level 1, the logo over the live board, fading on the first tap.
-- **Home** (the title screen; later visits and from Pause): the restaurant with its decor, the logo, a big
-  **Level N** button, Shop, Collection, Settings.
-- **In level:** HUD (level number, coins, customer row, belt fill meter), the centre kept clear; **Pause** (resume,
-  restart, home).
-- **Win, Fail, mock ad, Shop.**
-- **Collection:** dishes tab (plain and deluxe) and decor tab (buy and place).
-- **Settings:** sound, music, haptics, reset progress.
+- **Home** (the title screen; later visits and from Pause; SB-T08-Q2): the board at rest, the level's restaurant
+  with its decor, empty seats and the belt; a big **Level N** button where the chef stands (a red HARD tag on a
+  Hard level; "More levels soon" past the last level, which it replays), Shop, Collection and Settings as round
+  buttons under it, the logo and the coins in the top bar. Tapping a decor slot opens its sheet.
+- **In level:** the top bar (section 1), the centre kept clear; **Pause** (resume, restart, home). A Hard level
+  opens with a red HARD banner that fades on the first tap (SB-T08-Q9).
+- **Win, Fail, mock ad, Shop** (section 6).
+- **Collection (SB-T08-Q11):** Dishes tab, every dish met with plain and deluxe side by side (deluxe price or
+  Owned), unmet dishes a dark plate and "?"; Decor tab, the 5 slots with their options (Buy, Place, Placed).
+- **Settings:** sound, music, haptics, reset progress (asks once: "Clear all progress? This cannot be undone.").
 - No level map. No debug UI in a release build.
 
 ## 8. Sprite list
@@ -250,7 +273,7 @@ an AI tool; picked from an audio option sheet in the juice ticket.
 | `level_fail` | level, cause (overflow or patience), seconds, customers served |
 | `retry` | level |
 | `hint_shown` | level (the hand icon) |
-| `ad_offer` | placement (continue or x2), shown, watched |
+| `ad_offer` | placement (continue or x2), shown (the mock ad opened), watched (its reward given); logged when the offer leaves the screen (SB-T08) |
 | `shop_open` | none |
 | `mock_purchase` | pack |
 | `item_buy` | kind (deluxe or decor), id, price |

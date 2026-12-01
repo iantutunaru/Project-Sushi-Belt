@@ -67,7 +67,7 @@ export const DELUXE: readonly DeluxeItem[] = [
   deluxe('salmonAvocado', 'Deluxe salmon avocado', 60),
   deluxe('philadelphia', 'Deluxe Philadelphia', 65),
   deluxe('shrimpTempura', 'Deluxe shrimp tempura', 70),
-  deluxe('dragon', 'Golden dragon', 75),
+  deluxe('dragon', 'Ruby dragon', 75),
 ];
 
 export const ITEMS: readonly ShopItem[] = [...DECOR, ...DELUXE];

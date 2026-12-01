@@ -1,16 +1,20 @@
-// Boots the game: Phaser at device pixels (as measured in SB-T04), the level scene, the automatic pause.
+// Boots the game: the font, the progress (Meta), Phaser at device pixels (as measured in SB-T04), the first scene
+// (a first visit goes straight into level 1 with the logo, a reload mid level back into it, else Home; rules
+// section 7), the automatic pause.
 import * as Phaser from 'phaser';
 import { LevelLog } from './analytics/levelLog';
 import { EventLog, readAb, type KeyValueStore } from './analytics/log';
 import { LEVELS, levelByNumber } from './data/levels';
+import { Meta } from './meta/Meta';
 import { PauseController } from './platform/pause';
 import { RoundLink, browserLabel } from './platform/round';
-import type { LevelSetup } from './scenes/LevelScene';
+import { HomeScene } from './scenes/HomeScene';
+import type { LevelSceneData, LevelSetup } from './scenes/LevelScene';
 import { LevelScene } from './scenes/LevelScene';
 import { chooseTap } from './core/bot';
 import { TUNING } from './core/tuning';
+import { liveTaps, toPage } from './ui/kit';
 import { BeltView } from './view/BeltView';
-import { PANEL_BUTTON } from './screens/ResultPanel';
 import { COLOURS } from './view/layout';
 import './style.css';
 
@@ -53,7 +57,6 @@ const levelLabel = `L${(picked ?? LEVELS[0]).id}`;
 const roundName = params.get('round');
 const round = roundName ? new RoundLink(roundName, levelLabel) : null;
 const setup: LevelSetup = {
-  level: picked,
   levelLog,
   clock,
   firstTap: () => log.log('first_tap', { ms: Math.round(performance.now()) }),
@@ -72,6 +75,28 @@ const setup: LevelSetup = {
   },
 };
 
+// The progress and its save (SB-T08): coins, items, the level reached, the settings.
+const meta = new Meta(LEVELS, store, log);
+
+// The text waits for the game's font (a short cap, so a blocked font cannot hold the game back).
+await Promise.race([document.fonts.load("34px 'Lilita One'").catch(() => undefined), new Promise((r) => setTimeout(r, 2500))]);
+
+/** Picks the first scene: the `level` link parameter, a first visit, a reload mid level, or Home. */
+class BootScene extends Phaser.Scene {
+  constructor() {
+    super('boot');
+  }
+  create() {
+    this.sound.mute = !meta.progress.settings.sound;
+    if (picked) this.scene.start('level', { level: picked } satisfies LevelSceneData);
+    else if (meta.firstVisit) {
+      meta.enterLevel();
+      this.scene.start('level', { level: LEVELS[0], logo: true } satisfies LevelSceneData);
+    } else if (meta.progress.inLevel) this.scene.start('level', { level: meta.levelToPlay } satisfies LevelSceneData);
+    else this.scene.start('home');
+  }
+}
+
 const game = new Phaser.Game({
   type: Phaser.WEBGL,
   parent: 'app',
@@ -84,15 +109,17 @@ const game = new Phaser.Game({
     height: window.innerHeight * dpr,
     zoom: 1 / dpr,
   },
-  scene: [LevelScene],
+  scene: [BootScene, LevelScene, HomeScene],
 });
 game.registry.set('dpr', dpr);
 game.registry.set('setup', setup);
+game.registry.set('meta', meta);
 
 // A session ends when the page is hidden or closed, and a new one starts when it shows again (rules section 10).
 // A play still running in a round is sent as it stands.
 const leave = () => {
-  (game.scene.getScene('level') as LevelScene | null)?.leftPage();
+  const level = game.scene.getScene('level') as LevelScene | null;
+  if (level?.sys.isActive()) level.leftPage();
   endSession();
 };
 document.addEventListener('visibilitychange', () => {
@@ -137,11 +164,26 @@ const pause = new PauseController(document.getElementById('app')!, {
 // Headless check hook (tools/play_check.mjs), only with ?test in the address; nothing on screen.
 if (params.has('test')) {
   const scene = () => game.scene.getScene('level') as LevelScene;
+  const levelOn = () => scene().sys.isActive();
   (window as unknown as Record<string, unknown>).__sb = {
+    /** Which scene shows, the Sim's state in a level, and the progress. */
     state: () => {
+      const p = meta.progress;
+      const base = { scene: levelOn() ? 'level' : game.scene.isActive('home') ? 'home' : 'boot', paused: !game.loop.running, coins: p.coins, level: p.level, owned: [...p.owned], placed: { ...p.placed }, noAds: p.noAds, settings: { ...p.settings }, inLevel: p.inLevel };
+      if (!levelOn()) return base;
       const s = scene().sim;
-      return { phase: s.phase, tick: s.tick, belt: s.belt.count, tray: s.tray.used, waiting: s.customers.waiting, warning: s.kitchen.warning, chefWaiting: !!s.kitchen.ready, strikesLeft: s.kitchen.strikesLeft, paused: !game.loop.running };
+      return { ...base, levelId: s.level.id, phase: s.phase, tick: s.tick, belt: s.belt.count, tray: s.tray.used, waiting: s.customers.waiting, warning: s.kitchen.warning, chefWaiting: !!s.kitchen.ready, strikesLeft: s.kitchen.strikesLeft };
     },
+    /** Every tappable on screen (kit buttons, the new-dish card) by id: page position and whether it is enabled. */
+    taps: () =>
+      Object.fromEntries(
+        [...liveTaps()].filter(([, t]) => t.scene.sys.isActive()).map(([id, t]) => {
+          const pt = t.point();
+          return [id, { ...toPage(t.scene, dpr, pt.x, pt.y), enabled: t.isEnabled }];
+        }),
+      ),
+    /** Design pixels of the scene on screen -> page position (e.g. a decor slot on Home). */
+    page: (x: number, y: number) => toPage(levelOn() ? scene() : game.scene.getScene('home'), dpr, x, y),
     /** Page position of the plate the bot would tap now, or null. */
     botTarget: () => {
       const sc = scene();
@@ -154,6 +196,5 @@ if (params.has('test')) {
       const slot = sc.sim.belt.slots.findIndex(Boolean);
       return slot < 0 ? null : sc.toPage(BeltView.slotPoint(sc.sim, slot).x, BeltView.slotPoint(sc.sim, slot).y);
     },
-    panelButton: () => scene().toPage(PANEL_BUTTON.x, PANEL_BUTTON.y),
   };
 }

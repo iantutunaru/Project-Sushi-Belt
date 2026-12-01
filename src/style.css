@@ -1,3 +1,12 @@
+/* The game's font (SB-T08-Q1): Lilita One, SIL Open Font License 1.1 (src/assets/fonts/OFL.txt). */
+@font-face {
+  font-family: 'Lilita One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('./assets/fonts/lilita-one-latin.woff2') format('woff2');
+}
+
 html,
 body {
   margin: 0;

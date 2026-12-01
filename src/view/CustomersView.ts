@@ -1,9 +1,10 @@
-// The seated customers with their order bubbles, and the door customer. Redrawn when the core reports a change;
-// the eating bounce runs every frame.
+// The seated customers with their order bubbles, the door customer, and the queue count on the door (SB-T08-Q14).
+// Redrawn when the core reports a change; the eating bounce runs every frame.
 import type * as Phaser from 'phaser';
 import type { Sim } from '../core/sim';
 import type { Customer } from '../core/types';
-import { COLOURS, DOOR, PLATE_R, SEATS } from './layout';
+import { kitText, TEXT_SIZE } from '../ui/kit';
+import { COLOURS, DOOR, DOOR_BADGE, PLATE_R, SEATS } from './layout';
 import { FACE_KEY, plateKey, shapeOrigin } from './textures';
 
 const FACE_R = 38;
@@ -23,6 +24,8 @@ interface Spot {
 export class CustomersView {
   private spots: Spot[] = [];
   private door: Spot;
+  private badge: Phaser.GameObjects.Graphics;
+  private badgeText: Phaser.GameObjects.Text;
 
   constructor(
     private scene: Phaser.Scene,
@@ -44,6 +47,8 @@ export class CustomersView {
     }
     for (let s = 0; s < seats; s++) this.spots.push(this.makeSpot(SEATS.xs[s], SEATS.y, 1));
     this.door = this.makeSpot(DOOR.x, DOOR.y + 8, DOOR.faceScale);
+    this.badge = scene.add.graphics().setDepth(depth + 0.4);
+    this.badgeText = kitText(scene, tex, DOOR_BADGE.x, DOOR_BADGE.y, '', TEXT_SIZE.small).setDepth(depth + 0.5);
   }
 
   private makeSpot(x: number, y: number, scale: number): Spot {
@@ -63,6 +68,13 @@ export class CustomersView {
     };
   }
 
+  /** No customers (Home, the board at rest): faces, bubbles and the door badge hidden. */
+  empty() {
+    for (const s of [...this.spots, this.door]) this.drawSpot(s, null, false);
+    this.badge.clear();
+    this.badgeText.setText('');
+  }
+
   /** Seat centre, where plates land. */
   static seatPoint(seat: number) {
     return { x: SEATS.xs[seat], y: SEATS.y };
@@ -72,6 +84,19 @@ export class CustomersView {
   refresh(sim: Sim) {
     sim.customers.seats.forEach((c, s) => this.drawSpot(this.spots[s], c, false));
     this.drawSpot(this.door, sim.customers.door, true);
+    // "+N" behind the door customer, "0" when the door customer is the last, nothing once the door is empty.
+    const show = !!sim.customers.door;
+    const behind = sim.customers.waiting - (show ? 1 : 0);
+    this.badge.clear();
+    this.badgeText.setText(show ? (behind > 0 ? `+${behind}` : '0') : '');
+    if (show) {
+      const { x, y, r } = DOOR_BADGE;
+      const w = Math.max(2 * r, this.badgeText.width + 14);
+      this.badge.fillStyle(COLOURS.white, 1);
+      this.badge.fillRoundedRect(x - w / 2 - 3, y - r - 3, w + 6, 2 * r + 6, r + 3);
+      this.badge.fillStyle(COLOURS.ink, 1);
+      this.badge.fillRoundedRect(x - w / 2, y - r, w, 2 * r, r);
+    }
   }
 
   private drawSpot(spot: Spot, c: Customer | null, atDoor: boolean) {

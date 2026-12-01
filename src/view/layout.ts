@@ -29,18 +29,41 @@ export const COLOURS = {
   starLost: 0x8a8f9c,
 };
 
+/**
+ * The top bar (SB-T08-Q4, Q13): the Pause button, the level number, the strike stars, the belt fill meter, the
+ * coins. The queue count moved to the door (SB-T08-Q14).
+ */
 export const HUD = {
   y: 40,
-  level: { x: 44, r: 24 },
-  /** Queue faces from x: at most `max` faces, then a "+N" count (SB-T06-Q16; 6 since SB-T07-Q25). */
-  faces: { x: 100, spacing: 22, r: 9, max: 6 },
-  /** The strike markers, between the faces and the meter (SB-T07-Q25); `r` is the star's outer radius. */
-  stars: { xs: [284, 312, 340], r: 13 },
-  meter: { x: 360, w: 150, h: 18 },
+  /** Height of the indigo bar. */
+  h: 80,
+  pause: { x: 40, d: 54 },
+  level: { x: 96 },
+  /** The strike markers (SB-T07-Q24); `r` is the star's outer radius. */
+  stars: { xs: [148, 180, 212], r: 14 },
+  meter: { x: 240, w: 140, h: 18 },
+  coins: { iconX: 410, textX: 428, r: 13 },
 };
 
 export const SEATS = { y: 190, xs: [95, 225, 355], faceR: 38, bubbleY: 112, iconR: 16, iconGap: 38 };
 export const DOOR = { x: 470, y: 196, w: 92, h: 128, faceScale: 0.8 };
+/**
+ * The queue count on the door (SB-T08-Q14): "+N" customers behind the door customer. At the door's lower-left
+ * corner, because the door customer's order bubble covers its top-left.
+ */
+export const DOOR_BADGE = { x: 424, y: 236, r: 18 };
+
+/**
+ * The five decor slots (SB-T08-Q3), centre and size, behind the customers in every level and on Home. Kept clear of
+ * the seats' faces and of the order bubbles where they can be.
+ */
+export const DECOR_SPOTS = {
+  lantern: { x: 28, y: 140, w: 36, h: 76 },
+  wallArt: { x: 160, y: 142, w: 56, h: 66 },
+  plant: { x: 290, y: 210, w: 46, h: 84 },
+  sign: { x: 468, y: 108, w: 104, h: 34 },
+  curtain: { x: 470, y: 154, w: 88, h: 40 },
+} as const;
 
 export const COUNTER = { top: 252, bottom: 340 };
 export const TRAY = { y: 296, x0: 150, gap: 80, slotR: 34, plateScale: 0.72 };
@@ -55,7 +78,14 @@ export const HIT_R = 64;
 export const CHEF = { x: 270, y: 650, r: 56, bubbleY: 532, bubbleW: 92, bubbleH: 72, countY: 752 };
 
 /** The panel shown on win and fail. */
-export const PANEL = { x: 270, y: 480, w: 400, h: 320 };
+export const PANEL = { x: 270, y: 500, w: 440, h: 420 };
+
+/** Home (SB-T08-Q2): the board at rest, the Level button where the chef stands, three round buttons under it. */
+export const HOME = {
+  level: { x: 270, y: 600, w: 300, h: 100 },
+  round: { y: 735, xs: [178, 270, 362], d: 74, captionY: 790 },
+  logo: { x: 200, y: 40 },
+};
 
 /** Fit the design into a window: scale and the top-left offset of the design area, in window pixels. */
 export function fitDesign(w: number, h: number) {

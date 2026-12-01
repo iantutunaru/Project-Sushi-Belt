@@ -1,0 +1,158 @@
+// Home (rules section 7, SB-T08-Q2): the board at rest. The level's restaurant with its decor, empty seats and the
+// belt; the Level button stands where the chef stands, Shop, Collection and Settings under it; the logo and the coins
+// in the top bar. Tapping a decor slot opens its sheet. The first purchase's detour pulses the affordable item with
+// the hint's hand (SB-T08-Q8). Holds no rules: everything goes through Meta.
+import * as Phaser from 'phaser';
+import type { DecorSlot } from '../meta/economy';
+import type { Meta } from '../meta/Meta';
+import { CollectionScreen, SettingsScreen, ShopScreen, SlotSheet, type ScreenCtx } from '../screens/MetaScreens';
+import { drawCoin, kitButton, kitText, TEXT_SIZE, type KitButton } from '../ui/kit';
+import { BeltView } from '../view/BeltView';
+import { CustomersView } from '../view/CustomersView';
+import { DecorView } from '../view/DecorView';
+import { COLOURS, DECOR_SPOTS, DESIGN_H, DESIGN_W, HOME, HUD } from '../view/layout';
+import { HAND_KEY, makeTextures } from '../view/textures';
+import { TrayView } from '../view/TrayView';
+import { fitCamera, textureScale } from './camera';
+import type { LevelSceneData } from './LevelScene';
+
+export interface HomeSceneData {
+  /** The first purchase's one detour (SB-T08-Q8). */
+  guide?: boolean;
+}
+
+const DEPTH = { wall: 0, decor: 5, belt: 10, tray: 30, customers: 40, decorFront: 39.95, ui: 60, hand: 90 };
+
+export class HomeScene extends Phaser.Scene {
+  private meta!: Meta;
+  private tex = 1;
+  private dpr = 1;
+  private decor!: DecorView;
+  private coinText!: Phaser.GameObjects.Text;
+  private collection!: KitButton;
+  private hand: Phaser.GameObjects.Image | null = null;
+  private guideOn = false;
+  private open = false;
+
+  constructor() {
+    super('home');
+  }
+
+  init(data: HomeSceneData) {
+    this.meta = this.game.registry.get('meta') as Meta;
+    this.dpr = (this.game.registry.get('dpr') as number) || 1;
+    this.tex = textureScale(this.dpr);
+    this.guideOn = !!data.guide;
+    this.open = false;
+    this.hand = null;
+  }
+
+  create() {
+    const { meta, tex } = this;
+    makeTextures(this, tex, meta.deluxe);
+    const wall = this.add.graphics().setDepth(DEPTH.wall);
+    wall.fillStyle(COLOURS.wall, 1);
+    wall.fillRect(0, 0, DESIGN_W, DESIGN_H);
+    wall.fillStyle(COLOURS.beltFrame, 1);
+    wall.fillRect(0, 0, DESIGN_W, HUD.h);
+
+    new BeltView(this, tex, DEPTH.belt);
+    new TrayView(this, tex, DEPTH.tray, 0);
+    new CustomersView(this, tex, DEPTH.customers, 3).empty();
+    this.decor = new DecorView(this, DEPTH.decor, DEPTH.decorFront, meta.progress.placed, { onSlot: (s) => this.openSlot(s) });
+
+    kitText(this, tex, HOME.logo.x, HOME.logo.y, 'Sushi Belt', TEXT_SIZE.title, '#ffffff').setDepth(DEPTH.ui);
+    const g = this.add.graphics().setDepth(DEPTH.ui);
+    drawCoin(g, HUD.coins.iconX, HUD.y, HUD.coins.r);
+    this.coinText = kitText(this, tex, HUD.coins.textX, HUD.y, '', TEXT_SIZE.body).setOrigin(0, 0.5).setDepth(DEPTH.ui);
+
+    const level = meta.levelToPlay;
+    const finished = meta.progress.finished;
+    kitButton(this, tex, {
+      id: 'play',
+      ...HOME.level,
+      label: finished ? 'More levels soon' : `Level ${level.id}`,
+      textSize: finished ? TEXT_SIZE.body : TEXT_SIZE.title,
+      role: 'go',
+      tag: level.hard ? 'HARD' : undefined,
+      depth: DEPTH.ui,
+      onTap: () => this.play(),
+    });
+    const { round } = HOME;
+    const rounds = [
+      ['shop', 'Shop', () => this.openScreen((ctx, done) => new ShopScreen(ctx, done))],
+      ['collection', 'Collection', () => this.openScreen((ctx, done) => new CollectionScreen(ctx, done))],
+      ['settings', 'Settings', () => this.openScreen((ctx, done) => new SettingsScreen(ctx, done, () => this.reset(), (on) => (this.sound.mute = !on)))],
+    ] as const;
+    rounds.forEach(([id, caption, onTap], i) => {
+      const b = kitButton(this, tex, { id, x: round.xs[i], y: round.y, w: round.d, h: round.d, round: true, icon: id, depth: DEPTH.ui, onTap });
+      if (id === 'collection') this.collection = b;
+      kitText(this, tex, round.xs[i], round.captionY, caption, TEXT_SIZE.small, '#1b1d2a', false).setDepth(DEPTH.ui);
+    });
+
+    const off = meta.onChange(() => this.refresh());
+    this.events.once('shutdown', off);
+    this.refresh();
+    fitCamera(this, this.dpr);
+  }
+
+  /** Coins, decor and the dot follow the progress. */
+  private refresh() {
+    const { meta } = this;
+    this.coinText.setText(meta.coins.toLocaleString('en-US'));
+    this.decor.set(meta.progress.placed);
+    this.collection.setDot(!!meta.affordable);
+    this.updateGuide();
+  }
+
+  /** The first purchase (SB-T08-Q8): the affordable item's slot (or Collection, for a deluxe dish) pulses, the hand
+   * taps it; gone once something is bought. */
+  private updateGuide() {
+    const item = this.guideOn ? this.meta.affordable : null;
+    if (!item || this.meta.progress.owned.length > 0) {
+      this.guideOn = false;
+      this.decor.pulse(null);
+      this.hand?.destroy();
+      this.hand = null;
+      return;
+    }
+    const at = item.kind === 'decor' ? DECOR_SPOTS[item.slot] : { x: HOME.round.xs[1], y: HOME.round.y };
+    if (item.kind === 'decor') this.decor.pulse(item.slot);
+    if (!this.hand) {
+      this.hand = this.add.image(at.x, at.y, HAND_KEY).setOrigin(0.3, 0.1).setScale(0.9 / this.tex).setDepth(DEPTH.hand);
+      this.tweens.add({ targets: this.hand, y: at.y + 16, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    }
+  }
+
+  private openScreen(make: (ctx: ScreenCtx, done: () => void) => unknown) {
+    if (this.open) return;
+    this.open = true;
+    this.hand?.setVisible(false);
+    make({ scene: this, tex: this.tex, meta: this.meta }, () => {
+      this.open = false;
+      this.hand?.setVisible(true);
+      this.refresh();
+    });
+  }
+
+  private openSlot(slot: DecorSlot) {
+    this.openScreen((ctx, done) => new SlotSheet(ctx, slot, done));
+  }
+
+  private play() {
+    if (this.open) return;
+    this.meta.enterLevel();
+    this.scene.start('level', { level: this.meta.levelToPlay } satisfies LevelSceneData);
+  }
+
+  /** Reset progress, confirmed: the game starts again as a first visit (level 1 with the logo). */
+  private reset() {
+    this.meta.reset();
+    this.meta.enterLevel();
+    this.scene.start('level', { level: this.meta.levels[0], logo: true } satisfies LevelSceneData);
+  }
+
+  update(time: number) {
+    this.decor.render(time);
+  }
+}

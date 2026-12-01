@@ -34,6 +34,15 @@ export class KeyedSprites {
     return img;
   }
 
+  /** Destroy every image now (after a spill that Continue undoes). */
+  clear() {
+    for (const img of this.live.values()) {
+      img.scene?.tweens.killTweensOf(img);
+      img.destroy();
+    }
+    this.live.clear();
+  }
+
   end() {
     for (const [k, img] of this.live) {
       if (!this.seen.has(k)) {

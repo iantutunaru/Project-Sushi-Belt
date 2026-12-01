@@ -44,8 +44,9 @@ This repo and its files are public. Never, without the user's OK:
   (phone-sized screenshots of any link), `tap_read.probe.ts` and `tap_detail.probe.ts` (replay a round's tap files from
   `docs/sessions/taps/`, print the timing, the moves to the reserve and the bots on the same levels), `round_levels.probe.ts` (round 1's levels), SB-T07 chat 4's `round2_levels.probe.ts` (round 2's picks; the round levels are frozen in `tools/rounds/` so the tap files replay), SB-T07 chat 5's `check_levels.probe.ts` (`npm run levels`: the level table through the checker),
   `dig_bots.ts` (the probes' bots); SB-T06's `play_check.mjs`:
-  plays the game headless with real touches (pause and tap, win, two strikes and the overflow fail, retry), screenshots with
-  `SB_SHOTS=<folder>`; `difficulty_probe.probe.ts` (`npm run probe`): bots play generated levels on the rules
+  plays the game headless with real touches through every screen (SB-T08: first visit, win, x2 ad, fail, Continue ad,
+  Pause, Home, Shop, Collection, Settings, reloads, reset), screenshots with `SB_SHOTS=<folder>`; SB-T08's
+  `price_table.probe.ts` (coins earned level by level against every price); `difficulty_probe.probe.ts` (`npm run probe`): bots play generated levels on the rules
   core, win rate per lever; results in `docs/research/difficulty-probe.md`).
 - **The game's code:** `index.html` and `src/`. **Read `src/README.md` first**: the module map (layers, the core's
   events, where to add a level, blocker, screen, effect or sprite). Rules core in `src/core/` (no Phaser).
@@ -56,7 +57,7 @@ This repo and its files are public. Never, without the user's OK:
 - **Game design:**
   - Vision: `docs/design/vision.md` (pillars; a feature that serves none is cut, the idea goes to the backlog)
   - Rules: `docs/design/rules.md`; a rule change is a decision with a new id, edited in the same commit; a measured result is recorded in the ticket that measured it
-  - Data: `src/data/levels.ts` (the level table: rows of levers and a seed, built by `src/core/generator.ts` when a level opens; SB-T06's level 1 as a `LevelDef`), `src/data/dishes.ts` (plate colours, placeholder symbols); tuning not per level in `src/core/tuning.ts`
+  - Data: `src/data/levels.ts` (the level table: rows of levers and a seed, built by `src/core/generator.ts` when a level opens; SB-T06's level 1 as a `LevelDef`), `src/data/dishes.ts` (plate colours, placeholder symbols); tuning not per level in `src/core/tuning.ts`; coins, prices and the mock packs in `src/meta/economy.ts` (SB-T08-Q5, Q10, Q15)
   - Backlog: `docs/design/backlog.md`
   - Playtests: none yet
   - Builds: `npm run build` to `dist/` (the game only); played through the dev server (5173) or `npm run preview` (4173)

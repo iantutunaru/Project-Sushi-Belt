@@ -6,7 +6,12 @@ import type { DishId } from '../core/types';
 import { DISHES, DISH_IDS, type PlaceholderSymbol } from '../data/dishes';
 import { COLOURS, PLATE_R } from './layout';
 
+/** The plate as it plays: the deluxe look once bought (rules section 2), else the plain one. */
 export const plateKey = (dish: DishId) => `plate:${dish}`;
+/** Both looks, for Collection (SB-T08-Q11), and the dark plate of a dish not met yet. */
+export const plainPlateKey = (dish: DishId) => `plate:${dish}:plain`;
+export const deluxePlateKey = (dish: DishId) => `plate:${dish}:deluxe`;
+export const UNKNOWN_PLATE_KEY = 'plate:unknown';
 export const FACE_KEY = 'face';
 export const CHEF_KEY = 'chef';
 export const HAND_KEY = 'hand';
@@ -55,29 +60,51 @@ function symbol(g: Phaser.GameObjects.Graphics, kind: PlaceholderSymbol, cx: num
   }
 }
 
-/** Draw every placeholder texture at `tex` times design size (shown scaled down, so it stays sharp). */
-export function makeTextures(scene: Phaser.Scene, tex: number) {
+/**
+ * Draw every placeholder texture at `tex` times design size (shown scaled down, so it stays sharp). `deluxe`: the
+ * dishes whose deluxe version is bought; their play key gets the deluxe look (a gold ring and sparkles, SB-T15's
+ * sprites later).
+ */
+export function makeTextures(scene: Phaser.Scene, tex: number, deluxe: ReadonlySet<DishId> = new Set()) {
   const r = PLATE_R * tex;
   const size = 2 * r + SHADOW * tex;
-  for (const dish of DISH_IDS) {
-    const look = DISHES[dish];
-    if (scene.textures.exists(plateKey(dish))) scene.textures.remove(plateKey(dish));
+  const plate = (key: string, colour: number, sym: PlaceholderSymbol | null, rich: boolean) => {
+    if (scene.textures.exists(key)) scene.textures.remove(key);
     const g = scene.make.graphics({}, false);
     g.fillStyle(COLOURS.ink, 0.35);
     g.fillCircle(r + SHADOW * tex, r + SHADOW * tex, r);
     g.fillStyle(COLOURS.ink, 1);
     g.fillCircle(r, r, r);
-    g.fillStyle(look.colour, 1);
+    g.fillStyle(colour, 1);
     g.fillCircle(r, r, r - 3 * tex);
-    g.fillStyle(COLOURS.white, 1);
+    if (rich) {
+      g.fillStyle(COLOURS.star, 1);
+      g.fillCircle(r, r, r * 0.8);
+      g.lineStyle(2 * tex, COLOURS.ink, 1);
+      g.strokeCircle(r, r, r * 0.8);
+    }
+    g.fillStyle(sym ? COLOURS.white : COLOURS.ink, 1);
     g.fillCircle(r, r, r * 0.66);
     g.lineStyle(2.5 * tex, COLOURS.ink, 1);
     g.strokeCircle(r, r, r * 0.66);
-    g.fillStyle(look.colour, 1);
-    symbol(g, look.symbol, r, r, r * 0.32);
-    g.generateTexture(plateKey(dish), size, size);
+    if (sym) {
+      g.fillStyle(colour, 1);
+      symbol(g, sym, r, r, r * 0.32);
+    }
+    if (rich) {
+      g.fillStyle(COLOURS.star, 1);
+      for (const [dx, dy] of [[-0.42, -0.4], [0.45, -0.3], [0.3, 0.45]]) g.fillCircle(r + dx * r, r + dy * r, r * 0.08);
+    }
+    g.generateTexture(key, size, size);
     g.destroy();
+  };
+  for (const dish of DISH_IDS) {
+    const look = DISHES[dish];
+    plate(plainPlateKey(dish), look.colour, look.symbol, false);
+    plate(deluxePlateKey(dish), look.colour, look.symbol, true);
+    plate(plateKey(dish), look.colour, look.symbol, deluxe.has(dish));
   }
+  plate(UNKNOWN_PLATE_KEY, 0x3a3d4a, null, false);
 
   const fr = 38 * tex;
   const fsize = 2 * fr + SHADOW * tex;

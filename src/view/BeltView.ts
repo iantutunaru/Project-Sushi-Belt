@@ -70,6 +70,12 @@ export class BeltView {
     }
   }
 
+  /** Continue after a fail (SB-T08-Q6): the spilled plates are back where the core has them. */
+  restore() {
+    this.spilled = false;
+    this.plates.clear();
+  }
+
   /** A strike (SB-T07-Q26): the plates pushed off the chef's spot tumble off the belt and fade. */
   drop(fallen: readonly Plate[]) {
     for (const p of fallen) {

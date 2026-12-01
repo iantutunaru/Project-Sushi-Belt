@@ -1,11 +1,20 @@
-// SB-T06 headless check: plays the game in headless Chrome with real touch events (DevTools protocol, trusted
-// events like a finger) on an iPhone-sized screen. Checks, in order:
-//   1. a tap on a plate still works after the pause screen (SB-T04 round 5: Phaser's held touch pointer),
-//   2. a win by a greedy player, then Play again restarts the level,
-//   3. an overflow fail when the player stops after one tap: two strikes first, the third fails (fail form B,
-//      SB-T07-Q23; a level with one strike fails at the first countdown), then Retry restarts the level.
+// Headless play check (SB-T06, extended in SB-T08): plays the game in headless Chrome with real touch events
+// (DevTools protocol, trusted events like a finger) on an iPhone-sized screen, from a first visit with empty storage,
+// and clicks through every screen. Checks, in order:
+//   1. first visit: straight into level 1 with the logo; the automatic pause, then a tap on a plate still starts the
+//      level (SB-T04 round 5: Phaser's held touch pointer);
+//   2. a win by a greedy player; the Win panel's coins; x2 through the mock ad (5 s, Close) doubles them;
+//   3. Next into the next level, its new-dish card closed by a tap;
+//   4. a fail after one tap (two strikes, the third fails); Continue through the mock ad empties the tray, gives one
+//      star back and waits for a tap; a second fail offers no Continue; Retry restarts the level;
+//   5. the Pause button: Resume, then Home;
+//   6. Home: the Shop, a mock coin pack through the "no payment is taken" sheet; Settings, sound off;
+//   7. a win with coins to spend: Next takes the one detour to Home, the slot pulses; the slot's sheet buys it;
+//   8. Collection: a deluxe dish bought, a decor item bought and another placed;
+//   9. a reload on Home returns to Home; a reload mid level returns to the same level;
+//  10. Settings, Reset progress, Clear: back to level 1 with the logo, coins 0.
 // Needs the page's ?test hook. Usage: node tools/play_check.mjs <url> [chrome.exe]
-// With SB_SHOTS=<folder> set, it also saves screenshots (mid-play, win panel, fail panel) there.
+// With SB_SHOTS=<folder> set, it also saves a screenshot of every screen there.
 //   e.g. npm run build && npm run preview, then node tools/play_check.mjs http://localhost:4173/
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -14,7 +23,8 @@ import { join } from 'node:path';
 
 const [rawUrl, chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe'] = process.argv.slice(2);
 if (!rawUrl) throw new Error('usage: node tools/play_check.mjs <url> [chrome.exe]');
-const url = rawUrl + (rawUrl.includes('?') ? '&' : '?') + 'test';
+const withParam = (u, p) => u + (u.includes('?') ? '&' : '?') + p;
+const url = withParam(rawUrl, 'test');
 const port = 9336;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const profile = mkdtempSync(join(tmpdir(), 'sbplay-'));
@@ -36,35 +46,39 @@ const errors = [];
 ws.addEventListener('message', (ev) => {
   const m = JSON.parse(ev.data);
   if (m.id && pending.has(m.id)) { pending.get(m.id)(m.result ?? m.error); pending.delete(m.id); }
-  if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.text);
+  if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
   if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push(JSON.stringify(m.params.args.map((a) => a.value)));
 });
 const send = (method, params = {}) => new Promise((res) => { pending.set(++id, res); ws.send(JSON.stringify({ id, method, params })); });
-const evaluate = async (expr) => (await send('Runtime.evaluate', { expression: expr, returnByValue: true })).result.value;
+const evaluate = async (expr) => (await send('Runtime.evaluate', { expression: expr, returnByValue: true })).result?.value;
 
 await send('Runtime.enable');
 await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 3, mobile: true });
 await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
-await send('Page.navigate', { url });
-for (let i = 0; i < 50 && !(await evaluate('!!window.__sb')); i++) await sleep(100);
-await sleep(500);
 
+const load = async (u) => {
+  await send('Page.navigate', { url: u });
+  await sleep(300);
+  for (let i = 0; i < 80 && !(await evaluate("!!window.__sb && __sb.state().scene !== 'boot'")); i++) await sleep(100);
+  await sleep(400);
+  if (await overlayOn()) { await touch({ x: 195, y: 422 }); await sleep(200); }
+};
 const touch = async (p) => {
   await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 1 }] });
   await sleep(40);
   await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 };
 const state = () => evaluate('__sb.state()');
+const taps = () => evaluate('__sb.taps()');
 const shots = process.env.SB_SHOTS;
+let shotN = 0;
 const shot = async (name) => {
   if (!shots) return;
   mkdirSync(shots, { recursive: true });
   const r = await send('Page.captureScreenshot', { format: 'png' });
-  writeFileSync(join(shots, `${name}.png`), Buffer.from(r.data, 'base64'));
+  writeFileSync(join(shots, `${String(++shotN).padStart(2, '0')}-${name}.png`), Buffer.from(r.data, 'base64'));
 };
 const overlayOn = () => evaluate("!!document.querySelector('.sb-pause.on')");
-const results = {};
-const t0 = Date.now();
 const waitFor = async (pred, ms) => {
   const end = Date.now() + ms;
   while (Date.now() < end) {
@@ -73,12 +87,45 @@ const waitFor = async (pred, ms) => {
   }
   return false;
 };
+/** Tap a kit button (or the card) by id, once it is on screen and enabled. False if it never was. */
+const tap = async (bid, ms = 4000) => {
+  let t = null;
+  const ok = await waitFor(async () => {
+    t = (await taps())[bid];
+    return !!t?.enabled;
+  }, ms);
+  if (!ok) return false;
+  await touch(t);
+  await sleep(350);
+  return true;
+};
+const hasTap = async (bid) => !!(await taps())[bid];
+const results = {};
+const t0 = Date.now();
 
-// Headless pages may start unfocused: clear any pause first, with a real touch.
-if (await overlayOn()) { await touch({ x: 195, y: 422 }); await sleep(200); }
-if (shots) { await sleep(2300); await shot('0-first-move-hint'); } // the hand shows after 2 s without a tap
+/** Plays with the greedy bot (a tap every ~150 ms) until the level ends; true on a win. */
+const playToEnd = async () => {
+  await waitFor(async () => {
+    const s = await state();
+    if (s.phase === 'won' || s.phase === 'failed') return true;
+    const p = await evaluate('__sb.botTarget()');
+    if (p) await touch(p);
+    await sleep(50);
+    return false;
+  }, 150000);
+  return (await state()).phase === 'won';
+};
+/** One tap, then nothing, until the level fails. */
+const waitFail = async () => {
+  await touch(await evaluate('__sb.anyPlate()'));
+  return waitFor(async () => (await state()).phase === 'failed', 150000);
+};
 
-// 1. Pause, resume with a real touch, then tap a plate: the first tap must start the level.
+// 1. First visit: level 1 with the logo; the automatic pause, then a tap starts the level.
+await load(url);
+let s = await state();
+results.firstVisit = { level1: s.scene === 'level' && s.levelId === 1, inLevelSaved: s.inLevel };
+await shot('first-visit-logo');
 await evaluate("window.dispatchEvent(new Event('blur')); 1");
 await sleep(200);
 const pausedShown = await overlayOn();
@@ -87,60 +134,150 @@ await sleep(200);
 const resumed = !(await overlayOn());
 await touch(await evaluate('__sb.anyPlate()'));
 await sleep(200);
-results.pause = { pausedShown, resumed, tapAfterResumeStartedLevel: (await state()).phase === 'playing' };
+results.firstVisit.pause = pausedShown && resumed && (await state()).phase === 'playing';
+await sleep(800);
+await shot('level-1-playing');
 
-// 2. Win: the greedy bot's target, tapped every 150 ms (about a fast human).
-const winStart = Date.now();
-let shotMid = false;
-const won = await waitFor(async () => {
-  const s = await state();
-  if (s.phase !== 'playing') return s.phase === 'won';
-  const p = await evaluate('__sb.botTarget()');
-  if (p) await touch(p);
-  if (!shotMid && s.tick > 360) { shotMid = true; await shot('1-mid-play'); }
-  await sleep(50);
-  return false;
-}, 120000);
-const winState = await state();
-results.win = { won, realSeconds: +((Date.now() - winStart) / 1000).toFixed(1), simSeconds: +(winState.tick / 60).toFixed(1) };
-await sleep(1300); // the panel shows after 0.9 s
-await shot('2-win-panel');
-await touch(await evaluate('__sb.panelButton()'));
-await sleep(400);
-results.win.playAgainRestarted = (await state()).phase === 'ready';
+// 2. Win, coins, x2 through the mock ad.
+const won1 = await playToEnd();
+await sleep(1500);
+await shot('win-panel');
+const coinsWin = (await state()).coins;
+await tap('x2');
+await sleep(300);
+await shot('mock-ad-countdown');
+const adCloseLate = !(await hasTap('adClose'));
+const closed = await tap('adClose', 8000);
+await sleep(1200);
+await shot('win-after-x2');
+s = await state();
+results.win = { won: won1, coins: coinsWin, adCloseOnlyAfterCountdown: adCloseLate, x2Doubled: closed && s.coins === coinsWin * 2, x2Greyed: (await taps()).x2?.enabled === false };
 
-// 3. Fail: one tap, then nothing; the belt fills, each countdown costs a strike, the last one spills.
-const strikesAtStart = (await state()).strikesLeft;
-await touch(await evaluate('__sb.anyPlate()'));
-let shotWarn = false;
-let shotWait = false;
-let shotStrike = false;
-const strikesSeen = [];
-const failed = await waitFor(async () => {
-  const s = await state();
-  if (!shotWait && s.chefWaiting && s.warning === null && s.phase === 'playing') { shotWait = true; await shot('3a-chef-waiting'); }
-  if (!shotWarn && s.warning !== null && s.warning < 120) { shotWarn = true; await shot('3-overflow-warning'); }
-  if (s.phase === 'playing' && s.strikesLeft < strikesAtStart && !strikesSeen.includes(s.strikesLeft)) {
-    strikesSeen.push(s.strikesLeft);
-    if (!shotStrike) { shotStrike = true; await sleep(150); await shot('3b-strike'); }
-  }
-  return s.phase === 'failed';
-}, 150000);
-const failState = await state();
-// Every strike but the last shows while playing: 3 strikes give [2, 1], 1 strike gives [].
-const strikesExpected = Array.from({ length: strikesAtStart - 1 }, (_, i) => strikesAtStart - 1 - i);
-results.fail = { failed, strikesAtStart, strikesSeen, strikesOk: JSON.stringify(strikesSeen) === JSON.stringify(strikesExpected), simSeconds: +(failState.tick / 60).toFixed(1), beltAtFail: failState.belt, trayAtFail: failState.tray };
+// 3. Next: the next level, its new-dish card.
+await tap('next');
+await sleep(500);
+s = await state();
+const cardShown = await hasTap('card');
+await shot('new-dish-card');
+await tap('card');
+results.next = { nextLevel: s.levelId, cardShown, cardClosed: !(await hasTap('card')) };
+
+// 4. Fail, Continue, fail again, Retry.
+const failed1 = await waitFail();
 await sleep(1300);
-await shot('4-fail-panel');
-await touch(await evaluate('__sb.panelButton()'));
-await sleep(400);
+await shot('fail-panel');
+await tap('continue');
+await tap('adClose', 8000);
+await sleep(300);
+s = await state();
+results.fail = { failed: failed1, continued: s.phase === 'ready' && s.strikesLeft === 1 && s.tray === 0 };
+await shot('after-continue');
+const failed2 = await waitFail();
+await sleep(1300);
+const t4 = await taps();
+results.fail.secondFail = failed2;
+results.fail.continueGreyed = t4.continue?.enabled === false;
+await shot('fail-panel-continue-used');
+await tap('retry');
 results.fail.retryRestarted = (await state()).phase === 'ready';
+
+// 5. The Pause button: Resume, then Home.
+await tap('pause');
+await shot('pause-menu');
+const menuShown = await hasTap('resume');
+await tap('resume');
+const resumedMenu = !(await hasTap('resume'));
+await tap('pause');
+await tap('pauseHome');
+await sleep(400);
+s = await state();
+results.pause = { menuShown, resumedMenu, home: s.scene === 'home', inLevelCleared: !s.inLevel };
+await shot('home');
+
+// 6. Shop: a mock pack; Settings: sound off.
+await tap('shop');
+await shot('shop');
+await tap('pack:coins500');
+await shot('shop-demo-sheet');
+const before = (await state()).coins;
+await tap('demoOk');
+s = await state();
+results.shop = { granted: s.coins === before + 500 };
+await tap('pack:noAds');
+await tap('demoOk');
+results.shop.noAds = (await state()).noAds;
+await shot('shop-after');
+await tap('close');
+await tap('settings');
+await tap('set:sound');
+await shot('settings');
+results.settings = { soundOff: (await state()).settings.sound === false };
+await tap('close');
+
+// 7. A win with coins to spend: the one detour to Home, the slot pulses, its sheet buys it.
+await load(withParam(url, 'level=1'));
+await touch(await evaluate('__sb.anyPlate()'));
+const won2 = await playToEnd();
+await sleep(1500);
+await tap('next');
+await sleep(500);
+s = await state();
+results.detour = { won: won2, home: s.scene === 'home' };
+await sleep(400);
+await shot('home-first-purchase-guide');
+const spot = await evaluate('__sb.page(28, 140)'); // the lantern slot (layout DECOR_SPOTS)
+await touch(spot);
+await sleep(400);
+await shot('slot-sheet');
+await tap('item:decor:lantern:0');
+s = await state();
+results.detour.bought = s.owned.includes('decor:lantern:0') && s.placed.lantern === 'decor:lantern:0';
+await shot('slot-sheet-bought');
+await tap('close');
+
+// 8. Collection: a deluxe dish, decor bought and placed.
+await tap('collection');
+await shot('collection-dishes');
+await tap('item:deluxe:california');
+await tap('tabDecor');
+await tap('item:decor:lantern:1');
+await tap('item:decor:wallArt:0');
+await shot('collection-decor');
+await tap('item:decor:lantern:0');
+s = await state();
+results.collection = { deluxe: s.owned.includes('deluxe:california'), placedBack: s.placed.lantern === 'decor:lantern:0', wallArt: s.placed.wallArt === 'decor:wallArt:0' };
+await tap('close');
+await shot('home-with-decor');
+
+// 9. Reloads: on Home, then mid level.
+await load(url);
+results.reload = { home: (await state()).scene === 'home' };
+await tap('play');
+await touch(await evaluate('__sb.anyPlate()'));
+await sleep(600);
+const levelBefore = (await state()).levelId;
+await shot('level-with-decor-and-deluxe');
+await load(url);
+s = await state();
+results.reload.sameLevel = s.scene === 'level' && s.levelId === levelBefore;
+
+// 10. Reset progress.
+await tap('pause');
+await tap('pauseHome');
+await tap('settings');
+await tap('reset');
+await shot('reset-confirm');
+await tap('confirmClear');
+await sleep(500);
+s = await state();
+results.reset = { level1: s.scene === 'level' && s.levelId === 1, coins0: s.coins === 0, nothingOwned: s.owned.length === 0 };
 
 results.errors = errors;
 results.totalSeconds = +((Date.now() - t0) / 1000).toFixed(1);
-const ok = results.pause.pausedShown && results.pause.resumed && results.pause.tapAfterResumeStartedLevel &&
-  results.win.won && results.win.playAgainRestarted && results.fail.failed && results.fail.strikesOk && results.fail.retryRestarted && !errors.length;
-console.log(JSON.stringify({ url, ok, ...results }, null, 2));
+const flat = Object.entries(results).filter(([k]) => k !== 'errors' && k !== 'totalSeconds').flatMap(([k, v]) => Object.entries(v).map(([kk, vv]) => [`${k}.${kk}`, vv]));
+const failedChecks = flat.filter(([k, v]) => v === false && k !== 'win.coins').map(([k]) => k);
+const ok = !failedChecks.length && !errors.length;
+console.log(JSON.stringify({ url, ok, failedChecks, ...results }, null, 2));
 ws.close();
 proc.kill();
 await sleep(400);

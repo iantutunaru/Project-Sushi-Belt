@@ -1,0 +1,267 @@
+// The meta screens opened from Home (rules section 7), drawn with the kit as overlays over the restaurant, so decor
+// bought or placed shows behind them at once: the mock Shop (SB-T08-Q10), Collection (SB-T08-Q11), a decor slot's
+// sheet (tap a slot on Home), Settings with the reset confirm.
+import type * as Phaser from 'phaser';
+import type { DishId } from '../core/types';
+import { DISHES, DISH_IDS } from '../data/dishes';
+import { DECOR, DELUXE, DECOR_SLOTS, type DecorItem, type DecorSlot } from '../meta/economy';
+import type { Meta } from '../meta/Meta';
+import { owns } from '../meta/progress';
+import { drawCoin, Overlay, TEXT_SIZE, type KitButton } from '../ui/kit';
+import { drawDecor } from '../view/decorLook';
+import { DESIGN_W, PLATE_R } from '../view/layout';
+import { deluxePlateKey, plainPlateKey, shapeOrigin, UNKNOWN_PLATE_KEY } from '../view/textures';
+import { MessageSheet, SHEET_DEPTH } from './Sheets';
+
+const CX = DESIGN_W / 2;
+const INK = '#1b1d2a';
+
+/** What every meta screen needs. */
+export interface ScreenCtx {
+  scene: Phaser.Scene;
+  tex: number;
+  meta: Meta;
+}
+
+/** A screen with a panel, a close button and a body that is rebuilt after every change. */
+abstract class MetaScreen {
+  protected overlay: Overlay;
+  private body: Phaser.GameObjects.GameObject[] = [];
+
+  constructor(
+    protected ctx: ScreenCtx,
+    private onClose: () => void,
+    panel: { y: number; h: number },
+  ) {
+    this.overlay = new Overlay(ctx.scene, SHEET_DEPTH.menu, 0.5);
+    this.overlay.panel(CX, panel.y, 500, panel.h);
+    this.overlay.button(ctx.tex, { id: 'close', x: CX + 222, y: panel.y - panel.h / 2 + 18, w: 60, h: 60, round: true, icon: 'close', role: 'danger', onTap: () => this.close() });
+  }
+
+  close() {
+    this.overlay.destroy();
+    this.onClose();
+  }
+
+  /** Clear the body and draw it again. */
+  protected rebuild() {
+    for (const o of this.body) o.destroy();
+    this.body = [];
+    this.build();
+  }
+
+  protected keep<T extends Phaser.GameObjects.GameObject>(o: T): T {
+    this.body.push(o);
+    return this.overlay.add(o);
+  }
+
+  protected button(...args: Parameters<Overlay['button']>): KitButton {
+    const b = this.overlay.button(...args);
+    this.body.push(b.root);
+    return b;
+  }
+
+  protected text(x: number, y: number, s: string, size: number, colour = INK) {
+    return this.keep(this.overlay.text(this.ctx.tex, x, y, s, size, colour));
+  }
+
+  protected abstract build(): void;
+}
+
+/** A coin price on a buy button: the label, with the coin icon drawn in. */
+const priceLabel = (n: number) => `${n}`;
+
+/** The mock shop: three coin packs and No ads at made-up prices; a tap opens the "no payment is taken" sheet. */
+export class ShopScreen extends MetaScreen {
+  constructor(ctx: ScreenCtx, onClose: () => void) {
+    super(ctx, onClose, { y: 470, h: 700 });
+    ctx.meta.shopOpened();
+    this.text(CX, 170, 'Shop', TEXT_SIZE.title);
+    this.build();
+  }
+
+  protected build() {
+    const { meta, tex, scene } = this.ctx;
+    meta.packs.forEach((pack, i) => {
+      const y = 280 + i * 125;
+      const g = this.keep(scene.add.graphics());
+      g.fillStyle(0xe8dcc4, 1);
+      g.fillRoundedRect(CX - 220, y - 52, 440, 104, 18);
+      this.text(CX - 70, y - 18, pack.name, TEXT_SIZE.body).setOrigin(0.5);
+      if (pack.coins > 0) {
+        drawCoin(g, CX - 130, y + 22, 13);
+        this.text(CX - 110, y + 22, pack.coins.toLocaleString('en-US'), TEXT_SIZE.small).setOrigin(0, 0.5);
+      } else {
+        this.text(CX - 70, y + 22, 'x2 and Continue at once', TEXT_SIZE.tiny).setOrigin(0.5);
+      }
+      const owned = meta.packOwned(pack.id);
+      this.button(tex, { id: `pack:${pack.id}`, x: CX + 135, y, w: 140, h: 66, label: owned ? 'Owned' : pack.price, role: owned ? 'off' : 'go', textSize: TEXT_SIZE.body, onTap: () => {
+        if (owned) return;
+        new MessageSheet(scene, tex, 'Portfolio demo: no payment is taken.', [{ id: 'demoOk', label: 'OK', role: 'go', onTap: () => {
+          meta.grantPack(pack.id);
+          this.rebuild();
+        } }]);
+      } }).setEnabled(!owned);
+    });
+  }
+}
+
+/** One decor option: its look, its name, and Buy (price), Place or Placed. Used by Collection and the slot sheet. */
+function decorCell(ctx: ScreenCtx, overlay: Overlay, item: DecorItem, x: number, y: number, after: () => void, body: Phaser.GameObjects.GameObject[]) {
+  const { scene, tex, meta } = ctx;
+  const g = scene.add.graphics();
+  overlay.add(g);
+  body.push(g);
+  g.fillStyle(0xe8dcc4, 1);
+  g.fillRoundedRect(x - 108, y - 56, 216, 112, 16);
+  const box = { x: x - 62, y: y - 4, w: 52, h: 66 };
+  const scale = Math.min(1, 66 / 84);
+  drawDecor(g, item.id, { x: box.x, y: box.y, w: box.w * scale + 8, h: box.h * scale + 10 });
+  const name = overlay.text(tex, x + 40, y + 38, item.name, TEXT_SIZE.tiny, INK);
+  body.push(name);
+  const p = meta.progress;
+  const owned = owns(p, item.id);
+  const placed = p.placed[item.slot] === item.id;
+  const label = placed ? 'Placed' : owned ? 'Place' : priceLabel(item.price);
+  const affordable = owned || p.coins >= item.price;
+  const b = overlay.button(tex, { id: `item:${item.id}`, x: x + 40, y: y - 12, w: 112, h: 54, label, icon: owned ? undefined : 'coin', role: placed ? 'off' : 'go', textSize: TEXT_SIZE.small + 2, onTap: () => {
+    if (owned) meta.place(item.id);
+    else meta.buy(item.id);
+    after();
+  } });
+  b.setEnabled(!placed && affordable);
+  body.push(b.root);
+}
+
+/** Collection: Dishes (plain and deluxe, deluxe for coins) and Decor (buy and place), SB-T08-Q11. */
+export class CollectionScreen extends MetaScreen {
+  private tab: 'dishes' | 'decor' = 'dishes';
+  private extra: Phaser.GameObjects.GameObject[] = [];
+
+  constructor(ctx: ScreenCtx, onClose: () => void, tab: 'dishes' | 'decor' = 'dishes') {
+    super(ctx, onClose, { y: 490, h: 860 });
+    this.tab = tab;
+    this.build();
+  }
+
+  protected rebuild() {
+    for (const o of this.extra) o.destroy();
+    this.extra = [];
+    super.rebuild();
+  }
+
+  protected build() {
+    const { tex } = this.ctx;
+    this.button(tex, { id: 'tabDishes', x: CX - 110, y: 118, w: 180, h: 62, label: 'Dishes', role: this.tab === 'dishes' ? 'go' : 'main', textSize: TEXT_SIZE.body, onTap: () => this.show('dishes') });
+    this.button(tex, { id: 'tabDecor', x: CX + 90, y: 118, w: 180, h: 62, label: 'Decor', role: this.tab === 'decor' ? 'go' : 'main', textSize: TEXT_SIZE.body, onTap: () => this.show('decor') });
+    if (this.tab === 'dishes') this.dishes();
+    else this.decor();
+  }
+
+  private show(tab: 'dishes' | 'decor') {
+    this.tab = tab;
+    this.rebuild();
+  }
+
+  private dishes() {
+    const { scene, tex, meta } = this.ctx;
+    const met = meta.met;
+    DISH_IDS.forEach((dish: DishId, i) => {
+      const y = 215 + i * 112;
+      const g = this.keep(scene.add.graphics());
+      g.fillStyle(0xe8dcc4, 1);
+      g.fillRoundedRect(CX - 225, y - 50, 450, 100, 16);
+      const known = met.has(dish);
+      const deluxe = DELUXE.find((d) => d.dish === dish)!;
+      const img = (key: string, x: number) => this.keep(scene.add.image(x, y, key).setOrigin(shapeOrigin(PLATE_R)).setScale(0.7 / tex));
+      img(known ? plainPlateKey(dish) : UNKNOWN_PLATE_KEY, CX - 188);
+      img(known ? deluxePlateKey(dish) : UNKNOWN_PLATE_KEY, CX - 120);
+      if (!known) {
+        this.text(CX + 40, y, '?', TEXT_SIZE.title);
+        return;
+      }
+      // The deluxe name over the plain one, in the space between the plates and the button.
+      this.text(CX + 10, y - 14, deluxe.name, TEXT_SIZE.small).setWordWrapWidth(170).setLineSpacing(-4);
+      this.text(CX + 10, y + 28, DISHES[dish].name, TEXT_SIZE.tiny, '#6b5a44');
+      const owned = owns(meta.progress, deluxe.id);
+      this.button(tex, { id: `item:${deluxe.id}`, x: CX + 160, y, w: 116, h: 58, label: owned ? 'Owned' : priceLabel(deluxe.price), icon: owned ? undefined : 'coin', role: owned ? 'off' : 'go', textSize: TEXT_SIZE.small + 2, onTap: () => {
+        meta.buy(deluxe.id);
+        this.rebuild();
+      } }).setEnabled(!owned && meta.coins >= deluxe.price);
+    });
+  }
+
+  private decor() {
+    DECOR_SLOTS.forEach((slot, i) => {
+      const y = 225 + i * 130;
+      DECOR.filter((d) => d.slot === slot).forEach((item, k) => {
+        decorCell(this.ctx, this.overlay, item, CX - 115 + k * 230, y, () => this.rebuild(), this.extra);
+      });
+    });
+  }
+}
+
+/** A decor slot's sheet, opened by tapping the slot on Home: its options with Buy, Place or Placed. */
+export class SlotSheet extends MetaScreen {
+  private extra: Phaser.GameObjects.GameObject[] = [];
+
+  constructor(
+    ctx: ScreenCtx,
+    private slot: DecorSlot,
+    onClose: () => void,
+  ) {
+    super(ctx, onClose, { y: 500, h: 260 });
+    this.build();
+  }
+
+  protected rebuild() {
+    for (const o of this.extra) o.destroy();
+    this.extra = [];
+    super.rebuild();
+  }
+
+  protected build() {
+    DECOR.filter((d) => d.slot === this.slot).forEach((item, k, all) => {
+      decorCell(this.ctx, this.overlay, item, CX + (k - (all.length - 1) / 2) * 230, 515, () => this.rebuild(), this.extra);
+    });
+  }
+}
+
+/** Settings: sound, music, haptics, reset progress (asks once, SB-T08-Q12). */
+export class SettingsScreen extends MetaScreen {
+  constructor(
+    ctx: ScreenCtx,
+    onClose: () => void,
+    private onReset: () => void,
+    private onSound: (on: boolean) => void,
+  ) {
+    super(ctx, onClose, { y: 480, h: 560 });
+    this.text(CX, 255, 'Settings', TEXT_SIZE.title);
+    this.build();
+  }
+
+  protected build() {
+    const { tex, meta, scene } = this.ctx;
+    const rows = [
+      ['sound', 'Sound'],
+      ['music', 'Music'],
+      ['haptics', 'Haptics'],
+    ] as const;
+    rows.forEach(([key, name], i) => {
+      const y = 345 + i * 92;
+      this.text(CX - 70, y, name, TEXT_SIZE.body + 4);
+      const on = meta.progress.settings[key];
+      this.button(tex, { id: `set:${key}`, x: CX + 120, y, w: 130, h: 64, label: on ? 'On' : 'Off', role: on ? 'go' : 'off', textSize: TEXT_SIZE.body, onTap: () => {
+        meta.setSetting(key, !on);
+        if (key === 'sound') this.onSound(!on);
+        this.rebuild();
+      } });
+    });
+    this.button(tex, { id: 'reset', x: CX, y: 650, w: 300, h: 70, label: 'Reset progress', role: 'danger', textSize: TEXT_SIZE.body + 2, onTap: () => {
+      new MessageSheet(scene, tex, 'Clear all progress? This cannot be undone.', [
+        { id: 'confirmKeep', label: 'Keep', role: 'main', onTap: () => undefined },
+        { id: 'confirmClear', label: 'Clear', role: 'danger', onTap: () => this.onReset() },
+      ]);
+    } });
+  }
+}

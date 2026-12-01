@@ -27,6 +27,8 @@ export interface Progress {
   guided: boolean;
   /** A level was open when the page last saved: a reload returns to it (Done when 5). */
   inLevel: boolean;
+  /** Dishes whose new-dish card was shown: once per dish, not on every retry (SB-T08-Q9). */
+  cardsSeen: DishId[];
 }
 
 export function freshProgress(firstLevel: number): Progress {
@@ -40,6 +42,7 @@ export function freshProgress(firstLevel: number): Progress {
     noAds: false,
     guided: false,
     inLevel: false,
+    cardsSeen: [],
   };
 }
 
