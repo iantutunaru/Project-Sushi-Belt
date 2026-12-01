@@ -375,7 +375,53 @@ every plate stays the same size and in the same place, so the tap areas and the 
     still to do (below).
   - Stopped at the quiet zone (251k).
 
+- **Chat 10** (2026-12-02, Opus high).
+  - **The kit into the sheets** (chat 9's item 1, all of it): `tools/build_sprites.py` `kit_frames` (imports
+    `art/pipeline/t17_kit.py` and `t17_pop.py`, tracked as inputs): `kit:panel` (230 wide, corners 46),
+    `kit:button:<go|main|ad|danger|off>` (62 high, corners 26; go recoloured 0x2F8F4E, main 0x4F67A8),
+    `kit:button:shadow`, `kit:round:<main|danger|off>` (74) and `kit:round:shadow`, `kit:bar` (540 x 80, T2 darkened),
+    `kit:bubble:seat|door:<1..3>` and `kit:bubble:chef` (placed by the body's centre), `icon:<9 names>` (drawn part 46),
+    all in art1; `shop:sign:<0|1>` (84 wide) in art2. Sheets: art1 655 KB (2048x2048), art2 260 KB, board 211 KB, 1126
+    KB in all [V].
+  - **The kit in code** (item 2): `src/ui/kit.ts` `KIT` (frames, corners, lip 5, lip tint 0x8C8C8C, shadow 3 under the
+    lip, sink 4, shadow rise 2), `BUTTON_H` (go 72, main 52), `BUTTON_TEXT.main` 30; `KitButton` is shadow, lip (the face
+    tinted), face (NineSlice via `addSlice` in `src/view/art.ts`, which draws a size under two corners larger and scales it
+    down), icon frame (0.6 of a round button, 0.55 of a long one's height), coin, text, tag and dot (code, baked);
+    pressed: face, icon, text, tag and dot 4 down, the shadow 2 up (Q46); disabled switches face and lip to the off frame
+    (`setSliceLook`). `drawIcon` and `stickerCircle` are gone; `sticker` stays (cards, the ad sheet). `Overlay.panel` is
+    the washi NineSlice (the ad sheet's dark fill stays a Sketch). `topBar()` in both scenes; `HUD` 26 px right (Q41);
+    Home's washi panel `HOME.panel` 360 x 300 at (270, 675) (Q43). Bubbles: `CustomersView` and `ChefView` show the
+    painted frames (the chef's tinted `COLOURS.warn` in the countdown); the baked code bubbles and their keys are gone
+    from `CODE_TEXTURES`. Shop: `shopFrame()` shows the flat runner for the sign slot (Q34).
+  - **Sizes chosen at the call sites** (from Q38, Q39; no new decision): Pause Resume 290 x 72, Restart and Home 250 x 52;
+    win Next 300 x 72, x2 200 x 52; fail Retry 300 x 72, Continue 230 x 52; the panels' round Home 64 (was 72) so it does
+    not outrank the ad button; the ad sheet's Close and the message sheets' main buttons 52, a go one 72. The meta screens'
+    tabs, toggles, prices and Reset keep their sizes.
+  - **Checked:** typecheck clean, `npm test` 122 pass, `build_sprites.py --check` clean, `node tools/play_check.mjs`
+    against the dev server on 5173 passes every screen, no placeholder, no errors [V]; `npm run size`: 1.21 MB on the wire
+    to level 1 (SB-Q13: under 3), 0.26 MB behind play [V]; `node tools/frame_profile.mjs` level 12 (headless, phone size):
+    step 0.41 ms mean, p95 0.9, busy 11.3% [V]. Every-screen sheet `docs/design/sb-t17-screens-c10.png` (24 screens,
+    shots in `art/work/t17/c10/shots/`, gitignored). Seen up close: the bar, the pause menu, bubbles, the chef's red bubble
+    as on the approved sheets; the one-dish seat bubble reads tall and narrow (52 x 50 body, painted corners large at that
+    size), worth the user's eye.
+  - `preview_start` failed again (five dev-server slots taken by other chats); the dev server on 5173 served this checkout.
+  - Stopped at the quiet zone (250k), before the short curtains.
+
 ## Handoff
+
+Chat 10 done: chat 9's items 1 and 2 (the kit in the sheets and in code, see the run log). `npm run typecheck` clean,
+`npm test` 122 pass, the play check passes. No question is open. Left, in order:
+
+1. **The every-screen sheet for the user** (`docs/design/sb-t17-screens-c10.png`; remake with `SB_SHOTS=<dir> node
+   tools/play_check.mjs <url>` then `python tools/screens_sheet.py <dir> <out>`): the user judges it as one style. Raise
+   with it: the order bubbles' overlap at seat 3 and the door (chat 9's run log), the one-dish bubble's tall shape, the
+   lip under the buttons reading light (the face's white cut edge at 0.55, as on the approved P3 sheet), the pause menu's
+   gaps (positions kept, buttons now smaller).
+2. **The short curtains** (Q23, chat 9's item 3): plain, indigo and wave painted short (106 x 32) with SB-T10's pipeline,
+   a small option sheet first; until then the long ones squashed.
+3. **The phone round** (a `guided-session` checklist through the round-checker).
+4. **Measurements (Done when 6):** `npm run levels`, `node tools/play_check.mjs` against `npm run preview`,
+   `node tools/frame_trace.mjs` against SB-T15's numbers (size and frame_profile taken in chat 10, above).
 
 Chat 9 done: chat 8's items 1 and 2 (the layout and every view on the camera; the game draws the approved board
 again, see the run log), the shop names (Q34). `npm run typecheck` clean, `npm test` 122 pass, the play check passes.
@@ -510,4 +556,4 @@ Heredoc Python with quotes can break the Bash tool: use a scratchpad `.py` file.
 Gotcha (chat 8): `cat > file` with no input in a Bash command waits forever on stdin; a heredoc with quotes inside
 a Python triple-quoted string broke again: edits go through a scratchpad `.py` file or the Edit tool.
 
-**Model:** Opus, high effort. Start line: `Read docs/tickets/SB-T17-board-ui-art.md and do ticket SB-T17 (chat 10).`
+**Model:** Opus, high effort. Start line: `Read docs/tickets/SB-T17-board-ui-art.md and do ticket SB-T17 (chat 11).`
