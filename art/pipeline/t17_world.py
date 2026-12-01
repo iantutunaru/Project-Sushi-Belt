@@ -737,6 +737,12 @@ def compose(st, board_dir=None):
     cv = cv2
     paste("board.png")
     d = ImageDraw.Draw(cv)
+    # SB_DECOR: a layout of DECOR_LAYOUTS ("none" for no decor); SB_DECOR_SET: the shop option (0 or 1) of every slot;
+    # SB_EMPTY: seat indexes left empty (comma separated), to show what the customers hide.
+    lay = DECOR_LAYOUTS.get(os.environ.get("SB_DECOR", "A"), {})
+    dset = int(os.environ.get("SB_DECOR_SET", "0"))
+    empty = {int(v) for v in os.environ.get("SB_EMPTY", "").split(",") if v.strip()}
+    decor_wall(cv, lay, dset)
 
     # Customers behind the counter; the door customer in the doorway. Drawn full body from the masters (the game's
     # frames are cut at the old counter line, tools/build_sprites.py): the counter layer hides what it covers.
@@ -756,10 +762,11 @@ def compose(st, board_dir=None):
         cv.alpha_composite(m, (round(x * Sx - m.width / 2), round(feet * Sx - m.height)))
 
     seat_tops = []
-    for x, animal, mood in zip(SEATS["xs"], ("fox", "bear", "cat"), ("waiting", "annoyed", "happy")):
+    for i_, (x, animal, mood) in enumerate(zip(SEATS["xs"], ("fox", "bear", "cat"), ("waiting", "annoyed", "happy"))):
         sx, sy = project(x, SEATS["y"], SEATS["z"])  # today's cut line: 64% down the figure
         feet = sy + CUST_H * CUST_HIDDEN * CUST_SCALE - raise_
-        full_cust(animal, mood, sx, feet, CUST_SCALE)
+        if i_ not in empty:
+            full_cust(animal, mood, sx, feet, CUST_SCALE)
         seat_tops.append(feet - CUST_H * CUST_SCALE)
     door_sx = 453  # the doorway's centre in the backdrop as drawn across the screen
     if door_mode == "cut":
@@ -771,12 +778,12 @@ def compose(st, board_dir=None):
         door_top = DOOR_FLOOR - CUST_H * ds
     if noren.startswith("short"):
         nh = float(noren.split(":")[1])
-        m = Image.open(os.path.join(ROOT, "art", "sprites", "t10", "decor_indigo_curtain.png")).convert("RGBA")
-        m = m.crop(m.getchannel("A").point(lambda a: 255 if a > 16 else 0).getbbox())
+        m = decor_master("curtain", dset)  # the shop's curtain replaces the plain one (Q12); squashed for now
         nw = (DOOR_FX1 - DOOR_FX0 + 6) * Sx  # across the door frame, so it shows either side of the bubble
         m = m.resize((round(nw), round(nh * Sx)), Image.LANCZOS)
         cv.alpha_composite(m, (round(door_sx * Sx - m.width / 2), round((DOOR_TOP - 10) * Sx)))
     paste("counter.png")
+    decor_counter(cv, lay, dset)
 
     # Slats: thin ink lines across the band, 36 a lap, projected from the world.
     for i in range(36):
@@ -808,6 +815,7 @@ def compose(st, board_dir=None):
         sx, sy = project(0, cyw, STn["floor"])
         atlas.place(cv, "chef:calm", sx, sy - 155 * scale_at(cyw) * (1 - 0.48387), scale_at(cyw))
         paste("front.png")
+        decor_station(cv, lay, dset)
         # The countdown: a small wooden placard standing on the front edge (steel, case) or hung on the wall (raised).
         if st == "raised":
             cx_, cy_ = project(0, ISLAND["y0"], STn["top"] * 0.55)
@@ -838,7 +846,10 @@ def compose(st, board_dir=None):
         draw_chef()
 
     # Order bubbles over the customers (placeholder look, full size, flat).
-    for i_, (x, n) in enumerate(zip(SEATS["xs"] + [None], (3, 2, 1, 1))):
+    orders = [int(v) for v in os.environ.get("SB_ORDERS", "3,2,1,1").split(",")]
+    for i_, (x, n) in enumerate(zip(SEATS["xs"] + [None], orders)):
+        if i_ in empty:
+            continue
         if x is None:
             sx, top_y = door_sx, door_top
             kk = 0.8
@@ -854,14 +865,169 @@ def compose(st, board_dir=None):
         for j in range(n):
             ix = sx + (j - (n - 1) / 2) * 38 * kk
             atlas.place(cv, "plate:salmonNigiri:plain", ix, y, 16 * kk / 44)
+    if lay:
+        door_badge(d)
     d.rectangle([0, 0, W * Sx, TOP_Y * Sx], fill=(43, 58, 103, 255))
     out = cv.resize((W, H), Image.LANCZOS)
     out.save(os.path.join(bd, os.environ.get("SB_COMPOSED", "composed.png")))
-    print(st, "plates", round(min(widths), 1), "to", round(max(widths), 1), "px ->", os.path.join(bd, "composed.png"))
+    print(st, "plates", round(min(widths), 1), "to", round(max(widths), 1), "px ->", os.path.join(bd, os.environ.get("SB_COMPOSED", "composed.png")))
     return out
 
 
 IX_SIGN = 74
+
+# ---- the decor on the new wall and counter (SB-T15-Q16, Q17; SB-T17-Q7, Q11, Q23) ----------------------------------
+# Screen design px. The wall shows from y 102 (the top beam's underside) to 244; the seated customers stand in front of
+# it (centres x 97, 228, 358, about 108 wide, heads from y 152), their bubbles at y 94 to 144. One purchase shows
+# several copies (Q17): lanterns on a cord, a plant at each end of the counter.
+DECOR_MASTERS = {
+    "lantern": ("sbt03/lantern", "t10/decor_paper_lantern"),
+    "wallArt": ("t10/decor_wave_print", "t10/decor_fuji_print"),
+    "plant": ("t10/decor_bamboo_pot", "t10/decor_bonsai"),
+    "sign": ("t10/decor_wooden_sign", "t10/decor_lit_sign"),
+    "curtain": ("t10/decor_indigo_curtain", "t10/decor_wave_curtain"),
+}
+BEAM_UNDER = 102
+DECOR_LAYOUTS = {
+    # A: the hand-over's plan. Lanterns in the gaps between the customers, the picture at Q11's 140 wide between seats
+    # 1 and 2 (behind the fox and the bear), a plant on each end of the counter, the sign small on the station's front
+    # edge left of the cutting board.
+    "A0": {"cord": (0, 400), "lanterns": {"xs": [20, 162, 293], "h": 52},
+           "picture": {"x": 163, "top": 108, "w": 140},
+           "plants": {"xs": [34, 506], "base": 318, "h": 70},
+           "sign": {"where": "station", "x": 190, "w": 60}},
+    "A": {"cord": (0, 400), "lanterns": {"xs": [20, 293, 390], "h": 58},
+          "picture": {"x": 163, "top": 108, "w": 140},
+          "plants": {"xs": [32, 508], "base": 320, "h": 90},
+          "sign": {"where": "station", "x": 270, "w": 92}},
+    "B": {"cord": (0, 400), "lanterns": {"xs": [20, 293, 390], "h": 58},
+          "picture": {"x": 163, "top": 108, "w": 140},
+          "plants": {"xs": [32, 516], "base": 320, "h": 90},
+          "sign": {"where": "counter", "x": 452, "base": 322, "w": 84}},
+}
+DECOR_LAYOUTS["L4"] = dict(DECOR_LAYOUTS["A"], lanterns={"xs": [20, 162, 293, 390], "h": 58})
+DECOR_LAYOUTS["P100"] = dict(DECOR_LAYOUTS["A"], picture={"x": 163, "top": 108, "w": 100})
+
+
+def decor_sheet():
+    """docs/design/sb-t17-decor.png: the decor on the new wall and counter (SB-T15-Q16, Q17), every slot filled, both
+    shop options; whole boards at 0.6 and the wall at game size."""
+    from PIL import Image, ImageDraw
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import t17_sheet as ts
+    bd = os.path.join(WORK, "steel_ell")
+
+    def comp(lay, dset=0, empty="", orders="3,2,1,1"):
+        os.environ.update({"SB_DECOR": lay, "SB_DECOR_SET": str(dset), "SB_EMPTY": empty, "SB_ORDERS": orders,
+                           "SB_COMPOSED": f"decor_{lay}_{dset}_{empty or 'x'}.png"})
+        return compose("steel", bd).convert("RGB")
+
+    k = 0.6
+    row1 = [("A  sign centred on the station", "option 0 (red lantern, wave, bamboo, wooden sign)", comp("A", 0)),
+            ("A  the other shop options", "option 1; the bear's seat empty", comp("A", 1, "1")),
+            ("B  sign on the counter's right end", "option 0", comp("B", 0)),
+            ("B  the other shop options", "option 1; the bear's seat empty", comp("B", 1, "1"))]
+    top = (0, 80, 540, 350)
+    row2 = [("L3  three lanterns (A, B)", "in the gaps; none in front of the picture", comp("A", 0, "", "1,1,1,1")),
+            ("L4  four lanterns", "one more, in front of the picture", comp("L4", 0, "", "1,1,1,1")),
+            ("W140  the picture 140 wide (Q11)", "behind the fox and the bear; seat empty", comp("A", 1, "1")),
+            ("W100  the picture 100 wide", "seat empty", comp("P100", 1, "1"))]
+    pad, head = 20, 58
+    tw, th = round(540 * k), round(960 * k)
+    cw, chh = top[2] - top[0], top[3] - top[1]
+    W = pad + 4 * (cw + pad)
+    H = 60 + head + th + 30 + head + chh + pad
+    sh = Image.new("RGB", (W, H), (246, 240, 228))
+    d = ImageDraw.Draw(sh)
+    d.text((pad, 16), "SB-T17 chat 6: decor on the new wall and counter (every slot filled; row 2 at game size)",
+           font=ts.font(24), fill=ts.INK)
+    y0 = 60
+    for i, (t1, t2, im) in enumerate(row1):
+        x = pad + i * (cw + pad)
+        d.text((x, y0 + 4), t1, font=ts.font(20), fill=ts.INK)
+        d.text((x, y0 + 30), t2, font=ts.font(15), fill=(110, 90, 70))
+        sh.paste(im.resize((tw, th), Image.LANCZOS), (x, y0 + head))
+        if i % 2 == 0:  # the station at game size beside the small board
+            st = im.crop((167, 690, 167 + cw - tw - 10, 690 + 230))
+            sh.paste(st, (x + tw + 10, y0 + head))
+            d.text((x + tw + 10, y0 + head + 236), "station, game size", font=ts.font(14), fill=(110, 90, 70))
+        else:
+            ct = im.crop((540 - (cw - tw - 10), 230, 540, 230 + 120))
+            sh.paste(ct, (x + tw + 10, y0 + head))
+            d.text((x + tw + 10, y0 + head + 126), "counter end, game size", font=ts.font(14), fill=(110, 90, 70))
+    y1 = y0 + head + th + 30
+    for i, (t1, t2, im) in enumerate(row2):
+        x = pad + i * (cw + pad)
+        d.text((x, y1 + 4), t1, font=ts.font(20), fill=ts.INK)
+        d.text((x, y1 + 30), t2, font=ts.font(15), fill=(110, 90, 70))
+        sh.paste(im.crop(top), (x, y1 + head))
+    out = os.path.join(ROOT, "docs", "design", "sb-t17-decor.png")
+    sh.save(out, optimize=True)
+    print(out, sh.size)
+
+
+def decor_master(slot, opt):
+    from PIL import Image
+    m = Image.open(os.path.join(ROOT, "art", "sprites", DECOR_MASTERS[slot][opt] + ".png")).convert("RGBA")
+    return m.crop(m.getchannel("A").point(lambda a: 255 if a > 16 else 0).getbbox())
+
+
+def put(cv, im, x, y, w=None, h=None, anchor="mt"):
+    """Draw a trimmed master at design (x, y) sized to w or h design px; anchor mt (middle top) or mb (middle bottom)."""
+    from PIL import Image
+    import t17_sheet as ts
+    k = (w / im.width) if w else (h / im.height)
+    im = im.resize((max(1, round(im.width * k * ts.S)), max(1, round(im.height * k * ts.S))), Image.LANCZOS)
+    top = y * ts.S if anchor == "mt" else y * ts.S - im.height
+    cv.alpha_composite(im, (round(x * ts.S - im.width / 2), round(top)))
+    return im.width / ts.S, im.height / ts.S
+
+
+def decor_wall(cv, lay, opt):
+    """The cord and its lanterns, the wall picture: after the backdrop, behind the customers."""
+    from PIL import ImageDraw
+    import t17_sheet as ts
+    d = ImageDraw.Draw(cv)
+    if lay.get("picture"):
+        p = lay["picture"]
+        put(cv, decor_master("wallArt", opt), p["x"], p["top"], w=p["w"])
+    if lay.get("lanterns"):
+        x0, x1 = lay["cord"]
+        cy = BEAM_UNDER + 3
+        d.line([(x0 * ts.S, cy * ts.S), (x1 * ts.S, cy * ts.S)], fill=ts.INK, width=round(1.6 * ts.S))
+        m = decor_master("lantern", opt)
+        for x in lay["lanterns"]["xs"]:
+            d.line([(x * ts.S, cy * ts.S), (x * ts.S, (cy + 5) * ts.S)], fill=ts.INK, width=round(1.4 * ts.S))
+            put(cv, m, x, cy + 4, h=lay["lanterns"]["h"])
+
+
+def decor_counter(cv, lay, opt):
+    """The plants standing on the counter's ends (after the counter layer), and the sign if it stands there."""
+    if lay.get("plants"):
+        m = decor_master("plant", opt)
+        for x in lay["plants"]["xs"]:
+            put(cv, m, x, lay["plants"]["base"], h=lay["plants"]["h"], anchor="mb")
+    s = lay.get("sign")
+    if s and s["where"] == "counter":
+        put(cv, decor_master("sign", opt), s["x"], s["base"], w=s["w"], anchor="mb")
+
+
+def decor_station(cv, lay, opt):
+    s = lay.get("sign")
+    if s and s["where"] == "station":
+        _, sy = project(0, ISLAND["y0"] + 8, STATIONS["steel"]["top"])
+        put(cv, decor_master("sign", opt), s["x"], sy, w=s["w"], anchor="mb")
+
+
+def door_badge(d, n=3):
+    """The queue count right of the doorway, centred on it vertically (SB-T17-Q7); placeholder look."""
+    import t17_sheet as ts
+    x, y, r = 521, 171, 18
+    d.ellipse([(x - r) * ts.S, (y - r) * ts.S, (x + r) * ts.S, (y + r) * ts.S], fill=(178, 52, 40), outline=ts.INK,
+              width=round(1.6 * ts.S))
+    d.text((x * ts.S, y * ts.S), f"+{n}", font=ts.font(18 * ts.S), fill=(246, 237, 218), anchor="mm")
+
+
 CUST_H, CUST_HIDDEN = 165, 0.36  # tools/build_sprites.py: a customer's full height in design px, the share cut off
 # The doorway in the backdrop as compose draws it (master 1536 x 512 across the screen, foot at sy 244): its light
 # opening x 414 to 489, the lintel's underside at master row 90 (sy 103), the floor's light strip rows 455 to 500
@@ -1265,6 +1431,9 @@ try:
 except ImportError:
     if __name__ == "__main__":
         cmd = sys.argv[1]
+        if cmd == "decorsheet":
+            decor_sheet()
+            sys.exit(0)
         if cmd == "fit":
             report()
         elif cmd == "compose":  # compose <station> [<render dir under art/work/t17/world>]
