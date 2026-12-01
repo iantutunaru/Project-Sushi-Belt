@@ -96,6 +96,16 @@ Rounds: at most two in a chat (ticket rule 8).
 | SB-T10-Q21 | **The anger mark is drawn in code** beside the head (same on every animal, can pop or pulse as an effect); the five annoyed faces are re-made without it. Round 2's model-drawn red mark landed on the face on some animals and read like a scratch. Refines Q16. As recommended. Not taken: the model-drawn marks. |
 | SB-T10-Q22 | **Decor: every A pick** on `docs/design/sb-t10-sheet-r2.png`; Red lantern is SB-T03's lantern. The bamboo, the weakest, is judged again on chat 2's final sheet. As recommended. |
 | SB-T10-Q23 | **The cast stands as picked**; nothing to redo (the chef's happy face a little pinker than calm is small at game size). As recommended. |
+| SB-T10-Q24 | **Lid blocker: the silver cloche S1** (`cloche_silver__1`), a plain polished dome. As recommended. Not taken: the black lacquer lid (at 96 px it reads as a dark bowl, close to the ink and the bear). Sheet `docs/design/sb-t10-sheet-c2-items.png`. |
+| SB-T10-Q25 | **Coin: the square-hole coin H2** (`coin_hole__2`); at 26 px the nigiri emblem became a white blob. A gold-shifted copy (toward the stars' #f6c13b) goes beside it on the final sheet. As recommended. |
+| SB-T10-Q26 | **The hint's paw is redone** (the user): the classic pointing-hand cursor pose (index up, three fingers folded, thumb out) with a real mouse's paw (thin pink fingers with claws, grey fur on the back), from the user's two cursor icons and a paw photo. Those three pictures have no known source, so they are not given to the model and not committed: the pose comes from a guide drawn in code (`art/pipeline/t10_hand_guide.py`), the anatomy from the prompt. Not taken: P0 to P5 of the first try. |
+| SB-T10-Q27 | **Logo sprite G3** (`logo_chef__3`): the chef holding the plate out to the side, the roll showing best. As recommended. |
+| SB-T10-Q28 | **App icon I2** (`icon_chef__2`): the biggest face and the clearest plate at 128 px. As recommended. |
+| SB-T10-Q29 | **Backdrop W5** (`backdrop_wood__5`): warm wooden slats, a beam along the top, the doorway on the right where the door customer, the sign and the curtain slot sit. As recommended. Not taken: W2 and W4 (a white sticker edge around the picture), the light plaster walls. Sheet `docs/design/sb-t10-sheet-c2-backdrops.png`. |
+| SB-T10-Q30 | **The whole set reads as one style** (Done when 4): the user judges `docs/design/sb-t10-sheet-final.png`. As recommended. |
+| SB-T10-Q31 | **The coin master is the gold-shifted copy** (median gold 235, 189, 76 against the stars' 246, 193, 59; as made 233, 206, 156 read dull beside the stars). Made by `art/pipeline/t10_coin_gold.py` from `coin_hole__2`, applied by `t10_picks.py copy`. As recommended. |
+| SB-T10-Q32 | **Hint paw: `paw4_cuff__2`** (third try: the colour guide, no "hand" or "cursor" in the words), with the chef's white cuff. The user's pick; recommended was `paw4_fur__0`. |
+| SB-T10-Q33 | **The bamboo pot stays** (Q22's second look). As recommended. |
 | SB-T10-Q11 | **Size: 2 to 3 chats** instead of 1 to 2: moods triple the character sprites and the test sheet takes round 1 (ticket rule 8: two rounds a chat). |
 
 ## Run log
@@ -147,37 +157,76 @@ search ran as a script, `tools/commons_search.py`).
 **Round 1 sheet:** `docs/design/sb-t10-sheet-r1.png` (`art/pipeline/t10_sheet_r1.py`, `tools/option_sheet.py` new:
 rows at game size on washi cream, the round plate's light-grey rim tinted with each plate colour).
 
+Chat 2, 2026-12-01, Opus 5.5 high (header matches). Same worktree and branch.
+
+**References.** Commons' text search gives hats for "cloche"; `Category:Cloches for food` gave a public-domain silver
+dish cover (only its dome shape used). A CC0 lacquered lidded bowl (Met), two CC0 sushi-restaurant interiors (warm
+slats, light wood and plaster). All four re-checked OK with the 33 earlier ones (37); rows in
+`art/references/SOURCES.md` and `photos.json`. No reference for the coin (a game object; a real coin is what it must
+not copy). Commons had no usable rodent-paw photo (searches and categories tried).
+
+**Round 1 generation** (`t10_jobs.py chat2`, LoRA step 1000, `--cutout`): 46 candidates in 476 s: cloche silver and
+lacquer x4, coin nigiri and square hole x4, paw x6, logo sprite x6 and icon x6 (the chef as image 1, the round plate
+tinted indigo with the California roll as image 2, `dish_on_plate()`), backdrop wood and light x6 at 1536x512 with
+no sticker border asked (`BACKDROP_TAIL`). Seen: the backdrops hold the woodblock look full bleed, two of six wood
+ones still drew a white sticker edge; the paw prompt drew the whole chef in 4 of 6. Sheets
+`docs/design/sb-t10-sheet-c2-items.png` and `sb-t10-sheet-c2-backdrops.png` (`art/pipeline/t10_sheet_c2.py`: the
+backdrops as the strip behind seated customers with the decor in its slots, positions from `src/view/layout.ts` on
+`sb-t08-meta-screens`).
+
+**Round 1 answers** (SB-T10-Q24 to Q29): five as recommended; the paw redone (Q26). **Paw redo:** three tries of 8
+(about 125 s each): a pose guide drawn in code (`art/pipeline/t10_hand_guide.py`), then a colour-coded guide (pink
+fingers, grey furry back); tries 1 and 2 drew human hands with fingernails; try 3, without "hand" and "cursor" in the
+words, gave thinner fingers, small claws and a fur wrist. Chat 2 total: 70 images, about 14 min of generation.
+
+**Checks:** cut-outs of the new masters 1.1 to 1.8 % partly transparent, the outer ring at 64 px white on all, no
+cream halo. The cloche against all six plate colours: CIEDE2000 33.2 to 54.9 (bar 15). The gold coin's median
+235, 189, 76. The final sheet `docs/design/sb-t10-sheet-final.png` (`t10_sheet_c2.py final`): both decor sets in the
+slots on the backdrop, every dish plain and deluxe on its tinted plate on a washi belt with the indigo frame, the
+cloche, the cast in its moods, the top bar with the coin beside the stars, the paw candidates, the logo sprite, the
+icon at 128 and 48 px, the two plants and two lanterns.
+
+**Round 2 answers** (SB-T10-Q30 to Q33). Picks copied by `t10_picks.py copy` (39 masters in `art/sprites/t10/`, the
+coin gold-shifted on copy). Credits list `art/references/CREDITS.md` (`tools/credits.py`: 21 CC BY references, the two
+food-icon packs, 16 CC0 or public-domain ones as thanks). No item name changed this chat (nothing to tell SB-T08).
+
+Peak context of chat 2: not measured here (`npm run usage` reads it from the transcript). Helpers: none.
+
+## Result: the masters for SB-T15 (Done when 6)
+
+Every master is 1024 px on its longer side (the backdrop 1536x512) with its `.workflow.json` beside it. Sizes on
+screen are design pixels of the 540x960 board (`src/view/layout.ts` on `sb-t08-meta-screens`); the design is scaled
+to fit the window (`fitDesign`), so a texture's pixels are these times that scale times the device pixel ratio, which
+SB-T15 measures.
+
+| Masters | Count | Where | On screen (design px) |
+|---|---|---|---|
+| Plain dishes `sbt03/<dish>`, Crispy California `sbt03/crispy_california`, deluxe `t10/deluxe_<dish>` | 6 + 6 | belt plate, tray, order bubble, Collection | on the plate about 63 wide (0.72 of the 88 px plate); tray x0.72; bubble icon 32 (`SEATS.iconR` 16) |
+| `t10/plate_round` (rim tinted in code, SB-T10-Q7) | 1 | belt, tray | 88 (`PLATE_R` 44); tray 63 |
+| `t10/cloche` | 1 | Lid blocker over a plate | about 76 wide over the 88 px plate |
+| `t10/cust_<cat, tanuki, fox, rabbit, bear>` and `_happy`, `_annoyed` | 15 | seats, door | not set: full-body masters (SB-T10-Q12); the seat framing is SB-T15's question (today a 76 px face circle, the door x0.8); the anger mark drawn in code (SB-T10-Q21) |
+| `t10/chef_mouse`, `_alarmed`, `_happy` | 3 | inside the belt | about 112 tall (`CHEF.r` 56) |
+| Decor: `t10/decor_<paper_lantern, wave_print, fuji_print, bamboo_pot, bonsai, wooden_sign, lit_sign, indigo_curtain, wave_curtain>`, `sbt03/lantern` | 10 | the five slots (SB-T08-Q3) | lantern 36x76, wall art 56x66, plant 46x84, sign 104x34, curtain 88x40 (`DECOR_SPOTS`) |
+| `t10/backdrop` (uncut, full bleed) | 1 | behind the customers | 540x172 (y 80 to 252), cropped from 540x180 |
+| `t10/coin` (gold) | 1 | top bar, Win panel, coin burst | 26 in the top bar (`HUD.coins.r` 13); others not set |
+| `t10/paw` | 1 | the hint (rules section 5) | not set; judged at 72 |
+| `t10/logo_chef` | 1 | beside the logo (Home, first visit) | not set; judged at 120 |
+| `t10/app_icon` | 1 | portal and page icon | export sizes not set (SB-T12); judged on an indigo rounded square at 128 and 48 |
+
+47 masters in all (39 in `art/sprites/t10/`, 8 of SB-T03's in `art/sprites/sbt03/`; SB-T03's `customer.png` and
+rectangular `plate.png` are replaced). Not made here, for SB-T15: the "new dish" card is code around the dish sprite
+(SB-T10-Q9), the anger mark, frost, the linked pair's board and the patience ring are code (SB-T10-Q6, Q21), and any
+late sprite for SB-T08's or SB-T14's additions uses this pipeline.
+
 ## Handoff
 
-Chat 1 done (two rounds, the most a chat allows). **Chat 2** (Opus, high effort) continues in the same worktree,
-`.claude/worktrees/sb-t10`, branch `sb-t10-sprites`; start ComfyUI first (`E:\AI\ComfyUI_windows_portable`,
-`python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --disable-auto-launch`).
+Done: SB-T10 closed after chat 2. Open for later tickets, each noted on its own ticket file or here:
 
-**Made (33 masters in `art/sprites/t10/`, each with its `.workflow.json`; list and sources in
-`art/pipeline/t10_picks.py`):** five customers (cat, tanuki, fox, rabbit, bear) in three moods each
-(`cust_<animal>`, `_happy`, `_annoyed`), the mouse chef (`chef_mouse`, `_alarmed`, `_happy`), five deluxe dishes
-(`deluxe_<dish>`), the round plate (`plate_round`), nine decor items (`decor_<item>`; Red lantern is
-`art/sprites/sbt03/lantern.png`).
+- **SB-T15:** the table above; how customers show at the seats (SB-T10-Q12); the logo sprite beside the Lilita One
+  lettering (SB-T08-Q1, SB-T10-Q9).
+- **SB-T12:** `art/references/CREDITS.md` for the README and the page; BiRefNet's licence still to be read.
 
-**Left for chat 2:**
-1. Reference photos first (Commons via `tools/commons_search.py`, then `--get`, then
-   `tools/commons_licence_check.py`; rows in `art/references/SOURCES.md` and `photos.json`), then generate:
-   - the cloche (Lid blocker), three-quarter view like the dishes, sized to cover a plate;
-   - the hint's hand as the chef's paw (`chef_mouse.png` flattened as image 1, as the moods were);
-   - the coin (a game coin, not a real currency's design);
-   - the restaurant backdrop behind the customers, decor slots left empty (slot positions: SB-T08-Q3 and
-     `src/view/layout.ts` on `sb-t08-meta-screens`); the user's interior photos in
-     `E:\GameDev Assets\2D\References\Sushi photos\user\t10\` are its guide (SB-T10-Q10);
-   - the app icon (the chef's face over a plate) and the sprite beside the logo (the chef holding a plate), Q9.
-2. **The final whole-set sheet** (Done when 4): every master at game size together on the board colours (washi
-   cream belt, indigo frame, rules section 1), judged one style by the user; the bamboo pot judged again (Q22).
-3. Done when 5: the credits list (every CC BY author in `art/references/SOURCES.md`, both food-icon packs) for
-   SB-T12. Done when 6: the masters with their size on screen, for SB-T15.
-4. Close: add `tools/commons_search.py`, `tools/option_sheet.py`, `tools/sprite_check.py` and
-   `art/pipeline/t10_*.py` to the tools list in `AGENTS.md`; the ticket to `closed/`; the worktree merged on the
-   user's OK. Tell SB-T08 (or its successor) about any item name changed (only "Ruby dragon" so far, done).
-
-**Gotchas:**
+**Gotchas** (for any late sprite):
 - The model draws the animals full body even when asked for head and shoulders (Q12 keeps full body).
 - BiRefNet can cut a white plate centre out as background (2 of 4 round plates); check every cut-out on the sheet.
 - BiRefNet leaves the inside alpha at 254, not 255; `tools/sprite_check.py` counts 8 to 247 as partly transparent.
@@ -186,5 +235,7 @@ Chat 1 done (two rounds, the most a chat allows). **Chat 2** (Opus, high effort)
   moods 4.9 to 14.3; another candidate 30.8).
 - Words the model turns into something else: a red disc on a white lantern reads as the Japanese flag; "lucky
   bamboo" gave dry stalks until "bright green ... lush leaves"; any lettering request gives fake kanji, so ask for
-  an emblem instead (`NO_TEXT` in `t10_jobs.py`).
+  an emblem instead (`NO_TEXT` in `t10_jobs.py`); "hand" or "cursor" gives a human hand with fingernails.
+- A full-bleed picture: ask for no sticker border (`BACKDROP_TAIL`); some seeds still draw one, so check the edges.
+- Commons' text search is weak on objects with a common other meaning ("cloche" gives hats): try its categories.
 - This worktree's session refuses complex Bash lines with heredocs; multi-line Python goes in a scratchpad `.py`.

@@ -40,7 +40,15 @@ PICKS = {
     "decor_bonsai": "decor/decor_bonsai__3", "decor_wooden_sign": "decor/decor_wooden_sign__1",
     "decor_lit_sign": "decor/decor_lit_sign__1", "decor_indigo_curtain": "decor/decor_indigo_curtain__1",
     "decor_wave_curtain": "decor/decor_wave_curtain__1",
+    # chat 2 round 1 (SB-T10-Q24, Q25, Q27 to Q29); the backdrop is full bleed, so its uncut image is the master
+    "cloche": "c2/gen/cloche_silver__1", "coin": "c2/gen/coin_hole__2", "logo_chef": "c2/gen/logo_chef__3",
+    "app_icon": "c2/gen/icon_chef__2", "backdrop": "c2/gen/backdrop_wood__5",
+    # chat 2 round 2: the hint's paw, third try (SB-T10-Q26, Q32)
+    "paw": "c2/gen/paw4_cuff__2",
 }
+# SB-T10-Q31: the coin master is the pick with its gold shifted toward the stars (art/pipeline/t10_coin_gold.py)
+GOLD = {"coin"}
+UNCUT = {"backdrop"}
 # second candidates shown on the round 2 sheet as B
 ALT = {"decor_paper_lantern": "decor2/decor_paper_lantern__0", "decor_wave_print": "decor/decor_wave_print__3",
        "decor_fuji_print": "decor/decor_fuji_print__3", "decor_bamboo_pot": "decor2/decor_bamboo_pot__0",
@@ -52,17 +60,21 @@ NAMES = {"decor_paper_lantern": "Paper lantern", "decor_wave_print": "Wave print
          "decor_lit_sign": "Lit sign", "decor_indigo_curtain": "Indigo curtain", "decor_wave_curtain": "Wave curtain"}
 
 
-def src(rel):
-    d, n = rel.split("/")
-    return os.path.join(W, d, n + "_cut.png"), os.path.join(W, d, n + ".workflow.json")
+def src(rel, cut=True):
+    d, n = rel.rsplit("/", 1)
+    return os.path.join(W, d, n + ("_cut.png" if cut else ".png")), os.path.join(W, d, n + ".workflow.json")
 
 
 def copy():
     os.makedirs(OUT, exist_ok=True)
     for name, rel in PICKS.items():
-        png, wf = src(rel)
+        png, wf = src(rel, name not in UNCUT)
         shutil.copyfile(png, os.path.join(OUT, name + ".png"))
         shutil.copyfile(wf, os.path.join(OUT, name + ".workflow.json"))
+        if name in GOLD:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            from t10_coin_gold import shift  # noqa: E402
+            shift(os.path.join(OUT, name + ".png"), os.path.join(OUT, name + ".png"))
     print(len(PICKS), "sprites in", OUT)
 
 

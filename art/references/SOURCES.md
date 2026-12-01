@@ -152,3 +152,18 @@ described in words only and kept nowhere (SB-T10-Q2).
 | noren | decor: Indigo curtain | [Noren_(curtain),_Japan,_Meiji_period,_Honolulu_Museum_of_Art.JPG](https://commons.wikimedia.org/wiki/File:Noren_(curtain),_Japan,_Meiji_period,_Honolulu_Museum_of_Art.JPG) | Hiart | CC0 | `photos/noren--commons-noren-curtain-japan-meiji-period-honolul.jpg` |
 
 Decor from the user's photos (SB-T10-Q10, Commons had none): Lit sign (the storefront's sign band, cropped to `restaurant-kaiten-storefront-sign.jpg`; a nigiri icon replaces the lettering) and Wave curtain (`decor-noren-indigo-waves.jpg`). Red lantern is SB-T03's lantern sprite.
+
+**SB-T10 chat 2 references**, found with `tools/commons_search.py` (Commons' text search returns hats for
+"cloche"; the cover came from `Category:Cloches for food`) and re-checked by `tools/commons_licence_check.py` on
+2026-12-01 (all OK) [V]:
+
+| Subject | For | Commons file | Author | Licence | Copy |
+|---|---|---|---|---|---|
+| cloche | Lid blocker: silver cloche (only the dome's shape; asked plain, no engraving) | [Vegetable dish and cover (one of a pair), Paul Storr, London, 1809-1810](https://commons.wikimedia.org/wiki/File:Vegetable_dish_and_cover_(one_of_a_pair),_Paul_Storr,_London,_1809-1810,_silver_-_Fowler_Museum_-_University_of_California,_Los_Angeles_-_DSC02568.jpg) | Daderot | Public domain | `photos/cloche--commons-vegetable-dish-and-cover-one-of-a-pair-p.jpg` |
+| lacquer_lid | Lid blocker: lacquer lid | [MET 1975 268 175ab 211766.jpg](https://commons.wikimedia.org/wiki/File:MET_1975_268_175ab_211766.jpg) | Metropolitan Museum of Art | CC0 | `photos/lacquer_lid--commons-met-1975-268-175ab-211766.jpg` |
+| interior | Backdrop: warm wooden slat wall | [Seats and Table in Ton Sushi 20100808b.jpg](https://commons.wikimedia.org/wiki/File:Seats_and_Table_in_Ton_Sushi_20100808b.jpg) | 玄史生 | CC0 | `photos/interior--commons-seats-and-table-in-ton-sushi-20100808b.jpg` |
+| interior | Backdrop: light wood and plaster wall | [Yamazato Restaurant - Sushi counter.jpg](https://commons.wikimedia.org/wiki/File:Yamazato_Restaurant_-_Sushi_counter.jpg) | Photo Republic | CC0 | `photos/interior--commons-yamazato-restaurant-sushi-counter.jpg` |
+
+No reference for the coin (a game coin; a real coin's design is what it must not copy). The chef's paw, the logo
+sprite and the app icon take the picked chef sprite as image 1; the logo sprite and the icon take the round plate
+with the California roll on it as image 2 (`t10_jobs.py dish_on_plate()`).

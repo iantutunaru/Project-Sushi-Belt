@@ -34,10 +34,18 @@ This repo and its files are public. Never, without the user's OK:
 - `art/`: art references and their licences (`art/references/SOURCES.md`, reference photos in
   `art/references/photos.json`), the art pipeline (`art/pipeline/`: LoRA training config and wrapper, job scripts),
   sprites with their ComfyUI graphs (`art/sprites/`); `art/work/` is gitignored scratch. How to make a sprite: the
-  SB-T03 handoff in `docs/tickets/closed/SB-T03-art-check.md`.
+  SB-T03 handoff in `docs/tickets/closed/SB-T03-art-check.md`, and SB-T10's gotchas in
+  `docs/tickets/closed/SB-T10-make-sprites.md`. The game's 47 masters and their size on screen: that ticket's
+  Result. SB-T10's scripts in `art/pipeline/`: `t10_jobs.py` (every job it ran: `round1`, `moods`, `decor`, `chat2`,
+  `paw2` to `paw4`), `t10_picks.py` (`copy`: the picks with their graphs into `art/sprites/t10/`, the coin
+  gold-shifted by `t10_coin_gold.py`), `t10_sheet_r1.py` and `t10_sheet_c2.py` (option sheets and the final sheet at
+  game size), `t10_hand_guide.py` (the hint paw's pose guide). Credits for the README: `art/references/CREDITS.md`.
 - `tools/`: project scripts (`palette_check.py` and `palette_search.py`: plate colour separation under colour-blind
   simulation; `comfy_gen.py`: FLUX.2 Klein generation through local ComfyUI; `contact_sheet.py`: sprite sheets at game
-  size; `commons_licence_check.py`: re-reads Wikimedia Commons licences; `usage.mjs` (`npm run usage`: cost and time per chat, written into `metrics.md`);
+  size; `commons_licence_check.py`: re-reads Wikimedia Commons licences; SB-T10's `commons_search.py` (Commons search
+  filtered to allowed licences, numbered grids, `--get` fetches the picks), `option_sheet.py` (rows of sprites at game
+  size, the plate rim tinted), `sprite_check.py` (dish against plate colour, cut-out edges, body kept across moods),
+  `credits.py` (writes `art/references/CREDITS.md`); `usage.mjs` (`npm run usage`: cost and time per chat, written into `metrics.md`);
   SB-T04's `build_size.mjs`, `spike_timing.mjs`,
   `touch_resume_check.mjs`, `results_table.py`, `itch_zip.py`, `make_test_loop.py`: build size, headless timing, a
   real-touch resume check, the phone results table, the itch.io zip, the test sound); SB-T07's `shot.mjs`

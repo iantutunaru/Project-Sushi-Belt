@@ -198,8 +198,141 @@ def moods(base_png, kind, name, seeds=3, only=None):
     return out
 
 
+def dish_on_plate(dish="california", colour=(0x32, 0x44, 0xa4)):
+    """The picked round plate, rim tinted with the dish's plate colour, the dish on it, flattened on cream: image 2
+    for the logo sprite and the app icon, so the chef holds the game's own plate."""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    from option_sheet import fit, tint_plate  # noqa: E402
+    plate = tint_plate(Image.open(os.path.join(ROOT, "art", "sprites", "t10", "plate_round.png")).convert("RGBA"),
+                       colour)
+    plate = fit(plate, 900)
+    food = fit(Image.open(os.path.join(SPRITES, f"{dish}.png")).convert("RGBA"), int(900 * 0.72))
+    plate.alpha_composite(food, ((plate.width - food.width) // 2, max(0, plate.height // 2 - food.height + 4)))
+    os.makedirs(FLAT, exist_ok=True)
+    out = os.path.join(FLAT, f"{dish}_on_plate.png")
+    bg = Image.new("RGBA", (1024, 1024), CREAM + (255,))
+    bg.alpha_composite(plate, ((1024 - plate.width) // 2, (1024 - plate.height) // 2))
+    bg.convert("RGB").save(out)
+    return out
+
+
+# Chat 2 (SB-T10-Q6, Q9, Q20): the cloche, the chef's paw, the coin, the backdrop, the app icon, the logo sprite.
+# Two looks each for the cloche, the coin and the backdrop go on the option sheet. The coin has no reference photo:
+# it is a game object, and a real coin's design is what it must not copy.
+BACKDROP_TAIL = (" Flat woodblock-print illustration: thick dark brown ink outlines, flat muted colours with two-tone "
+                 "shading, soft bokashi gradient, washi paper texture. A full-bleed background filling the whole "
+                 "image edge to edge, calm and low contrast so characters standing in front of it stand out. No "
+                 "sticker border, no people, no animals, no text, no shadow.")
+BACKDROP_WALL = ("the back wall of a small Japanese conveyor-belt sushi restaurant seen straight on, flat front view, "
+                 "a dark wooden beam along the top edge, the wall plain and empty, on the far right an open entrance "
+                 "doorway with a dark wooden frame taking about one sixth of the width, nothing hanging in it, no "
+                 "furniture, no lamps, no plants, no pictures, no decorations")
+
+
+def chat2(seeds=4, seed0=6000):
+    out, seed = [], seed0
+    chef = flat(os.path.join(ROOT, "art", "sprites", "t10", "chef_mouse.png"))
+    plate = dish_on_plate()
+
+    def job(name, refs, prompt, n=seeds, **wh):
+        nonlocal seed
+        for k in range(n):
+            seed += 1
+            out.append({"name": f"{name}__{k}", "seed": seed, "refs": refs, "prompt": prompt, **wh})
+
+    job("cloche_silver", [photos("cloche")[0]],
+        f"{TRIGGER}, one closed restaurant cloche food cover like the domed cover in image 1 but plain: a smooth "
+        "polished silver dome with a small round knob on top and a thin flat rim at the bottom, no engraving, no "
+        "pattern, no handles on the sides, no dish under it, seen from the front and a little above at the same "
+        f"high three-quarter angle as a plate of food, wide and low so it covers a round plate.{TAIL}")
+    job("cloche_lacquer", [photos("lacquer_lid")[0]],
+        f"{TRIGGER}, one closed Japanese lacquer dome lid like the lid of the bowl in image 1, glossy black lacquer "
+        "with a thin gold line around the rim and a small round knob on top, no flowers, no bowl under it, seen "
+        "from the front and a little above at the same high three-quarter angle as a plate of food, wide and low "
+        f"so it covers a round plate.{TAIL}")
+    job("coin_nigiri", [],
+        f"{TRIGGER}, one shiny gold game coin, round with a thick raised rim, a simple raised sushi nigiri emblem in "
+        f"the middle, front view, slightly tilted.{NO_TEXT} No numbers.{TAIL}")
+    job("coin_hole", [],
+        f"{TRIGGER}, one shiny gold game coin, round with a square hole in the middle and a thick raised rim, a "
+        f"simple raised wave pattern around the hole, front view, slightly tilted.{NO_TEXT} No numbers.{TAIL}")
+    job("paw", [chef],
+        f"{TRIGGER}, the hand of the exact same mouse chef from image 1, the same grey fur, pink skin, white sleeve "
+        "and drawing style: one mouse paw coming out of the end of the white chef coat sleeve, the index finger "
+        "pointing straight up, the other fingers curled in, like a pointing hand cursor icon, only the paw and the "
+        f"sleeve end, no body, no face.{TAIL}", n=6)
+    job("logo_chef", [chef, plate],
+        f"{TRIGGER}, the exact same mouse chef character from image 1, the same face, clothes, colours and drawing "
+        "style, full body, proudly holding up the round sushi plate from image 2 with both paws, the same plate "
+        f"with the same rolls on it, a delighted happy face with a big smile.{TAIL}", n=6)
+    job("icon_chef", [chef, plate],
+        f"{TRIGGER}, close up of the head of the exact same mouse chef from image 1, the same face, ears, white cap "
+        "and drawing style, smiling, peeking over the round sushi plate from image 2 held at the bottom, the head "
+        f"and the plate filling a square app icon.{TAIL}", n=6)
+    job("backdrop_wood", [photos("interior")[0]],
+        f"{TRIGGER}, {BACKDROP_WALL}; the wall made of warm vertical wooden slat panels like the wall in image 1."
+        f"{BACKDROP_TAIL}", n=6, w=1536, h=512)
+    job("backdrop_light", [photos("interior")[1]],
+        f"{TRIGGER}, {BACKDROP_WALL}; the wall pale light wood and white plaster panels framed by thin wooden "
+        f"strips like the walls in image 1.{BACKDROP_TAIL}", n=6, w=1536, h=512)
+    return out
+
+
+PAW4 = ("a cartoon mouse's front paw seen from the back, in the pose and colours of image 1: one long thin pink toe "
+        "pointing straight up, the other three thin pink toes curled down, a tiny pink thumb nub at the side; every "
+        "toe skinny and bony like a real mouse's, ending in a sharp little white claw; the back of the paw and the "
+        "wrist covered in fluffy grey mouse fur, the same grey and pink as the mouse chef in image 2")
+
+
+def paw2(seeds=4, seed0=6100, attempt=1):
+    """SB-T10-Q26: the paw again, in the classic pointing-hand cursor pose (t10_hand_guide.py, image 1) with a real
+    mouse's paw: thin pink fingers with small claws, grey fur on the back (the user's photo, put into words). The
+    chef sprite as image 2 for the fur and skin colours. Two wrists: the chef's white cuff, or bare fur.
+    attempt 1 = paw2_*, 2 = paw3_* (the colour guide), 3 = paw4_* (no "hand" or "cursor" in the words: the pick,
+    paw4_cuff__2, SB-T10-Q32)."""
+    if attempt == 3:
+        guide = os.path.join(FLAT, "hand_guide_colour.png")
+        chef = flat(os.path.join(ROOT, "art", "sprites", "t10", "chef_mouse.png"))
+        out = []
+        for tag, wrist in [("cuff", "the wrist ending in a short white chef coat sleeve cuff"),
+                           ("fur", "a short furry grey wrist, no sleeve")]:
+            for n in range(seeds):
+                out.append({"name": f"paw4_{tag}__{n}", "seed": 6300 + len(out), "refs": [guide, chef],
+                            "prompt": f"{TRIGGER}, {PAW4}, {wrist}. Only the paw, no body, no face, no fingernails, "
+                                      f"not human.{TAIL}"})
+        return out
+    try2 = attempt == 2
+    out, seed = [], seed0
+    guide = os.path.join(FLAT, "hand_guide_colour.png" if try2 else "hand_guide.png")
+    chef = flat(os.path.join(ROOT, "art", "sprites", "t10", "chef_mouse.png"))
+    paw = ("a cartoon mouse's front paw in exactly the pose and shape of the pointing hand in image 1: the index "
+           "finger pointing straight up, the other three fingers folded, the small thumb out to the side. A real "
+           "mouse's paw: long thin pink fingers with small pale pointed claws at the tips, soft grey fur on the back "
+           "of the paw, the same grey fur and pink skin colours as the mouse chef in image 2")
+    if try2:  # try 1 drew human hands with fingernails, grey patches for fur: the colour guide and harder words
+        seed0, paw = 6200, ("a cartoon mouse's front paw, not a human hand, in exactly the pose, shape and colours of "
+                            "the pointing paw in image 1: the index finger pointing straight up, the other three "
+                            "fingers folded, a tiny thumb out to the side. The fingers thin, bony and pink like a real "
+                            "mouse's toes, each ending in a small pale curved claw, no fingernails; the whole back of "
+                            "the paw and the wrist covered in soft fluffy grey fur, the same grey and pink as the mouse "
+                            "chef in image 2")
+        seed = seed0
+    for tag, wrist in [("cuff", "the wrist ending in a short white chef coat sleeve cuff"),
+                       ("fur", "a short furry grey wrist, no sleeve")]:
+        for n in range(seeds):
+            seed += 1
+            out.append({"name": f"paw{3 if try2 else 2}_{tag}__{n}", "seed": seed, "refs": [guide, chef],
+                        "prompt": f"{TRIGGER}, {paw}, {wrist}. Only the paw, no body, no face, a pointing hand "
+                                  f"cursor icon.{TAIL}"})
+    return out
+
+
 if __name__ == "__main__":
-    if sys.argv[1] == "round1":
+    if sys.argv[1] == "chat2":
+        print(json.dumps(chat2(), indent=1))
+    elif sys.argv[1] in ("paw2", "paw3", "paw4"):
+        print(json.dumps(paw2(attempt=int(sys.argv[1][3]) - 1), indent=1))
+    elif sys.argv[1] == "round1":
         print(json.dumps(round1(), indent=1))
     elif sys.argv[1] == "decor":
         # decor <user photo dir> [name,name seed0]  (round 2 re-made two items from seed 5100)

@@ -16,7 +16,9 @@ publishes. The assistant publishes nothing (`AGENTS.md`, Safety).
   nothing there).
 - `tools/itch_zip.py` (`npm run zip:itch`) zips the spikes today, not the game.
 - Hours and cost: `metrics.md`, written by `npm run usage -- --write`.
-- Credits: CC BY authors and the two food-icon packs in `art/references/SOURCES.md`; the audio credits from
+- Credits: the art credits list `art/references/CREDITS.md` (written by `tools/credits.py` from `photos.json`: the
+  CC BY authors, the two food-icon packs, the CC0 sources as thanks; SB-T10); BiRefNet's licence (the cut-out
+  model) is not yet recorded in `docs/research/model-licences.md`; the audio credits from
   SB-T09; the AI models and their licences (`docs/research/model-licences.md`, SB-Q11).
 - From earlier tickets: the path to about 100 levels (SB-T14), the "what I would test next" text and whether
   saves survive on Safari (SB-T11), the app icon and the logo (SB-T10).

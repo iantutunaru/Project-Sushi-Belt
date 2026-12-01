@@ -27,7 +27,9 @@ first tap. Split out of the old SB-T10 row by SB-Q19.
   needs.
 - **The anger mark** (SB-T10-Q21): drawn in code beside an annoyed customer's head, the same on every animal,
   popping or pulsing in; the `cust_<animal>_annoyed` sprites carry no mark.
-- SB-T10's Handoff lists the masters and what its round left to code drawing. Late sprites (a look SB-T07's fail
+- SB-T10's "Result: the masters for SB-T15" (`docs/tickets/closed/SB-T10-make-sprites.md`) lists the 47 masters
+  with their size on screen and what its rounds left to code drawing; the whole set judged one style on
+  `docs/design/sb-t10-sheet-final.png` (SB-T10-Q30). Late sprites (a look SB-T07's fail
   rule or a blocker needs) are made here with SB-T10's pipeline, reference photo first.
 
 ## Done when
