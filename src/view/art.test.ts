@@ -1,0 +1,51 @@
+// The sprite sheets (SB-T15-Q3): built from the current masters, and holding every frame the code names.
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { DISH_IDS } from '../data/dishes';
+import { DECOR } from '../meta/economy';
+import manifest from '../assets/sprites/manifest.json';
+import { allowedTexture, ANIMALS, artFrames, BACKDROP, cardPlate, chefFrame, COIN, customerFrame, decorFrame, deluxePlate, LOGO_CHEF, PAW, plainPlate, UNKNOWN_PLATE } from './art';
+
+const ROOT = resolve(__dirname, '../..');
+
+/** As tools/build_sprites.py `sha`: the first 16 hex of SHA-256, text with LF line ends. */
+function sha(path: string) {
+  let b = readFileSync(path);
+  if (!path.endsWith('.png')) b = Buffer.from(b.toString('binary').replace(/\r\n/g, '\n'), 'binary');
+  return createHash('sha256').update(b).digest('hex').slice(0, 16);
+}
+
+describe('sprite sheets', () => {
+  it('were built from the masters and the build script as they are now (else run python tools/build_sprites.py)', () => {
+    const stale = Object.entries(manifest.inputs).filter(([path, hash]) => sha(resolve(ROOT, path === 'script' ? 'tools/build_sprites.py' : path)) !== hash);
+    expect(stale.map(([p]) => p)).toEqual([]);
+  });
+
+  it('hold every frame the game names', () => {
+    const names = [
+      ...DISH_IDS.flatMap((d) => [plainPlate(d), deluxePlate(d), cardPlate(d)]),
+      UNKNOWN_PLATE,
+      ...ANIMALS.flatMap((a) => (['waiting', 'happy', 'annoyed'] as const).map((m) => customerFrame(a, m))),
+      ...(['calm', 'alarmed', 'happy'] as const).map(chefFrame),
+      ...DECOR.map((d) => decorFrame(d.id)),
+      COIN,
+      PAW,
+      LOGO_CHEF,
+      BACKDROP,
+    ];
+    expect(names.filter((n) => !artFrames().has(n))).toEqual([]);
+  });
+
+  it('put level 1 and 2 plates, the cast and the board in the first group', () => {
+    const first = [plainPlate('california'), plainPlate('salmonNigiri'), customerFrame('bear', 'annoyed'), chefFrame('happy'), COIN, PAW, BACKDROP];
+    expect(first.filter((n) => artFrames().get(n) !== 'art1')).toEqual([]);
+  });
+
+  it('let the placeholder check pass the sheets and the code-drawn style parts only', () => {
+    expect(['art1', 'art2', 'star', 'starLost', 'frost:1', 'frost:2', 'board', 'sketch:12', 'slat', 'hintRing'].every(allowedTexture)).toBe(true);
+    // The placeholders SB-T15 removed (src/view/textures.ts before it).
+    expect(['plate:california', 'plate:california:plain', 'plate:unknown', 'face', 'chef', 'hand', 'sketch:', 'sketch:x', '__MISSING'].some(allowedTexture)).toBe(false);
+  });
+});

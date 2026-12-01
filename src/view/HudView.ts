@@ -2,9 +2,9 @@
 // the belt fill meter and the coins. The queue count is on the door (CustomersView, SB-T08-Q14).
 import type * as Phaser from 'phaser';
 import type { Sim } from '../core/sim';
-import { drawCoin, kitButton, kitText, TEXT_SIZE, type KitButton } from '../ui/kit';
+import { coinImage, kitButton, kitText, TEXT_SIZE, type KitButton } from '../ui/kit';
 import { CHEF, COLOURS, HUD } from './layout';
-import { STAR_KEY, STAR_LOST_KEY, STAR_R, shapeOrigin } from './textures';
+import { STAR_KEY, STAR_LOST_KEY, STAR_ORIGIN, STAR_R } from './textures';
 
 /** The lost star's flight from the bar to the chef (SB-T07-Q26). */
 const STAR_FLIGHT_MS = 450;
@@ -33,15 +33,14 @@ export class HudView {
         this.stars.push(
           scene.add
             .image(HUD.stars.xs[i] ?? HUD.stars.xs[0] + i * 32, HUD.y, STAR_KEY)
-            .setOrigin(shapeOrigin(STAR_R))
+            .setOrigin(STAR_ORIGIN.x, STAR_ORIGIN.y)
             .setScale(HUD.stars.r / STAR_R / tex)
             .setDepth(depth + 0.1),
         );
     this.meter = scene.add.graphics().setDepth(depth);
     this.pause = kitButton(scene, tex, { id: 'pause', x: HUD.pause.x, y: HUD.y, w: HUD.pause.d, h: HUD.pause.d, round: true, icon: 'pause', depth: depth + 0.2, onTap: onPause });
     kitText(scene, tex, HUD.level.x, HUD.y, String(levelId), TEXT_SIZE.body + 6).setDepth(depth + 0.1);
-    const g = scene.add.graphics().setDepth(depth + 0.1);
-    drawCoin(g, HUD.coins.iconX, HUD.y, HUD.coins.r);
+    coinImage(scene, HUD.coins.iconX, HUD.y, HUD.coins.r).setDepth(depth + 0.1);
     this.coinText = kitText(scene, tex, HUD.coins.textX, HUD.y, '', TEXT_SIZE.body).setOrigin(0, 0.5).setDepth(depth + 0.1);
     this.setCoins(coins);
   }
@@ -81,7 +80,7 @@ export class HudView {
     if (!from) return;
     const star = this.scene.add
       .image(from.x, from.y, STAR_KEY)
-      .setOrigin(shapeOrigin(STAR_R))
+      .setOrigin(STAR_ORIGIN.x, STAR_ORIGIN.y)
       .setScale(HUD.stars.r / STAR_R / this.tex)
       .setDepth(this.depth + 0.2);
     this.scene.tweens.add({

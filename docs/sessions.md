@@ -22,6 +22,10 @@ learns it; until then the skill's default holds.
 - A `round=<name>` link also sends the event log since the page loaded to `docs/sessions/events/` (SB-T14), one
   file per load; `node tools/pacing_read.mjs <round>` prints the minute of each pacing moment and every event. A
   play left from Pause is sent as `left` (round t14r1's restarts sent nothing).
+- A `round=<name>` link also logs the frame rate (SB-T15): one `fps` event per 10 s in the event log;
+  `python tools/fps_read.py <events file>` prints the first tap and SB-T04's bar (average at least 58, no second under
+  50) for the first 30 s and the whole of each level, and the trend minute by minute (heat shows as falling numbers).
+  The file names the browser: `iOS-Chrome-...` is the iPhone, `Chrome-158.0.0.0` the PC.
 - A test server started before a change to `vite.config.ts` keeps the old file handling: restart it (SB-T14 chat 3
   found the round 1 preview on 4173 still running the old config, and used 4174).
 

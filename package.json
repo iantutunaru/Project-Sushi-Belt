@@ -15,7 +15,7 @@
     "preview": "vite preview --host --port 4173 --strictPort",
     "preview:host": "vite preview --host --port 4174 --strictPort --bypass-lock",
     "typecheck": "tsc --noEmit",
-    "size": "node tools/build_size.mjs",
+    "size": "node tools/build_size.mjs game",
     "zip:itch": "python tools/itch_zip.py",
     "usage": "node tools/usage.mjs"
   },

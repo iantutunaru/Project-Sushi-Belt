@@ -1,0 +1,132 @@
+{
+  "kind": "taps",
+  "round": "t15r2",
+  "level": "L1",
+  "stackLook": "peek",
+  "failForm": "B",
+  "ab": "A",
+  "browser": "Chrome-158.0.0.0",
+  "viewport": {
+    "w": 2048,
+    "h": 960,
+    "dpr": 1.25
+  },
+  "play": 2,
+  "startedAt": "2026-12-01T15:16:33.484Z",
+  "end": "won",
+  "endTick": 205,
+  "endMs": 4300,
+  "pausedMs": 0,
+  "taps": [
+    {
+      "tick": 0,
+      "ms": 895,
+      "slot": 6,
+      "dish": "california",
+      "result": "seat",
+      "x": 334,
+      "y": 388,
+      "touch": false
+    },
+    {
+      "tick": 31,
+      "ms": 1417,
+      "slot": 0,
+      "dish": "california",
+      "result": "tray",
+      "x": 174,
+      "y": 831,
+      "touch": false
+    },
+    {
+      "tick": 43,
+      "ms": 1605,
+      "slot": -1,
+      "dish": null,
+      "result": "miss",
+      "x": 131,
+      "y": 843,
+      "touch": false
+    },
+    {
+      "tick": 65,
+      "ms": 1985,
+      "slot": -1,
+      "dish": null,
+      "result": "miss",
+      "x": 169,
+      "y": 831,
+      "touch": false
+    },
+    {
+      "tick": 81,
+      "ms": 2237,
+      "slot": 11,
+      "dish": "california",
+      "result": "tray",
+      "x": 178,
+      "y": 839,
+      "touch": false
+    },
+    {
+      "tick": 91,
+      "ms": 2401,
+      "slot": -1,
+      "dish": null,
+      "result": "miss",
+      "x": 181,
+      "y": 842,
+      "touch": false
+    },
+    {
+      "tick": 104,
+      "ms": 2624,
+      "slot": -1,
+      "dish": null,
+      "result": "miss",
+      "x": 222,
+      "y": 851,
+      "touch": false
+    },
+    {
+      "tick": 113,
+      "ms": 2785,
+      "slot": 10,
+      "dish": "california",
+      "result": "tray",
+      "x": 224,
+      "y": 854,
+      "touch": false
+    },
+    {
+      "tick": 126,
+      "ms": 2992,
+      "slot": 10,
+      "dish": "california",
+      "result": "tray",
+      "x": 226,
+      "y": 854,
+      "touch": false
+    },
+    {
+      "tick": 136,
+      "ms": 3164,
+      "slot": -1,
+      "dish": null,
+      "result": "miss",
+      "x": 226,
+      "y": 855,
+      "touch": false
+    },
+    {
+      "tick": 178,
+      "ms": 3867,
+      "slot": 10,
+      "dish": "california",
+      "result": "tray",
+      "x": 172,
+      "y": 849,
+      "touch": false
+    }
+  ]
+}

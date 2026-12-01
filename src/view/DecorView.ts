@@ -1,28 +1,31 @@
-// The decor placed in the five slots (SB-T08-Q3), behind the customers in every level and on Home. On Home an empty
-// slot shows a faint outline and every slot can be tapped (it opens that slot's sheet); one slot can pulse for the
-// first purchase (SB-T08-Q8).
+// The restaurant behind the customers (SB-T15): the backdrop strip from the top bar to the counter, with its doorway,
+// and the decor placed in the five slots (SB-T08-Q3), in every level and on Home. On Home an empty slot shows a faint
+// outline and every slot can be tapped (it opens that slot's sheet); one slot can pulse for the first purchase
+// (SB-T08-Q8).
 import type * as Phaser from 'phaser';
 import { DECOR_SLOTS, type DecorSlot } from '../meta/economy';
-import { drawDecor, drawEmptySlot } from './decorLook';
-import { DECOR_SPOTS } from './layout';
+import { addLook, ART_SCALE, BACKDROP, decorFrame, setLook } from './art';
+import { drawEmptySlot } from './decorLook';
+import { DECOR_SPOTS, HUD } from './layout';
 
 export class DecorView {
+  /** Empty slots' outlines (Home only). */
   private g: Phaser.GameObjects.Graphics;
-  /** The curtain hangs over the door frame, so it is drawn on its own layer above it. */
-  private front: Phaser.GameObjects.Graphics;
+  /** One image per slot; the curtain hangs over the doorway, on its own layer above the door customer. */
+  private items = new Map<DecorSlot, Phaser.GameObjects.Image>();
   private pulseSlot: DecorSlot | null = null;
   private placed: Record<DecorSlot, string | null>;
 
   constructor(
-    scene: Phaser.Scene,
-    depth: number,
-    frontDepth: number,
+    private scene: Phaser.Scene,
+    private depth: number,
+    private frontDepth: number,
     placed: Record<DecorSlot, string | null>,
     private home: { onSlot: (slot: DecorSlot) => void } | null = null,
   ) {
     this.placed = { ...placed };
+    addLook(scene, 0, HUD.h, BACKDROP).setScale(ART_SCALE).setDepth(depth - 0.5);
     this.g = scene.add.graphics().setDepth(depth);
-    this.front = scene.add.graphics().setDepth(frontDepth);
     if (home)
       for (const slot of DECOR_SLOTS) {
         const b = DECOR_SPOTS[slot];
@@ -48,13 +51,23 @@ export class DecorView {
 
   private draw(pulse: number) {
     this.g.clear();
-    this.front.clear();
     for (const slot of DECOR_SLOTS) {
       const id = this.placed[slot];
-      const g = slot === 'curtain' ? this.front : this.g;
       const b = DECOR_SPOTS[slot];
-      if (id) drawDecor(g, id, b);
-      else if (this.home) drawEmptySlot(g, b, slot === this.pulseSlot ? pulse : 0);
+      let img = this.items.get(slot);
+      if (id) {
+        // Each decor frame is cut to fit its slot's box (tools/build_sprites.py DECOR), centred on it.
+        if (!img) {
+          img = addLook(this.scene, b.x, b.y, decorFrame(id))
+            .setScale(ART_SCALE)
+            .setDepth(slot === 'curtain' ? this.frontDepth : this.depth);
+          this.items.set(slot, img);
+        } else setLook(img, decorFrame(id));
+        img.setVisible(true);
+      } else {
+        img?.setVisible(false);
+        if (this.home) drawEmptySlot(this.g, b, slot === this.pulseSlot ? pulse : 0);
+      }
     }
   }
 

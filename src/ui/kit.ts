@@ -3,6 +3,8 @@
 // place. Placeholder look in the Woodblock Stickers manner: ink outline, a white cut edge, a hard drop shadow.
 // Every live button is registered by id, so the headless check (tools/play_check.mjs) can find and tap it.
 import * as Phaser from 'phaser';
+import { addLook, COIN, coinScale } from '../view/art';
+import { Sketch } from '../view/sketch';
 import { COLOURS, DESIGN_H, DESIGN_W } from '../view/layout';
 
 /** The game's font (SB-T08-Q1): Lilita One, loaded by src/style.css; system-ui until it has loaded. */
@@ -89,18 +91,16 @@ export function stickerCircle(g: Phaser.GameObjects.Graphics, x: number, y: numb
   g.strokeCircle(x, y, r);
 }
 
-/** The coin: gold with an ink rim. */
-export function drawCoin(g: Phaser.GameObjects.Graphics, x: number, y: number, r: number) {
-  g.fillStyle(COLOURS.ink, 1);
-  g.fillCircle(x, y, r);
-  g.fillStyle(COLOURS.star, 1);
-  g.fillCircle(x, y, r - Math.max(2, r * 0.18));
-  g.lineStyle(Math.max(1.5, r * 0.12), 0xb9871a, 1);
-  g.strokeCircle(x, y, r * 0.55);
+/** The coin (SB-T10's sprite) with radius `r` design pixels, centred on (x, y). */
+export function coinImage(scene: Phaser.Scene, x: number, y: number, r: number) {
+  return addLook(scene, x, y, COIN).setScale(coinScale(r));
 }
 
-/** A placeholder icon in white with an ink edge, centred on (x, y), about 2s across. */
-export function drawIcon(g: Phaser.GameObjects.Graphics, kind: IconKind, x: number, y: number, s: number) {
+/**
+ * An icon in white with an ink edge, centred on (x, y), about 2s across. The coin in the `coin` and `shop` icons is
+ * the sprite, not drawn here: the returned circle says where it goes (the button adds it as an image).
+ */
+export function drawIcon(g: Phaser.GameObjects.Graphics, kind: IconKind, x: number, y: number, s: number): { x: number; y: number; r: number } | null {
   const w = COLOURS.white;
   g.lineStyle(Math.max(2, s * 0.14), COLOURS.ink, 1);
   g.fillStyle(w, 1);
@@ -133,8 +133,7 @@ export function drawIcon(g: Phaser.GameObjects.Graphics, kind: IconKind, x: numb
       g.beginPath();
       g.arc(x, y - s * 0.35, s * 0.38, Math.PI, 0);
       g.strokePath();
-      drawCoin(g, x, y + s * 0.18, s * 0.3);
-      break;
+      return { x, y: y + s * 0.18, r: s * 0.36 };
     case 'collection':
       g.fillCircle(x, y, s * 0.8);
       g.strokeCircle(x, y, s * 0.8);
@@ -187,9 +186,9 @@ export function drawIcon(g: Phaser.GameObjects.Graphics, kind: IconKind, x: numb
       g.fillTriangle(x - s * 0.22, y - s * 0.3, x - s * 0.22, y + s * 0.3, x + s * 0.32, y);
       break;
     case 'coin':
-      drawCoin(g, x, y, s * 0.8);
-      break;
+      return { x, y, r: s * 0.8 };
   }
+  return null;
 }
 
 export interface ButtonOpts {
@@ -214,9 +213,12 @@ export interface ButtonOpts {
 /** A button: a sticker with a label and/or an icon; pressed look on touch, fires on release inside it. */
 export class KitButton implements Tappable {
   readonly root: Phaser.GameObjects.Container;
-  private g: Phaser.GameObjects.Graphics;
+  /** The sticker, icon and tag, baked (src/view/sketch.ts); redrawn only when the button changes. */
+  private face: Sketch;
   private text: Phaser.GameObjects.Text | null = null;
-  private dotG: Phaser.GameObjects.Graphics;
+  private dot: Sketch;
+  /** The coin sprite of a `coin` or `shop` icon. */
+  private coin: Phaser.GameObjects.Image | null = null;
   private hit: Phaser.GameObjects.Zone;
   private enabled = true;
   private role: ButtonRole;
@@ -228,15 +230,17 @@ export class KitButton implements Tappable {
   ) {
     const { x, y, w, h } = opts;
     this.role = opts.role ?? 'main';
-    this.g = scene.add.graphics();
-    this.dotG = scene.add.graphics();
-    const parts: Phaser.GameObjects.GameObject[] = [this.g];
+    // Room round the sticker for its cut edge and shadow, the corner dot and the tag above the top-right corner.
+    const box = { x: -w / 2 - 14, y: -h / 2 - 24, w: w + 38, h: h + 44 };
+    this.face = new Sketch(scene, box, tex);
+    this.dot = new Sketch(scene, box, tex);
+    const parts: Phaser.GameObjects.GameObject[] = [this.face.image];
     if (opts.label !== undefined) {
       const iconShift = opts.icon && !opts.round ? h * 0.32 : 0;
       this.text = kitText(scene, tex, iconShift, 0, opts.label, opts.textSize ?? TEXT_SIZE.button);
       parts.push(this.text);
     }
-    parts.push(this.dotG);
+    parts.push(this.dot.image);
     this.hit = scene.add.zone(0, 0, w + 8, h + 8).setInteractive({ useHandCursor: true });
     parts.push(this.hit);
     this.root = scene.add.container(x, y, parts).setDepth(opts.depth ?? 0);
@@ -256,7 +260,7 @@ export class KitButton implements Tappable {
 
   private draw() {
     const { w, h, round, icon, label, tag } = this.opts;
-    const g = this.g;
+    const g = this.face.g;
     g.clear();
     const fill = this.enabled ? BUTTON_FILL[this.role] : BUTTON_FILL.off;
     if (round) stickerCircle(g, 0, 0, w / 2, fill);
@@ -264,7 +268,14 @@ export class KitButton implements Tappable {
     if (icon) {
       const s = round ? w * 0.3 : h * 0.26;
       const ix = round || label === undefined ? 0 : -w / 2 + h * 0.5;
-      drawIcon(g, icon, ix, 0, s);
+      const coin = drawIcon(g, icon, ix, 0, s);
+      if (coin) {
+        if (!this.coin) {
+          this.coin = coinImage(this.scene, 0, 0, coin.r);
+          this.root.addAt(this.coin, 1);
+        }
+        this.coin.setPosition(coin.x, coin.y).setAlpha(this.enabled ? 1 : 0.6);
+      }
     }
     if (this.text && icon && !round) this.text.setX(h * 0.3);
     if (tag) {
@@ -282,6 +293,7 @@ export class KitButton implements Tappable {
         this.root.addAt(this.tagText, 1);
       }
     }
+    this.face.commit();
   }
   private tagText: Phaser.GameObjects.Text | null = null;
 
@@ -302,9 +314,9 @@ export class KitButton implements Tappable {
 
   /** A red dot on the corner: something is affordable (SB-T08-Q8). */
   setDot(on: boolean) {
-    const g = this.dotG;
-    g.clear();
+    this.dot.clear();
     if (!on) return this;
+    const g = this.dot.g;
     const { w, h, round } = this.opts;
     const dx = round ? w * 0.36 : w / 2 - 6;
     const dy = round ? -w * 0.36 : -h / 2 + 6;
@@ -314,6 +326,7 @@ export class KitButton implements Tappable {
     g.fillCircle(dx, dy, 10);
     g.lineStyle(3, COLOURS.ink, 1);
     g.strokeCircle(dx, dy, 10);
+    this.dot.commit();
     return this;
   }
 
@@ -347,11 +360,11 @@ export class Overlay {
     scene.tweens.add({ targets: this.root, alpha: 1, duration: 160 });
   }
 
-  /** A panel in the sticker manner; returns its graphics for more drawing. */
-  panel(x: number, y: number, w: number, h: number, fill: number = COLOURS.wall) {
-    const g = this.scene.add.graphics();
-    sticker(g, x, y, w, h, 26, fill, 7);
-    return this.add(g);
+  /** A panel in the sticker manner, baked (src/view/sketch.ts); returns its image. */
+  panel(tex: number, x: number, y: number, w: number, h: number, fill: number = COLOURS.wall) {
+    const s = new Sketch(this.scene, { x: x - w / 2 - 6, y: y - h / 2 - 6, w: w + 16, h: h + 16 }, tex);
+    sticker(s.g, x, y, w, h, 26, fill, 7);
+    return this.add(s.commit().image);
   }
 
   add<T extends Phaser.GameObjects.GameObject>(obj: T): T {

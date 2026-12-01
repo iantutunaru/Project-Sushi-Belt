@@ -1,0 +1,32 @@
+{
+  "kind": "taps",
+  "round": "t15r2",
+  "level": "L4",
+  "stackLook": "peek",
+  "failForm": "B",
+  "ab": "A",
+  "browser": "Chrome-158.0.0.0",
+  "viewport": {
+    "w": 2048,
+    "h": 960,
+    "dpr": 1.25
+  },
+  "play": 5,
+  "startedAt": "2026-12-01T15:17:08.972Z",
+  "end": "left",
+  "endTick": 67,
+  "endMs": 1936,
+  "pausedMs": 29856,
+  "taps": [
+    {
+      "tick": 0,
+      "ms": 810,
+      "slot": 1,
+      "dish": "salmonNigiri",
+      "result": "seat",
+      "x": 116,
+      "y": 456,
+      "touch": false
+    }
+  ]
+}

@@ -1,0 +1,268 @@
+{
+ "today": {
+  "california": {
+   "plain": 59.9,
+   "deluxe": 54.4,
+   "shows": 0.32,
+   "dishPx": 140
+  },
+  "salmonNigiri": {
+   "plain": 23.3,
+   "deluxe": 25.9,
+   "shows": 0.34,
+   "dishPx": 140
+  },
+  "salmonAvocado": {
+   "plain": 36.3,
+   "deluxe": 37.3,
+   "shows": 0.32,
+   "dishPx": 140
+  },
+  "philadelphia": {
+   "plain": 38.8,
+   "deluxe": 27.9,
+   "shows": 0.37,
+   "dishPx": 140
+  },
+  "shrimpTempura": {
+   "plain": 37.6,
+   "deluxe": 38.4,
+   "shows": 0.32,
+   "dishPx": 140
+  },
+  "dragon": {
+   "plain": 21.7,
+   "deluxe": 39.9,
+   "shows": 0.34,
+   "dishPx": 140
+  }
+ },
+ "a80": {
+  "california": {
+   "plain": 44.7,
+   "deluxe": 32.7,
+   "shows": 0.2,
+   "dishPx": 155
+  },
+  "salmonNigiri": {
+   "plain": 15.7,
+   "deluxe": 16.0,
+   "shows": 0.37,
+   "dishPx": 155
+  },
+  "salmonAvocado": {
+   "plain": 29.9,
+   "deluxe": 29.0,
+   "shows": 0.4,
+   "dishPx": 155
+  },
+  "philadelphia": {
+   "plain": 32.9,
+   "deluxe": 27.9,
+   "shows": 0.25,
+   "dishPx": 155
+  },
+  "shrimpTempura": {
+   "plain": 34.5,
+   "deluxe": 35.9,
+   "shows": 0.22,
+   "dishPx": 155
+  },
+  "dragon": {
+   "plain": 21.7,
+   "deluxe": 20.0,
+   "shows": 0.27,
+   "dishPx": 155
+  }
+ },
+ "a88": {
+  "california": {
+   "plain": 44.7,
+   "deluxe": 32.7,
+   "shows": 0.08,
+   "dishPx": 171
+  },
+  "salmonNigiri": {
+   "plain": 15.7,
+   "deluxe": 16.0,
+   "shows": 0.26,
+   "dishPx": 171
+  },
+  "salmonAvocado": {
+   "plain": 29.9,
+   "deluxe": 29.0,
+   "shows": 0.28,
+   "dishPx": 171
+  },
+  "philadelphia": {
+   "plain": 32.9,
+   "deluxe": 27.9,
+   "shows": 0.15,
+   "dishPx": 171
+  },
+  "shrimpTempura": {
+   "plain": 34.5,
+   "deluxe": 35.9,
+   "shows": 0.15,
+   "dishPx": 171
+  },
+  "dragon": {
+   "plain": 21.7,
+   "deluxe": 20.0,
+   "shows": 0.17,
+   "dishPx": 171
+  }
+ },
+ "a95": {
+  "california": {
+   "plain": 44.7,
+   "deluxe": 32.7,
+   "shows": 0.04,
+   "dishPx": 184
+  },
+  "salmonNigiri": {
+   "plain": 15.7,
+   "deluxe": 16.0,
+   "shows": 0.17,
+   "dishPx": 184
+  },
+  "salmonAvocado": {
+   "plain": 29.9,
+   "deluxe": 29.0,
+   "shows": 0.21,
+   "dishPx": 184
+  },
+  "philadelphia": {
+   "plain": 32.9,
+   "deluxe": 27.9,
+   "shows": 0.09,
+   "dishPx": 184
+  },
+  "shrimpTempura": {
+   "plain": 34.5,
+   "deluxe": 35.9,
+   "shows": 0.09,
+   "dishPx": 184
+  },
+  "dragon": {
+   "plain": 21.7,
+   "deluxe": 20.0,
+   "shows": 0.11,
+   "dishPx": 184
+  }
+ },
+ "b80": {
+  "california": {
+   "plain": 59.9,
+   "deluxe": 54.4,
+   "shows": 0.2,
+   "dishPx": 155
+  },
+  "salmonNigiri": {
+   "plain": 23.3,
+   "deluxe": 25.9,
+   "shows": 0.37,
+   "dishPx": 155
+  },
+  "salmonAvocado": {
+   "plain": 36.3,
+   "deluxe": 37.3,
+   "shows": 0.4,
+   "dishPx": 155
+  },
+  "philadelphia": {
+   "plain": 38.8,
+   "deluxe": 27.9,
+   "shows": 0.25,
+   "dishPx": 155
+  },
+  "shrimpTempura": {
+   "plain": 37.6,
+   "deluxe": 38.4,
+   "shows": 0.22,
+   "dishPx": 155
+  },
+  "dragon": {
+   "plain": 21.7,
+   "deluxe": 39.9,
+   "shows": 0.27,
+   "dishPx": 155
+  }
+ },
+ "b88": {
+  "california": {
+   "plain": 59.9,
+   "deluxe": 54.4,
+   "shows": 0.08,
+   "dishPx": 171
+  },
+  "salmonNigiri": {
+   "plain": 23.3,
+   "deluxe": 25.9,
+   "shows": 0.26,
+   "dishPx": 171
+  },
+  "salmonAvocado": {
+   "plain": 36.3,
+   "deluxe": 37.3,
+   "shows": 0.28,
+   "dishPx": 171
+  },
+  "philadelphia": {
+   "plain": 38.8,
+   "deluxe": 27.9,
+   "shows": 0.15,
+   "dishPx": 171
+  },
+  "shrimpTempura": {
+   "plain": 37.6,
+   "deluxe": 38.4,
+   "shows": 0.15,
+   "dishPx": 171
+  },
+  "dragon": {
+   "plain": 21.7,
+   "deluxe": 39.9,
+   "shows": 0.17,
+   "dishPx": 171
+  }
+ },
+ "b95": {
+  "california": {
+   "plain": 59.9,
+   "deluxe": 54.4,
+   "shows": 0.04,
+   "dishPx": 184
+  },
+  "salmonNigiri": {
+   "plain": 23.3,
+   "deluxe": 25.9,
+   "shows": 0.17,
+   "dishPx": 184
+  },
+  "salmonAvocado": {
+   "plain": 36.3,
+   "deluxe": 37.3,
+   "shows": 0.21,
+   "dishPx": 184
+  },
+  "philadelphia": {
+   "plain": 38.8,
+   "deluxe": 27.9,
+   "shows": 0.09,
+   "dishPx": 184
+  },
+  "shrimpTempura": {
+   "plain": 37.6,
+   "deluxe": 38.4,
+   "shows": 0.09,
+   "dishPx": 184
+  },
+  "dragon": {
+   "plain": 21.7,
+   "deluxe": 39.9,
+   "shows": 0.11,
+   "dishPx": 184
+  }
+ }
+}

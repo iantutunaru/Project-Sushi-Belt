@@ -13,11 +13,11 @@ Dependencies point down only. `core` imports nothing from the other folders.
 | `data/` | The level table (`levels.ts`: SB-T14's 20 rows, each built by the core's generator from row and seed, SB-T07-Q35; SB-T06's hand-made level kept as the core tests' fixture `LEVEL_FULL_LOOP`, no longer played; `levels.test.ts` pins every level, runs the checker on every row and checks what the teaching levels hold) and dish looks (`dishes.ts`: plate colour, placeholder symbol) | `core` |
 | `meta/` | The meta layer (rules section 6, SB-T08): `economy.ts` (coins a star, the decor and deluxe items with their prices, the mock packs), `progress.ts` (the progress and every rule that changes it, pure), `save.ts` (the local save with a version, safe on missing storage), `flow.ts` (the next level, new dishes, dishes met), `Meta.ts` (one instance: progress, save after every change, the meta's analytics events); no Phaser, no DOM | `core`, `data`, `analytics` types |
 | `analytics/` | The event log (`log.ts`: console and local store, A/B version on every event), a level's events (`levelLog.ts`, on `sim.on`), the tap file of a guided round (`tapFile.ts`); no Phaser, no DOM | `core` |
-| `view/` | Phaser drawing, one class per board part (belt, chef, tray, customers with the door's queue badge, flights, the top bar, hint, decor); every coordinate in `layout.ts` | `core`, `data`, `meta`, `ui` |
-| `ui/` | `kit.ts`, the one kit every screen draws with (SB-T08 Done when 2): buttons, round icon buttons, panels, text, icons, the coin, the overlay; the font, sizes and colours by role; the register of live tappables for the headless check | `view/layout` |
+| `view/` | Phaser drawing, one class per board part (belt, chef, tray, customers with the door's queue badge, flights, the top bar, hint, decor); every coordinate in `layout.ts`; the art (`art.ts`: the sprite sheets' frames and loading, SB-T15), the code-drawn shapes baked once (`sketch.ts`) and the few code-drawn textures (`textures.ts`) | `core`, `data`, `meta`, `ui` |
+| `ui/` | `kit.ts`, the one kit every screen draws with (SB-T08 Done when 2): buttons, round icon buttons, panels, text, icons, the coin, the overlay; the font, sizes and colours by role; the register of live tappables for the headless check | `view/layout`, `view/art` (the coin) |
 | `screens/` | Overlays drawn with the kit: Win and Fail (`ResultPanels.ts`), Pause, the mock ad and the message sheet (`Sheets.ts`), Shop, Collection, a decor slot's sheet and Settings (`MetaScreens.ts`), the logo, the HARD banner and the new-dish card (`LevelCards.ts`) | `meta`, `ui`, `view` |
-| `platform/` | The browser: automatic pause and resume (`pause.ts`); a guided round's status line and the sending of its tap files and event log (`round.ts`) | `analytics` types |
-| `scenes/` | `LevelScene.ts`: makes the Sim and the views, feeds time and taps, turns events into effects, runs the level's screens; `HomeScene.ts`: Home, the board at rest, opens the meta screens; `camera.ts`: the design fitted into the window | all above |
+| `platform/` | The browser: automatic pause and resume (`pause.ts`); a guided round's status line and the sending of its tap files and event log (`round.ts`); the frame rate in a round, one `fps` event per 10 s (`frameRate.ts`, fed by `main.ts`: per frame the step from Phaser's `PRE_STEP` to `POST_RENDER`, per touch its handling; per window the per-second rates, frames over 34 ms, `longTouch` and `longSlow` (long frames near a touch, with a step of 10 ms or more), `stepAvg`, `stepMax`, `inputMax`; read by `tools/fps_read.py`) | `analytics` types |
+| `scenes/` | `LevelScene.ts`: makes the Sim and the views, feeds time and taps, turns events into effects, runs the level's screens; `HomeScene.ts`: Home, the board at rest, opens the meta screens; `artGate.ts`: the second art group loaded behind play and the wait for it (SB-T15-Q4); `camera.ts`: the design fitted into the window | all above |
 | `main.ts` | Waits for the font, makes the event log and `Meta`, boots Phaser at device pixels, picks the first scene (`BootScene`: a first visit into level 1 with the logo, a reload mid level back into it, else Home), the pause hooks, the link parameters, the `?test` hook for `tools/play_check.mjs` | all above |
 
 ## Link parameters and the console
@@ -27,7 +27,7 @@ Dependencies point down only. `core` imports nothing from the other folders.
 | `ab=A` or `ab=B` | The A/B version every logged event carries; remembered for later visits; default A (SB-Q21; what differs is SB-T11's) |
 | `level=<n>` | Opens level n of the table instead of level 1 (SB-T07-Q41); an unknown number logs the numbers there are. SB-T07's round levels are frozen in `tools/rounds/` (SB-T07-Q40) and no longer open in the game |
 | `round=<name>` | A guided round: every play's taps go to the PC as a file (`docs/sessions/taps/`, written by the dev and preview servers; the file names the level as `L<n>`; a play left from Pause or by hiding the page is sent as `left`), the event log since the page loaded goes too (`docs/sessions/events/`, one file per load, read by `tools/pacing_read.mjs`), and one small status line shows |
-| `test` | The headless check's hook (`window.__sb`: `state()` with the scene and the progress, `taps()` every tappable on screen by id, `page(x, y)`, `botTarget()`, `anyPlate()`) |
+| `test` | The headless check's hook (`window.__sb`: `state()` with the scene and the progress, `taps()` every tappable on screen by id, `page(x, y)`, `botTarget()`, `anyPlate()`; SB-T15: `textures()` every texture key an image on screen shows, `placeholders()` those that are neither a sprite sheet nor a code-drawn style part, `game` the Phaser game for `tools/frame_profile.mjs`) |
 | `dpr=<n>` | Overrides the device pixel ratio |
 
 In the browser console: `sbLog()` gives every stored event, `sbLog.json()` the same as text, `sbLog.clear()` empties
@@ -87,18 +87,32 @@ phase back to `ready`; the view puts the spilled plates back.
   button. Home is a scene; Shop, Collection, Settings and the slot sheet are overlays over it, so a purchase shows
   behind them at once. A rule it needs goes in `meta/` with a test, a change of progress through `Meta`.
 - **An item or a price:** a row in `meta/economy.ts`, then rerun `tools/price_table.probe.ts` and record the table
-  in the ticket that changed it. A third decor option per slot is one row per slot (and its look in
-  `view/decorLook.ts`, until SB-T15's sprites).
-- **The look of buttons, panels and text (SB-T15):** `ui/kit.ts` only.
+  in the ticket that changed it. A third decor option per slot is one row per slot and its master in
+  `tools/build_sprites.py` (`DECOR`), then a sheet rebuild (below).
+- **The look of buttons, panels and text:** `ui/kit.ts` only (painted pieces in SB-T17, SB-T15-Q15).
 - **An effect (SB-T16), a sound, haptics (SB-T09):** a listener on `sim.on(...)` in its own module, attached in
   `LevelScene`; the core does not change.
 - **An analytics event:** `log.log(name, data)` on the `EventLog` made in `main.ts`; an event of a level goes
   into `analytics/levelLog.ts` (it listens on `sim.on(...)`), an event of a screen is logged by that screen.
 - **How a stack is drawn (SB-T07-Q16):** `view/stackLook.ts` (pure, tested) gives each plate of a pile its
   height; `BeltView` and `ChefView` draw from it.
-- **Art (SB-T15; SB-T10 makes the sprites):** replace the texture keys made in `view/textures.ts` (`plate:<dish>`, its
-  `:plain` and `:deluxe` looks, `plate:unknown`, `face`, `chef`) and the decor drawn in `view/decorLook.ts` with
-  sprites; positions stay in `layout.ts` (the seats' round faces are placeholders, re-evaluated in SB-T15, SB-T10-Q12).
+- **Art (SB-T15; SB-T10 made the masters):** a sprite is a frame on one of two sheets in `src/assets/sprites/`
+  (`art1`: level 1's board, loads before the first tap; `art2`: the later and deluxe dishes, the decor and the card
+  plates, loads behind play, SB-T15-Q4). The sheets are committed and rebuilt from the masters in `art/sprites/` by
+  `python tools/build_sprites.py` (frame sizes, which group, the pivots); `view/art.test.ts` fails when a master
+  changed after the last build, a frame the code names is missing, or level 1 needs an `art2` frame. In code, a frame
+  is named in `view/art.ts` and shown with `addLook` (and swapped with `setLook`) at its design size, `ART_SCALE`;
+  positions stay in `layout.ts`. A way into a screen that needs `art2` (a level after 1, Home) goes through
+  `whenArt2` in `scenes/artGate.ts`: a spinner until it is in, never a placeholder. The play check fails on any
+  texture key that is not a sheet or a code-drawn part (`allowedTexture`, `CODE_TEXTURES` in `view/art.ts`).
+  **The plate's look** is baked into the frames by the build script, not drawn in code: `FILL` (`"b"`: the whole plate
+  in the dish colour, a lighter ring inside the rim), `DISH_FIT` (0.65 of the plate's width), `DISH_CENTRED` and
+  `DISH_INSIDE` (no dish past the plate's edge) in `tools/build_sprites.py` (SB-T15-Q21 to Q23); options are tried on
+  a sheet first with `art/pipeline/t15_plate_sheet.py`.
+- **A code-drawn shape (SB-T15, the phone's heat):** draw it on a `Sketch` (`view/sketch.ts`) and `commit()` it,
+  or bake it once with `bakeTexture` and show it as an image, never a Graphics left on screen: Phaser 4 rebuilds every
+  Graphics object's triangles every frame, which was over 90% of the frame's work on the board
+  (`tools/frame_profile.mjs`). Redraw only when the shape changes. A new baked key goes into `CODE_TEXTURES`.
 - **The tap hint:** `view/hint.ts` (which plates, when; pure, tested) and `view/HintView.ts` (pulse and hand);
   switched per level by `LevelDef.hint` (`'firstMove'` or `'always'`). `HintView.onShown` is the hook for the
   `hint_shown` analytics event.
@@ -108,7 +122,8 @@ phase back to `ready`; the view puts the spilled plates back.
 
 - `npm test`: Vitest on `core/` (with the generator, the checker and Continue), `data/` (every level pinned, every
   row through the checker), `meta/` (coins, buying and placing, packs, the save on missing or damaged storage, the
-  level flow), `analytics/`, `view/beltPath.ts`, `view/hint.ts` and `view/stackLook.ts`.
+  level flow), `analytics/`, `view/beltPath.ts`, `view/hint.ts`, `view/stackLook.ts`, `view/art.ts` (the sheets
+  against the masters) and `platform/frameRate.ts`.
 - `npm run typecheck`.
 - `npm run probe`: measurement sweeps on the core (`tools/*.probe.ts`, `vitest.probe.config.ts`); they print
   numbers and are not part of `npm test`. Results: `docs/research/difficulty-probe.md`,
@@ -122,6 +137,9 @@ phase back to `ready`; the view puts the spilled plates back.
 - `node tools/play_check.mjs <url>`: headless Chrome with real touches on the built or dev page, from a first
   visit, through every screen (first visit, pause, win, x2 ad, the next level's card, fail, Continue ad, Retry,
   Pause menu, Home, Shop, Settings, the first-purchase detour, Collection, reloads, reset); `SB_SHOTS=<folder>`
-  saves a screenshot of each. `npx vitest run --config vitest.probe.config.ts --reporter=verbose
+  saves a screenshot of each; it fails on a placeholder texture (SB-T15). `python tools/screens_sheet.py` lays
+  those screenshots out as the every-screen sheet. `node tools/frame_profile.mjs <url> <level>`: where a frame's
+  time goes, in headless Chrome at phone size (SB-T15). `npm run size` (after `npm run build`): the game's bytes
+  before the first tap and behind play. `npx vitest run --config vitest.probe.config.ts --reporter=verbose
   tools/price_table.probe.ts`: SB-T08's price table. `node tools/shot.mjs
   <folder> <name>=<url> ...` saves phone-sized screenshots of any link (option sheets).

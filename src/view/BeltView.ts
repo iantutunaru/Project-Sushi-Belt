@@ -1,14 +1,19 @@
-// The belt: its band (drawn once), moving slats, and the plates riding on it. Also finds the plate under a tap.
+// The belt: its band (baked once, src/view/sketch.ts), moving slats (images of one baked slat), and the plates riding on it. Also finds the plate under a tap.
 import type * as Phaser from 'phaser';
 import type { Sim } from '../core/sim';
 import type { Plate } from '../core/types';
 import { pointAt, type Point } from './beltPath';
-import { BELT, CHEF, COLOURS, HIT_R, PAIR, PLATE_R } from './layout';
+import { ART_SCALE, plateKey } from './art';
+import { BELT, CHEF, COLOURS, HIT_R, PAIR } from './layout';
+import { bakeTexture, Sketch } from './sketch';
 import { KeyedSprites } from './sprites';
 import { stackOffsetY } from './stackLook';
-import { BOARD_KEY, BOARD_ORIGIN, frostKey, plateKey, shapeOrigin } from './textures';
+import { BOARD_KEY, BOARD_ORIGIN, frostKey } from './textures';
 
 const SLATS = 36;
+const SLAT_KEY = 'slat';
+/** A slat's half length across the band. */
+const SLAT_H = BELT.band * 0.42;
 /** Keys of a plate's extra images in the plate set (plate ids are 0 and up): its pair's board, its frost. */
 const boardId = (plateId: number) => -1 - plateId;
 const frostId = (plateId: number) => -1_000_000 - plateId;
@@ -20,7 +25,7 @@ const SHAKE_MS = 300;
 const SLIDE_MS = 260;
 
 export class BeltView {
-  private slats: Phaser.GameObjects.Graphics;
+  private slats: Phaser.GameObjects.Image[] = [];
   private plates: KeyedSprites;
   /** Plate id -> time its refused-tap shake ends. */
   private shakes = new Map<number, number>();
@@ -33,8 +38,10 @@ export class BeltView {
     private tex: number,
     private depth: number,
   ) {
-    const g = scene.add.graphics().setDepth(depth);
     const hb = BELT.band / 2;
+    const m = 9; // the outer ink edge (7) and a little room for its antialiasing
+    const band = new Sketch(scene, { x: BELT.left - hb - m, y: BELT.top - hb - m, w: BELT.right - BELT.left + 2 * (hb + m), h: BELT.bottom - BELT.top + 2 * (hb + m) }, tex, depth);
+    const g = band.g;
     const rr = (inset: number, colour: number) => {
       g.fillStyle(colour, 1);
       g.fillRoundedRect(
@@ -51,7 +58,12 @@ export class BeltView {
     rr(BELT.band, COLOURS.beltFrame);
     rr(BELT.band + 4, COLOURS.ink);
     rr(BELT.band + 7, COLOURS.counter);
-    this.slats = scene.add.graphics().setDepth(depth + 0.1);
+    band.commit();
+    bakeTexture(scene, SLAT_KEY, { x: -SLAT_H - 2, y: -3, w: 2 * SLAT_H + 4, h: 6 }, tex, (s) => {
+      s.lineStyle(3, COLOURS.beltSlat, 1);
+      s.lineBetween(-SLAT_H, 0, SLAT_H, 0);
+    });
+    for (let k = 0; k < SLATS; k++) this.slats.push(scene.add.image(0, 0, SLAT_KEY).setScale(1 / tex).setDepth(depth + 0.1));
     this.plates = new KeyedSprites(scene, depth + 0.2);
   }
 
@@ -140,18 +152,12 @@ export class BeltView {
 
   render(sim: Sim) {
     const off = sim.belt.offset / sim.belt.loopLen;
-    const g = this.slats;
-    g.clear();
-    g.lineStyle(3, COLOURS.beltSlat, 1);
     for (let k = 0; k < SLATS; k++) {
       const f = k / SLATS + off;
       const a = pointAt(BELT, f);
       const b = pointAt(BELT, f + 0.002);
-      const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-      const nx = -(b.y - a.y) / len;
-      const ny = (b.x - a.x) / len;
-      const h = BELT.band * 0.42;
-      g.lineBetween(a.x - nx * h, a.y - ny * h, a.x + nx * h, a.y + ny * h);
+      // Across the band: the belt's direction turned a quarter.
+      this.slats[k].setPosition(a.x, a.y).setRotation(Math.atan2(b.y - a.y, b.x - a.x) + Math.PI / 2);
     }
 
     if (this.spilled) return;
@@ -172,8 +178,7 @@ export class BeltView {
         const ux = Math.cos(ang);
         const uy = Math.sin(ang);
         this.plates
-          .get(boardId(plate.id), BOARD_KEY)
-          .setOrigin(BOARD_ORIGIN.x, BOARD_ORIGIN.y)
+          .get(boardId(plate.id), BOARD_KEY, BOARD_ORIGIN)
           .setPosition(p.x + dx, p.y)
           .setRotation(ang)
           .setScale(1 / this.tex)
@@ -181,9 +186,9 @@ export class BeltView {
         [plate, plate.pair].forEach((pl, i) => {
           const k = i === 0 ? -1 : 1;
           this.plates
-            .get(pl.id, plateKey(pl.dish), shapeOrigin(PLATE_R))
+            .get(pl.id, plateKey(pl.dish))
             .setPosition(p.x + dx + ux * k * PAIR.dx, p.y + uy * k * PAIR.dx)
-            .setScale(PAIR.scale / this.tex)
+            .setScale(PAIR.scale * ART_SCALE)
             .setDepth(this.depth + 0.25);
         });
         continue;
@@ -195,9 +200,9 @@ export class BeltView {
         const pl = d === 0 ? plate : under[under.length - d];
         // Deeper plates sit further back.
         this.plates
-          .get(pl.id, plateKey(pl.dish), shapeOrigin(PLATE_R))
+          .get(pl.id, plateKey(pl.dish))
           .setPosition(p.x + dx, p.y + stackOffsetY(size, d))
-          .setScale(1 / this.tex)
+          .setScale(ART_SCALE)
           .setDepth(this.depth + 0.25 - d * 0.01);
       }
       if (plate.frost) {

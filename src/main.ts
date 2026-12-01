@@ -7,13 +7,16 @@ import { EventLog, readAb, type KeyValueStore } from './analytics/log';
 import { LEVELS, levelByNumber } from './data/levels';
 import { Meta } from './meta/Meta';
 import { PauseController } from './platform/pause';
+import { FrameRate } from './platform/frameRate';
 import { RoundLink, browserLabel } from './platform/round';
+import { ArtLoaderScene } from './scenes/artGate';
 import { HomeScene } from './scenes/HomeScene';
 import type { LevelSceneData, LevelSetup } from './scenes/LevelScene';
 import { LevelScene } from './scenes/LevelScene';
 import { chooseTap } from './core/bot';
 import { TUNING } from './core/tuning';
 import { liveTaps, toPage } from './ui/kit';
+import { allowedTexture, queueArt } from './view/art';
 import { BeltView } from './view/BeltView';
 import { COLOURS } from './view/layout';
 import './style.css';
@@ -92,12 +95,24 @@ const meta = new Meta(LEVELS, store, log);
 // The text waits for the game's font (a short cap, so a blocked font cannot hold the game back).
 await Promise.race([document.fonts.load("34px 'Lilita One'").catch(() => undefined), new Promise((r) => setTimeout(r, 2500))]);
 
-/** Picks the first scene: the `level` link parameter, a first visit, a reload mid level, or Home. */
+/** A first visit opens level 1 at once: only its art waits (SB-T15-Q4). */
+const firstVisitStart = !picked && meta.firstVisit;
+
+/**
+ * Loads the art the first screen needs (SB-T15-Q4: `art1`, level 1's board; for any other first screen `art2` too),
+ * starts the loader of the rest behind play, then picks the first scene: the `level` link parameter, a first visit,
+ * a reload mid level, or Home.
+ */
 class BootScene extends Phaser.Scene {
   constructor() {
     super('boot');
   }
+  preload() {
+    queueArt(this.load, 'art1');
+    if (!firstVisitStart) queueArt(this.load, 'art2');
+  }
   create() {
+    this.scene.launch('artLoader');
     this.sound.mute = !meta.progress.settings.sound;
     if (picked) this.scene.start('level', { level: picked } satisfies LevelSceneData);
     else if (meta.firstVisit) {
@@ -113,6 +128,9 @@ const game = new Phaser.Game({
   parent: 'app',
   backgroundColor: COLOURS.backdrop,
   antialias: true,
+  // The sprite sheets are power-of-two: mipmaps keep the art smooth where it shows smaller than it was cut (a PC
+  // screen at about 1 device pixel per design pixel; SB-T15).
+  render: { mipmapFilter: 'LINEAR_MIPMAP_LINEAR' },
   banner: false,
   scale: {
     mode: Phaser.Scale.NONE,
@@ -120,11 +138,33 @@ const game = new Phaser.Game({
     height: window.innerHeight * dpr,
     zoom: 1 / dpr,
   },
-  scene: [BootScene, LevelScene, HomeScene],
+  scene: [BootScene, LevelScene, HomeScene, ArtLoaderScene],
 });
 game.registry.set('dpr', dpr);
 game.registry.set('setup', setup);
 game.registry.set('meta', meta);
+// In a round, the frame rate goes to the PC with the event log (SB-T15 Done when 6): one `fps` event per 10 s.
+if (round) {
+  const fps = new FrameRate(
+    (w) => log.log('fps', { ...w, s: w.s.join(',') }),
+    () => (game.scene.isActive('level') ? 'level' : game.scene.isActive('home') ? 'home' : 'boot'),
+  );
+  // Each frame's step: from Phaser's PRE_STEP to its POST_RENDER (SB-T15-Q20).
+  let stepAt = 0;
+  game.events.on(Phaser.Core.Events.PRE_STEP, () => (stepAt = performance.now()));
+  game.events.on(Phaser.Core.Events.POST_RENDER, () => {
+    const now = performance.now();
+    fps.frame(now, now - stepAt);
+  });
+  // Each touch's handling: from the window's capture phase (before Phaser's canvas listener) to its bubble phase
+  // (after it). Passive, so the measuring adds no wait to the touch.
+  for (const type of ['touchstart', 'touchend'] as const) {
+    let at = 0;
+    window.addEventListener(type, () => (at = performance.now()), { capture: true, passive: true });
+    window.addEventListener(type, () => fps.touch(at, performance.now() - at), { passive: true });
+  }
+  document.addEventListener('visibilitychange', () => document.hidden && fps.flush());
+}
 
 // A session ends when the page is hidden or closed, and a new one starts when it shows again (rules section 10).
 // A play still running in a round is sent as it stands.
@@ -176,7 +216,21 @@ const pause = new PauseController(document.getElementById('app')!, {
 if (params.has('test')) {
   const scene = () => game.scene.getScene('level') as LevelScene;
   const levelOn = () => scene().sys.isActive();
+  /** Every texture key an image on screen shows (images in every active scene, inside containers too). */
+  const textures = () => {
+    const keys = new Set<string>();
+    const walk = (objs: Phaser.GameObjects.GameObject[]) => {
+      for (const o of objs) {
+        if (o instanceof Phaser.GameObjects.Container) walk(o.list);
+        else if ((o instanceof Phaser.GameObjects.Image || o instanceof Phaser.GameObjects.Sprite) && o.visible) keys.add(o.texture.key);
+      }
+    };
+    for (const sc of game.scene.getScenes(true)) walk(sc.children.list);
+    return [...keys].sort();
+  };
   (window as unknown as Record<string, unknown>).__sb = {
+    /** The Phaser game, for profiling in the console (SB-T15: where the frame time goes). */
+    game,
     /** Which scene shows, the Sim's state in a level, and the progress. */
     state: () => {
       const p = meta.progress;
@@ -185,6 +239,13 @@ if (params.has('test')) {
       const s = scene().sim;
       return { ...base, levelId: s.level.id, phase: s.phase, tick: s.tick, belt: s.belt.count, tray: s.tray.used, waiting: s.customers.waiting, warning: s.kitchen.warning, chefWaiting: !!s.kitchen.ready, strikesLeft: s.kitchen.strikesLeft };
     },
+    /**
+     * Every texture key an image on screen shows (images in every active scene, inside containers too): the
+     * placeholder check (SB-T15 Done when 2) fails on any key that is not a sprite sheet or a code-drawn style part.
+     */
+    textures,
+    /** The keys of `textures()` that are a placeholder: not a sprite sheet, not a code-drawn style part. */
+    placeholders: () => textures().filter((k) => !allowedTexture(k)),
     /** Every tappable on screen (kit buttons, the new-dish card) by id: page position and whether it is enabled. */
     taps: () =>
       Object.fromEntries(

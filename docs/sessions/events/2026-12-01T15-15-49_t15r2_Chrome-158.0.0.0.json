@@ -1,0 +1,290 @@
+{
+  "kind": "events",
+  "round": "t15r2",
+  "browser": "Chrome-158.0.0.0",
+  "loadedAt": "2026-12-01T15:15:49.348Z",
+  "events": [
+    {
+      "name": "session_start",
+      "at": "2026-12-01T15:15:49.348Z",
+      "ab": "A"
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-01T15:15:49.471Z",
+      "ab": "A",
+      "data": {
+        "level": 1,
+        "attempt": 1
+      }
+    },
+    {
+      "name": "first_tap",
+      "at": "2026-12-01T15:15:50.742Z",
+      "ab": "A",
+      "data": {
+        "ms": 1488
+      }
+    },
+    {
+      "name": "shop_open",
+      "at": "2026-12-01T15:15:53.802Z",
+      "ab": "A"
+    },
+    {
+      "name": "mock_purchase",
+      "at": "2026-12-01T15:15:56.372Z",
+      "ab": "A",
+      "data": {
+        "pack": "coins5000"
+      }
+    },
+    {
+      "name": "item_buy",
+      "at": "2026-12-01T15:15:58.954Z",
+      "ab": "A",
+      "data": {
+        "kind": "decor",
+        "id": "decor:lantern:1",
+        "price": 75
+      }
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-01T15:15:59.406Z",
+      "ab": "A",
+      "data": {
+        "s": "159,170,167,168,170,169,171,170,170,169",
+        "avg": 168.4,
+        "long34": 1,
+        "maxGap": 75.6,
+        "scene": "home"
+      }
+    },
+    {
+      "name": "item_buy",
+      "at": "2026-12-01T15:16:00.661Z",
+      "ab": "A",
+      "data": {
+        "kind": "decor",
+        "id": "decor:wallArt:1",
+        "price": 80
+      }
+    },
+    {
+      "name": "item_buy",
+      "at": "2026-12-01T15:16:02.308Z",
+      "ab": "A",
+      "data": {
+        "kind": "decor",
+        "id": "decor:plant:1",
+        "price": 85
+      }
+    },
+    {
+      "name": "item_buy",
+      "at": "2026-12-01T15:16:05.155Z",
+      "ab": "A",
+      "data": {
+        "kind": "decor",
+        "id": "decor:curtain:1",
+        "price": 95
+      }
+    },
+    {
+      "name": "item_buy",
+      "at": "2026-12-01T15:16:08.178Z",
+      "ab": "A",
+      "data": {
+        "kind": "decor",
+        "id": "decor:sign:1",
+        "price": 90
+      }
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-01T15:16:09.406Z",
+      "ab": "A",
+      "data": {
+        "s": "171,170,170,169,170,171,169,170,170,170",
+        "avg": 170.1,
+        "long34": 0,
+        "maxGap": 12.7,
+        "scene": "home"
+      }
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-01T15:16:33.484Z",
+      "ab": "A",
+      "data": {
+        "level": 1,
+        "attempt": 2
+      }
+    },
+    {
+      "name": "hint_shown",
+      "at": "2026-12-01T15:16:33.486Z",
+      "ab": "A",
+      "data": {
+        "level": 1
+      }
+    },
+    {
+      "name": "level_complete",
+      "at": "2026-12-01T15:16:37.785Z",
+      "ab": "A",
+      "data": {
+        "level": 1,
+        "seconds": 3.4,
+        "attempts": 2
+      }
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-01T15:16:43.020Z",
+      "ab": "A",
+      "data": {
+        "s": "171,170,170,170,170,170,170,170,170,170",
+        "avg": 170.16,
+        "long34": 0,
+        "maxGap": 19,
+        "scene": "level"
+      }
+    },
+    {
+      "name": "ad_offer",
+      "at": "2026-12-01T15:16:44.672Z",
+      "ab": "A",
+      "data": {
+        "placement": "x2",
+        "shown": true,
+        "watched": true
+      }
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-01T15:16:46.348Z",
+      "ab": "A",
+      "data": {
+        "level": 2,
+        "attempt": 1
+      }
+    },
+    {
+      "name": "hint_shown",
+      "at": "2026-12-01T15:16:47.232Z",
+      "ab": "A",
+      "data": {
+        "level": 2
+      }
+    },
+    {
+      "name": "level_complete",
+      "at": "2026-12-01T15:16:50.985Z",
+      "ab": "A",
+      "data": {
+        "level": 2,
+        "seconds": 3.5,
+        "attempts": 1
+      }
+    },
+    {
+      "name": "ad_offer",
+      "at": "2026-12-01T15:16:52.460Z",
+      "ab": "A",
+      "data": {
+        "placement": "x2",
+        "shown": false,
+        "watched": false
+      }
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-01T15:16:52.472Z",
+      "ab": "A",
+      "data": {
+        "level": 3,
+        "attempt": 1
+      }
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-01T15:16:53.021Z",
+      "ab": "A",
+      "data": {
+        "s": "170,171,168,170,170,170,169,171,170,169",
+        "avg": 169.89,
+        "long34": 0,
+        "maxGap": 19,
+        "scene": "level"
+      }
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-01T15:17:03.026Z",
+      "ab": "A",
+      "data": {
+        "s": "171,170,170,170,170,170,170,170,170,170",
+        "avg": 170.1,
+        "long34": 0,
+        "maxGap": 7.4,
+        "scene": "level"
+      }
+    },
+    {
+      "name": "level_complete",
+      "at": "2026-12-01T15:17:07.544Z",
+      "ab": "A",
+      "data": {
+        "level": 3,
+        "seconds": 13.6,
+        "attempts": 1
+      }
+    },
+    {
+      "name": "ad_offer",
+      "at": "2026-12-01T15:17:08.956Z",
+      "ab": "A",
+      "data": {
+        "placement": "x2",
+        "shown": false,
+        "watched": false
+      }
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-01T15:17:08.972Z",
+      "ab": "A",
+      "data": {
+        "level": 4,
+        "attempt": 1
+      }
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-01T15:17:40.764Z",
+      "ab": "A",
+      "data": {
+        "s": "171,170,170,169,171,169,170",
+        "avg": 170,
+        "long34": 0,
+        "maxGap": 17.4,
+        "scene": "level"
+      }
+    },
+    {
+      "name": "session_end",
+      "at": "2026-12-01T15:17:40.765Z",
+      "ab": "A",
+      "data": {
+        "seconds": 111
+      }
+    },
+    {
+      "name": "session_start",
+      "at": "2026-12-01T15:19:00.804Z",
+      "ab": "A"
+    }
+  ]
+}
