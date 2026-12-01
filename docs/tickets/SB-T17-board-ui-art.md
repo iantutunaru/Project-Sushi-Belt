@@ -127,6 +127,7 @@ every plate stays the same size and in the same place, so the tap areas and the 
 | SB-T17-Q43 | **The home menu on the washi panel (H1)**: the panel behind the Level button and the round buttons, the restaurant in full colour round it (the user, chat 7: the menu blended into the station). As recommended. Not taken: H0 nothing, H2 the board dimmed. |
 | SB-T17-Q44 | **The icons are painted** (the user, chat 7; replaces SB-T15-Q15 for the 9 button icons: pause, home, shop, collection, settings, close, restart, play, ad; stars, ticks and the spinner stay in code): A, white symbols with the ink outline, and B, small full-colour pictures, both on an icon sheet at their real size, the pick made there; A leads. As recommended. |
 | SB-T17-Q45 | **The icons: set A1 of `docs/design/sb-t17-icons.png`**, all 9 (white symbols, ink outline), as recommended. The user also: **every icon centred inside its button, and transparent where it is not drawn**, so the button's colour shows through (the restart ring kept the painted cream inside it, which covered the blue with tan). Not taken: A1 with B2's sushi book for Collection, B1, B2. |
+| SB-T17-Q46 | **The pressed look: the face sinks onto its lip** while pressed (Q38's lip shrinks to about 1 design px, the shadow tightens), in code, replacing the scale to 0.94; no new art. The release bounce, panels popping and screen transitions stay SB-T16's (SB-T16-Q5). As recommended. Not taken: B the scale kept, C both. |
 
 ## Run log
 
@@ -330,10 +331,7 @@ green, lip and shadow, go 72 tall, main lighter and 52 tall), Next leads, the to
 home menu on the washi panel, the 9 icons painted (A1) with their masters. Item 1 below gains these; everything else in
 chat 6's hand-over stands.
 
-**Open question for chat 8's first round** (the user asked at the end of chat 7, not yet answered): the pressed look.
-Recommended: in this ticket, in code, the button's face sinks onto its lip while pressed (the lip of Q38 shrinks to 1
-px, the shadow tightens), replacing today's scale to 0.94; no new art. The release bounce, panels popping in and out and
-the screen transitions stay SB-T16's (SB-T16-Q5). Disabled stays the off role; tabs and toggles per Q40.
+**Pressed look** (SB-T17-Q46, answered at the end of chat 7): the face sinks onto its lip while pressed, in code, replacing the scale to 0.94. Disabled stays the off role; tabs and toggles per Q40. No question is open for chat 8.
 
 **Kit changes for item 1** (from chat 7):
 - `src/ui/kit.ts`: `KitButton` draws the nine-slice button of its role with Q38's lip (5 design px, the face at 0.55
