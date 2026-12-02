@@ -145,6 +145,10 @@ Closed 2026-12-02 after 2 chats. Nothing is open in this ticket's own work. Left
 
 ### Open: the promotion to agent-setup
 
+**Done 2026-12-02** in a chat of its own: pushed on the setup's branch `ianis/handoff-limit-and-ticket-rules`
+(SU-Q348 to SU-Q352, one pull request); the five `chat_*.py` scripts stay here for a later change. This project's
+rules now point at the shared ones and `tools/handoff_size.py` is gone. What follows is the plan it started from.
+
 The user typed `/setup-promote` when chat 2 stood at 333k, past the quiet zone, so only the skill's steps 0 and 1
 ran. Nothing is changed in the setup. Step 0 (2026-12-02): `repo-state` said `main`, fetched, no uncommitted
 changes. Step 1, what goes where (the wording here is the project's; step 3 writes it for any project):
