@@ -102,7 +102,7 @@ criteria table, the fresh read and the close. Each long step of the user's ends 
 | SB-T11-Q9 | **The one-off long frames on Home, the Shop and the Collection are recorded as known and left**: single frames of up to 87 ms on the tap that opens a panel (round t11r1), a different cause from the pixel load (the panel is built then); the user reported nothing odd there in two rounds. Round 3's files show whether fewer pixels ease them. |
 | SB-T11-Q7 | **No watched first-play test in this ticket** (reopens SB-Q22 and Q3; Done when 8). Nobody can play in front of the user now; friends and family get the final itch.io link after SB-T12 publishes, with two short questions (this file, Result). The criteria table says criterion 1 was not tested with first-time players. Not taken: two players watched on the user's iPhone from the local server (exact times in the round files); one player watched. |
 
-## Result (draft: chat 3 completes it)
+## Result
 
 **The two questions for friends and family (SB-T11-Q7)**, sent with the final link; SB-T12 checks the wording:
 
@@ -111,8 +111,8 @@ criteria table, the fresh read and the close. Each long step of the user's ends 
 
 A third, if the user wants one: Where, if anywhere, did you get stuck or stop playing?
 
-**The 15 criteria (Done when 10), draft.** The evidence was collected by a reader and each line checked against its
-file by chat 2. Every round is the user's own, on an iPhone 13 and a PC; no first-time player and no other phone has
+**The 15 criteria (Done when 10).** The evidence was collected by a reader and each line checked against its file by
+chat 2; row 5 completed by chat 3 from round r4. Every round is the user's own, on an iPhone 13 and a PC; no first-time player and no other phone has
 played (SB-T11-Q1, Q7).
 
 | # | Criterion (short) | State | Evidence |
@@ -121,7 +121,7 @@ played (SB-T11-Q1, Q7).
 | 2 | A curve over 20 or more levels; fail, then retry in one tap | Met | `src/data/levels.ts` (20 rows, the last Hard); the curve in `docs/design/rules.md` section 5 and in numbers in `closed/SB-T14-blockers-levels.md` (33 to 46 s on levels 6 to 10, 45 to 63 s from 11); `npm run levels`; retry: `SB-T08-r1` R2 pass |
 | 3 | Juice: feedback, particles, sound and music, shake, haptics | Met; haptics untested on a device | `SB-T16-r2` R1 and R6 (the strength, the countdown and strike with its shake); `SB-T09-r2` R2 ("none" missing, late or too loud); haptics: none on the iPhone, no Android phone at hand (SB-T11-Q1) |
 | 4 | Title screen, settings, progress saved, no placeholder art, no debug UI | Met | Home is the title screen (rules section 7); `SB-T09-r2` R6 (Sound, Music, Haptics off at once and kept); the save: `SB-T08-r1` R7 and `SB-T11-r1` R6 (Safari inside itch.io's frame, after closing the tab and Safari; the 7-day rule untested); the release check (run log, chat 1) |
-| 5 | Loads in about 15 s on a mid-range phone; steady frame rate in portrait | Load: met on a stand-in. Frame rate: met in levels; outside play fixed (SB-T11-Q10), **to confirm in round r4** | Stand-in (headless Chrome, CPU 4x): 9.21 s on slow 4G, 12.21 s on fast 3G (run log, chat 1). iPhone 13: level 2 average 58.9, level 9 average 59.9 with worst second 53 (`SB-T11-r1`). The mock ad: 45 with the browser's smoothing on, 60 with it off, both at the screen's 3x (`SB-T11-r3`); the game now asks for no smoothing |
+| 5 | Loads in about 15 s on a mid-range phone; steady frame rate in portrait | Load: met on a stand-in. Frame rate: met on the iPhone 13, in levels and outside play (SB-T11-Q10); no weaker phone tried | Stand-in (headless Chrome, CPU 4x): 9.21 s on slow 4G, 12.21 s on fast 3G (run log, chat 1). iPhone 13 on the shipped build (`SB-T11-r4`): level 9 whole level average 60.0, worst second 59; the mock ad 60 in every second; Home and the panels 60.0, worst 59. The same round with the old smoothing back on: the ad 45.5 (rounds `SB-T11-r2`, `r3`: 45.0 to 46.5) |
 | 6 | Analytics events, local logging | Met | The play check's audit: every event of rules section 10 with its data, `session_end` on hide, the export; A and B all true, 35 events; shown to fail on five deliberate breaks (run log, chat 1). Not shown to fail: x2 watched, Continue watched, the export |
 | 7 | A "what I would test next" note | Text drafted; the README is SB-T12's | The A/B switch is built (SB-T11-Q2, Q5; rules section 10); the note's draft in the run log, chat 1 |
 | 8 | Store-style page | SB-T12 | |

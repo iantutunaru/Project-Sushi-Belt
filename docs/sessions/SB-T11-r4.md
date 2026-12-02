@@ -62,3 +62,24 @@ chat from a clean tree):
 - **How the result is read:** `python tools/ad_fps.py --round t11r4` (the ad's seconds, each load's density and
   smoothing, the levels' own seconds); `python tools/fps_read.py` on link 1's events file (level 9's whole level
   against SB-T04's bar). Home, the Shop, the Collection and Settings come as one mixed figure, as in round 3.
+
+## Results
+
+The user's reply (2026-12-03): `R1 no · R2 no · R3 no · R4 done · R5 none`. All rows pass. Both page loads reached
+the PC (`python tools/ad_fps.py --round t11r4`, `python tools/fps_read.py` and `python tools/frame_read.py` on link 1's
+files; iPhone 13, iOS Chrome 158, canvas 1170 x 2025, drawn at the screen's own 3x):
+
+| Load (UTC) | Smoothing (what the browser gave) | Seconds inside the ad | Level 9 | Home and the panels |
+|---|---|---|---|---|
+| 23:23:17, link 1 (as it ships) | **off** | 60, 60, 60 (3 s after: 60, 60) | the win, whole level 40 s: average 60.0, worst second 59, no frame over 34 ms; the idle fail (R1), 20 s: average 59.8, worst second 55 | minute 1 (Home and level 9 mixed), 43 s: average 60.0, worst second 59 |
+| 23:25:10, link 2 (`aa=1`) | on | 44, 47, 47, 44 (average 45.5, below the bar) | (level 1: 60.0) | |
+
+- **Settled (SB-T11-Q10 confirmed):** as the game ships, the mock ad holds 60 frames a second at the iPhone's 3x; with
+  the old smoothing back on it falls to 45.5 on the same phone in the same round (rounds 2 and 3: 45.0, 44.8, 45.2,
+  46.5). Level 9 meets SB-T04's bar (average at least 58, no second under 50) on the shipped build: 60.0 and 59.
+- **R1 to R3:** nothing jagged or less sharp on level 9 with its frozen plate, the Fail panel, the Win panel, the ad,
+  Home with its dashed decoration spots, the Shop, the Collection's two tabs and Settings.
+- **R5:** nothing odd. Every status line sent (no `NOT SENT`).
+- Home's frames file holds 4 s of Home (59.7 a second, 2 long frames: SB-T11-Q9 stands); the rest of Home and the
+  panels comes only as the mixed minute above, since link 2 replaced the page.
+- Still unknown: the frame rate on a phone weaker than the iPhone 13.
