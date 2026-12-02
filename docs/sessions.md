@@ -59,6 +59,10 @@ learns it; until then the skill's default holds.
 `docs/sessions/<ticket>-r<N>.md` (the skill's default), results under the checklist; the raw numbers in
 `spikes/results/`.
 
+After the round-checker's findings are fixed, its second run rechecks only the fixed rows and their siblings, never
+the whole checklist again (SB-T20-Q7: a full run took 9 to 18 minutes, a recheck of the fixed rows 4). The brief
+for the second run names those rows and the commit that fixed them.
+
 ## Writes and undo
 
 - An upload to itch.io is the user's write (a draft first; undo: Delete game on the project's edit page). SB-T04

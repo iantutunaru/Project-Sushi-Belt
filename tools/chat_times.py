@@ -1,7 +1,8 @@
 """Where each chat's time goes, read from the Claude Code transcripts of this project.
 
-Per chat (main transcript only): the first request's context, the context at the first Edit/Write, tool time by
-kind of command, model time, and the slowest tool calls. Read-only.
+Per chat (main transcript only): the first request's context, the context at the first project Edit or Write and
+the requests before it, tool time by kind of command; with --slow N, the slowest tool calls of the last N chats.
+Usage: chat_times.py [--slow N]. Read-only.
 """
 import json
 import re
@@ -66,17 +67,10 @@ def analyse(path):
     ctx_first_edit = None
     calls_before_edit = 0
     seen_msg = set()
-    out_tok = 0
-    model_time = 0.0
-    last_in = None  # time the model got its input (user prompt or tool result)
-    bg = 0
-    title = ""
     t0 = t1 = None
     for r in rows:
         if r.get("type") == "summary" or r.get("isSidechain"):
             continue
-        if r.get("type") == "custom-title" or r.get("customTitle"):
-            title = r.get("customTitle", title)
         if "timestamp" not in r or "message" not in r:
             continue
         t = ts(r["timestamp"])
@@ -94,12 +88,6 @@ def analyse(path):
                     first_ctx = ctx
                 if ctx_first_edit is None:
                     calls_before_edit += 1
-                if last_in is not None:
-                    pass
-            out_tok = max(out_tok, 0)
-            if last_in is not None:
-                model_time += (t - last_in).total_seconds()
-                last_in = t  # further blocks of the same turn count from here
             if isinstance(content, list):
                 for b in content:
                     if b.get("type") == "tool_use":
@@ -109,10 +97,7 @@ def analyse(path):
                             if "scratchpad" not in fp and "Temp" not in fp:
                                 u2 = m.get("usage") or {}
                                 ctx_first_edit = u2.get("input_tokens", 0) + u2.get("cache_read_input_tokens", 0) + u2.get("cache_creation_input_tokens", 0)
-                        if (b.get("input") or {}).get("run_in_background"):
-                            bg += 1
         elif r["type"] == "user":
-            last_in = t
             if isinstance(content, list):
                 for b in content:
                     if b.get("type") == "tool_result" and b.get("tool_use_id") in uses:
@@ -124,8 +109,8 @@ def analyse(path):
                         label = inp.get("command") or inp.get("description") or inp.get("file_path") or inp.get("skill") or ""
                         slow.append((d, k, str(label)[:110].replace("\n", " ")))
     return dict(first_ctx=first_ctx, ctx_first_edit=ctx_first_edit, calls_before_edit=calls_before_edit,
-                tool_time=tool_time, tool_n=tool_n, slow=sorted(slow, reverse=True)[:8], model_time=model_time,
-                t0=t0, t1=t1, bg=bg, n=len(seen_msg))
+                tool_time=tool_time, tool_n=tool_n, slow=sorted(slow, reverse=True)[:8],
+                t0=t0, n=len(seen_msg))
 
 
 def main():

@@ -1,5 +1,5 @@
 """Print every tool call of a chat that took longer than N seconds: the command, and the head and tail of its result.
-Usage: long_calls.py <seconds> <chat id prefix> [...]. Read-only.
+Usage: chat_long_calls.py <seconds> <chat id prefix> [...]. Read-only.
 """
 import json
 import sys

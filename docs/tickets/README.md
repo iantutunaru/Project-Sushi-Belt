@@ -20,7 +20,10 @@ Status: `open` (dependencies not met), `ready` (can start), `active`, `held` (pa
 4. **Side by side.** Tickets that touch separate files may run at the same time, each in its own worktree, merged
    when it closes.
 5. **One source per fact.** The ticket file holds the full result and the run log; its row here holds the status
-   plus at most one short line with the ids; a hand-over lists only what is open, with links.
+   plus at most one short line with the ids; a hand-over lists only what is open, with links. A hand-over is at
+   most 6,000 characters (SB-T20-Q10): what a chat did and measured goes to the run log, what was decided to the
+   decisions table. `python tools/handoff_size.py <ticket file>` prints the ticket's section sizes and fails above
+   the limit; it is run before a chat's hand-over is committed.
 6. **Close.** Decisions under the ticket's own ids (`SB-Txx-Q1`, ...) in the ticket file or a decision log; the
    ticket `done` here; every ticket now `ready` marked; a one-line recommendation for the next. The Size column
    keeps the first estimate and the close writes the actual beside it ("1 chat; ran 2"). The run log gives each
@@ -33,6 +36,10 @@ Status: `open` (dependencies not met), `ready` (can start), `active`, `held` (pa
    chat from the hand-over, and the Size counts it. The user's reference photos are on the table before any
    question about a look. A tuning number comes from a bot sweep set to the user's measured tap speed; a play
    round only confirms it.
+9. **Waits (SB-T20-Q3).** Every wait loop and every script that asks the network carries a time limit of its own
+   and says so when it stops at it. A command or batch expected to take more than 2 minutes runs in the background
+   (the shared "Long runs" rule), never in the foreground with a longer timeout; its output is not piped through
+   `tail` or `head`, which hold it back until the end.
 
 ## A ticket file
 

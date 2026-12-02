@@ -1,5 +1,5 @@
 """Each round-checker and checker run of the last chats: tool calls by kind (count, seconds), the slowest commands,
-the model's own seconds, and the start of its final report. Usage: helper_detail.py <last N chats>. Read-only.
+the model's own seconds, and the start of its final report. Usage: chat_helpers.py <last N chats>. Read-only.
 """
 import json
 import sys
