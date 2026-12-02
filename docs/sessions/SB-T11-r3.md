@@ -8,8 +8,9 @@ shows both so you can pick with numbers (SB-T11-Q8):
   Unity's Quality settings). Nobody chose it; it is the library's default. Whether it costs your phone anything is
   not known (Apple's graphics chips do this smoothing cheaply); this round measures it. A new link parameter switches
   it off. Expected: little or no visible difference, since almost everything the game shows is a picture with its own
-  soft edge, and the shapes drawn by code are baked into pictures too. Where it could show: the edge of a picture that
-  is cut straight or turned at an angle.
+  soft edge, and nearly all the shapes drawn by code are baked into pictures too. Where it could show: the edge of a
+  picture that is cut straight or turned at an angle, and the one shape still drawn live, the dashed outlines of the
+  empty decoration spots on Home's wall and counter.
 
 One target (the fix for the pixel load), this is its second round; the pick is confirmed in one more (chat 3).
 
@@ -25,7 +26,7 @@ the 4173 test site (used only by rounds).
    from 5: wait, then tap **Close**. **Count slowly to fifteen.** The small line at the bottom left then says
    `sent 1` and `frames` with a number; if it says `NOT SENT`, say so in your reply.
 3. Tap the round **house** button at the Win panel's top-right corner. On Home, look at the wall, the lanterns, the
-   big **Level** button and the bottom bar. Tap **Shop** (bottom bar) and look at the pack rows, their prices and the
+   dashed outlines of the empty decoration spots, the big **Level** button and the bottom bar. Tap **Shop** (bottom bar) and look at the pack rows, their prices and the
    small text. Stay about five seconds, then go on to the next link.
 
 | Row | Where | Bring back |
@@ -52,16 +53,23 @@ rates come from the files the links send.
   were identical, on against off differed in 0.49% of pixels, all in the customers; this chat's own figure of 193
   pixels on the bubble outlines was taken while another headless run loaded the PC and did not reproduce, so it is
   dropped). How it reads on the phone's screen is what R2 and R3 ask.
-- **How the result is read:** the ad's seconds with `python tools/ad_fps.py --round t11r3`; Home and the Shop with
-  `python tools/frame_read.py` on each load's frames file (sent when the page is hidden), not with `fps_read.py`: the
-  events file's last parcel is labelled with the scene it ends in, so its "home" parcel also holds Win-panel seconds,
-  and the Shop's last seconds are only in the frames file.
+- **How the result is read:** the ad's seconds with `python tools/ad_fps.py --round t11r3`. Home and the Shop come
+  as one figure, mixed with the seconds before them: both the events file and the frames file cut their parcels every
+  10 s and label each with the scene on screen when it closes, the Shop is a panel on Home, and neither tool can split
+  them. `python tools/frame_read.py` on each load's frames file reaches furthest, since that file is sent every 10 s
+  and once more when the page is hidden. Home's numbers are a bonus; the ad's seconds are the target.
 - Round check (round-checker), run 1: the rows and steps work as written (the house button after x2, Home with no
   guide, "Shop" in the bottom bar, four packs with prices; the default build smoothed and `aa=0` unsmoothed at 3x and
   2x; the comparison sound). 4 findings, all true, all fixed: the "Why" said only code-drawn shapes could change (they
   are baked into pictures and cannot; reworded, and the cost of smoothing is now stated as unknown); the 193-pixel
   figure above; Home's numbers come from the frames file; the message now names the status line. Cannot tell: how
   smoothing reads on the phone (the round's own question).
+- Round check, run 2 (the reworded text only, files read, nothing run): fix 2 (the dropped figure) and fix 4 (the
+  status line) hold, the message matches. 3 findings, all true, fixed after it and not rechecked (two runs a round):
+  Home's empty decoration spots are drawn live as dashed lines (`src/view/DecorView.ts`, `src/view/decorLook.ts`), so
+  "all code-drawn shapes are baked" was not quite true and they are now named as a place to look; the frames file mixes
+  scenes in a parcel just as the events file does, so Home and the Shop are read as one mixed figure; the frames file is
+  sent every 10 s as well as on hide.
 - `node tools/play_check.mjs` on the new build through every screen with real touches, as the game is and with
   `?aa=0`: every check true, 35 events, no page error (a suite unchanged). At `?dpr=2` it passed before round 2.
 - `npm run typecheck` clean, `npm test` 137 passed.
