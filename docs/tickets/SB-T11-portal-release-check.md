@@ -99,8 +99,8 @@ criteria table, the fresh read and the close. Each long step of the user's ends 
 
 ## Handoff
 
-Chat 1 done (2026-12-02); chat 2 next, after the user's phone round `docs/sessions/SB-T11-r1.md` (R1 to R8; the user
-pastes the one-line reply into chat 2).
+Chat 1 done (2026-12-02), including the phone round `docs/sessions/SB-T11-r1.md`: all 8 rows pass, results under the
+checklist. Chat 2 next.
 
 **Done:** the question round (Q1 to Q5); the A/B switch built and checked (Done when 4 apart from the README text,
 drafted in the run log); the analytics audit in the play check (Done when 3, headless); size and load on the
@@ -108,19 +108,16 @@ stand-in (Done when 2; the iPhone's own time comes from R1's files); the release
 draft on itch.io (Q4); the phone round's checklist, round-checked.
 
 **Left for chat 2:**
-1. Read R1 to R8. Files: `docs/sessions/taps/`, `docs/sessions/events/` and `docs/sessions/frames/` with `t11r1` in the
-   name. `node tools/pacing_read.mjs t11r1` lists the events; `first_tap` ms in R1's events file is the iPhone's time
-   from load to the first tap (Done when 2). `python tools/fps_read.py <events file>` gives the frame rate per level
-   against SB-T04's bar (Done when 6: R1's levels 1 and 2, R2's level 9; the early stall of SB-T07's round 2 shows in
-   the first 30 s). Results under the checklist, then into the run log.
-2. Fix what fails (Done when 1, 5, 6); a grilling round first if a fix changes what the user sees.
-3. Done when 5: R6 says whether the save survives in Safari inside itch.io's frame; if not, SB-T12's page text says
-   so (put it in SB-T12's facts).
-4. The first-play test's script (Done when 8, `usability-test` skill): two first-time players on the user's iPhone in
+1. Done when 1, 2, 5 and 6 are met by the round (the run log's chat 1 entry). One thing not judged: frame-rate dips
+   outside play (worst second 44 to 50 on the Win panel, the mock ad, Home); decide whether they matter (SB-T04's bar
+   is met in every level measured), with `python tools/frame_read.py` on the round's frames files if so.
+2. Put in SB-T12's facts: the save survives in Safari inside itch.io's frame (closing the tab, closing Safari); the
+   7-day rule is untested.
+3. The first-play test's script (Done when 8, `usability-test` skill): two first-time players on the user's iPhone in
    Safari on the draft's secret link (Q3: they play as soon as they get the link), about 5 minutes each, no help. The
    logger sends times only from a `round=` link, and itch.io cannot send to the PC: decide how the times are read (a
    round link on the local server, or `sbLog.json()` copied out afterwards).
-5. Chat 3: the findings fixed, the criteria table (Done when 10), the fresh read of the whole diff, the close.
+4. Chat 3: the findings fixed, the criteria table (Done when 10), the fresh read of the whole diff, the close.
 
 **Gotchas:**
 - The draft's secret link is in chat 1's last message only. Never commit it: the repo is public. The project is
@@ -142,8 +139,7 @@ draft on itch.io (Q4); the phone round's checklist, round-checked.
   (no logo, art2 before the first screen). A first-visit timing needs empty storage (a new port, or a private tab).
 - `ab` is remembered per site: the 4178 site keeps B after R1; 4173 never got B.
 
-**Start line:** **Model:** Opus, high effort. `Read docs/tickets/SB-T11-portal-release-check.md and do it.` with the
-round's reply pasted after it.
+**Start line:** **Model:** Opus, high effort. `Read docs/tickets/SB-T11-portal-release-check.md and do it.`
 
 ## Run log
 
@@ -195,3 +191,11 @@ round's reply pasted after it.
   fixed after it and not rechecked (two runs per round): the phone had opened 4177 in SB-T18 (R1 moved to 4178); no
   space under the host box on a phone (the box now 55svh); R3's step back to A did nothing (dropped).
 - Peak context: not measured (`tools/chat_times.py` has no peak column); 129 requests when the hand-over was drafted.
+- **Round t11r1 results (the user's reply, 2026-12-02): all 8 rows pass.** Done when 1: the game goes silent and pauses
+  when the cross-origin frame is hidden or swiped away (Chrome, Safari) and when the browser is left from itch.io's frame
+  (Safari Home Screen and lock, Chrome tab switch); back on a tap, taps work. Done when 2: `first_tap` 2,174 ms from a
+  cold first visit on the iPhone 13 (iOS Chrome, local Wi-Fi). Done when 5: the save survives in Safari inside itch.io's
+  frame after closing the tab and after closing Safari (level 2 both times). Done when 6: level 2 average 58.9, worst
+  second 50; level 9 whole level average 59.9, worst second 53 (SB-T04's bar met); the longest gap 126 ms, so SB-T07's
+  early stall did not show; outside play the worst second fell to 44 to 50 (not judged). SB-T21's lanterns and frost
+  confirmed on the phone; B's Win panel as built.

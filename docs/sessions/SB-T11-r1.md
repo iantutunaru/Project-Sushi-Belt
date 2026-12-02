@@ -62,4 +62,22 @@ commits after it change tools and docs only, and the host page, built into `dist
 
 ## Results
 
-(Written after the round.)
+The user's reply (2026-12-02): `R1 - yes · R2 easy · R3 in front · R4 Chrome a yes b yes, Safari a yes b yes · R5 a yes b
+yes · R6 level 2, level 2 · R7 yes · R8 none`. All rows pass.
+
+- **R1:** B's Win panel as built (x2 big, No thanks under it). From the events file (iPhone Chrome, cold first visit on
+  4178): `first_tap` 2,174 ms from load, the player's reaction included (criterion 13: about 3 s). Level 2 (`fps_read.py`):
+  average 58.9, worst second 50, meets SB-T04's bar; the longest gap 126 ms, so SB-T07's early stall of 0.7 to 1.0 s
+  did not show. Level 1 was too short for a window of its own; the first minute with the Win panels, the mock ad and
+  level 1 averaged 55.5, worst second 44.
+- **R2:** the frozen plate easy to see. Level 9, whole level 50 s: average 59.9, worst second 53, meets the bar. The
+  minute after it (Home, the Shop, Collection): average 56.2, worst second 50.
+- **R3:** the lanterns hang in front of the wall picture (SB-T21-Q1 confirmed on the phone).
+- **R4:** the cross-origin frame in Chrome and Safari: silent when hidden (the delayed hide) and when swiped away, back
+  on the tap, plates tappable after (Done when 1).
+- **R5, R7:** itch.io's frame, Safari (Home Screen, lock) and Chrome (tab switch): silent away, paused, music back on
+  the tap (Done when 1).
+- **R6:** the save survives in Safari inside itch.io's frame after closing the tab and after closing Safari: level 2
+  both times (Done when 5). Not tested: Safari's 7-day rule (`docs/research/itchio-html5.md`).
+- Still unknown: the frame-rate dips outside play (worst second 44 to 50 on panels, the ad and Home) were not judged
+  here; they are not in a level, where the bar is met.
