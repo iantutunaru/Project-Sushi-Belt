@@ -99,7 +99,7 @@ Note (SB-T14 round 1, R8, 2026-12-01): the iPhone heats up and the game runs bel
 
 Note (SB-T18 chat 2, 2026-12-01): `src/core/checker.test.ts`, "re-rolls with the next seed", runs for 2.8 to 6.4 s on the same code depending on what else the PC does, against a 5 s limit; it timed out in 3 of 6 runs while another chat's server ran. Not looked into; a longer limit for that test, or a smaller search in it, belongs to the next ticket that touches the checker.
 
-Next: SB-T11's chat 1 (Opus at high effort), from its file: the portal fit and release check, now with music. SB-T09 is closed (2026-12-02). SB-T16 is closed (2026-12-02). SB-T20 is closed (2026-12-02); its commits are on `sb-t16` (SB-T20-Q9).
+Next: SB-T11's chat 3 (Opus at high effort), from its file: the confirming phone round of the frame-rate fix (SB-T11-Q10), the criteria table, the fresh read and the close. SB-T09 is closed (2026-12-02). SB-T16 is closed (2026-12-02). SB-T20 is closed (2026-12-02); its commits are on `sb-t16` (SB-T20-Q9).
 
 Note (SB-T17 chat 14, 2026-12-02): `art/pipeline/t17_sheet.py` no longer imports (its `layout()` reads `src/view/layout.ts` as JSON, which chat 12's layout broke), so `t17_icons.py sheet` and `final` fail too; fix it if a sheet script needs it again. On the phone (round t17r1): one long frame at a level's start (a shader link, 35 to 70 ms headless) and the long frames when a level or panel is built remain, for SB-T16 and SB-T11 to hold; the phone slightly warm after 14 minutes.
 

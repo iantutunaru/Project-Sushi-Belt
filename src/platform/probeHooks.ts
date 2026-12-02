@@ -128,7 +128,7 @@ export function prepareProbe() {
         vw: window.innerWidth,
         vh: window.innerHeight,
         canvas: `${game.scale.width}x${game.scale.height}`,
-        // Whether the drawing surface the browser gave is smoothed (multisampled): the `aa=0` link asks for one that is not.
+        // Whether the drawing surface the browser gave is smoothed (multisampled): only the `aa=1` link asks for one.
         smooth: gl.getContextAttributes()?.antialias ? 1 : 0,
         benchMath: speed.math,
         benchAlloc: speed.alloc,

@@ -27,9 +27,11 @@ import './style.css';
 
 const params = new URLSearchParams(location.search);
 const dpr = Number(params.get('dpr')) || window.devicePixelRatio || 1;
-// `aa=0` asks for a drawing surface without the browser's smoothing (multisampling), for SB-T11's round 3: Phaser
-// asks for a smoothed one unless told otherwise, and on a 3x screen that multiplies the drawing work per pixel.
-const smoothSurface = params.get('aa') !== '0';
+// The drawing surface is asked for without the browser's smoothing (multisampling; SB-T11-Q10). Phaser asks for a
+// smoothed one unless told otherwise, and on the iPhone 13 that cost a quarter of the frames whenever two full-screen
+// layers lay over the board (the mock ad: 45 frames a second with it, 60 without, round t11r3) for no difference the
+// user could see. `aa=1` turns it back on, for a round that compares.
+const smoothSurface = params.get('aa') === '1';
 
 // The local store; a browser may block it (private mode), then everything still runs without it.
 let store: KeyValueStore | null = null;

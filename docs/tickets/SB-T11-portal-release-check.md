@@ -98,6 +98,7 @@ criteria table, the fresh read and the close. Each long step of the user's ends 
 | SB-T11-Q5 | **B's look: B1**, the Win panel's two rows swapped size for size (x2 the big orange button, a blue "No thanks" the size of A's x2 under it, "Next" again once x2 is used), picked on `docs/design/sb-t11-ab-win.png`. Not taken: B2 (a smaller No thanks) and B3 (plain text): they also shrink the way on, so a change in x2 watches could not be told from players not finding Next. |
 | SB-T11-Q6 | **The frame-rate dips outside play get a short phone probe in chat 2** (round `docs/sessions/SB-T11-r2.md`): the same steps at the phone's full pixel density and at 2x (the `dpr` link parameter), read by `tools/ad_fps.py`. If 2x holds 60 through the mock ad, the cause is the number of pixels drawn and the fix options go to the user; if not, it is recorded as unknown and left. Not taken: record and leave now (it would not be known whether a weaker phone also dips inside a level). |
 | SB-T11-Q8 | **The fix for the pixel load is picked on one more probe** (round `docs/sessions/SB-T11-r3.md`), after round 2 showed the mock ad at 45 frames a second at the iPhone's 3x density and at 60 at 2x: 3x with the browser's smoothing off (the new `aa=0` link parameter; Phaser's `antialiasGL` is on by default and nobody chose it), 2x with smoothing off, and 2x as seen, each measured through the ad and looked at on level 1, Home and the Shop. The fix and its confirming look are chat 3's. Not taken: cap the density at 2x now (proven on the phone, but it would never be known whether 3x sharpness could be kept); only make the ad cheap (the Win panel's dip and weaker phones stay as they are). |
+| SB-T11-Q10 | **The fix for the pixel load: the game asks for a drawing surface without the browser's smoothing, and the density stays as the screen's own** (`src/main.ts`, Phaser's `antialiasGL` off; `aa=1` turns it on for a round that compares). Round t11r3 on the iPhone 13: at 3x the mock ad holds 60 frames a second with smoothing off against 45 with it on, Home and the Shop 59.6 against 57.7, and the user saw nothing worse. Built in chat 2; confirmed on every screen in chat 3's round. Not taken: a cap at 2x as well (the user saw blurrier sprites at 2x, with smoothing on and off); leave it. |
 | SB-T11-Q9 | **The one-off long frames on Home, the Shop and the Collection are recorded as known and left**: single frames of up to 87 ms on the tap that opens a panel (round t11r1), a different cause from the pixel load (the panel is built then); the user reported nothing odd there in two rounds. Round 3's files show whether fewer pixels ease them. |
 | SB-T11-Q7 | **No watched first-play test in this ticket** (reopens SB-Q22 and Q3; Done when 8). Nobody can play in front of the user now; friends and family get the final itch.io link after SB-T12 publishes, with two short questions (this file, Result). The criteria table says criterion 1 was not tested with first-time players. Not taken: two players watched on the user's iPhone from the local server (exact times in the round files); one player watched. |
 
@@ -120,7 +121,7 @@ played (SB-T11-Q1, Q7).
 | 2 | A curve over 20 or more levels; fail, then retry in one tap | Met | `src/data/levels.ts` (20 rows, the last Hard); the curve in `docs/design/rules.md` section 5 and in numbers in `closed/SB-T14-blockers-levels.md` (33 to 46 s on levels 6 to 10, 45 to 63 s from 11); `npm run levels`; retry: `SB-T08-r1` R2 pass |
 | 3 | Juice: feedback, particles, sound and music, shake, haptics | Met; haptics untested on a device | `SB-T16-r2` R1 and R6 (the strength, the countdown and strike with its shake); `SB-T09-r2` R2 ("none" missing, late or too loud); haptics: none on the iPhone, no Android phone at hand (SB-T11-Q1) |
 | 4 | Title screen, settings, progress saved, no placeholder art, no debug UI | Met | Home is the title screen (rules section 7); `SB-T09-r2` R6 (Sound, Music, Haptics off at once and kept); the save: `SB-T08-r1` R7 and `SB-T11-r1` R6 (Safari inside itch.io's frame, after closing the tab and Safari; the 7-day rule untested); the release check (run log, chat 1) |
-| 5 | Loads in about 15 s on a mid-range phone; steady frame rate in portrait | Load: met on a stand-in. Frame rate: met in levels; **outside play open** (SB-T11-Q8) | Stand-in (headless Chrome, CPU 4x): 9.21 s on slow 4G, 12.21 s on fast 3G (run log, chat 1). iPhone 13: level 2 average 58.9, level 9 average 59.9 with worst second 53 (`SB-T11-r1`). The mock ad: 45 at the screen's 3x, 60 at 2x (`SB-T11-r2`); the fix is picked after `SB-T11-r3` |
+| 5 | Loads in about 15 s on a mid-range phone; steady frame rate in portrait | Load: met on a stand-in. Frame rate: met in levels; outside play fixed (SB-T11-Q10), **to confirm in round r4** | Stand-in (headless Chrome, CPU 4x): 9.21 s on slow 4G, 12.21 s on fast 3G (run log, chat 1). iPhone 13: level 2 average 58.9, level 9 average 59.9 with worst second 53 (`SB-T11-r1`). The mock ad: 45 with the browser's smoothing on, 60 with it off, both at the screen's 3x (`SB-T11-r3`); the game now asks for no smoothing |
 | 6 | Analytics events, local logging | Met | The play check's audit: every event of rules section 10 with its data, `session_end` on hide, the export; A and B all true, 35 events; shown to fail on five deliberate breaks (run log, chat 1). Not shown to fail: x2 watched, Continue watched, the export |
 | 7 | A "what I would test next" note | Text drafted; the README is SB-T12's | The A/B switch is built (SB-T11-Q2, Q5; rules section 10); the note's draft in the run log, chat 1 |
 | 8 | Store-style page | SB-T12 | |
@@ -134,24 +135,23 @@ played (SB-T11-Q1, Q7).
 
 ## Handoff
 
-Chat 2 done (2026-12-03): round 2 read, round 3 handed to the user. Chat 3 next, the last.
+Chat 2 done (2026-12-03): rounds 2 and 3 read, the fix built. Chat 3 next, the last.
 
-**Done in chat 2:** Q6 to Q9. Round 2 (`docs/sessions/SB-T11-r2.md`): the mock ad's dip is the pixel load, 45 frames a
-second at the iPhone's 3x and 60 at 2x. Round 3 (`docs/sessions/SB-T11-r3.md`): four states (3x or 2x, the browser's
-smoothing on or off) through the ad, Home and the Shop; its result, if the user has replied, is under its checklist.
-No first-play test (Q7; Done when 8 dropped). SB-T12's facts hold what this ticket learned. The criteria table and the
-two questions for friends and family are drafted in Result.
+**Done in chat 2:** Q6 to Q10. Rounds 2 and 3 (`docs/sessions/SB-T11-r2.md`, `SB-T11-r3.md`) found why the frame rate
+dropped to 45 during the mock ad: the browser's smoothing of the drawing surface, a library default. The fix is built
+(Q10): smoothing off, the density unchanged; headless the game runs as before. No first-play test (Q7; Done when 8
+dropped). SB-T12's facts hold what this ticket learned. The criteria table and the two questions for friends and
+family are drafted in Result.
 
 **Left for chat 3:**
-1. If round 3's reply is not yet recorded: `python tools/ad_fps.py --round t11r3` for the ad (each load prints its
-   density and smoothing), `python tools/frame_read.py` on the round's frames files for Home and the Shop (one figure,
-   mixed with the seconds before it: neither file can split them). Record the rows under the checklist.
-2. The fix for the pixel load (Q8), as a grilling round on round 3's numbers and the user's look: keep 3x with
-   smoothing off if it holds 60 and looked the same; else cap the density at 2x (with or without smoothing). Then
-   build it in `src/main.ts` (the `dpr` value and Phaser's `antialiasGL`; the `dpr` and `aa` link parameters stay for
-   rounds), the play check, and one confirming phone round on every screen (sharpness, the ad at 60, a level at
-   SB-T04's bar). That round is the target's third: its cap.
-3. Complete the criteria table (criterion 5 with the fix's numbers) and move it out of "draft" (Done when 10).
+1. **The confirming phone round** (`guided-session`, round r4, the target's third and last): on the fixed build, a
+   level played through (level 9; SB-T04's bar), the mock ad (60 expected; `python tools/ad_fps.py --round <name>`
+   prints each load's density and smoothing: 3x, smoothing OFF), and a look at every screen for edges (the Win and
+   Fail panels, Home with its dashed empty decoration spots, the Shop, the Collection, Settings). One `aa=1` load of
+   the ad beside it shows the 45 again, so the fix is shown both ways on the phone. Round 3 gave the 3x-off state one
+   load only.
+2. If the round passes, nothing more is built. Home's single long frames on a tap that opens a panel stay (Q9).
+3. Complete the criteria table (criterion 5 with the round's numbers) and move it out of "draft" (Done when 10).
 4. The fresh read of the whole diff (`git diff 0215739..HEAD`, the `checker` agent), then the close by ticket rule 6.
    Tell SB-T12 that the itch.io draft still holds the build of commit 88d977a, older than the fix.
 
@@ -164,14 +164,16 @@ two questions for friends and family are drafted in Result.
   with a page script and gave it the file.
 - `src/core/checker.test.ts` "re-rolls" can time out while a browser runs the game on the PC; close the browser pane
   and run no headless browser during `npm test`.
-- Chat 2's server: preview on 4173 (`dist/`, built from the commit that added `aa=0`), stopped when chat 2 ended. Start
-  it from `.claude/launch.json` after `npm run build`. The phone's 4173 site holds a save with version A, the lanterns
+- Chat 2's server (preview on 4173) was stopped when chat 2 ended. Start it from `.claude/launch.json` after
+  `npm run build`. The phone's 4173 site holds a save with version A, the lanterns
   and the wave print bought, no "No ads".
 - A round's ad reading needs the user to wait fifteen seconds after the ad's Close (a parcel is logged up to 10 s
   after it and sent a second later). `tools/ad_dry_run.mjs` plays a round link's ad steps headless first; two headless
   runs at once write over each other's files and load the PC enough to change a screenshot comparison.
-- The cost of the browser's smoothing on the iPhone is unknown until round 3 is read; chat 2 first told the user it
-  "multiplies the work per pixel", then corrected that to a hypothesis.
+- Round 3's fourth load (2x with smoothing off) never reached the PC and nobody knows why; three loads arrived. If a
+  load is missing in round r4, ask at once: the preview server keeps no request log.
+- Why smoothing costs so much under two full-screen see-through layers and nothing in a level is not known; only
+  the effect is measured.
 - Settings, Reset progress does not give a first visit (it saves `inLevel`); a first-visit timing needs empty storage
   (a new port, or a private tab). `ab` is remembered per site: the 4178 site keeps B.
 
@@ -264,5 +266,12 @@ two questions for friends and family are drafted in Result.
   reproduce, and a claim about what smoothing changes that the code contradicts); run 2 53.2k tokens, 1.5 min, 3
   findings, all true, fixed after it (Home's dashed empty decoration spots are drawn live; Home's numbers cannot be
   split from the seconds before them).
-- Peak context: not measured in the chat (`tools/chat_times.py` has no peak column); the size hook had not fired when
-  this entry was written.
+- Peak context: about 330k tokens at the last commit (the size hook's own figure, at the quiet zone's start).
+- **Round 3's result** (the user's reply: `R1 done · R2 no · R3 sprites got blurrier · R4 sprites got blurrier · R5
+  none`): three of four loads arrived. At 3x the ad ran at 46.5 with smoothing on and at 60 in every second with it
+  off; at 2x with smoothing on, 60. Home and the Shop (mixed figures): 57.7, 59.6, 59.5. So the cost is the smoothing,
+  and 2x is out on its look.
+- **The fix (Q10, "Agreed"):** `src/main.ts` asks for an unsmoothed surface unless the link says `aa=1`. Headless at
+  iPhone size: the default link reports smoothing off, `aa=1` on, `aa=0` off. The play check on the fixed build: every
+  check true, 35 events, no page error; type check clean; `npm test` 137 passed. Not yet seen on the phone as the default: chat 3's
+  round.
