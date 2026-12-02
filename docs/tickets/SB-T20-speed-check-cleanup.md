@@ -57,6 +57,44 @@ Slower or wasteful:
 
 Totals when measured: 54 chats, $397.67 (ccusage's estimate), 43.2 h wall time (model 22.7, tools 9.1, user 11.3).
 
+## The overrun look (chat 2)
+
+Read: the run logs and decisions of SB-T15, SB-T17, SB-T19 and SB-T16; `npm run usage` (cost and peak context per
+chat); `python tools/chat_readin.py 27` (context at the first project edit, what was read before it). "Work room"
+below is a chat's peak context less its context at the first project edit: a measured stand-in for the tokens a
+chat has for its own work.
+
+| Ticket | Planned, ran | Cost | Where the chats went |
+|---|---|---|---|
+| SB-T15 | 1 to 2, ran 5 | $29.84 | Chat 1 stopped at the quiet zone before the views. Chats 4 and 5 came from the user's round 2 and 3: the plates changed (Q18), the dish size reopened (Q22), the frame-rate miss looked into (Q20). |
+| SB-T17 | 2 to 3, ran 14 | $89.75 | Chats 1 to 7 found the look (planned: 2): 10 decisions replaced an earlier one, three of them SB-T15's (Q13 the view, Q14 the station, Q15 the icons), made in words before a photo or a mock-up existed; the style pass went through three methods (Q3, Q10, Q19) and was then dropped for the board (Q28). Chats 8 to 10 put it into the game (planned: 1; the perspective needed a camera and new view code). Chats 11 to 13 were added by the user's notes: the name, the logo, Home, the panels, the play icon, the curtains. Chat 14 closed. 11 of the 14 run log entries end with "stopped at the quiet zone"; every chat peaked at 243 to 267k. A fact missed until chat 8: levels use 3 to 5 tray slots, the painted counter had 4 holes. |
+| SB-T19 | 1, ran 4 | $34.38 | Chat 1 reached the quiet zone with the option sheets alone. Added by the user: denser frost options, the strike stars (Q8), the larger bubble (Q10). Four facts in the ticket were wrong (the bubble showed no board; the mark on level 1; the old mark 25 px, not 52, which led to Q7; the frost's place on a stack). 27.5 minutes of dead waits. |
+| SB-T16 | 4, at chat 5 | $27.20 | Chat 1 stopped before the options page after two question rounds; chat 2 reached the quiet zone "from reading the views". |
+
+The causes, with their numbers:
+
+1. **A chat holds about 104k tokens of work.** Over the 22 chats of SB-T17, SB-T19 and SB-T16: the first request
+   carries 85 to 90k, the first project edit comes at 107 to 196k, the peak is 224 to 284k; the work room is 72 to
+   163k (median 103k for SB-T17). The sizes were estimated on 2026-11-30, when build chats peaked at 301 to 406k
+   (SB-T03 397k, SB-T04 406k, SB-T06 331k; SB-T08 378k and SB-T14's first 335k the day after): about twice the
+   work room. From SB-T15 on no chat passed 300k. SB-T20-Q4 (quiet zone 330k) gives back about 180k.
+2. **The ticket file is read again by every chat and grows.** SB-T17's own file was the largest thing read before
+   the first edit in 10 of its 14 chats: 26k characters in chat 4, 59k in chat 10. Its hand-overs were kept one
+   under another (248 of 793 lines at the close), its run log is 367 lines. `docs/tickets/README.md` (13k) and
+   `src/README.md` (19 to 22k) are read in full by most build chats.
+3. **Looks decided before they were seen.** See SB-T17 above. SB-Q23's rule 2 asks for reference photos first; it
+   does not ask for a mock-up at game size before a decision that a later ticket builds on.
+4. **Work added in the middle of a ticket** was taken into the running ticket each time: about 3 chats in SB-T17,
+   2 in SB-T19, 2 in SB-T15.
+5. **Stale facts in a ticket written earlier:** five found late (four in SB-T19, one in SB-T17), two of which led
+   to a decision or a rebuild (SB-T19-Q7, SB-T17-Q47).
+6. **Dead waits** (Facts): fixed by Q3.
+
+Not known: what fills the first request's 85 to 92k (the app's own prompt, the tool list, the skills list and the
+shared rules load before the project's files; `AGENTS.md` was 3k of it and is 1.8k now). A test for the stage
+close: one chat opened with the connectors this project does not use switched off, its first request read with
+`python tools/chat_readin.py`.
+
 ## Decisions
 
 | Id | Decision |
