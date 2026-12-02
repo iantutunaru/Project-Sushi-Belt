@@ -1,7 +1,9 @@
-// Scratch (SB-T19 chat 4): the chef's bubble at larger sizes, shot in the running game.
-// node bubble_sizes.mjs <url ?level=N&test> <outPrefix> <state: pair|stack|single|frost|count> <play|idle> <f:g,...>
+// SB-T19 chat 4 (Q10): the chef's bubble at other sizes, shot in the running game (headless Chrome, iPhone size).
+// node art/pipeline/t19_bubble_sizes.mjs <url ?level=N&test> <outPrefix> <state: pair|stack|single|frost|count> <play|idle> <f:g,...>
 // Freezes the level scene when the chef's bubble shows <state>, then for each option re-renders the chef view with the
-// bubble scaled by f about its tail tip and its contents by g about the bubble's centre, and screenshots.
+// bubble scaled by f about its tail tip and its contents by g about the bubble's centre, and screenshots to
+// <outPrefix>_<state>_<f>.png (options must differ in f). `1:1` shoots the build as it is. For t19_bubble_sheet.py,
+// give <outPrefix> as <dir>/o. The sizes are relative to the build's bubble (SB-T19-Q10's sheet was made on 4111c30's 92 x 72).
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -69,7 +71,7 @@ console.log('hook', await evaluate(`(() => {
     const b = c.bubble;
     const parts = [c.bubble, c.bang, c.plate, c.plateUnder, c.board, c.frost].filter(Boolean);
     for (const o of parts) keep.set(o, { x: o.x, y: o.y, sx: o.scaleX, sy: o.scaleY });
-    const ax = b.x, ay = b.y + 36 + 14; // the tail tip (layout.ts CHEF 92 x 72, tail 14)
+    const ax = b.x, ay = b.y + (1 - b.originY) * b.displayHeight; // the tail tip: the frame's pivot is the body's centre
     const cx = ax, cy = ay + (b.y - ay) * f; // the bubble's new centre
     const b0 = keep.get(b);
     for (const o of parts) {

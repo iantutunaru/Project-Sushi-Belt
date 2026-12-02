@@ -59,13 +59,13 @@
         "preview",
         "--host",
         "--port",
-        "4175",
+        "4176",
         "--strictPort",
         "--bypass-lock",
         "--outDir",
         "dist-alt"
       ],
-      "port": 4175
+      "port": 4176
     }
   ]
 }

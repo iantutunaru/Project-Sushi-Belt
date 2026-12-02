@@ -1,12 +1,16 @@
-"""Scratch (SB-T19 chat 4): the chef's bubble sizes on one sheet at design size (540 px wide game).
-python bubble_sheet.py <shots dir> <out.jpg>"""
+"""SB-T19 chat 4 (Q10): the chef's bubble sizes on one sheet at design size (540 px wide game), from
+art/pipeline/t19_bubble_sizes.mjs's shots (<shots dir>/o_<state>_<f>.png).
+python art/pipeline/t19_bubble_sheet.py <shots dir> <out.jpg> [<base w>x<base h>]
+The labels are each f times the base bubble (default 133x104, the build since SB-T19-Q10; Q10's sheet used 92x72)."""
 import sys, os
 from PIL import Image, ImageDraw, ImageFont
 
 src, out = sys.argv[1], sys.argv[2]
 STATES = [("pair", "Linked pair (level 7)"), ("stack", "Stack of two"), ("single", "One plate"),
           ("frost", "Frozen plate (level 9)"), ("count", "Countdown (red)")]
-OPTS = [("1", "Today 92 x 72"), ("1.25", "A  115 x 90"), ("1.45", "B  133 x 104"), ("1.65", "C  152 x 119")]
+BW, BH = map(int, (sys.argv[3] if len(sys.argv) > 3 else "133x104").split("x"))
+OPTS = [(f, ("Today" if f == "1" else n) + f"  {round(BW * float(f))} x {round(BH * float(f))}")
+        for f, n in (("1", ""), ("1.25", "A"), ("1.45", "B"), ("1.65", "C"))]
 BOX = (60, 330, 330, 620)  # css px around the station
 K = 3 * 390 / 540  # device px per design px
 cw, ch = int((BOX[2] - BOX[0]) * 3 / K), int((BOX[3] - BOX[1]) * 3 / K)
