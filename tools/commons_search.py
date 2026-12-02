@@ -4,7 +4,7 @@ lay the candidates out on numbered grids, so a subject's reference can be picked
   python tools/commons_search.py <queries.json> <out dir> [--per 12]
 
 <queries.json>: {"<subject>": ["search words", ...], ...}. For each subject, downloads up to --per thumbnails
-(480 px wide) of files whose licence passes, into <out dir>/<subject>/NN.jpg, writes <out dir>/<subject>/meta.json
+(250 px wide, THUMB) of files whose licence passes, into <out dir>/<subject>/NN.jpg, writes <out dir>/<subject>/meta.json
 (page, licence, author per file, in the photos.json form) and a grid <out dir>/<subject>_grid.jpg with the numbers.
 The licence is re-read later by tools/commons_licence_check.py once a photo is recorded in art/references/photos.json.
 """
@@ -16,6 +16,9 @@ from commons_licence_check import allowed  # noqa: E402
 
 API = "https://commons.wikimedia.org/w/api.php"
 UA = {"User-Agent": "sb-art-ref-search/1.0"}
+# Commons' common thumbnail width: one it has cached answers at once; 480 px was refused with 429 for minutes per
+# file on 2026-12-02 (SB-T19 chat 3: 2 files in 25 minutes at 480, 12 in 25 seconds at 250).
+THUMB = 250
 
 
 def http(url):
@@ -32,7 +35,7 @@ def http(url):
 def search(words, limit=30):
     q = urllib.parse.urlencode({"action": "query", "format": "json", "generator": "search", "gsrnamespace": 6,
                                 "gsrsearch": f"{words} filetype:bitmap", "gsrlimit": limit, "prop": "imageinfo",
-                                "iiprop": "url|extmetadata", "iiurlwidth": 480})
+                                "iiprop": "url|extmetadata", "iiurlwidth": THUMB})
     pages = json.loads(http(f"{API}?{q}")).get("query", {}).get("pages", {}).values()
     strip = lambda s: re.sub(r"<[^>]+>", "", s or "").strip()
     out = []

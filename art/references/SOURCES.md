@@ -219,3 +219,19 @@ white.
 | frost_cracked | a crack through an ice sheet (the cracked step) | [Ice_(1577621223).jpg](https://commons.wikimedia.org/wiki/File:Ice_(1577621223).jpg) | Angelo DeSantis from Berkeley, US | CC BY 2.0 | `photos/frost_cracked--commons-ice-1577621223.jpg` |
 | frost_cracked | the 'cracked ice' pattern (frost C, the cracked step) | [Chinese_Vase_with_Prunus_on_a_‘Cracked_Ice’_Ground_-_ABDMS024071.jpg](https://commons.wikimedia.org/wiki/File:Chinese_Vase_with_Prunus_on_a_%E2%80%98Cracked_Ice%E2%80%99_Ground_-_ABDMS024071.jpg) | not stated | Public domain | `photos/frost_cracked--commons-chinese-vase-with-prunus-on-a-cracked-ic.jpg` |
 | frost_cracked | the 'cracked ice' pattern as a lattice | [冰裂窗_Cracked_Ice_Window_-_panoramio.jpg](https://commons.wikimedia.org/wiki/File:%E5%86%B0%E8%A3%82%E7%AA%97_Cracked_Ice_Window_-_panoramio.jpg) | lienyuan lee | CC BY 3.0 | `photos/frost_cracked--commons-cracked-ice-window-panoramio.jpg` |
+
+## Reference photos for the strike stars (SB-T19, chat 3)
+
+Found with `tools/commons_search.py`'s search at Commons' 250 px thumbnail (480 px thumbnails were refused with "too
+many requests" for minutes at a time), fetched with its `--get`, re-checked by `tools/commons_licence_check.py` on
+2026-12-02 (all 6 OK) [V]. Sheet: `docs/design/sb-t19-refs-stars.jpg`; SB-T19-Q8 (none of the user's own photos).
+The Twemoji file is an SVG; its copy is Commons' PNG render.
+
+| Subject | For | Commons file | Author | Licence | Copy |
+|---|---|---|---|---|---|
+| strike_star | the star's shape only (a symbol, no real object) | [Twemoji_2b50.svg](https://commons.wikimedia.org/wiki/File:Twemoji_2b50.svg) | Twitter | CC BY 4.0 | `photos/strike_star--commons-twemoji-2b50.jpg` |
+| strike_star | a gold star, its shine (option A) | [Gold_star_christmas_ornament.jpg](https://commons.wikimedia.org/wiki/File:Gold_star_christmas_ornament.jpg) | Nina Matthews from Australia | CC BY 2.0 | `photos/strike_star--commons-gold-star-christmas-ornament.jpg` |
+| strike_star | a star-shaped food (option C) | [Sugar_Cookies_Star_Shaped_with_snowflake_decoration.jpg](https://commons.wikimedia.org/wiki/File:Sugar_Cookies_Star_Shaped_with_snowflake_decoration.jpg) | Steven Depolo | CC BY 2.0 | `photos/strike_star--commons-sugar-cookies-star-shaped-with-snowflake.jpg` |
+| strike_star | a star-shaped food, bold colour (option C) | [Decorated_butterfly_and_star-shaped_cookies.jpg](https://commons.wikimedia.org/wiki/File:Decorated_butterfly_and_star-shaped_cookies.jpg) | Chris Barber from Dartford, Kent., UK | CC BY 2.0 | `photos/strike_star--commons-decorated-butterfly-and-star-shaped-cook.jpg` |
+| strike_star | tamagoyaki, its colour and slices (option C) | [鳥焼き居酒屋_(39394233682).jpg](https://commons.wikimedia.org/wiki/File:%E9%B3%A5%E7%84%BC%E3%81%8D%E5%B1%85%E9%85%92%E5%B1%8B_(39394233682).jpg) | 極地狐 | CC BY 2.0 | `photos/strike_star--commons-39394233682.jpg` |
+| strike_star | tamagoyaki, its rolled layers (option C) | [Tamagoyaki_(3099935773).jpg](https://commons.wikimedia.org/wiki/File:Tamagoyaki_(3099935773).jpg) | Jessica Spengler from Brighton, United Kingdom | CC BY 2.0 | `photos/strike_star--commons-tamagoyaki-3099935773.jpg` |

@@ -2,6 +2,7 @@
 
   python art/pipeline/t19_stars.py gold <cut.png> <out.png>   the LoRA's pale gold pushed to the coin's (t10_coin_gold)
   python art/pipeline/t19_stars.py lost <gold.png> <out.png>  the same star in the lost grey (layout.ts starLost #8a8f9c)
+  python art/pipeline/t19_stars.py refs <out.jpg>               the references (photos.json, subject strike_star)
   python art/pipeline/t19_stars.py sheet <bar.png> <win.png> <today_bar.png> <today_win.png> <out.jpg> A=<dir> B=...
 
 `lost` keeps the white sticker edge and the dark ink and turns the gold body grey, its light and shade kept: each body
@@ -106,12 +107,38 @@ def sheet(bar_png, win_png, today_bar, today_win, out, options):
     print(out, sh.size)
 
 
+def refs(out):
+    root = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+    photos = [e for e in json.load(open(os.path.join(root, "art", "references", "photos.json"), encoding="utf-8"))
+              if e["subject"] == "strike_star"]
+    cell, label = 300, 54
+    sh = Image.new("RGB", (len(photos) * (cell + 12) + 12, cell + label + 70), (240, 228, 205))
+    d = ImageDraw.Draw(sh)
+    try:
+        ft, fs = ImageFont.truetype("arialbd.ttf", 24), ImageFont.truetype("arial.ttf", 15)
+        fa = ImageFont.truetype("msgothic.ttc", 15)  # the authors' names include Japanese
+    except OSError:
+        ft = fs = fa = ImageFont.load_default()
+    d.text((12, 12), "SB-T19 strike stars: references (Wikimedia Commons)", fill=INK, font=ft)
+    for i, e in enumerate(photos):
+        im = Image.open(os.path.join(root, "art", "references", "photos", f"{e['subject']}--{e['file']}")).convert("RGB")
+        im.thumbnail((cell, cell))
+        x = 12 + i * (cell + 12)
+        sh.paste(im, (x + (cell - im.width) // 2, 52 + (cell - im.height) // 2))
+        d.text((x, 60 + cell), f"R{i + 1}  {e['licence']}", fill=INK, font=fs)
+        d.text((x, 80 + cell), e["author"][:36], fill=INK, font=fa)
+    sh.save(out, quality=88)
+    print(out, sh.size)
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "gold":
         shift(sys.argv[2], sys.argv[3])
     elif cmd == "lost":
         lost(sys.argv[2], sys.argv[3])
+    elif cmd == "refs":
+        refs(sys.argv[2])
     elif cmd == "sheet":
         bar, win, tbar, twin, out = sys.argv[2:7]
         opts = [("Today (code-drawn)", None, None)]
