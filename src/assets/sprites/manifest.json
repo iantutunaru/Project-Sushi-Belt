@@ -5,7 +5,7 @@
   "art1": {
    "frames": 59,
    "size": "2048x2048",
-   "bytes": 674450
+   "bytes": 664006
   },
   "art2": {
    "frames": 30,
@@ -19,7 +19,7 @@
   }
  },
  "inputs": {
-  "script": "07508f975e22c99e",
+  "script": "3b2256831ff483fd",
   "art/pipeline/t17_kit.py": "46544194d859791c",
   "art/pipeline/t17_pop.py": "bf94106f0ab64066",
   "art/sprites/sbt03/california.png": "20ee8f4639b680e7",
