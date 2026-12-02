@@ -20,6 +20,9 @@ leave a table of the 15 acceptance criteria (`docs/brief.md`) with evidence for 
   pause after the Home Screen, a lock and a tab switch is silent and the sound comes back after the tap, in iPhone
   Chrome and Safari; a loop that loads during a pause waits for the resume (`tools/sound_check.mjs` row 5). Not yet
   tried inside the itch.io frame.
+- Changed after SB-T09's round, not yet seen on the phone (SB-T21): the lanterns in front of the wall picture, and the
+  frozen plate's new frost (the dish frozen, the coloured rim clear, SB-T21-Q2); a phone row on a level with ice
+  (level 9) looks at both.
 - Targets (SB-Q13): under 3 MB on the wire to the first level, under 5 MB in total. Criterion 5: loads in about
   15 s or less on a mid-range phone. Criterion 13: playable within about 3 s.
 - The user's phone is an iPhone 13, faster than mid-range. Whether an Android phone can be borrowed was not
