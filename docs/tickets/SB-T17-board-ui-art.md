@@ -413,7 +413,64 @@ every plate stays the same size and in the same place, so the tap areas and the 
   - `preview_start` failed again (five dev-server slots taken by other chats); the dev server on 5173 served this checkout.
   - Stopped at the quiet zone (250k), before the short curtains.
 
+- **Chat 11** (2026-12-02, Opus high).
+  - **The name** (the user's note 0): `design-lenses` (Schell #42 Head and Hands, ch. 13; #11 Unification, ch. 6) and
+    `web-text` (content-021, trust-032); taken names searched (`docs/design/sb-t17-layout-check.md`). Round: Q50 to Q52.
+  - **The logo:** FLUX.2 Klein spells "SUSHI PARADE" right in 12 of 12 tests and 32 of 32 candidates (one malformed A)
+    [V, by eye]; a repeated word on a ribbon came out "PARDDE", stamp kanji are invented. `web-look` entries in the check
+    file. `art/pipeline/t17_logo.py sheet` -> `docs/design/sb-t17-logo.png` (6 directions at game size, colour and grey
+    small). Round: Q53 to Q55. The pick upscaled 2x (Lanczos, then a 0.25 repaint at 8 steps, 2048x1152: sharper, shapes
+    kept) and cut: `art/sprites/t17/logo.png` (1473x909) with `logo.workflow.json` (the upscale; its init image is
+    `art/work/t17/logo/L6_up2048.png`, gitignored, remade from the base image) and `logo_base.workflow.json`.
+  - **Into the game:** art1 had 119 px too little room, so the logo rides in the board sheet at 2 px per design px
+    (`board_frames()` in `tools/build_sprites.py`, 880 px wide for 440 design px); `logoChef` dropped. Sheets: art1 639
+    KB, art2 260, board 279, 1178 KB in all (chat 10: 1126) [V]. `BoardBanner` 'logo' shows the logo alone at (270, 465);
+    Home's bar and `index.html` read "Sushi Parade"; `AGENTS.md` names it.
+  - **Checked:** typecheck clean, `npm test` 122 pass, `build_sprites.py --check` clean, `node tools/play_check.mjs`
+    against the dev server (5173, `preview_start` worked this time) passes every screen, no errors; first-visit and Home
+    shots looked at (`art/work/t17/c11/shots/`, gitignored) [V].
+  - ComfyUI was not running: started headless with
+    `./python_embeded/python.exe -s ComfyUI/main.py --windows-standalone-build --disable-auto-launch` from
+    `E:\AI\ComfyUI_windows_portable` (run in the background).
+  - Stopped at the quiet zone (250k), before the Home and panel sheets.
+
 ## Handoff
+
+Chat 11 done: the name (Sushi Parade, Q50, Q51), the logo (L6, Q53) in the game on the first visit (Q55), see the run
+log. No question is open. Left, in order:
+
+0. **The user's notes after chat 10, the rest of them** (the design skills for every layout; findings into
+   `docs/design/sb-t17-layout-check.md`, which lists the rulebook entries already found for them):
+   - **Home's option sheet (Q54):** three layouts drawn in the game itself at game size (the real painted kit):
+     (1) the logo big over the wall (about 420 wide), Level under it, Shop, Collection and Settings as labelled icon
+     buttons in a bottom bar; (2) the logo over the chef's station, the big Level button under it, the bottom bar, the
+     wall and counter decor in view (the lead: the user's references and pillar 4); (3) today's washi panel (Q43) with
+     the logo above it. The user's references (chat 11, not committed): Monopoly Go, Subway Surfers, Candy Crush Soda
+     and its map: a big logo top middle, a big Play, a bottom bar of labelled icons, coins and settings at the top.
+     Measured: the board ends about design y 960 on a 960-tall design (`DESIGN_H`); on a tall phone the floor colour
+     shows below; a bottom bar must sit inside 960 (`fitDesign` letterboxes). The logo frame is `LOGO` (`artScale(LOGO)`
+     for 440 wide). Build it with a temporary switch read from the URL, screenshot each with `tools/shot.mjs`, sheet, then
+     keep only the pick. `web-look` before, `web-check` after.
+   - **The win and fail panels (Q52):** 2 or 3 layouts each on one sheet, inside the washi panel's inner area (corners 46
+     design px); today stars and buttons protrude (`ResultPanels.ts`: `ROW` from `PANEL` 440 x 420 at (270, 500); x2 at
+     PX-60 and round Home at PX+125 on one row; the fail panel 90 shorter with every row moved 40 up). The menu references
+     inform them (one big leading button, a second smaller one).
+   - **Every other menu recentred** by one rule (equal margins inside the painted border, equal row gaps, buttons
+     centred): Pause, the message sheets, Shop, Collection, Settings, the slot sheet, the new-dish card; each web-checked.
+1. **The every-screen sheet for the user** (`SB_SHOTS=<dir> node tools/play_check.mjs <url>`, then
+   `python tools/screens_sheet.py <dir> <out>`); raise with it: the order bubbles' overlap at seat 3 and the door, the
+   one-dish bubble's tall shape, the buttons' lip reading light.
+2. **The short curtains** (Q23): plain, indigo and wave painted short (106 x 32), a small option sheet first.
+3. **The phone round** (a `guided-session` checklist through the round-checker).
+4. **Measurements (Done when 6):** `npm run levels`, `node tools/play_check.mjs` against `npm run preview`,
+   `node tools/frame_trace.mjs` against SB-T15's numbers; `npm run size` again (the logo added 52 KB to the sheets).
+5. **The README and itch.io text** use "Sushi Parade" (Q51); the tagline (content-047) is still unwritten.
+
+Gotchas (chat 11): `tools/build_sprites.py --check` only sees the masters that `frames()`, `kit_frames()` and
+`board_frames()` read; a master read only in `build()` shows as stale forever, so the logo is read in `board_frames()`.
+FLUX.2 Klein spells two short words well but garbles a word repeated in one prompt; no kanji (invented glyphs).
+
+**Model:** Opus, high effort. Start line: `Read docs/tickets/SB-T17-board-ui-art.md and do ticket SB-T17 (chat 12).`
 
 Chat 10 done: chat 9's items 1 and 2 (the kit in the sheets and in code, see the run log). `npm run typecheck` clean,
 `npm test` 122 pass, the play check passes. Left, in order:
@@ -580,4 +637,3 @@ Heredoc Python with quotes can break the Bash tool: use a scratchpad `.py` file.
 Gotcha (chat 8): `cat > file` with no input in a Bash command waits forever on stdin; a heredoc with quotes inside
 a Python triple-quoted string broke again: edits go through a scratchpad `.py` file or the Edit tool.
 
-**Model:** Opus, high effort. Start line: `Read docs/tickets/SB-T17-board-ui-art.md and do ticket SB-T17 (chat 11).`
