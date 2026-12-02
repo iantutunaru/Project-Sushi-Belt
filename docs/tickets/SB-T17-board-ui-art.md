@@ -147,7 +147,7 @@ every plate stays the same size and in the same place, so the tap areas and the 
 | SB-T17-Q62 | **The door customer's bubble 16 design px right** of the door, so it clears seat 3's 3-dish bubble (measured from the layout: 11 px of overlap). As recommended. Not taken: seat 3's bubble moved left; leaving it. |
 | SB-T17-Q63 | **The one-dish bubble wider, about 62 design px** (was 52 x 50, reading tall), the icon unchanged. As recommended. Not taken: leaving it. |
 | SB-T17-Q64 | **The buttons' lip darker and warmer** (about 0x5a4a40 for `KIT.lipTint`, was 0x8c8c8c), shown before and after at game size before it goes in. As recommended. Not taken: leaving it. |
-| SB-T17-Q65 | **The plain curtain always in the doorway is white** (the user, on `docs/design/sb-t17-curtains.png`), painted short (106 x 32), its tries on a small sheet for the pick; replaces Q12's and Q23's "plain indigo" for the plain one (the shop's curtains still replace it). Not taken: plain__2, indigo with four panels (recommended), plain__1, __3, __4. |
+| SB-T17-Q65 | **The plain curtain always in the doorway is white** (the user, on `docs/design/sb-t17-curtains.png`), painted short (106 x 32), its tries on a small sheet for the pick; replaces Q12's and Q23's "plain indigo" for the plain one (the shop's curtains still replace it). Not taken: plain__2, indigo with four panels (recommended), plain__1, __3, __4. **The white try: white__1_r35** of `docs/design/sb-t17-curtains-final.png` (chat 14: thick ink outline, two clear slits; the master `decor_white_curtain_short.png`). As recommended. Not taken: white__2 (chat 13's lean, thin outline soft at game size), white__3, white__4 (a plain strip). |
 | SB-T17-Q66 | **The shop's Indigo curtain painted short: indigo__4** of `docs/design/sb-t17-curtains.png` (crisp white crest, even panels). As recommended. Not taken: indigo__1 to __3. |
 | SB-T17-Q67 | **The crest stays in the curtain's middle**, half or wholly behind the door bubble during play; on Home (no customers) the bought curtain shows whole. As recommended. Not taken: the crest painted again on the left panel. |
 | SB-T17-Q68 | **The shop's Wave curtain painted short: wave__1** (bold white waves on four panels, the only one that reads at 32 px). As recommended. Not taken: wave__2 to __4. |
@@ -489,6 +489,28 @@ every plate stays the same size and in the same place, so the tap areas and the 
   - `art/pipeline/t17_sheet.py` no longer imports: its `layout()` parses `src/view/layout.ts` as JSON and chat 12's
     layout broke that, so `t17_icons.py sheet`/`final` fail too (not fixed; the new scripts use `t17_kit.font`).
   - Stopped at the quiet zone (250k), with the white curtain's pick open.
+
+- **Chat 14** (2026-12-02, Opus high).
+  - **The white curtain** (Q65): white__1_r35 picked; `python art/pipeline/t17_curtains.py masters white=1_r35`,
+    `CURTAIN_PLAIN` is `decor_white_curtain_short`; sheets 1175 KB, `build_sprites.py --check` clean; seen in the play
+    check's level 1 shot [V].
+  - **Measurements (Done when 6), on the preview build:** `npm run levels` 0 of 20 rows need a change (curve L7 0.55,
+    L8 0.45, L9 0.25, L10 on 0.00 to 0.05) [V]; `node tools/play_check.mjs` against `npm run preview` (4173) passes
+    every screen, no errors, no placeholder [V]; `npm run size` 1.335 MB gzip before the first tap (SB-T15 0.768, chat
+    10 1.21; SB-Q13 under 3), 0.262 MB behind play, 1.597 MB in all (SB-T15 1.001; under 5) [V].
+  - **Frame trace** (`node tools/frame_trace.mjs`, level 12, 20 s, headless at iPhone size): the screen was painted
+    2.38 times a frame (SB-T15 about 1.2): a full-screen floor rectangle under the painted board, covered everywhere
+    by the backdrop, the board and the bar. Removed from `LevelScene` and `HomeScene`; `board_shot.mjs` and
+    `board_diff.py` on levels 1 and 12 and the play check's Home, Shop and Home-with-decor shots: no pixel differs by
+    more than 48 (level 1's hint pulse differs as much between two runs of the same code) [V]. After: painted 1.56
+    times; Phaser's step p99 1.2 / 2.5 / 3.0 ms at CPU 1x / 4x / 6x (before 2.1 / 4.9 / 6.9; SB-T15 5.8 at 6x); GC
+    under 0.5% of the time; 8 texture uploads (the door count's text, as SB-T15); one long frame per run at the
+    level's start (35 to 70 ms, a shader link waiting on the GPU, `GetProgramiv`), where SB-T15 had none over 34 ms.
+    Single runs; the headless frame rate varies between runs (86 to 170 fps), so the step times are the measure [V].
+  - **Load time** is the phone's (SB-T15 measured it in a phone round): in the phone round's numbers.
+  - **The README** does not exist yet; it and the itch.io text are SB-T12's. SB-T12's question round now says the
+    name is settled (Q50, Q51) and the tagline (content-047) is its question.
+  - **The phone round:** `docs/sessions/SB-T17-r1.md` on the preview server (4174, `npm run preview:host`).
 
 ## Handoff
 
