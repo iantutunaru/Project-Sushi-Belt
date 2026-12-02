@@ -92,4 +92,59 @@ The audio is picked on the listening page, never from a description (rule 8).
 
 ## Handoff
 
+Chat 1 (2026-12-02) ended past its quiet zone (about 345k) before the phone round's checklist. Built and checked: every
+pick of SB-T09-Q7 in the game, the three switches, the music behind play; open items below.
+
+**Left for chat 2, in order:**
+
+1. **The phone round's checklist** (`guided-session` skill, then the `round-checker` agent before it reaches the user;
+   round 2 of the ticket, the user's first in the game). It covers Done when 6 and 7 and the one unknown left: on the
+   iPhone, in Safari and Chrome, ringer on: every cue of rules section 9 heard on its moment (the sound column), the
+   served run rising, the countdown's tick each second, the win and fail runs with the music fading, the coin clinks,
+   the decor drop on Home; **the AAC loop's seam on the iPhone** (Chrome on the PC decodes both formats to the exact loop
+   length, so gapless there; the iPhone is unheard: if the level or Home loop clicks or pauses at its restart, try MP3 by
+   swapping the order in `MUSIC`, `src/audio/sounds.ts`); after the Home Screen, a lock and a tab switch nothing plays
+   while paused and the sound comes back with "tap to continue"; Settings: Sound, Music, Haptics each off at once and
+   after a reload; ringer off: silent (kept, SB-T04). On the PC: the same cues and the switches. The phone has no
+   vibration (iOS): Haptics is checked only as a kept switch; `tools/sound_check.mjs` counts the buzz calls headless.
+2. The round's results, fixes, then the fresh read of the ticket's whole diff (`git diff 48333d4..HEAD` to the scratch
+   folder, the `checker` agent, the code profile's "A fresh reader") and the close (ticket rule 6). Write the read's
+   findings and how many were true into the run log (the index note of SB-T20 for the stage close).
+3. Done when 4's README line ("no haptics on iOS"): there is no game README yet; add it to SB-T12's facts
+   (`docs/tickets/SB-T12-page-readme.md`), with the credits file `art/audio/CREDITS.md` for its licences list.
+
+**Where things are:** the module map's `audio/` row and "A sound or a haptic" (`src/README.md`); masters and credits
+in `art/audio/`, built by `python tools/build_audio.py` (plain run; `--masters` re-copies the picks from
+`E:\GameDev Assets\Audio` and the gitignored `art/work/audio/`); the listening page `art/pipeline/t09_page.py`
+(served at `/art/work/audio/page/` by the dev server; `art/work/` is scratch and may be gone); the cue list's sound and
+haptic columns, rules section 9. Checks: `npm test` (137), `npm run typecheck`, `node tools/play_check.mjs`, `node
+tools/sound_check.mjs` (9 rows), both against `npm run preview`.
+
+**Gotchas:** ffmpeg is winget's `Gyan.FFmpeg.Essentials`, not on the Git Bash PATH; the scripts find it by glob
+(`art/pipeline/t09_audio_info.py`). Kenney's zip links are signed per browser and refuse a script: they were fetched in
+the browser pane, which saves to the user's Downloads. ComfyUI is started with
+`E:\AI\ComfyUI_windows_portable\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build` from
+`E:\AI\ComfyUI_windows_portable`; ACE-Step 1.5's split files are in its `models` folders. Vite inlines the effects
+under 4 KB as data URLs; Phaser loads them (checked on the build). The size tool lists the MP3 loops as a fallback,
+outside the totals (a browser fetches only the AAC).
+
+**Model:** Opus, high effort.
+
+`Read docs/tickets/SB-T09-juice-audio.md and do it.`
+
 ## Run log
+
+- **Chat 1** (2026-12-02, Opus high): facts checked and corrected (effects made in `Board`, Settings' switches already
+  saved, no ffmpeg); two `reader` helpers (formats and encoders 73k tokens; packs and AI music licences 100k), their
+  findings added to `docs/research/audio-sources.md` (a spot-check by script was refused; each file's licence was then
+  read on its page in the browser before download); question round Q1 to Q6; ffmpeg 9.0.2 installed; ACE-Step 1.5 split
+  files (6.3 GB) downloaded; Kenney's six packs and eight OpenGameArt tracks downloaded and moved to
+  `E:\GameDev Assets\Audio` at the user's request; six ACE-Step takes (10 to 24 s each on the RTX 4060); eight sounds
+  made in Python; the listening page (39 effects, 10 loops; all 59 files decode in Chrome, both loop formats at the
+  exact loop length); round 1, the user's picks (Q7); the build: `tools/build_audio.py` (effects 89 KB in all, loops
+  0.73 MB each), `src/audio/` (director, listener, run, haptics), Settings, buttons, coins, decor drop, music behind
+  play. Checks: `npm test` 137 of 137 (new tests failed on a changed master, a run with no rise, a tick counted with
+  floor, a vibrate check by `in`); typecheck; play_check passes on the build (102 s); `tools/sound_check.mjs` 9 of 9 on
+  the build and failed its Sound-off row with the switch ignored. Size: 1.47 MB gzip to level 1, 1.77 MB behind play.
+  Peak context about 345k (the hook's readings: 331k, 339k); the context at the first project edit was not measured.
+  No fresh read in this chat (chat 2's).
