@@ -66,4 +66,100 @@ painted board, picked by the user from option sheets at game size.
 
 ## Run log
 
+Chat 1, 2026-12-02, Opus 5.5 high (header matches). Branch `sb-t16` (SB-T16 waits for this ticket, SB-T16-Q22).
+
+**References** (Done when 1): `tools/commons_search.py` (grids in `art/work/t19/refs`); 12 picked, fetched with
+`--get` into `art/references/photos/`, all re-checked OK by `tools/commons_licence_check.py`; sheet
+`docs/design/sb-t19-refs.jpg`; SB-T19-Q1 to Q3 in one question round.
+
+**Fact corrected:** the chef's bubble draws a linked pair as two plates side by side with no board
+(`ChefView.render`); the ticket's facts said it showed the board. SB-T19-Q2 adds it.
+
+**Generation** (`art/pipeline/t19_jobs.py`, LoRA step 1000, `--cutout`): round 1, 48 candidates in 439 s (the mark
+x3 options, the board x3, the frost whole x3 on cream and on black, 4 seeds each); then the cracked step (each picked
+whole frost as image 1, the "cracked ice" vase as image 2) and the steam again, 16 in 217 s. Seen: the four-stroke mark
+and the boards hold the style; both frost backgrounds came out as opaque stickers (BiRefNet cut the black away), so the
+see-through is made in code (`art/pipeline/t19_cut.py`); the cracked step filled the ring's empty middle (clipped to
+the whole one's shape); the steam drew small angry clouds with faces, and "no face" drew blobs, so option C is round
+1's angry cloud (`mark_steam__2`).
+
+**The user's idea mid-chat** (not a decision yet): the glaze see-through from the centre. Built as option B: the
+glaze's opacity rises by a smoothstep from 0.35 to 0.85 of its radius.
+
+**The plates are flattened** in perspective (the plain plate frame is 88 x 62 design px): the frost is flattened to
+the same ellipse (`PLATE_ASPECT` 0.701), on the sheet and in the measure; today's code-drawn frost is a circle.
+
+**Frost readability** (Done when 4, `t19_cut.py measure`): each of the six plain plate frames under the frost; the
+median colour of the plate's band (0.78 to 0.95 of its radius); the closest pair of the six in normal, protan,
+deutan, tritan (bar 10, SB-T03-Q2), and how far each plate moves from its bare self. Bare plates: 23.1 normal. The
+check fails its fail case: the opaque glaze cut-out gives 0.0 in every view (moves 29.7 to 57.2); the see-through ones
+pass:
+
+| Option (opacity of the pale ice) | Whole: normal, protan, deutan, tritan; moves | Cracked: same |
+|---|---|---|
+| A ring (0.3; the edge shrunk 16 px, the flood ate the pale ring) | 19.4, 11.7, 11.4, 12.8; 5.0 to 12.8 | 21.8, 15.7, 16.1, 15.9; 1.4 to 4.2 |
+| B glaze, clear middle (0.5; ramp 0.35 to 0.85) | 20.4, 14.2, 14.6, 14.3; 3.0 to 6.9 | 22.2, 16.1, 16.3, 16.3; 0.6 to 2.7 |
+| C chunky ice (0.35) | 20.1, 12.1, 12.5, 14.0; 4.0 to 10.8 | 22.0, 15.9, 16.0, 15.9; 1.7 to 4.5 |
+
+At opacity 0.5, A gave deutan 6.9 and C 8.2 (below the bar), so both were lowered. The cracked step moves the plate's
+colour less than the whole one in every option: the two steps differ by the cracks, not by how much colour shows.
+
+**Option sheets** (Done when 2): `docs/design/sb-t19-sheet-mark.jpg`, `sb-t19-sheet-board.jpg`,
+`sb-t19-sheet-frost.jpg`, made by `art/pipeline/t19_sheet.py` on the game's own layers and frames, placed by the game's
+geometry (`tools/t19_layout.probe.ts` writes `art/work/t19/layout.json`), at design size. Candidates on the sheets:
+mark A `mark_ink__3` (white edge stripped), B `mark_sticker__3`, C `mark_steam__2`; board A `board_hinoki__1`, B
+`board_red__1`, C `board_lacquer__1`; frost A `frost_ring__3` + `frost_ring_cracked__2`, B `frost_glaze__3` +
+`frost_glaze_cracked__3`, C `frost_chunks__0` + `frost_chunks_cracked__1`; the cut ones in `art/work/t19/cut/`.
+
+Peak context of chat 1: about 275k (the hook's count at the hand-over). Helpers: none.
+
 ## Handoff
+
+### Chat 1 hand-over (2026-12-02)
+
+**Done:** references (Q1), the questions (Q2, Q3), round 1's candidates, the frost made see-through and measured, the
+three option sheets. Nothing is in the game yet; no code changed. The chat stopped past its quiet zone before the
+picks round.
+
+**Left, in order:**
+1. **The picks round** (the user, on the three sheets; `grilling` format, one question per sheet). Recommendations:
+   - Mark **B**, the white sticker edge: it stands out beside the dark bear and tanuki, and every other sprite has
+     that edge. A is the same mark without it; C reads as a little angry cloud, a second character beside the head.
+   - Board **B**, red-brown wood: its edge stands out from the cream belt, and it sits with the wooden counter. A (hinoki)
+     is close to the belt's cream; C (black lacquer) is the heaviest shape on the board.
+   - Frost **B**, the user's idea (the glaze clear in the middle): the best colour-blind separation of the three
+     (worst 14.2) and the dish shows whole. Watch: its frost in the chef's bubble is faint on the sheet (at the held
+     scale 0.62), and its cracked step moves the plate's colour only 0.6 to 2.7, so the two steps differ by the cracks.
+   Log the picks as SB-T19-Q4 to Q6.
+2. **Into the game** (Done when 3):
+   - Copy each pick's master (the 1024 px cut, the frost from `art/work/t19/cut/`, see-through) with its
+     `.workflow.json` to `art/sprites/t19/`; `master()` in `tools/build_sprites.py` looks in `t10`, `sbt03`, `t17`, so
+     add `t19`.
+   - Frames on `art2` (no level 1 needs them): `anger` (52 design px across the strokes, today's `4 * ANGER.s`; pivot
+     its centre), `pairBoard` (140 x 78 with the hard shadow; pivot the board's centre), `frost:2` and `frost:1`
+     (96 x 67.3, flattened to `PLATE_ASPECT`, no shadow; pivot the centre). `art2` is 2048 x 1024 today; record if it
+     grows.
+   - Code: `src/view/textures.ts` keeps only the stars (frost, board and `BOARD_ORIGIN` go); `CODE_TEXTURES` drops
+     `frost:1`, `frost:2`, `board`, `anger`; `BeltView` shows the board and the frost as art (`ART_SCALE` instead of
+     `1 / tex`; check that `this.plates.get(id, key, origin)` takes an art frame's pivot); `ChefView`'s frost through
+     `addLook` and a new board image under the pair (SB-T19-Q2); `CustomersView`'s mark through `addLook`, its pulse
+     kept (`pulse * ART_SCALE`), `drawAnger` and the `bakeTexture` call removed.
+   - `python tools/build_sprites.py`, `src/view/art.test.ts`; `tools/credits.py` (eleven new CC BY references).
+3. Done when 4 on the game itself: the mark beside all five animals at iPhone size (`tools/game_freeze.mjs` on a level
+   with the Impatient blocker), the frost in both steps on level 9, the board on level 7, from frozen frames.
+4. Done when 5: `npm test`, `npm run typecheck`, `node tools/play_check.mjs` on the preview build, `npm run size`.
+5. The fresh reader's read of the ticket's diff (code profile), then the phone round (Done when 6: levels 7, 9 and a
+   countdown; `guided-session`, its checklist through the `round-checker`, the preview build on `preview-host`).
+6. Close: `AGENTS.md` "Where things are" gets SB-T19's scripts (`art/pipeline/t19_jobs.py`, `t19_cut.py`,
+   `t19_sheet.py`, `tools/t19_layout.probe.ts`); the index row; `git mv` to `closed/`.
+
+**Gotchas.**
+- BiRefNet cuts a black background away too: there is no see-through from the model; `t19_cut.py` makes it.
+- `strip_edge`'s flood clears a pale shape with no closed ink line round it (frost A); use `T19_ERODE=16`.
+- The cracked step from image 1 fills a ring's empty middle: `clip_to` the whole one's alpha.
+- The plates are ellipses (88 x 62): anything laid over a plate is flattened to `PLATE_ASPECT`.
+- `art/work/` is gitignored: the candidates and cuts are on this PC only; `t19_jobs.py` re-makes them (fixed seeds) and
+  the `t19_cut.py` lines in the run log re-cut them.
+- Another chat's dev server may hold 5173; the phone round uses the preview build.
+
+**Start line for the next chat:** **Model:** Opus, high effort. `Read docs/tickets/SB-T19-mark-board-frost-art.md and do it.`
