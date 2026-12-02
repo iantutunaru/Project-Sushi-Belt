@@ -37,6 +37,9 @@ document.getElementById('note')!.textContent = `iframe: ${src} | allow="${frame.
 const on = (id: string, fn: () => void) => document.getElementById(id)!.addEventListener('click', fn);
 on('hideDisplay', () => card.classList.add('hidden-display'));
 on('hideVis', () => card.classList.add('hidden-visibility'));
+// SB-T11: a tap on this page blurs the frame, which pauses the game by itself; this hide comes 5 s after the tap, so
+// the player can resume the game first and the hide alone is tested.
+on('hideLater', () => setTimeout(() => card.classList.add('hidden-display'), 5000));
 on('show', () => card.classList.remove('hidden-display', 'hidden-visibility'));
 on('scrollOut', () => window.scrollTo({ top: card.offsetTop + card.offsetHeight + 40, behavior: 'smooth' }));
 on('scrollBack', () => window.scrollTo({ top: 0, behavior: 'smooth' }));

@@ -66,6 +66,20 @@
         "dist-alt"
       ],
       "port": 4176
+    },
+    {
+      "name": "preview-4178",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "preview",
+        "--host",
+        "--port",
+        "4178",
+        "--strictPort",
+        "--bypass-lock"
+      ],
+      "port": 4178
     }
   ]
 }
