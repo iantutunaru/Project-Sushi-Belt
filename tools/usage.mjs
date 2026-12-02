@@ -36,6 +36,7 @@ const END = '<!-- usage:end -->';
 const LABELS = {
   f30433d3: 'setup',
   '5c7a374b': 'setup',
+  cd792752: 'SB-T20',
 };
 
 const write = process.argv.includes('--write');
