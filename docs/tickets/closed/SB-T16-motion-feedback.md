@@ -236,4 +236,4 @@ recommended one unless the row says otherwise.
 - **Worktrees:** never junction `node_modules` into a temporary worktree. `git worktree remove --force` deleted through the junction and emptied the project's `node_modules` (fixed with `npm ci`).
 - **Flaky test:** `checker.test.ts`, "re-rolls with the next seed", still times out at 5 s on a busy PC (the index's SB-T18 note). Alone it passes.
 
-**Start line for the next chat:** **Model:** Opus, high effort. `Read docs/tickets/SB-T09-juice-audio.md and do it.`
+**Start line for the next chat:** **Model:** Opus, high effort. `Read docs/tickets/closed/SB-T09-juice-audio.md and do it.`

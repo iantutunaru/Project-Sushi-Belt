@@ -1,12 +1,12 @@
 # SB-T09 Audio and haptics
 
-**Model:** Opus, high effort. **Size:** 2 chats (SB-T20-Q14; was 1, and 1 to 2 before SB-T16 took the visual effects: SB-Q25).
+**Model:** Opus, high effort. **Size:** 2 chats (SB-T20-Q14; was 1, and 1 to 2 before SB-T16 took the visual effects: SB-Q25); ran 2. **Status:** done (2026-12-02).
 **Depends on:** SB-T16 (the motion and its cue list), so each sound is cut to a finished motion. **Settles:** the
 heard and felt half of criterion 3: sound and music, haptics where a phone has them; the sound, music and haptics
 switches in Settings working.
 
 Narrowed on 2026-12-01 (SB-Q25): hit feedback, particles and camera shake moved to
-[SB-T16](closed/SB-T16-motion-feedback.md). The file keeps its old name.
+[SB-T16](SB-T16-motion-feedback.md). The file keeps its old name.
 
 ## Goal
 
@@ -92,45 +92,35 @@ The audio is picked on the listening page, never from a description (rule 8).
 
 ## Handoff
 
-Chat 1 (2026-12-02) ended past its quiet zone (about 345k) before the phone round's checklist. Built and checked: every
-pick of SB-T09-Q7 in the game, the three switches, the music behind play; open items below.
+### Chat 2 hand-over (2026-12-02): closed
 
-**Left for chat 2, in order:**
+**Result.** Every Done when is met (1 to 8); the decisions are Q1 to Q7; what each chat built and measured is in the
+run log below.
+- **The sound** (Done when 1, 2): 13 effects and 2 loops, the user's picks (Q7), each cue a listener (`src/audio/`,
+  rules section 9's Sound and Haptic columns); credits in `art/audio/CREDITS.md`.
+- **Encoded and measured** (Done when 3): effects MP3 mono 96 kbps (89 KB in all), loops AAC with an MP3 fallback
+  (0.73 MB each), loaded behind play; 1.47 MB gzip to level 1. Both loop seams smooth on the iPhone (round 2, R1, R4).
+- **Haptics** (Done when 4): a 15 ms buzz on a served dish, a double at the countdown's start, where the browser can
+  vibrate and Haptics is on; none on iOS, the README line is in SB-T12's facts.
+- **Settings, pause and play** (Done when 5 to 7): round 2 (`docs/sessions/SB-T09-r2.md`), all 11 rows passed on the
+  iPhone in Chrome and Safari and on the PC: every cue heard in balance, the switches at once and after a reload, silent
+  while paused after the Home Screen, a lock and a tab switch, back after the tap; the ringer switch silences it.
+- **Fixed after the round, from the fresh read:** a loop that finished loading during the automatic pause played behind
+  the overlay (first visit only); `GameAudio.setPaused` holds it until the resume (`tools/sound_check.mjs` row 5 failed
+  before, passes after). `sound_check.mjs` now checks what it says (each strengthened row shown to fail on a faulted
+  build); `build_audio.py` no longer imports the listening page and says when ffmpeg is missing.
 
-1. **The phone round's checklist** (`guided-session` skill, then the `round-checker` agent before it reaches the user;
-   round 2 of the ticket, the user's first in the game). It covers Done when 6 and 7 and the one unknown left: on the
-   iPhone, in Safari and Chrome, ringer on: every cue of rules section 9 heard on its moment (the sound column), the
-   served run rising, the countdown's tick each second, the win and fail runs with the music fading, the coin clinks,
-   the decor drop on Home; **the AAC loop's seam on the iPhone** (Chrome on the PC decodes both formats to the exact loop
-   length, so gapless there; the iPhone is unheard: if the level or Home loop clicks or pauses at its restart, try MP3 by
-   swapping the order in `MUSIC`, `src/audio/sounds.ts`); after the Home Screen, a lock and a tab switch nothing plays
-   while paused and the sound comes back with "tap to continue"; Settings: Sound, Music, Haptics each off at once and
-   after a reload; ringer off: silent (kept, SB-T04). On the PC: the same cues and the switches. The phone has no
-   vibration (iOS): Haptics is checked only as a kept switch; `tools/sound_check.mjs` counts the buzz calls headless.
-2. The round's results, fixes, then the fresh read of the ticket's whole diff (`git diff 48333d4..HEAD` to the scratch
-   folder, the `checker` agent, the code profile's "A fresh reader") and the close (ticket rule 6). Write the read's
-   findings and how many were true into the run log (the index note of SB-T20 for the stage close).
-3. Done when 4's README line ("no haptics on iOS"): there is no game README yet; add it to SB-T12's facts
-   (`docs/tickets/SB-T12-page-readme.md`), with the credits file `art/audio/CREDITS.md` for its licences list.
-
-**Where things are:** the module map's `audio/` row and "A sound or a haptic" (`src/README.md`); masters and credits
-in `art/audio/`, built by `python tools/build_audio.py` (plain run; `--masters` re-copies the picks from
-`E:\GameDev Assets\Audio` and the gitignored `art/work/audio/`); the listening page `art/pipeline/t09_page.py`
-(served at `/art/work/audio/page/` by the dev server; `art/work/` is scratch and may be gone); the cue list's sound and
-haptic columns, rules section 9. Checks: `npm test` (137), `npm run typecheck`, `node tools/play_check.mjs`, `node
-tools/sound_check.mjs` (9 rows), both against `npm run preview`.
-
-**Gotchas:** ffmpeg is winget's `Gyan.FFmpeg.Essentials`, not on the Git Bash PATH; the scripts find it by glob
-(`art/pipeline/t09_audio_info.py`). Kenney's zip links are signed per browser and refuse a script: they were fetched in
-the browser pane, which saves to the user's Downloads. ComfyUI is started with
-`E:\AI\ComfyUI_windows_portable\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build` from
-`E:\AI\ComfyUI_windows_portable`; ACE-Step 1.5's split files are in its `models` folders. Vite inlines the effects
-under 4 KB as data URLs; Phaser loads them (checked on the build). The size tool lists the MP3 loops as a fallback,
-outside the totals (a browser fetches only the AAC).
+**Open, for later tickets:**
+- **SB-T11 (next):** the pause with music inside the itch.io frame (only the bare page was tested here); the size with
+  music, `npm run size`.
+- **SB-T12:** the README's sound lines and the audio credits (its facts, added this chat); ACE-Step's licence into
+  `docs/research/model-licences.md`.
+- **Backlog** (`docs/design/backlog.md`, the user's round 2 notes): the ice easier to notice (look or sound not yet
+  known), the lanterns in front of the wall picture (cause found: one shared depth).
 
 **Model:** Opus, high effort.
 
-`Read docs/tickets/SB-T09-juice-audio.md and do it.`
+`Read docs/tickets/SB-T11-portal-release-check.md and do it.`
 
 ## Run log
 
@@ -148,3 +138,18 @@ outside the totals (a browser fetches only the AAC).
   the build and failed its Sound-off row with the switch ignored. Size: 1.47 MB gzip to level 1, 1.77 MB behind play.
   Peak context about 345k (the hook's readings: 331k, 339k); the context at the first project edit was not measured.
   No fresh read in this chat (chat 2's).
+- **Chat 2** (2026-12-02, Opus high): the build checked (typecheck, `npm test` 137, play_check, sound_check 9 of 9 on the
+  preview of `2461f6e`); round 2's checklist with `tools/idle_fail_times.probe.ts` for R3's times; two `round-checker`
+  runs (164,222 and 99,710 tokens: 6 findings then 1, all true and fixed); round 2 played, all 11 rows passed, the
+  user's two notes to the backlog; SB-T12's facts (no haptics on iOS, the audio credits). The fresh read of the whole
+  diff (`checker`, 132,422 tokens): **10 findings, 10 true, 10 fixed, 0 passed on, 0 dropped**: the music behind the
+  pause (bug, fixed in `GameAudio`/`main.ts`), four weak or untrue `sound_check` rows and its Chrome left running at the
+  limit, `build_audio.py` importing the page script and a bare `IndexError` without ffmpeg, four comment and README
+  slips. Proofs: sound_check row 5 failed on the build before the fix (Home's loop playing behind the overlay) and
+  passes after; the served buzz, Music after a reload, Sound off at once and Haptics off rows each failed on a faulted
+  build in `dist-alt/` (port 4176) and pass on the real one, 11 of 11; the check's error path printed the error and
+  closed its Chrome (port 9341 closed after); `build_audio.py` rebuilt every file byte-identical; the ffmpeg lookup
+  printed its message and exited 1 with no ffmpeg on the PATH or in winget's folder, and found winget's ffmpeg
+  otherwise. A first try of that case went through the Windows Python launcher, which with the fake `LOCALAPPDATA`
+  installed Python 3.15 into `E:\Program Files\Git\nonexistent` (164.7 MB, the user's to remove or keep); the second
+  ran Python's own executable. Peak context not measured; the size hook (past 330k) never spoke.
