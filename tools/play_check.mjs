@@ -31,7 +31,7 @@ if (!rawUrl) throw new Error('usage: node tools/play_check.mjs <url> [chrome.exe
 const withParam = (u, p) => u + (u.includes('?') ? '&' : '?') + p;
 const url = withParam(rawUrl, 'test');
 /** The A/B version the link asks for (the game's default is A). */
-const abWanted = /[?&]ab=b/i.test(rawUrl) ? 'B' : 'A';
+const abWanted = /[?&]ab=b(&|$)/i.test(rawUrl) ? 'B' : 'A';
 const port = 9336;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const profile = mkdtempSync(join(tmpdir(), 'sbplay-'));
@@ -178,6 +178,9 @@ const closed = await tap('adClose', 8000);
 await sleep(1200);
 await shot('win-after-x2');
 s = await state();
+// B's way on reads "No thanks" until x2 is used, then "Next" (SB-T11-Q5); A's reads "Next" throughout.
+const nextLabels = [tWin.next?.label, (await taps()).next?.label];
+results.ab.nextLabel = abWanted === 'B' ? nextLabels[0] === 'No thanks' && nextLabels[1] === 'Next' : nextLabels.every((l) => l === 'Next');
 results.win = { won: won1, coins: coinsWin, adCloseOnlyAfterCountdown: adCloseLate, x2Doubled: closed && s.coins === coinsWin * 2, x2Greyed: (await taps()).x2?.enabled === false };
 
 // 3. Next: the next level, its new-dish card.

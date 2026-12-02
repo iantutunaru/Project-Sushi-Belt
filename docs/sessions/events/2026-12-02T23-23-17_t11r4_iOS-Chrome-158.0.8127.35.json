@@ -1,0 +1,325 @@
+{
+  "kind": "events",
+  "round": "t11r4",
+  "browser": "iOS-Chrome-158.0.8127.35",
+  "loadedAt": "2026-12-02T23:23:17.278Z",
+  "events": [
+    {
+      "name": "session_start",
+      "at": "2026-12-02T23:23:17.278Z",
+      "ab": "A"
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-02T23:23:18.281Z",
+      "ab": "A",
+      "data": {
+        "level": 9,
+        "attempt": 1
+      }
+    },
+    {
+      "name": "first_tap",
+      "at": "2026-12-02T23:23:20.448Z",
+      "ab": "A",
+      "data": {
+        "ms": 3662
+      }
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-02T23:23:27.719Z",
+      "ab": "A",
+      "data": {
+        "s": "55,60,60,60,59,60,61,60,60,60",
+        "avg": 59.52,
+        "long34": 4,
+        "maxGap": 94,
+        "scene": "level",
+        "touches": 2,
+        "inputMax": 12,
+        "longTouch": 1,
+        "longSlow": 1,
+        "stepAvg": 2.29,
+        "stepMax": 55
+      }
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-02T23:23:37.719Z",
+      "ab": "A",
+      "data": {
+        "s": "60,60,61,59,61,59,60,61,60,59",
+        "avg": 60.1,
+        "long34": 0,
+        "maxGap": 20,
+        "scene": "level",
+        "touches": 0,
+        "inputMax": 0,
+        "longTouch": 0,
+        "longSlow": 0,
+        "stepAvg": 2.87,
+        "stepMax": 7
+      }
+    },
+    {
+      "name": "level_fail",
+      "at": "2026-12-02T23:23:46.418Z",
+      "ab": "A",
+      "data": {
+        "level": 9,
+        "cause": "overflow",
+        "seconds": 26,
+        "customers_served": 1
+      }
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-02T23:23:47.719Z",
+      "ab": "A",
+      "data": {
+        "s": "60,61,60,60,60,60,60,60,60,59",
+        "avg": 60.1,
+        "long34": 1,
+        "maxGap": 37,
+        "scene": "level",
+        "touches": 0,
+        "inputMax": 0,
+        "longTouch": 0,
+        "longSlow": 1,
+        "stepAvg": 3.19,
+        "stepMax": 23
+      }
+    },
+    {
+      "name": "ad_offer",
+      "at": "2026-12-02T23:23:48.616Z",
+      "ab": "A",
+      "data": {
+        "placement": "continue",
+        "shown": false,
+        "watched": false
+      }
+    },
+    {
+      "name": "retry",
+      "at": "2026-12-02T23:23:48.616Z",
+      "ab": "A",
+      "data": {
+        "level": 9
+      }
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-02T23:23:48.642Z",
+      "ab": "A",
+      "data": {
+        "level": 9,
+        "attempt": 2
+      }
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-02T23:23:57.738Z",
+      "ab": "A",
+      "data": {
+        "s": "61,60,60,60,60,60,60,60,60,60",
+        "avg": 60.09,
+        "long34": 0,
+        "maxGap": 32,
+        "scene": "level",
+        "touches": 10,
+        "inputMax": 2,
+        "longTouch": 0,
+        "longSlow": 0,
+        "stepAvg": 3.15,
+        "stepMax": 13
+      }
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-02T23:24:07.738Z",
+      "ab": "A",
+      "data": {
+        "s": "61,59,60,60,60,60,60,60,60,60",
+        "avg": 60.1,
+        "long34": 0,
+        "maxGap": 31,
+        "scene": "level",
+        "touches": 22,
+        "inputMax": 2,
+        "longTouch": 0,
+        "longSlow": 0,
+        "stepAvg": 3.06,
+        "stepMax": 6
+      }
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-02T23:24:17.738Z",
+      "ab": "A",
+      "data": {
+        "s": "60,60,60,60,60,60,60,60,61,59",
+        "avg": 60.1,
+        "long34": 0,
+        "maxGap": 33,
+        "scene": "level",
+        "touches": 18,
+        "inputMax": 2,
+        "longTouch": 0,
+        "longSlow": 0,
+        "stepAvg": 3.03,
+        "stepMax": 7
+      }
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-02T23:24:27.739Z",
+      "ab": "A",
+      "data": {
+        "s": "61,60,60,59,60,60,61,59,60,60",
+        "avg": 60.1,
+        "long34": 0,
+        "maxGap": 31,
+        "scene": "level",
+        "touches": 10,
+        "inputMax": 3,
+        "longTouch": 0,
+        "longSlow": 0,
+        "stepAvg": 3.12,
+        "stepMax": 12
+      }
+    },
+    {
+      "name": "level_complete",
+      "at": "2026-12-02T23:24:31.738Z",
+      "ab": "A",
+      "data": {
+        "level": 9,
+        "seconds": 40.2,
+        "attempts": 2
+      }
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-02T23:24:37.743Z",
+      "ab": "A",
+      "data": {
+        "s": "60,60,60,60,61,60,60,59,60,60",
+        "avg": 60.08,
+        "long34": 1,
+        "maxGap": 36,
+        "scene": "level",
+        "touches": 6,
+        "inputMax": 18,
+        "longTouch": 0,
+        "longSlow": 1,
+        "stepAvg": 3.65,
+        "stepMax": 22
+      }
+    },
+    {
+      "name": "ad_offer",
+      "at": "2026-12-02T23:24:39.748Z",
+      "ab": "A",
+      "data": {
+        "placement": "x2",
+        "shown": true,
+        "watched": true
+      }
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-02T23:24:47.755Z",
+      "ab": "A",
+      "data": {
+        "s": "60,60,60,60,60,60,60,60,60,60",
+        "avg": 60.03,
+        "long34": 0,
+        "maxGap": 29,
+        "scene": "level",
+        "touches": 2,
+        "inputMax": 3,
+        "longTouch": 0,
+        "longSlow": 0,
+        "stepAvg": 4.04,
+        "stepMax": 15
+      }
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-02T23:24:57.763Z",
+      "ab": "A",
+      "data": {
+        "s": "60,60,60,60,60,60,60,60,60,60",
+        "avg": 60.06,
+        "long34": 0,
+        "maxGap": 20,
+        "scene": "level",
+        "touches": 0,
+        "inputMax": 0,
+        "longTouch": 0,
+        "longSlow": 0,
+        "stepAvg": 4.18,
+        "stepMax": 7
+      }
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-02T23:25:01.845Z",
+      "ab": "A",
+      "data": {
+        "s": "61,60,60",
+        "avg": 59.94,
+        "long34": 2,
+        "maxGap": 39,
+        "scene": "home",
+        "touches": 2,
+        "inputMax": 3,
+        "longTouch": 0,
+        "longSlow": 1,
+        "stepAvg": 2.91,
+        "stepMax": 20
+      }
+    },
+    {
+      "name": "session_end",
+      "at": "2026-12-02T23:25:01.857Z",
+      "ab": "A",
+      "data": {
+        "seconds": 105
+      }
+    },
+    {
+      "name": "session_start",
+      "at": "2026-12-02T23:25:09.084Z",
+      "ab": "A"
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-02T23:25:09.683Z",
+      "ab": "A",
+      "data": {
+        "s": "",
+        "avg": 0,
+        "long34": 0,
+        "maxGap": 0,
+        "scene": "home",
+        "touches": 0,
+        "inputMax": 0,
+        "longTouch": 0,
+        "longSlow": 0,
+        "stepAvg": null,
+        "stepMax": 0
+      }
+    },
+    {
+      "name": "session_end",
+      "at": "2026-12-02T23:25:09.683Z",
+      "ab": "A",
+      "data": {
+        "seconds": 1
+      }
+    }
+  ]
+}

@@ -103,3 +103,6 @@ iPhone 13, iOS Chrome 158):
   mixed with the seconds before it (see "How the result is read"). The single long frames on a tap that opens a panel
   are still there in all three (3 to 4 in 11 to 16 s, the longest 51 ms): SB-T11-Q9 stands.
 - Still unknown: the frame rate on a phone weaker than the iPhone 13, with smoothing off or on.
+- **Correction (SB-T11 chat 3, the fresh read):** none of this round's three files holds a `shop_open`, which opening
+  the Shop logs (round t11r1's files hold one from the phone). So the files do not show the Shop opened; the "Home and
+  the Shop" figures above are Home mixed with the seconds before it, and what R2's look covered is the user's word.

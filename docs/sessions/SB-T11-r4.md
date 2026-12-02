@@ -71,15 +71,18 @@ files; iPhone 13, iOS Chrome 158, canvas 1170 x 2025, drawn at the screen's own 
 
 | Load (UTC) | Smoothing (what the browser gave) | Seconds inside the ad | Level 9 | Home and the panels |
 |---|---|---|---|---|
-| 23:23:17, link 1 (as it ships) | **off** | 60, 60, 60 (3 s after: 60, 60) | the win, whole level 40 s: average 60.0, worst second 59, no frame over 34 ms; the idle fail (R1), 20 s: average 59.8, worst second 55 | minute 1 (Home and level 9 mixed), 43 s: average 60.0, worst second 59 |
+| 23:23:17, link 1 (as it ships) | **off** | 60, 60, 60 (3 s after: 60, 60) | the win, whole level 40 s: average 60.0, worst second 59, no frame over 34 ms; the idle fail (R1): average 59.8, every second 59 or more after the page's first (55, the second in which the level opened) the Fail panel, the Win panel and the ad: 60 (the windows at 23:23:47, 23:24:37, 23:24:47); Home about 4 s: 61, 60, 60 |
 | 23:25:10, link 2 (`aa=1`) | on | 44, 47, 47, 44 (average 45.5, below the bar) | (level 1: 60.0) | |
 
 - **Settled (SB-T11-Q10 confirmed):** as the game ships, the mock ad holds 60 frames a second at the iPhone's 3x; with
   the old smoothing back on it falls to 45.5 on the same phone in the same round (rounds 2 and 3: 45.0, 44.8, 45.2,
   46.5). Level 9 meets SB-T04's bar (average at least 58, no second under 50) on the shipped build: 60.0 and 59.
-- **R1 to R3:** nothing jagged or less sharp on level 9 with its frozen plate, the Fail panel, the Win panel, the ad,
-  Home with its dashed decoration spots, the Shop, the Collection's two tabs and Settings.
+- **R1, R2:** nothing jagged or less sharp on level 9 with its frozen plate, the Fail panel, the Win panel and the ad.
+- **R3 (found by the fresh read, chat 3):** the files do not show the Shop opened. Opening it logs `shop_open`
+  (`src/screens/MetaScreens.ts`, `src/meta/Meta.ts`), and round t11r1's files hold one from the phone, but neither of
+  this round's pages has one. Link 1's page was hidden 22 s after the ad's Close (`session_end` 23:25:01), about 5 s
+  after the count to fifteen, with about 4 s of Home logged. The Collection and Settings log nothing when opened.
+  What R3 covered is asked of the user (below).
 - **R5:** nothing odd. Every status line sent (no `NOT SENT`).
-- Home's frames file holds 4 s of Home (59.7 a second, 2 long frames: SB-T11-Q9 stands); the rest of Home and the
-  panels comes only as the mixed minute above, since link 2 replaced the page.
+- Home's frames file holds 4 s of Home (59.7 a second, 2 long frames: SB-T11-Q9 stands).
 - Still unknown: the frame rate on a phone weaker than the iPhone 13.

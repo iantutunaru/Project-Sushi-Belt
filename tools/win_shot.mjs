@@ -26,7 +26,7 @@ for (let i = 0; i < 50 && !target; i++) {
   await sleep(200);
   try { target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page'); } catch { /* not up yet */ }
 }
-if (!target) { console.error('headless Chrome did not start'); finish(2); }
+if (!target) { console.error('headless Chrome did not start'); finish(2); await new Promise(() => {}); }
 const ws = new WebSocket(target.webSocketDebuggerUrl);
 await new Promise((r) => ws.addEventListener('open', r, { once: true }));
 let id = 0;

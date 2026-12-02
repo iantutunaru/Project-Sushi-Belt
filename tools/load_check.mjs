@@ -3,9 +3,10 @@
 //   playable    the level shown with a plate the player can tap (criterion 13: about 3 s; criterion 5: about 15 s),
 //   firstTap    a tap on that plate accepted by the game (the sim's tick moving after it: the level running),
 //   bytes       on the wire to playable, and in total once the network has been quiet for 3 s (behind play too).
-// Usage: node tools/load_check.mjs <url> [--cpu 4] [--net slow4g|fast3g|none] [--runs 3] [--limit 120]
-// The network profiles are DevTools' presets: slow4g 150 ms, 1.6 Mbps down, 750 kbps up (Lighthouse's mobile
-// default); fast3g 562.5 ms, 1.44 Mbps down, 675 kbps up. Time limit: --limit seconds a run (120); a run that is
+// Usage: node tools/load_check.mjs <url> [--cpu 4] [--net slow4g|target4g|none] [--runs 3] [--limit 120]
+// The network profiles: slow4g is DevTools' "Slow 4G" preset, 562.5 ms, 1.44 Mbps down, 675 kbps up (called "Fast 3G"
+// before May 2024); target4g is that preset's figures before DevTools' adjustment, 150 ms, 1.6 Mbps down, 750 kbps up,
+// a lighter network (front_end/core/sdk/NetworkManager.ts in ChromeDevTools/devtools-frontend, read 2026-12-03). Time limit: --limit seconds a run (120); a run that is
 // never playable within it stops there and says so (exit 1).
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -14,7 +15,7 @@ import { join } from 'node:path';
 
 const args = process.argv.slice(2);
 const rawUrl = args[0];
-if (!rawUrl || rawUrl.startsWith('--')) throw new Error('usage: node tools/load_check.mjs <url> [--cpu 4] [--net slow4g|fast3g|none] [--runs 3]');
+if (!rawUrl || rawUrl.startsWith('--')) throw new Error('usage: node tools/load_check.mjs <url> [--cpu 4] [--net slow4g|target4g|none] [--runs 3] [--limit 120]');
 const opt = (name, def) => { const i = args.indexOf(`--${name}`); return i > 0 ? args[i + 1] : def; };
 const cpu = Number(opt('cpu', '4'));
 const net = opt('net', 'slow4g');
@@ -22,8 +23,8 @@ const runs = Number(opt('runs', '3'));
 const limitMs = Number(opt('limit', '120')) * 1000;
 const chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const NETS = {
-  slow4g: { latency: 150, downloadThroughput: (1.6 * 1e6) / 8, uploadThroughput: (750 * 1e3) / 8 },
-  fast3g: { latency: 562.5, downloadThroughput: (1.44 * 1e6) / 8, uploadThroughput: (675 * 1e3) / 8 },
+  slow4g: { latency: 562.5, downloadThroughput: (1.44 * 1e6) / 8, uploadThroughput: (675 * 1e3) / 8 },
+  target4g: { latency: 150, downloadThroughput: (1.6 * 1e6) / 8, uploadThroughput: (750 * 1e3) / 8 },
   none: null,
 };
 if (!(net in NETS)) throw new Error(`--net is one of ${Object.keys(NETS).join(', ')}`);
@@ -114,4 +115,5 @@ for (let i = 0; i < runs; i++) {
     `${(r.bytesPlayable / 1e6).toFixed(3)} MB to playable, ${(r.bytesTotal / 1e6).toFixed(3)} MB in all${r.quiet ? '' : ' (stopped at the time limit before the network was quiet)'}`);
 }
 const med = (k) => { const v = results.map((r) => r[k]).filter((x) => x != null).sort((a, b) => a - b); return v[Math.floor(v.length / 2)]; };
-console.log(`median: playable ${(med('playable') / 1000).toFixed(2)} s, first tap ${(med('firstTap') / 1000).toFixed(2)} s, ${(med('bytesPlayable') / 1e6).toFixed(3)} MB to playable, ${(med('bytesTotal') / 1e6).toFixed(3)} MB in all`);
+const secs = (v) => (v == null ? 'NOT SEEN' : `${(v / 1000).toFixed(2)} s`);
+console.log(`median: playable ${secs(med('playable'))}, first tap ${secs(med('firstTap'))}, ${(med('bytesPlayable') / 1e6).toFixed(3)} MB to playable, ${(med('bytesTotal') / 1e6).toFixed(3)} MB in all`);

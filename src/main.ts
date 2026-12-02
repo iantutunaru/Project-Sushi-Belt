@@ -297,12 +297,12 @@ if (params.has('test')) {
     textures,
     /** The keys of `textures()` that are a placeholder: not a sprite sheet, not a code-drawn style part. */
     placeholders: () => textures().filter((k) => !allowedTexture(k)),
-    /** Every tappable on screen (kit buttons, the new-dish card) by id: page position and whether it is enabled. */
+    /** Every tappable on screen (kit buttons, the new-dish card) by id: page position, whether it is enabled, its text. */
     taps: () =>
       Object.fromEntries(
         [...liveTaps()].filter(([, t]) => t.scene.sys.isActive()).map(([id, t]) => {
           const pt = t.point();
-          return [id, { ...toPage(t.scene, dpr, pt.x, pt.y), enabled: t.isEnabled }];
+          return [id, { ...toPage(t.scene, dpr, pt.x, pt.y), enabled: t.isEnabled, label: t.label }];
         }),
       ),
     /** Design pixels of the scene on screen -> page position (e.g. a decor slot on Home). */

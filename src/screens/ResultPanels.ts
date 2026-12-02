@@ -1,6 +1,7 @@
 // The Win and Fail panels (rules section 6, SB-T08-Q7), drawn with the kit and laid out by the menus' one rule
 // (SB-T17-Q52, Q57, Q59): rows centred, the same margin inside the panel on every side, Home on the top-right corner.
-// Win: the stars kept (SB-T07-Q27), the coins counted up, a big Next, x2 by the ad under it.
+// Win: the stars kept (SB-T07-Q27), the coins counted up, a big Next, x2 by the ad under it (version B swaps the two,
+// see WinLayout).
 // Fail: a big Retry (one tap, the same level), Continue by the ad under it (once per attempt).
 // SB-T16: the Win panel pops in, its stars are stamped one by one, the coins count up; the buttons work from the first
 // frame and a tap anywhere else jumps every part to its end (SB-T16-Q9).

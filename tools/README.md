@@ -13,9 +13,10 @@ line here (moved out of `AGENTS.md` by SB-T20-Q4). The scripts that make art are
   (SB-T16 Done when 10). SB-T11: with `?ab=B` in the link it checks B's Win layout (A's without); it hides and shows
   the page (`session_end`, `session_start`) and audits the event log: every event of rules section 10 with its data,
   the version on each, `sbLog.json()`, no text on the page.
-- `load_check.mjs` (SB-T11): `node tools/load_check.mjs <url> [--cpu 4] [--net slow4g|fast3g|none] [--runs 3]`, the
-  mid-range phone's stand-in: a cold first visit in headless Chrome, processor and network slowed; seconds to playable
-  and to the first tap accepted, bytes on the wire to playable and in all.
+- `load_check.mjs` (SB-T11): `node tools/load_check.mjs <url> [--cpu 4] [--net slow4g|target4g|none] [--runs 3] [--limit 120]`,
+  the mid-range phone's stand-in: a cold first visit in headless Chrome, processor and network slowed (`slow4g` is
+  DevTools' Slow 4G preset; `target4g` a lighter one, the preset's figures before DevTools' adjustment); seconds to
+  playable and to the first tap accepted, bytes on the wire to playable and in all.
 - `sound_check.mjs` (SB-T09): `node tools/sound_check.mjs <url>`, what the game plays, headless: the loop behind play,
   the tap and serve sounds with a buzz each, the rising run, the pause, Home's loop, the Music and Sound switches at
   once and after a reload, Haptics off kept with no buzz on a serve, a loop that loads during a pause silent until the

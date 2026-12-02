@@ -27,7 +27,7 @@ export const LOG_CAP = 2000;
 
 /**
  * The A/B version: the link parameter `ab` sets it and it is remembered for later visits; default A.
- * What differs between A and B is SB-T11's.
+ * What differs between A and B: B's Win panel makes x2 the big button (SB-T11-Q2, Q5; rules section 10).
  */
 export function readAb(param: string | null, store: KeyValueStore | null): AbVersion {
   const p = (param ?? '').toUpperCase();

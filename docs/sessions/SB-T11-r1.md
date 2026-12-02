@@ -45,7 +45,7 @@ commits after it change tools and docs only, and the host page, built into `dist
   deliberate breaks: no version, `shop_open` removed, an extra field on `level_start`, text on the page, no
   `session_end` on a hide. Its x2-watched, Continue-watched and export rows were not shown to fail.
 - `tools/load_check.mjs` (a cold first visit in headless Chrome at iPhone size, the processor 4x slower, standing in
-  for a mid-range phone): playable in a median of 9.21 s on slow 4G (150 ms, 1.6 Mbps), 12.21 s on fast 3G, 1.96 s with
+  for a mid-range phone): playable in a median of 9.21 s at 150 ms, 1.6 Mbps (lighter than DevTools' Slow 4G preset; SB-T11 chat 3), 12.21 s on DevTools' Slow 4G (562.5 ms, 1.44 Mbps; the profile was named fast 3G then), 1.96 s with
   only the processor slowed, 0.80 s on the PC; 1.49 MB on the wire to playable, 3.27 MB in all. Its fail case, a page
   that never shows a level, stopped at its limit with exit 1.
 - Size (`npm run size`): 2.59 MB raw (1.47 MB gzip) before the first level, 4.39 MB raw (3.22 MB gzip) in all, against

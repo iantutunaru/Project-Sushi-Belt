@@ -68,6 +68,8 @@ const INK_W = 4;
 export interface Tappable {
   readonly scene: Phaser.Scene;
   readonly isEnabled: boolean;
+  /** The text on it, if any (SB-T11: the check reads B's Win button before and after x2). */
+  readonly label?: string;
   /** Centre in design pixels. */
   point(): { x: number; y: number };
 }
@@ -318,6 +320,10 @@ export class KitButton implements Tappable {
   setLabel(label: string) {
     this.text?.setText(label);
     return this;
+  }
+
+  get label(): string | undefined {
+    return this.text?.text;
   }
 
   setEnabled(on: boolean) {
