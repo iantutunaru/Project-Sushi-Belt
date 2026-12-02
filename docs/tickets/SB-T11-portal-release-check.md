@@ -91,6 +91,10 @@ criteria table, the fresh read and the close. Each long step of the user's ends 
 
 | Id | Decision |
 |---|---|
+| SB-T11-Q1 | **No Android phone in this ticket.** The mid-range load time is a slowed headless Chrome, labelled a stand-in (Done when 2); haptics stated as untested on a device (Done when 7). The user sends the itch.io link to a tester with an Android phone after the page is published and before a recruiter gets it (SB-T12's time). |
+| SB-T11-Q2 | **The A/B difference: how prominent x2 is on the Win panel.** A as today (big Next, x2 under it); B makes x2 the big button and Next a smaller "No thanks". Metric: the share of wins where the x2 ad is watched (`ad_offer`, placement x2); guardrail: levels played per session. B's look picked on a sheet of game-size shots. The paid fail offer (backlog) is the README's "what I would test next" idea instead. Not taken: the paid continue now (a price, a coin sink, a new event); x2 before the coins count up (harder to read). |
+| SB-T11-Q3 | **The two first-time players** play as soon as they get the itch.io link (the draft page); the script (chat 2) fits that. |
+| SB-T11-Q4 | **The draft upload is made by the assistant in the user's Chrome**, with the user's OK given in chat (AGENTS.md, Safety: "publish or upload anything" only with the user's OK): a new draft project "Sushi Parade" that SB-T12 fills in and publishes; kept a draft here. Not taken: a throwaway test project (a different address for the save test). |
 
 ## Handoff
 
