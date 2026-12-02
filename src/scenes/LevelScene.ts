@@ -24,7 +24,7 @@ import { DecorView } from '../view/DecorView';
 import { FlightsView } from '../view/FlightsView';
 import { HintView } from '../view/HintView';
 import { HudView } from '../view/HudView';
-import { BOARD_DEPTH, COLOURS, DESIGN_H, DESIGN_W, HUD } from '../view/layout';
+import { BOARD_DEPTH, HUD } from '../view/layout';
 import { makeTextures } from '../view/textures';
 import { TrayView } from '../view/TrayView';
 import { whenArt2 } from './artGate';
@@ -115,8 +115,6 @@ export class LevelScene extends Phaser.Scene {
     const { tex, meta } = this;
     makeTextures(this, tex);
     setDeluxe(meta.deluxe);
-    // Behind the painted board only the floor's dark colour.
-    this.add.rectangle(0, 0, DESIGN_W, DESIGN_H, COLOURS.floor).setOrigin(0).setDepth(DEPTH.wall);
     topBar(this, DEPTH.hud - 1);
 
     const { levelLog, round } = this.setup;

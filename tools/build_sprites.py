@@ -55,8 +55,8 @@ DECOR = {
     "decor:curtain:0": ("decor_indigo_curtain_short", 106, 32),
     "decor:curtain:1": ("decor_wave_curtain_short", 106, 32),
 }
-# SB-T17-Q12: a plain indigo curtain always hangs in the doorway; until a plain one is painted, the indigo master.
-CURTAIN_PLAIN = "decor_indigo_curtain"
+# SB-T17-Q12, Q65: a plain white curtain always hangs in the doorway, painted short (white__1_r35, chat 14).
+CURTAIN_PLAIN = "decor_white_curtain_short"
 T17 = os.path.join(ROOT, "art", "sprites", "t17")
 BOARD_DENSITY = 2.0
 ANIMALS = ["cat", "tanuki", "fox", "rabbit", "bear"]
