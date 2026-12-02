@@ -49,7 +49,9 @@ def seconds_of(events):
         if len(counts) >= WINDOW_S:
             start, sure = at - timedelta(seconds=WINDOW_S), True
         elif prev_end is not None:
-            start, sure = prev_end, True
+            # A window shorter than a second is never logged (frameRate.ts, flush): when one lies between, this
+            # window began later than `prev_end`, and it shows as more time than its seconds and a stall can fill.
+            start, sure = prev_end, (at - prev_end).total_seconds() <= len(counts) + 1.5
         elif last_start is not None:
             start, sure = last_start, False
         else:
@@ -108,7 +110,8 @@ def read(path: str) -> int:
         during = inside(secs, close - timedelta(seconds=AD_S), close)
         after = inside(secs, close, close + timedelta(seconds=3))
         print(f"  ad {ads} ({e['data'].get('placement')}, closed {e['at'][11:19]})")
-        print(f"    in the ad   {show([(s[2], s[4]) for s in during]):<20} {bar([s[2] for s in during])}")
+        unsure = "" if all(s[4] for s in during) else "  NOT SURE: the seconds marked ~ are placed by guess"
+        print(f"    in the ad   {show([(s[2], s[4]) for s in during]):<20} {bar([s[2] for s in during])}{unsure}")
         print(f"    3 s after   {show([(s[2], s[4]) for s in after])}")
     if not ads:
         print("  no ad shown in this file")

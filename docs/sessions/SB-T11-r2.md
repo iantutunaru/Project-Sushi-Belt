@@ -52,5 +52,11 @@ send.
   the order 3x, 2x, 3x, 2x). Cannot tell: whether iOS Chrome sends a hidden tab's last parcel once Chrome itself is
   in the background (the fifteen count makes it not matter); whether "No ads" was ever bought on the 4173 site
   before SB-T14 (R1's question catches it).
+- Round check, run 2 (the four fixes only): fixes 1, 2 and 4 hold, the message matches. One finding, true, fixed
+  after it and not rechecked (two runs a round): a parcel shorter than a second is never logged, so the parcel after
+  it could be placed a little early and a verdict come out wrong. `ad_fps.py` now marks such seconds `~` and prints
+  "NOT SURE" beside the verdict: on the checker's made-up file of that shape it printed "at the bar" for true seconds
+  of 57 before, and the same with "NOT SURE" after; its control file (the short parcel logged) prints `57,57,57,57`,
+  "BELOW the bar" both times. The 3x link dry-run again with the 16 s wait: four seconds inside the ad.
 - `npm run typecheck` clean, `npm test` 137 passed. The game's code is unchanged since round 1's build (`git diff`
   of `src/` and `index.html` empty); this chat added two tools and docs.
