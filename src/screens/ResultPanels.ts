@@ -8,7 +8,7 @@ import type * as Phaser from 'phaser';
 import type { Motion } from '../fx/motion';
 import { BUTTON_H, BUTTON_TEXT, coinImage, column, kitText, MENU, Overlay, panelCorner, ROW_H, TEXT_SIZE, type KitButton } from '../ui/kit';
 import { COLOURS, PANEL } from '../view/layout';
-import { STAR_KEY, STAR_LOST_KEY, STAR_ORIGIN } from '../view/textures';
+import { addLook, starScale, STRIKE_STAR, STRIKE_STAR_LOST } from '../view/art';
 
 /** The stars at the end of a level: strikes left of the level's strikes. */
 export interface PanelStars {
@@ -17,6 +17,8 @@ export interface PanelStars {
 }
 
 const { x: PX, y: PY } = PANEL;
+/** The Win panel's stars across, design px (the code-drawn star's 1.35 x 2 x 34 = 91.8 before SB-T19-Q8). */
+const PANEL_STAR_D = 92;
 
 /** Row heights: the star row (the middle star raised), the coin line, the fail mark. */
 const RH = { stars: 102, coins: 48, go: ROW_H.go, main: ROW_H.main, mark: 96 };
@@ -62,8 +64,9 @@ export class WinPanel {
         const sx = PX + (i - (stars.of - 1) / 2) * gap;
         // The middle star sits a little higher, as on a podium.
         const sy = top + 58 - (i === (stars.of - 1) / 2 ? 12 : 0);
-        const img = o.add(scene.add.image(sx, sy, i < stars.kept ? STAR_KEY : STAR_LOST_KEY).setOrigin(STAR_ORIGIN.x, STAR_ORIGIN.y).setScale(1.35 / tex));
-        stamps.push({ img, s: 1.35 / tex });
+        const s = starScale(PANEL_STAR_D);
+        const img = o.add(addLook(scene, sx, sy, i < stars.kept ? STRIKE_STAR : STRIKE_STAR_LOST).setScale(s));
+        stamps.push({ img, s });
       }
     };
     const drawCoins = (x: number, y: number) => {

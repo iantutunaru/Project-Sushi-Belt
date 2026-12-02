@@ -14,7 +14,6 @@ import { Board, DEPTH } from '../scenes/board';
 import { WinPanel } from '../screens/ResultPanels';
 import { setDeluxe } from '../view/art';
 import { BeltView } from '../view/BeltView';
-import { makeTextures } from '../view/textures';
 
 /** A crop of the board in design px. */
 interface Crop {
@@ -163,7 +162,6 @@ class StageScene extends Phaser.Scene {
   create() {
     const { moment, motion, tex } = this.stage;
     const meta = this.game.registry.get('meta') as Meta;
-    makeTextures(this, tex);
     setDeluxe(meta.deluxe);
     this.board = new Board(this, { level: moment.level, tex, motion, placed: meta.progress.placed, hint: false });
     this.board.sim.on((e) => {

@@ -13,7 +13,6 @@ import { CustomersView } from '../view/CustomersView';
 import { decorCopies, DecorView } from '../view/DecorView';
 import { BOARD_DEPTH, DESIGN_W, HOME, HUD } from '../view/layout';
 import { addLook, ART_SCALE, artScale, LOGO, PAW, setDeluxe } from '../view/art';
-import { makeTextures } from '../view/textures';
 import { TrayView } from '../view/TrayView';
 import { whenArt2 } from './artGate';
 import { fitCamera, textureScale } from './camera';
@@ -52,7 +51,6 @@ export class HomeScene extends Phaser.Scene {
 
   create() {
     const { meta, tex } = this;
-    makeTextures(this, tex);
     setDeluxe(meta.deluxe);
     topBar(this, DEPTH.ui - 1);
     // SB-T17-Q43 (H1): the menu on the washi panel, the restaurant in full colour round it.

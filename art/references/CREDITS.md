@@ -41,6 +41,12 @@ Written by `tools/credits.py` from `photos.json` and `SOURCES.md`; re-run it aft
 - salmon avocado maki: "Sushi (14744409778).jpg" by Tim Reckmann from Hamm, Deutschland, CC BY 2.0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Sushi_(14744409778).jpg
 - salmon nigiri: "Nigiri Sushi (25966163204).jpg" by Tim Reckmann from Hamm, Deutschland, CC BY 2.0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Nigiri_Sushi_(25966163204).jpg
 - sauce roll: "Sushi Star in Vancouver (15121445328).jpg" by Geoff Peters from Vancouver, BC, Canada, CC BY 2.0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Sushi_Star_in_Vancouver_(15121445328).jpg
+- strike star: "鳥焼き居酒屋 (39394233682).jpg" by 極地狐, CC BY 2.0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:%E9%B3%A5%E7%84%BC%E3%81%8D%E5%B1%85%E9%85%92%E5%B1%8B_(39394233682).jpg
+- strike star: "Decorated butterfly and star-shaped cookies.jpg" by Chris Barber from Dartford, Kent., UK, CC BY 2.0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Decorated_butterfly_and_star-shaped_cookies.jpg
+- strike star: "Gold star christmas ornament.jpg" by Nina Matthews from Australia, CC BY 2.0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Gold_star_christmas_ornament.jpg
+- strike star: "Sugar Cookies Star Shaped with snowflake decoration.jpg" by Steven Depolo, CC BY 2.0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Sugar_Cookies_Star_Shaped_with_snowflake_decoration.jpg
+- strike star: "Tamagoyaki (3099935773).jpg" by Jessica Spengler from Brighton, United Kingdom, CC BY 2.0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Tamagoyaki_(3099935773).jpg
+- strike star: "Twemoji 2b50.svg" by Twitter, CC BY 4.0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Twemoji_2b50.svg
 - tanuki: "Japanese Raccoon Dog（Nyctereutes viverrinus）ホンドタヌキ.jpg" by Ken Ishigaki, CC BY 2.0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Japanese_Raccoon_Dog%EF%BC%88Nyctereutes_viverrinus%EF%BC%89%E3%83%9B%E3%83%B3%E3%83%89%E3%82%BF%E3%83%8C%E3%82%AD.jpg
 - tanuki: "Nyctereutes viverrinus.png" by Masashi Taomoto, CC BY 3.0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Nyctereutes_viverrinus.png
 - wood counter: "2026-0120 Hiden bar.jpg" by Bobak Ha'Eri, CC BY 3.0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:2026-0120_Hiden_bar.jpg

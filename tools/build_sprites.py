@@ -79,6 +79,7 @@ T19 = os.path.join(ROOT, "art", "sprites", "t19")
 MARK_W = 40  # the sticker's larger side (SB-T19-Q7: 52 ran into the next order bubble; the code-drawn mark was about 25)
 PAIR_BOARD = (140, 78)  # layout.ts PAIR.boardW, boardH
 FROST_W = 96  # (PLATE_R + 4) * 2, the code-drawn frost's width; flattened to the plate's ellipse
+STAR_D = 92  # SB-T19-Q8: the strike star's larger side at the Win panel's size (src/view/art.ts STAR_D); the bar shows it at 28
 
 
 def master(name):
@@ -308,6 +309,11 @@ def frames():
     # can reach (an idle player loses on every level). Its white sticker edge, no shadow (as the code-drawn mark).
     mark = fit(master("anger_mark"), px(MARK_W))
     f["anger"] = (1, mark, (mark.width / 2, mark.height / 2))
+    # The strike stars (Q8), kept and lost (art/pipeline/t19_stars.py: the gold shift, the lost grey from the same
+    # picture), on art1 (the top bar shows them on level 1), with the hard shadow as the code-drawn ones; pivot centre.
+    for key, name in (("star", "strike_star"), ("starLost", "strike_star_lost")):
+        star = fit(master(name), px(STAR_D))
+        f[key] = (1, *frame(star, (star.width / 2, star.height / 2)))
     # The pair's board (Q5) at PAIR.boardW x boardH with the hard shadow, pivot on the board's centre; art2, as linked
     # pairs come after level 1 (SB-T14-Q1).
     board = trim(master("pair_board")).resize((px(PAIR_BOARD[0]), px(PAIR_BOARD[1])), Image.LANCZOS)

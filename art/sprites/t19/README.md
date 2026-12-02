@@ -1,6 +1,6 @@
 # SB-T19 sprites
 
-Picks SB-T19-Q4 to Q6, made with FLUX.2 Klein 4B, the `sb_woodblock_v1` LoRA (step 1000) and BiRefNet through local
+Picks SB-T19-Q4 to Q6 and Q9, made with FLUX.2 Klein 4B, the `sb_woodblock_v1` LoRA (step 1000) and BiRefNet through local
 ComfyUI (`art/pipeline/t19_jobs.py`; each `.workflow.json` is the graph that made it).
 
 - `anger_mark.png`: round 1's `mark_sticker__3`, the cut-out as made.
@@ -15,4 +15,13 @@ ComfyUI (`art/pipeline/t19_jobs.py`; each `.workflow.json` is the graph that mad
   Ice opacity 0.7, clear in the middle (a smoothstep from 0.35 to 0.85 of the radius); worst colour-blind view 10.7
   whole, 14.4 cracked (bar 10).
 
-Into the game: `tools/build_sprites.py` (frames `anger` on art1, `pairBoard`, `frost:2`, `frost:1` on art2).
+- `strike_star.png`, `strike_star_lost.png` (Q9): the `stars` jobs' `star_puffy__0` (the coin as image 1), its gold
+  pushed to the coin's by SB-T10's shift, and the same picture in the lost grey (`art/pipeline/t19_stars.py`):
+
+      python art/pipeline/t19_stars.py gold art/work/t19/stars/round1/star_puffy__0_cut.png strike_star.png
+      python art/pipeline/t19_stars.py lost strike_star.png strike_star_lost.png
+
+  The graph is `strike_star.workflow.json` (the lost one has none: it is a colour change of the kept one).
+
+Into the game: `tools/build_sprites.py` (frames `anger`, `star`, `starLost` on art1, `pairBoard`, `frost:2`, `frost:1`
+on art2).

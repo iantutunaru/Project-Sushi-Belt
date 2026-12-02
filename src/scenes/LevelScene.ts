@@ -17,7 +17,6 @@ import { AdScreen, PauseMenu } from '../screens/Sheets';
 import { coinImage, topBar } from '../ui/kit';
 import { setDeluxe } from '../view/art';
 import { HUD } from '../view/layout';
-import { makeTextures } from '../view/textures';
 import { whenArt2 } from './artGate';
 import { Board, DEPTH } from './board';
 import { fitCamera, textureScale } from './camera';
@@ -97,7 +96,6 @@ export class LevelScene extends Phaser.Scene {
 
   create() {
     const { tex, meta } = this;
-    makeTextures(this, tex);
     setDeluxe(meta.deluxe);
     topBar(this, DEPTH.hud - 1);
 

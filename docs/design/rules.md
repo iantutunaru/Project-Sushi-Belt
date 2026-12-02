@@ -262,13 +262,13 @@ Characters are full body; how they show at the seats is SB-T15's question (SB-T1
 **AI sprites:** the six dishes and their six deluxe versions (Crispy California first), one round plate (its rim
 tinted in code with the dish's plate colour, SB-T10-Q7), the chef and the customers in their moods, the cloche (made, unused since the Lid was dropped, SB-T14-Q4), the
 hint's hand (the chef's paw), the coin, the restaurant backdrop with empty decor slots, decor items (5 slots, 2
-options each, SB-T08-Q3, SB-T10-Q19), the app icon (the chef's face over a plate), the sprite beside the logo (SB-T10-Q6, Q9); the anger mark, the linked pair's board and the frost in two steps (SB-T19-Q4 to Q6).
+options each, SB-T08-Q3, SB-T10-Q19), the app icon (the chef's face over a plate), the sprite beside the logo (SB-T10-Q6, Q9); the anger mark, the linked pair's board and the frost in two steps (SB-T19-Q4 to Q6); the strike stars, kept and lost (SB-T19-Q9).
 **SB-T03's check made 10:** the 6 dishes, 1 plain plate, 1 customer, 1 lantern, 1 deluxe dish (Crispy California)
 (Q27).
 
 **Drawn in code** in the same style (ink outline, white cut edge, hard shadow): the belt, panels, buttons, the
 fill meter, the tray, the order bubbles (Q27), the "new dish"
-card around the dish sprite; the frost, the linked pair's board and the anger mark were drawn in code until SB-T19 made them sprites (Q4 to Q6); the logo's lettering is the game's font (SB-T10-Q6, Q9).
+card around the dish sprite; the frost, the linked pair's board, the anger mark and the strike stars were drawn in code until SB-T19 made them sprites (Q4 to Q6, Q9); the logo's lettering is the game's font (SB-T10-Q6, Q9).
 
 **Art sources** (Q35, Q36): the style LoRA's seed set mixes the two food-icon packs (used with the authors'
 permission, per the user; pack files never in git), CC0 Japanese references (`art/references/SOURCES.md`) and
