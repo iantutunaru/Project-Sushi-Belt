@@ -135,9 +135,10 @@ export class HomeScene extends Phaser.Scene {
   private refresh() {
     const { meta } = this;
     this.coinText.setText(meta.coins.toLocaleString('en-US'));
-    this.decor.set(meta.progress.placed);
     // A purchase or a placing from an open screen drops in when it closes (its done calls this again): under the open
-    // screen's dim the drop and its burst were over before anyone saw them (SB-T16's fresh read).
+    // screen's dim the drop and its burst were over before anyone saw them (SB-T16's fresh read). Until then the wall
+    // keeps what it showed, so above a low sheet the item does not show, vanish and then drop (round check 2).
+    this.decor.set(this.open && this.shown ? this.shown : meta.progress.placed);
     if (!this.open) this.dropNew(meta.progress.placed);
     this.collection.setDot(!!meta.affordable);
     this.updateGuide();
