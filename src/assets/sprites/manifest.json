@@ -3,9 +3,9 @@
  "quality": 90,
  "sheets": {
   "art1": {
-   "frames": 52,
+   "frames": 58,
    "size": "2048x2048",
-   "bytes": 652830
+   "bytes": 658868
   },
   "art2": {
    "frames": 27,
@@ -19,7 +19,7 @@
   }
  },
  "inputs": {
-  "script": "d209c7fd2e2f2e27",
+  "script": "8697a246ce54ef37",
   "art/pipeline/t17_kit.py": "46544194d859791c",
   "art/pipeline/t17_pop.py": "bf94106f0ab64066",
   "art/sprites/sbt03/california.png": "20ee8f4639b680e7",

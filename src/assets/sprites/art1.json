@@ -504,6 +504,150 @@
     "y": 0.97059
    }
   },
+  "fx:bit": {
+   "frame": {
+    "x": 990,
+    "y": 1767,
+    "w": 26,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 18
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "fx:confetti": {
+   "frame": {
+    "x": 2020,
+    "y": 1517,
+    "w": 15,
+    "h": 31
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 15,
+    "h": 31
+   },
+   "sourceSize": {
+    "w": 15,
+    "h": 31
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "fx:dot": {
+   "frame": {
+    "x": 830,
+    "y": 1773,
+    "w": 26,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 26
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "fx:puff": {
+   "frame": {
+    "x": 1510,
+    "y": 1714,
+    "w": 57,
+    "h": 57
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 57,
+    "h": 57
+   },
+   "sourceSize": {
+    "w": 57,
+    "h": 57
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "fx:ring": {
+   "frame": {
+    "x": 466,
+    "y": 1774,
+    "w": 97,
+    "h": 97
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 97,
+    "h": 97
+   },
+   "sourceSize": {
+    "w": 97,
+    "h": 97
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "fx:spark": {
+   "frame": {
+    "x": 1966,
+    "y": 1722,
+    "w": 48,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 48
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
   "icon:ad": {
    "frame": {
     "x": 1750,
@@ -770,8 +914,8 @@
   },
   "kit:bubble:door:1": {
    "frame": {
-    "x": 466,
-    "y": 1774,
+    "x": 570,
+    "y": 1799,
     "w": 89,
     "h": 89
    },

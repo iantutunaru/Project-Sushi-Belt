@@ -23,7 +23,7 @@ the bubbles at their sizes, the 9 icons (art1), the flat runners for the shop (a
 t17_kit and t17_pop (nine, bubble, recolour, the bar's darkening), tracked as inputs.
 """
 import argparse, hashlib, io, json, os, sys
-from PIL import Image, ImageChops, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 T10, SBT03 = os.path.join(ROOT, "art", "sprites", "t10"), os.path.join(ROOT, "art", "sprites", "sbt03")
@@ -433,6 +433,57 @@ def kit_frames():
     return f
 
 
+# SB-T16: the effects' particle pieces, drawn here (no master): white, tinted in the game (a burst in a plate's colour,
+# gold, confetti colours), with an ink edge where a paper piece has one, so they read as the stickers' paper. On art1,
+# so a burst batches with the plates (one texture per batch on phones, SB-T16 facts). Design px; pivot the centre.
+FX = {
+    "fx:bit": ("rect", 12, 8, 1.4),       # a paper bit of the order burst
+    "fx:confetti": ("rect", 7, 14, 1.2),  # the win's confetti
+    "fx:spark": ("star", 22, 22, 1.4),    # the deluxe burst's gold sparks, the stars' stamp
+    "fx:puff": ("puff", 26, 26, 0),       # the soft puff where a plate leaves the belt
+    "fx:ring": ("ring", 44, 44, 3.0),     # a ripple round a landing
+    "fx:dot": ("dot", 12, 12, 0),         # a plain round bit
+}
+
+
+def fx_frames():
+    """name -> (group, image, pivot px): the particle pieces, drawn at 4x and scaled down for smooth edges."""
+    f = {}
+    ss = 4
+    for name, (kind, w, h, edge) in FX.items():
+        W, H = px(w) * ss, px(h) * ss
+        im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        e = max(1, round(edge * DENSITY * ss))
+        if kind == "rect":
+            d.rounded_rectangle((0, 0, W - 1, H - 1), radius=min(W, H) // 4, fill=INK + (255,))
+            d.rounded_rectangle((e, e, W - 1 - e, H - 1 - e), radius=max(1, min(W, H) // 4 - e), fill=(255, 255, 255, 255))
+        elif kind == "star":
+            import math
+            cx, cy = W / 2, H / 2
+            def pts(r, k):
+                out = []
+                for i in range(8):
+                    a = -math.pi / 2 + i * math.pi / 4
+                    rr = r if i % 2 == 0 else r * k
+                    out.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
+                return out
+            d.polygon(pts(W / 2 - 1, 0.42), fill=INK + (255,))
+            d.polygon(pts(W / 2 - 1 - e * 1.6, 0.36), fill=(255, 255, 255, 255))
+        elif kind == "puff":
+            # A soft disc: white, alpha falling off from the middle.
+            for r in range(W // 2, 0, -1):
+                a = round(255 * (1 - (r / (W / 2)) ** 2) ** 0.8)
+                d.ellipse((W / 2 - r, H / 2 - r, W / 2 + r, H / 2 + r), fill=(255, 255, 255, a))
+        elif kind == "ring":
+            d.ellipse((0, 0, W - 1, H - 1), outline=(255, 255, 255, 255), width=e)
+        elif kind == "dot":
+            d.ellipse((0, 0, W - 1, H - 1), fill=(255, 255, 255, 255))
+        im = im.resize((W // ss, H // ss), Image.LANCZOS)
+        f[name] = (1, im, (im.width / 2, im.height / 2))
+    return f
+
+
 def skyline(items, order, width):
     """Each frame goes where the top of what is already placed under it is lowest (then leftmost)."""
     sky = [PAD] * width  # the lowest free y in every column
@@ -480,6 +531,7 @@ def inputs_hash():
 def build():
     fr = frames()
     fr.update(kit_frames())
+    fr.update(fx_frames())
     for n, (im, pv) in board_frames().items():
         fr[n] = ("board", im, pv)
     os.makedirs(OUT, exist_ok=True)

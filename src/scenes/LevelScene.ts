@@ -5,6 +5,8 @@ import * as Phaser from 'phaser';
 import type { LevelLog } from '../analytics/levelLog';
 import { TapRecorder, type TapFile, type TapFileMeta } from '../analytics/tapFile';
 import type { SimEvent } from '../core/events';
+import { FxClock } from '../fx/clock';
+import { MOTION } from '../fx/motion';
 import type { LevelDef } from '../core/level';
 import { Sim } from '../core/sim';
 import { TUNING, type Tuning } from '../core/tuning';
@@ -77,6 +79,8 @@ export class LevelScene extends Phaser.Scene {
   private hud!: HudView;
   private hint!: HintView;
   private decor!: DecorView;
+  /** The effects' clock (SB-T16), at the game's speed. */
+  private fxClock = new FxClock();
   private banners: BoardBanner[] = [];
   /** Screens over the board: taps on the board are ignored while one is open, and the Sim stands still. */
   private blockers = 0;
@@ -124,7 +128,8 @@ export class LevelScene extends Phaser.Scene {
     this.belt = new BeltView(this, tex);
     this.chef = new ChefView(this, tex, DEPTH.chef);
     this.tray = new TrayView(this, this.level.traySlots);
-    this.customers = new CustomersView(this, tex, DEPTH.customers, BOARD_DEPTH.customers, this.level.seats, this.level.customers.map((o) => o.length));
+    this.fxClock = new FxClock();
+    this.customers = new CustomersView(this, tex, DEPTH.customers, BOARD_DEPTH.customers, this.level.seats, this.level.customers.map((o) => o.length), MOTION, this.fxClock);
     this.flights = new FlightsView(this, DEPTH.flights);
     this.shownCoins = meta.coins;
     this.hud = new HudView(this, tex, DEPTH.hud, this.level.id, this.sim.tuning.strikes, this.sim.belt.spots, meta.coins, () => this.openPause());
@@ -374,6 +379,7 @@ export class LevelScene extends Phaser.Scene {
   update(time: number, delta: number) {
     // The frame probe's parts (SB-T18, a round only): the rules core, the redraw after a core event, the views.
     let at = probe.now();
+    this.fxClock.tick(delta);
     if (this.blockers === 0) this.sim.advance(delta);
     at = probe.lap('sim', at);
     if (this.dirty) {

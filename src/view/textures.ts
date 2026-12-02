@@ -3,6 +3,7 @@
 // (src/view/art.ts, SB-T15).
 import type * as Phaser from 'phaser';
 import { COLOURS, PAIR, PLATE_R } from './layout';
+import { keepBaked } from './sketch';
 
 /** A strike marker kept, and one lost (SB-T07-Q24); drawn at STAR_R, shown scaled. */
 export const STAR_KEY = 'star';
@@ -36,7 +37,8 @@ export function makeTextures(scene: Phaser.Scene, tex: number) {
     return pts as unknown as Phaser.Math.Vector2[];
   };
   for (const [key, fill] of [[STAR_KEY, COLOURS.star], [STAR_LOST_KEY, COLOURS.starLost]] as const) {
-    if (scene.textures.exists(key)) scene.textures.remove(key);
+    const side = Math.trunc(2 * sr + SHADOW * tex);
+    if (keepBaked(scene, key, side, side)) continue;
     const s = scene.make.graphics({}, false);
     s.fillStyle(COLOURS.ink, 0.35);
     s.fillPoints(starPts(sr + SHADOW * tex, sr + SHADOW * tex, sr), true);
@@ -54,7 +56,7 @@ export function makeTextures(scene: Phaser.Scene, tex: number) {
   const ir = (PLATE_R + 4) * tex;
   for (const steps of [2, 1]) {
     const key = frostKey(steps);
-    if (scene.textures.exists(key)) scene.textures.remove(key);
+    if (keepBaked(scene, key, Math.trunc(2 * ir), Math.trunc(2 * ir))) continue;
     const f = scene.make.graphics({}, false);
     const thick = steps === 2;
     f.fillStyle(COLOURS.ice, thick ? 0.3 : 0.15);
@@ -85,9 +87,9 @@ export function makeTextures(scene: Phaser.Scene, tex: number) {
   }
 
   // The linked pair's board (SB-T14-Q1): a wooden serving board with grain lines, ink outline and hard shadow.
-  if (scene.textures.exists(BOARD_KEY)) scene.textures.remove(BOARD_KEY);
   const bw = PAIR.boardW * tex;
   const bh = PAIR.boardH * tex;
+  if (keepBaked(scene, BOARD_KEY, Math.trunc(bw + SHADOW * tex), Math.trunc(bh + SHADOW * tex))) return;
   const b = scene.make.graphics({}, false);
   b.fillStyle(COLOURS.ink, 0.35);
   b.fillRoundedRect(SHADOW * tex, SHADOW * tex, bw, bh, 12 * tex);
