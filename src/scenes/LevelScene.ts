@@ -10,6 +10,7 @@ import type { Sim } from '../core/sim';
 import { TUNING, type Tuning } from '../core/tuning';
 import { LEVELS } from '../data/levels';
 import type { AdPlacement, Meta } from '../meta/Meta';
+import { motionFor } from '../fx/motion';
 import { probe } from '../platform/frameProbe';
 import { BoardBanner, NewDishCard } from '../screens/LevelCards';
 import { FailPanel, WinPanel } from '../screens/ResultPanels';
@@ -19,7 +20,7 @@ import { setDeluxe } from '../view/art';
 import { HUD } from '../view/layout';
 import { whenArt2 } from './artGate';
 import { Board, DEPTH } from './board';
-import { fitCamera, textureScale } from './camera';
+import { fadeIn, fitCamera, leave, textureScale } from './camera';
 import type { HomeSceneData } from './HomeScene';
 
 /** Pause before a panel shows, so the last bite or the spill can be seen. */
@@ -104,6 +105,8 @@ export class LevelScene extends Phaser.Scene {
       level: this.level,
       tuning: { ...TUNING, ...this.setup.tuning },
       tex,
+      // The Motion switch (SB-T16-Q8): off thins the bursts and drops the shakes, the confetti and the idle motion.
+      motion: motionFor(meta.progress.settings.motion),
       placed: meta.progress.placed,
       hud: { coins: meta.coins, onPause: () => this.openPause() },
     });
@@ -129,6 +132,7 @@ export class LevelScene extends Phaser.Scene {
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.onPointer(p));
     fitCamera(this, this.dpr);
+    fadeIn(this);
   }
 
   /** Design pixels -> CSS pixels in the page (for the headless check). */
@@ -187,15 +191,13 @@ export class LevelScene extends Phaser.Scene {
         if (e.slid) this.board.views.belt.slide(e.plate.id);
         break;
       case 'strike':
-        // SB-T07-Q26: the plates fall, a star flies to the chef, a shake smaller than the fail's.
+        // SB-T07-Q26: the plates fall, a star flies to the chef; the shake is WarningFx's (SB-T16).
         this.board.views.belt.drop(e.fallen);
         this.board.hud!.strike(e.left);
-        this.cameras.main.shake(260, 0.006);
         break;
       case 'failed':
         this.finishRecording('failed');
         this.board.views.belt.spill();
-        this.cameras.main.shake(450, 0.012);
         this.time.delayedCall(PANEL_DELAY_MS.failed, () => this.showFail());
         break;
       case 'continued':
@@ -219,10 +221,11 @@ export class LevelScene extends Phaser.Scene {
         this.blockers--;
       },
       // A round play left from Pause is sent as it stands (SB-T14 round 1's restarts sent nothing).
-      restart: () => {
-        this.leftPage();
-        this.scene.restart({ level: this.level } satisfies LevelSceneData);
-      },
+      restart: () =>
+        leave(this, () => {
+          this.leftPage();
+          this.scene.restart({ level: this.level } satisfies LevelSceneData);
+        }),
       home: () => {
         this.leftPage();
         this.goHome();
@@ -259,8 +262,8 @@ export class LevelScene extends Phaser.Scene {
    */
   private next() {
     whenArt2(this, () => {
-      this.closeOffer();
       if (this.meta.detourDue) {
+        this.closeOffer();
         this.meta.markGuided();
         this.goHome({ guide: true });
         return;
@@ -269,8 +272,11 @@ export class LevelScene extends Phaser.Scene {
         this.goHome();
         return;
       }
-      this.meta.enterLevel();
-      this.scene.restart({ level: this.meta.levelToPlay } satisfies LevelSceneData);
+      leave(this, () => {
+        this.closeOffer();
+        this.meta.enterLevel();
+        this.scene.restart({ level: this.meta.levelToPlay } satisfies LevelSceneData);
+      });
     });
   }
 
@@ -310,11 +316,12 @@ export class LevelScene extends Phaser.Scene {
   private showFail() {
     this.offer = { placement: 'continue', done: false };
     const panel = new FailPanel(this, this.tex, DEPTH.panel, this.sim.canContinue, {
-      retry: () => {
-        this.closeOffer();
-        this.setup.levelLog?.retry(this.level.id);
-        this.scene.restart({ level: this.level } satisfies LevelSceneData);
-      },
+      retry: () =>
+        leave(this, () => {
+          this.closeOffer();
+          this.setup.levelLog?.retry(this.level.id);
+          this.scene.restart({ level: this.level } satisfies LevelSceneData);
+        }),
       continue: () =>
         this.rewarded('continue', () => {
           panel.destroy();
@@ -351,11 +358,13 @@ export class LevelScene extends Phaser.Scene {
 
   /** Home, once the second art group is in (SB-T15-Q4). */
   private goHome(data: HomeSceneData = {}) {
-    whenArt2(this, () => {
-      this.closeOffer();
-      this.meta.leaveLevel();
-      this.scene.start('home', data);
-    });
+    whenArt2(this, () =>
+      leave(this, () => {
+        this.closeOffer();
+        this.meta.leaveLevel();
+        this.scene.start('home', data);
+      }),
+    );
   }
 
   update(time: number, delta: number) {

@@ -4,6 +4,7 @@
 // cards, badges and the ad sheet.
 // Every live button is registered by id, so the headless check (tools/play_check.mjs) can find and tap it.
 import * as Phaser from 'phaser';
+import { MOTION } from '../fx/motion';
 import { addLook, addSlice, ART_SCALE, COIN, coinScale, setLook, setSliceLook } from '../view/art';
 import { Sketch } from '../view/sketch';
 import { COLOURS, DESIGN_H, DESIGN_W } from '../view/layout';
@@ -73,12 +74,40 @@ export interface Tappable {
 
 /** Live tappables by id, for the headless check. */
 const registry = new Map<string, Tappable>();
+/** Each tappable's owner, so an overlay that starts to drop out can take its own out of the registry (SB-T16). */
+const owners = new Map<Tappable, Phaser.GameObjects.GameObject>();
 export const liveTaps = (): ReadonlyMap<string, Tappable> => registry;
 
 /** Register a tappable under an id until `owner` is destroyed. */
 export function registerTap(id: string, t: Tappable, owner: Phaser.GameObjects.GameObject) {
   registry.set(id, t);
-  owner.once('destroy', () => registry.get(id) === t && registry.delete(id));
+  owners.set(t, owner);
+  owner.once('destroy', () => {
+    owners.delete(t);
+    if (registry.get(id) === t) registry.delete(id);
+  });
+}
+
+/** True when `obj` is `root` or inside it. */
+function within(obj: Phaser.GameObjects.GameObject, root: Phaser.GameObjects.Container): boolean {
+  for (let o: Phaser.GameObjects.GameObject | null = obj; o; o = o.parentContainer) if (o === root) return true;
+  return false;
+}
+
+/** Every tappable inside `root` leaves the registry now (its objects may stay on screen a moment longer). */
+function retireTaps(root: Phaser.GameObjects.Container) {
+  for (const [id, t] of [...registry]) {
+    const owner = owners.get(t);
+    if (owner && within(owner, root)) registry.delete(id);
+  }
+}
+
+/** No part inside `root` takes input any more. */
+function stopInput(root: Phaser.GameObjects.Container) {
+  for (const o of root.getAll()) {
+    if (o instanceof Phaser.GameObjects.Container) stopInput(o);
+    else if (o.input) o.disableInteractive();
+  }
 }
 
 /** Text in the kit's font. `resolution` is the texture scale, so text stays sharp at device pixels. */
@@ -186,6 +215,7 @@ export class KitButton implements Tappable {
   private role: ButtonRole;
   /** What sinks while pressed, with its resting y. */
   private sinking: { o: Phaser.GameObjects.Components.Transform; y: number }[] = [];
+  private bounceTween: Phaser.Tweens.Tween | null = null;
 
   constructor(
     readonly scene: Phaser.Scene,
@@ -253,9 +283,21 @@ export class KitButton implements Tappable {
     this.hit.on('pointerout', () => this.press(false));
     this.hit.on('pointerup', () => {
       this.press(false);
-      if (this.enabled) opts.onTap();
+      if (!this.enabled) return;
+      this.bounce();
+      opts.onTap();
     });
+    this.root.once('destroy', () => this.bounceTween?.stop());
     registerTap(opts.id, this, this.root);
+  }
+
+  /** SB-T16 (Done when 4): the button bounces once on release, whatever its tap then does. */
+  private bounce() {
+    const m = MOTION.ui;
+    if (m.buttonBounce <= 0) return;
+    this.bounceTween?.stop();
+    this.root.setScale(1);
+    this.bounceTween = this.scene.tweens.add({ targets: this.root, scale: 1 + m.buttonBounce, duration: m.buttonMs / 2, yoyo: true, ease: 'Quad.easeOut' });
   }
 
   point() {
@@ -331,6 +373,10 @@ export class Overlay {
   private block: Phaser.GameObjects.Zone;
   private fade: Phaser.Tweens.Tween;
   private parts: Phaser.GameObjects.GameObject[] = [];
+  private popTween: Phaser.Tweens.Tween | null = null;
+  /** The centre the panel pops about (its drop-out uses it too). */
+  private centre = { x: DESIGN_W / 2, y: DESIGN_H / 2 };
+  private closing = false;
 
   constructor(
     readonly scene: Phaser.Scene,
@@ -352,17 +398,24 @@ export class Overlay {
    * the first frame (SB-T16-Q9): their hit areas follow the scale. Returns the tween.
    */
   pop(from: number, ms: number, cx: number, cy: number): Phaser.Tweens.Tween {
+    this.popTween?.stop();
+    this.centre = { x: cx, y: cy };
     const s = { v: from };
-    const apply = () => this.inner.setScale(s.v).setPosition(cx * (1 - s.v), cy * (1 - s.v));
+    const apply = () => this.scaleAbout(s.v);
     apply();
-    return this.scene.tweens.add({ targets: s, v: 1, duration: ms, ease: 'Back.easeOut', onUpdate: apply, onComplete: apply });
+    return (this.popTween = this.scene.tweens.add({ targets: s, v: 1, duration: ms, ease: 'Back.easeOut', onUpdate: apply, onComplete: apply }));
+  }
+
+  private scaleAbout(v: number) {
+    this.inner.setScale(v).setPosition(this.centre.x * (1 - v), this.centre.y * (1 - v));
   }
 
   /** Every part at its place now: the dim faded in, the panel at full size (a tap that jumps to the end). */
   settle() {
     this.fade.stop();
+    this.popTween?.stop();
     this.root.setAlpha(1);
-    this.inner.setScale(1).setPosition(0, 0);
+    this.scaleAbout(1);
   }
 
   /** A tap on the dim area round the panel (not on a button). */
@@ -375,6 +428,8 @@ export class Overlay {
    * code-drawn sticker, baked (src/view/sketch.ts). Returns its image.
    */
   panel(tex: number, x: number, y: number, w: number, h: number, fill: number = COLOURS.wall): Phaser.GameObjects.Image | Phaser.GameObjects.NineSlice {
+    // SB-T16 (Done when 4): every panel pops in about its centre (the Win panel then pops with its own numbers).
+    if (!this.popTween) this.pop(MOTION.ui.panelFrom, MOTION.ui.panelMs, x, y);
     if (fill === COLOURS.wall) return this.add(addSlice(this.scene, x, y, KIT.panel, w, h, KIT.panelCorner));
     const s = new Sketch(this.scene, { x: x - w / 2 - 6, y: y - h / 2 - 6, w: w + 16, h: h + 16 }, tex);
     sticker(s.g, x, y, w, h, 26, fill, 7);
@@ -398,8 +453,35 @@ export class Overlay {
     return this.add(kitText(this.scene, tex, x, y, s, size, colour));
   }
 
+  /**
+   * SB-T16 (Done when 4): the overlay drops out (the panel shrinks a little as everything fades) and is then removed.
+   * Taps stop at once and its buttons leave the registry now, so nothing on it can be tapped while it goes.
+   */
   destroy() {
-    this.root.destroy();
+    if (this.closing) return;
+    this.closing = true;
+    const m = MOTION.ui;
+    retireTaps(this.root);
+    stopInput(this.root);
+    this.fade.stop();
+    this.popTween?.stop();
+    if (m.panelOutMs <= 0 || !this.root.active) {
+      this.root.destroy();
+      return;
+    }
+    const s = { v: this.inner.scaleX };
+    const to = s.v * m.panelOutTo;
+    this.scene.tweens.add({
+      targets: s,
+      v: to,
+      duration: m.panelOutMs,
+      ease: 'Quad.easeIn',
+      onUpdate: (tw) => {
+        this.scaleAbout(s.v);
+        this.root.setAlpha(1 - tw.progress);
+      },
+      onComplete: () => this.root.destroy(),
+    });
   }
 }
 

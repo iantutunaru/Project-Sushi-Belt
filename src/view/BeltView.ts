@@ -2,7 +2,7 @@
 // (thin ink lines, SB-T17-Q6: images of one baked line, each stretched between its two projected ends) and the plates
 // riding on it, each projected from the world and scaled by its depth (src/view/world.ts). Also finds the plate under
 // a tap; the tap area scales with the plate (SB-T17-Q8).
-import type * as Phaser from 'phaser';
+import * as Phaser from 'phaser';
 import type { Sim } from '../core/sim';
 import type { Plate } from '../core/types';
 import { easeInQuad, FxClock, hump, progress } from '../fx/clock';
@@ -124,11 +124,19 @@ export class BeltView {
     this.plates.clear();
   }
 
-  /** A strike (SB-T07-Q26): the plates pushed off the chef's spot tumble off the belt and fade. */
+  /**
+   * A strike (SB-T07-Q26): the plates pushed off the chef's spot tumble off the belt and fade; SB-T16 (Done when 4):
+   * they flash white first, for `strike.flashMs`.
+   */
   drop(fallen: readonly Plate[]) {
     const imgs = fallen.flatMap((p) => [this.plates.detach(p.id), this.plates.detach(boardId(p.id)), this.plates.detach(frostId(p.id))]);
+    const flashMs = this.motion.strike.flashMs;
     for (const img of imgs) {
       if (!img) continue;
+      if (flashMs > 0) {
+        img.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
+        this.scene.time.delayedCall(flashMs, () => img.active && img.clearTint().setTintMode(Phaser.TintModes.MULTIPLY));
+      }
       this.scene.tweens.add({
         targets: img,
         y: img.y + 140 + Math.random() * 60,

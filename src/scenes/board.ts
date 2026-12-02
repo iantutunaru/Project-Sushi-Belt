@@ -11,10 +11,13 @@ import { ChangeOverFx } from '../fx/ChangeOverFx';
 import { FxClock } from '../fx/clock';
 import type { Fx, FxContext, FxDepths, FxViews } from '../fx/context';
 import { FinishFx } from '../fx/FinishFx';
+import { FrostFx } from '../fx/FrostFx';
 import { MOTION, type Motion } from '../fx/motion';
 import { OrderFx } from '../fx/OrderFx';
+import { RefusedFx } from '../fx/RefusedFx';
 import { SetDownFx } from '../fx/SetDownFx';
 import { TapFx } from '../fx/TapFx';
+import { WarningFx } from '../fx/WarningFx';
 import { WinFx } from '../fx/WinFx';
 import { BeltView } from '../view/BeltView';
 import { BoardView } from '../view/BoardView';
@@ -71,7 +74,7 @@ export class Board implements FxContext {
     new BoardView(scene);
     this.decor = new DecorView(scene, tex, setup.placed);
     const belt = new BeltView(scene, tex, motion, clock);
-    const chef = new ChefView(scene, tex, DEPTH.chef);
+    const chef = new ChefView(scene, tex, DEPTH.chef, motion, clock);
     const tray = new TrayView(scene, level.traySlots, motion, clock);
     const customers = new CustomersView(scene, tex, DEPTH.customers, BOARD_DEPTH.customers, level.seats, level.customers.map((o) => o.length), motion, clock);
     const flights = new FlightsView(scene, DEPTH.flights, motion, clock);
@@ -85,6 +88,10 @@ export class Board implements FxContext {
     new ChangeOverFx(this);
     new OrderFx(this);
     new WinFx(this);
+    // Tier 2 (SB-T16 Done when 4).
+    new FrostFx(this);
+    new RefusedFx(this);
+    new WarningFx(this);
     this.fx = [new FinishFx(this)];
     scene.events.once('shutdown', () => (scene.tweens.timeScale = 1));
   }

@@ -3,7 +3,10 @@
 // bottom bar; Settings and the coins in the top bar. Tapping a decor slot opens its sheet. The first purchase's detour
 // pulses the affordable item with the hint's hand (SB-T08-Q8). Holds no rules: everything goes through Meta.
 import * as Phaser from 'phaser';
-import type { DecorSlot } from '../meta/economy';
+import { DISHES } from '../data/dishes';
+import { GOLD, PIECE } from '../fx/context';
+import { motionFor } from '../fx/motion';
+import { DECOR_SLOTS, type DecorSlot } from '../meta/economy';
 import type { Meta } from '../meta/Meta';
 import { CollectionScreen, SettingsScreen, ShopScreen, SlotSheet, type ScreenCtx } from '../screens/MetaScreens';
 import { coinImage, KIT, kitButton, kitText, TEXT_SIZE, topBar, type KitButton } from '../ui/kit';
@@ -15,7 +18,7 @@ import { BOARD_DEPTH, DESIGN_W, HOME, HUD } from '../view/layout';
 import { addLook, ART_SCALE, artScale, LOGO, PAW, setDeluxe } from '../view/art';
 import { TrayView } from '../view/TrayView';
 import { whenArt2 } from './artGate';
-import { fitCamera, textureScale } from './camera';
+import { fadeIn, fitCamera, leave, textureScale } from './camera';
 import type { LevelSceneData } from './LevelScene';
 
 export interface HomeSceneData {
@@ -35,6 +38,9 @@ export class HomeScene extends Phaser.Scene {
   private hand: Phaser.GameObjects.Image | null = null;
   private guideOn = false;
   private open = false;
+  /** What each decor slot showed at the last refresh: a slot that gains an item drops it in (SB-T16). */
+  private shown: Record<DecorSlot, string | null> | null = null;
+  private burst: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
 
   constructor() {
     super('home');
@@ -47,6 +53,7 @@ export class HomeScene extends Phaser.Scene {
     this.guideOn = !!data.guide;
     this.open = false;
     this.hand = null;
+    this.shown = null;
   }
 
   create() {
@@ -65,6 +72,19 @@ export class HomeScene extends Phaser.Scene {
     new TrayView(this, meta.levelToPlay.traySlots);
     new CustomersView(this, tex, DEPTH.customers, BOARD_DEPTH.customers, 3).empty();
     this.decor = new DecorView(this, tex, meta.progress.placed, { onSlot: (s) => this.openSlot(s) });
+    // A bought item's burst (SB-T16 Done when 5): paper bits over the board, under the menus' overlays.
+    this.burst = this.add.particles(0, 0, 'art1', {
+      frame: PIECE.bit,
+      emitting: false,
+      speed: { min: 110, max: 220 },
+      angle: { min: 200, max: 340 },
+      lifespan: 600,
+      gravityY: 480,
+      rotate: { min: 0, max: 360 },
+      scale: { start: ART_SCALE * 0.9, end: ART_SCALE * 0.5 },
+      alpha: { start: 1, end: 0, ease: 'Cubic.easeIn' },
+    });
+    this.burst.setDepth(DEPTH.ui - 1);
 
     coinImage(this, HUD.coins.iconX, HUD.y, HUD.coins.r).setDepth(DEPTH.ui);
     this.coinText = kitText(this, tex, HUD.coins.textX, HUD.y, '', TEXT_SIZE.body).setOrigin(0, 0.5).setDepth(DEPTH.ui);
@@ -108,6 +128,7 @@ export class HomeScene extends Phaser.Scene {
     this.events.once('shutdown', off);
     this.refresh();
     fitCamera(this, this.dpr);
+    fadeIn(this);
   }
 
   /** Coins, decor and the dot follow the progress. */
@@ -115,8 +136,30 @@ export class HomeScene extends Phaser.Scene {
     const { meta } = this;
     this.coinText.setText(meta.coins.toLocaleString('en-US'));
     this.decor.set(meta.progress.placed);
+    this.dropNew(meta.progress.placed);
     this.collection.setDot(!!meta.affordable);
     this.updateGuide();
+  }
+
+  /** A slot that gained an item since the last refresh: it drops in with a burst (none at the scene's start). */
+  private dropNew(placed: Record<DecorSlot, string | null>) {
+    const before = this.shown;
+    this.shown = { ...placed };
+    if (!before) return;
+    const m = motionFor(this.meta.progress.settings.motion).home;
+    const colours = [GOLD, ...Object.values(DISHES).map((d) => d.colour)];
+    for (const slot of DECOR_SLOTS) {
+      if (!placed[slot] || placed[slot] === before[slot]) continue;
+      const points = this.decor.landed(slot, m.drop, m.dropMs);
+      if (!this.burst || m.burst <= 0) continue;
+      this.time.delayedCall(m.dropMs, () => {
+        for (const p of points)
+          for (let i = 0; i < m.burst; i++) {
+            this.burst!.setParticleTint(colours[i % colours.length]);
+            this.burst!.explode(1, p.x, p.y);
+          }
+      });
+    }
   }
 
   /** The first purchase (SB-T08-Q8): the affordable item's slot (or Collection, for a deluxe dish) pulses, the hand
@@ -155,17 +198,21 @@ export class HomeScene extends Phaser.Scene {
 
   private play() {
     if (this.open) return;
-    whenArt2(this, () => {
-      this.meta.enterLevel();
-      this.scene.start('level', { level: this.meta.levelToPlay } satisfies LevelSceneData);
-    });
+    whenArt2(this, () =>
+      leave(this, () => {
+        this.meta.enterLevel();
+        this.scene.start('level', { level: this.meta.levelToPlay } satisfies LevelSceneData);
+      }),
+    );
   }
 
   /** Reset progress, confirmed: the game starts again as a first visit (level 1 with the logo). */
   private reset() {
-    this.meta.reset();
-    this.meta.enterLevel();
-    this.scene.start('level', { level: this.meta.levels[0], logo: true } satisfies LevelSceneData);
+    leave(this, () => {
+      this.meta.reset();
+      this.meta.enterLevel();
+      this.scene.start('level', { level: this.meta.levels[0], logo: true } satisfies LevelSceneData);
+    });
   }
 
   update(time: number) {

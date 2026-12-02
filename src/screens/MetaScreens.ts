@@ -288,7 +288,7 @@ export class SettingsScreen extends MetaScreen {
     private onReset: () => void,
     private onSound: (on: boolean) => void,
   ) {
-    const { tops, h } = column([TITLE_H, SET_ROW, SET_ROW, SET_ROW, RESET.h + 5], CY);
+    const { tops, h } = column([TITLE_H, SET_ROW, SET_ROW, SET_ROW, SET_ROW, RESET.h + 5], CY);
     super(ctx, onClose, h, RESET.w + 2 * MENU.pad);
     this.tops = tops;
     this.title(tops[0], 'Settings');
@@ -301,6 +301,8 @@ export class SettingsScreen extends MetaScreen {
       ['sound', 'Sound'],
       ['music', 'Music'],
       ['haptics', 'Haptics'],
+      // SB-T16-Q8: off means no camera shake, no confetti, no idle motion, thinner bursts.
+      ['motion', 'Motion'],
     ] as const;
     rows.forEach(([key, name], i) => {
       const y = this.tops[1 + i] + SET_ROW / 2;
@@ -313,7 +315,7 @@ export class SettingsScreen extends MetaScreen {
         this.rebuild();
       } });
     });
-    this.button(tex, { id: 'reset', x: CX, y: this.tops[4] + RESET.h / 2, w: RESET.w, h: RESET.h, label: 'Reset progress', role: 'danger', textSize: TEXT_SIZE.body + 2, onTap: () => {
+    this.button(tex, { id: 'reset', x: CX, y: this.tops[5] + RESET.h / 2, w: RESET.w, h: RESET.h, label: 'Reset progress', role: 'danger', textSize: TEXT_SIZE.body + 2, onTap: () => {
       new MessageSheet(scene, tex, 'Clear all progress? This cannot be undone.', [
         { id: 'confirmKeep', label: 'Keep', role: 'main', onTap: () => undefined },
         { id: 'confirmClear', label: 'Clear', role: 'danger', onTap: () => this.onReset() },

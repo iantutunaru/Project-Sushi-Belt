@@ -97,6 +97,40 @@ export interface Motion {
     coinPulse: number;
     coinPulseMs: number;
   };
+  // ---- Tier 2 (SB-T16 Done when 4) ----
+  /** A frozen plate's frost cracks (`frostMelted`, a step left): ice shards; thawed (none left): shards and a glint. */
+  frost: {
+    shards: number;
+    shardSpeed: number;
+    shardMs: number;
+    /** The glint: a white star that grows and fades over the plate, also on a tap refused for frost. */
+    glintMs: number;
+    glintSize: number;
+  };
+  /** A tap the rules refused shows its cause on top of the plate's shake: the full tray's holes flash red. */
+  refused: { flashMs: number };
+  /** The overflow countdown: the chef jumps as it starts; each new number pops in. */
+  warning: { alarmHop: number; alarmMs: number; countPop: number; countMs: number };
+  /** A strike: the fallen plates flash white before they tumble. */
+  strike: { flashMs: number };
+  /** Camera shakes, only on a strike and a fail (Q7): time and strength (Phaser's fraction of the view). */
+  shake: { strikeMs: number; strike: number; failMs: number; fail: number };
+  /** Kit buttons bounce on release; panels pop in and drop out; scenes fade between levels and Home. */
+  ui: {
+    buttonBounce: number;
+    buttonMs: number;
+    panelFrom: number;
+    panelMs: number;
+    panelOutTo: number;
+    panelOutMs: number;
+    fadeOutMs: number;
+    fadeInMs: number;
+  };
+  // ---- Tier 3 (SB-T16 Done when 5) ----
+  /** Life at rest (Q10): the chef and the customers breathe, taller by `breathe` at the top, each out of step. */
+  idle: { breathe: number; breatheMs: number };
+  /** Home: a bought decor item drops into its slot with a burst; the new-dish card's dish pops in. */
+  home: { drop: number; dropMs: number; burst: number; cardFrom: number; cardMs: number; cardDelayMs: number };
 }
 
 export const MOTION: Motion = {
@@ -119,7 +153,35 @@ export const MOTION: Motion = {
     coinPulse: 0.28,
     coinPulseMs: 180,
   },
+  frost: { shards: 12, shardSpeed: 200, shardMs: 460, glintMs: 320, glintSize: 1.6 },
+  // One flash of a third of a second: under three flashes a second (WCAG 2.3.1, research section 9) even when taps repeat.
+  refused: { flashMs: 340 },
+  warning: { alarmHop: 12, alarmMs: 240, countPop: 1.4, countMs: 220 },
+  strike: { flashMs: 110 },
+  // The values LevelScene used before SB-T16 (SB-T07-Q26: the strike's smaller than the fail's).
+  shake: { strikeMs: 260, strike: 0.006, failMs: 450, fail: 0.012 },
+  ui: { buttonBounce: 0.08, buttonMs: 170, panelFrom: 0.86, panelMs: 220, panelOutTo: 0.9, panelOutMs: 130, fadeOutMs: 150, fadeInMs: 220 },
+  idle: { breathe: 0.022, breatheMs: 2600 },
+  home: { drop: 60, dropMs: 260, burst: 14, cardFrom: 0.3, cardMs: 280, cardDelayMs: 120 },
 };
+
+/**
+ * The Motion switch (Q8, Done when 6): off means no camera shake, no confetti, no idle motion and thinner bursts; the
+ * pops and the flights stay, since they say what happened.
+ */
+export function motionFor(on: boolean, base: Motion = MOTION): Motion {
+  if (on) return base;
+  const half = (n: number) => Math.ceil(n / 2);
+  return withPatch(base, {
+    tap: { puff: half(base.tap.puff) },
+    order: { bits: half(base.order.bits), gold: half(base.order.gold) },
+    win: { confetti: 0 },
+    frost: { shards: half(base.frost.shards) },
+    shake: { strike: 0, fail: 0 },
+    idle: { breathe: 0 },
+    home: { burst: half(base.home.burst) },
+  });
+}
 
 type Patch<T> = { [K in keyof T]?: T[K] extends object ? Partial<T[K]> : T[K] };
 export type MotionPatch = Patch<Motion>;

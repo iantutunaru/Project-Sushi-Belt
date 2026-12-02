@@ -5,8 +5,11 @@
 //    (rules section 3; the countdown still starts only on a full belt) on a small wooden placard standing on the
 //    station's front edge (SB-T17-Q14), shown only while it runs.
 // The bubble, the held plates and the "!" sit at an overlay depth, so the station's front never covers them.
+// SB-T16: the chef breathes at rest (tier 3), jumps as the countdown starts (`alarm`), and each new number pops in.
 import type * as Phaser from 'phaser';
 import type { Sim } from '../core/sim';
+import { easeOutQuad, FxClock, hump, progress } from '../fx/clock';
+import { MOTION, type Motion } from '../fx/motion';
 import { addLook, ART_SCALE, chefFrame, frostFrame, PAIR_BOARD, plateKey, setLook, type ChefMood } from './art';
 import { CHEF, COLOURS, depthAt, PAIR } from './layout';
 import { bakeTexture } from './sketch';
@@ -54,12 +57,18 @@ export class ChefView {
   private bang: Phaser.GameObjects.Text;
   private count: Phaser.GameObjects.Text;
   private placard: Phaser.GameObjects.Image;
+  /** The effects' clock when the countdown started (the jump) and when its number last changed (the pop). */
+  private alarmAt = -Infinity;
+  private countAt = -Infinity;
+  private shownCount = '';
 
   /** `depth` is the overlay's (the bubble and what is in it); the body's comes from his place on the board. */
   constructor(
     scene: Phaser.Scene,
     tex: number,
     depth: number,
+    private motion: Motion = MOTION,
+    private clock: FxClock = new FxClock(),
   ) {
     this.scene = scene;
     this.depth = depth;
@@ -110,6 +119,11 @@ export class ChefView {
     return img.setVisible(true).setPosition(x, y);
   }
 
+  /** The countdown started (SB-T16): the chef jumps once. */
+  alarm() {
+    this.alarmAt = this.clock.now;
+  }
+
   private showBubble(x: number, warn: boolean) {
     this.bubble.setTint(warn ? COLOURS.warn : COLOURS.white).setVisible(true).setX(x);
   }
@@ -125,7 +139,15 @@ export class ChefView {
     // Moods (SB-T10-Q5): alarmed while the countdown runs, happy on a win, else calm.
     const mood: ChefMood = sim.phase === 'won' ? 'happy' : overflow ? 'alarmed' : 'calm';
     this.glow.setVisible(false);
-    setLook(this.chef, chefFrame(mood)).setPosition(CHEF.x + dx, CHEF.y);
+    const now = this.clock.now;
+    const { idle, warning } = this.motion;
+    // Breathing (SB-T16-Q10): a few percent taller and a little narrower, slow; the customers breathe out of step.
+    const b = idle.breathe * Math.sin((2 * Math.PI * now) / idle.breatheMs);
+    const hop = warning.alarmHop * hump(progress(now, this.alarmAt, warning.alarmMs));
+    const ks = CHEF.s * ART_SCALE;
+    setLook(this.chef, chefFrame(mood))
+      .setPosition(CHEF.x + dx, CHEF.y - hop)
+      .setScale(ks * (1 - b * 0.5), ks * (1 + b));
     if (!waiting) {
       this.bubble.setVisible(false);
       this.plate.setVisible(false);
@@ -134,6 +156,7 @@ export class ChefView {
       this.board?.setVisible(false);
       this.bang.setVisible(false);
       this.count.setText('');
+      this.shownCount = '';
       this.placard.setVisible(false);
       return;
     }
@@ -166,10 +189,19 @@ export class ChefView {
     if (overflow) {
       const pulse = 0.35 + 0.3 * Math.abs(Math.sin(time / 120));
       this.glow.setVisible(true).setAlpha(pulse);
-      this.count.setText(String(Math.ceil(k.warning! / sim.tuning.ticksPerSecond)));
+      const n = String(Math.ceil(k.warning! / sim.tuning.ticksPerSecond));
+      if (n !== this.shownCount) {
+        this.shownCount = n;
+        this.count.setText(n);
+        this.countAt = now;
+      }
+      // Each new number pops in from larger (SB-T16 Done when 4: the countdown ticks visibly).
+      const pop = 1 + (warning.countPop - 1) * (1 - easeOutQuad(progress(now, this.countAt, warning.countMs)));
+      this.count.setScale(pop);
       this.placard.setVisible(true);
     } else {
       this.count.setText('');
+      this.shownCount = '';
       this.placard.setVisible(false);
     }
   }

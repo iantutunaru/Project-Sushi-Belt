@@ -4,6 +4,7 @@
 import type * as Phaser from 'phaser';
 import type { DishId } from '../core/types';
 import { DISHES } from '../data/dishes';
+import { MOTION } from '../fx/motion';
 import { column, kitText, Overlay, registerTap, sticker, TEXT_SIZE } from '../ui/kit';
 import { addLook, ART_SCALE, artScale, cardPlate, LOGO } from '../view/art';
 import { Sketch } from '../view/sketch';
@@ -61,6 +62,12 @@ export class NewDishCard {
       const p = plates[i];
       o.add(p.setY(tops[i + 1] + p.displayHeight / 2));
       o.text(tex, CX, tops[i + 1] + p.displayHeight + NAME_GAP + NAME_H / 2, DISHES[d].name, TEXT_SIZE.body);
+      // SB-T16 (Done when 5): the dish pops in after the panel, one after another.
+      const m = MOTION.home;
+      if (m.cardMs > 0) {
+        p.setScale(ART_SCALE * m.cardFrom);
+        scene.tweens.add({ targets: p, scale: ART_SCALE, duration: m.cardMs, delay: m.cardDelayMs * (i + 1), ease: 'Back.easeOut' });
+      }
     });
     const zone = o.add(scene.add.zone(CX, DESIGN_H / 2, DESIGN_W * 3, DESIGN_H * 3).setInteractive());
     let closed = false;

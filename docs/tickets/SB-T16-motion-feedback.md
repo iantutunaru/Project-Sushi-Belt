@@ -194,6 +194,9 @@ recommended one unless the row says otherwise.
 - 2026-12-02, chat 3 (Opus, high effort): the options page's open details looked at frame by frame and fixed, a
   blocker found by the round check (blank stages at 3x) fixed, round 1 (the picks, Q25 to Q30), tier 1 folded in and
   Done when 7's shots; two `round-checker` runs (Opus, high; about 120k and 109k tokens).
+- 2026-12-02, chat 4 (Opus, high effort): tiers 2 and 3, the Motion switch, the cue list, tier 2's frames, the play
+  check with the motion on and off; no question round (Q14 covers what was built), no helpers. Stopped at the quiet zone
+  (250k) before the phone round.
 
 ## Handoff
 
@@ -386,3 +389,57 @@ Checked: `npm test` 122 passed, typecheck, `play_check.mjs` on the preview build
   tool or with Python using `newline=''`.
 
 **Start line for the next chat:** **Model:** Opus, high effort. `Read docs/tickets/closed/SB-T19-mark-board-frost-art.md and do it.`
+
+### Chat 4 hand-over (2026-12-02)
+
+**Done** (commit after this hand-over's, on `sb-t16`; stopped at the quiet zone, 250k, before the round):
+- **Tier 2** (Done when 4): `src/fx/FrostFx.ts` (light blue shards off the rim at a crack, over their own plate; a white
+  glint on the rim when thawed and on a tap refused for frost), `RefusedFx.ts` (`TrayView.flash`: a red ring round each
+  tray slot once, 0.34 s), `WarningFx.ts` (`ChefView.alarm`: a 12 px jump as the countdown starts; the camera shakes of
+  a strike and a fail moved here from LevelScene, their old numbers in `MOTION.shake`); in `ChefView` each new countdown
+  number pops in from 1.4; `BeltView.drop` flashes the fallen plates white for 110 ms; `ui/kit.ts`: buttons bounce on
+  release, every panel pops in (from 0.86) and drops out (to 0.9, fading, 0.13 s; its buttons leave the registry and
+  stop taking input at once), the Win panel keeps its own pop; `scenes/camera.ts` `fadeIn`/`leave`: a fade through the
+  ink colour (0.15 s out, 0.22 s in) on Next, Retry, Restart, Home, Level N and Reset.
+- **Tier 3** (Done when 5): the chef and the customers breathe (2.2%, 2.6 s, each customer on its own period and
+  phase); on Home a newly placed decor item drops in and bursts (`DecorView.landed`, `HomeScene.dropNew`); the new-dish
+  card's dish pops in.
+- **The Motion switch** (Done when 6): `settings.motion` in the progress and the save (a save from before takes the
+  device's setting), first set from `prefers-reduced-motion` (`main.ts`), a Motion row in Settings; `motionFor(on)` in
+  `fx/motion.ts` (off: no shakes, no confetti, no breathing, bursts at half); LevelScene's board and Home's burst use it.
+- **The cue list** (Done when 11): rules section 9 rewritten as one table with "With Motion off" and empty sound and
+  haptic columns.
+- `src/README.md` (tier 2, the switch, the kit's motion); AGENTS.md (`game_freeze.mjs` `mash`, `SB_MOTION=off`).
+- **Done when 7, tier 2's frames** (`docs/sessions/SB-T16-shots/tier2-*.png`, headless at iPhone size): the crack's
+  shards, the thaw's glint, the strike's white flash, the full tray's rings, the countdown. Every plate on the belt and
+  every order bubble is uncovered; the shards cover part of their own frozen plate's rim for under half a second (that
+  plate cannot be tapped yet).
+
+Checked: `npm test` 125 passed (the new save test fails on the code before: `settings.motion` undefined); at the end
+`checker.test.ts`'s "re-rolls with the next seed" timed out at 5.4 to 5.7 s three times, as did the code before this
+chat (stashed), while other chats' servers ran: the index's note of SB-T18 chat 2, no core file changed; typecheck;
+`play_check.mjs` on the preview build (`dist-alt`, 4176) with the motion on and with `SB_MOTION=off`: every check true,
+no error, no placeholder, the switch's first position follows the device and flips both ways; the same `SB_MOTION=off`
+check fails on the old build (4174, no switch: `motionFirst`, `motionFlips`, `motionBack` false).
+
+**Left, in order:**
+1. `npm run levels` against the numbers before the ticket (Done when 8; no file under `src/core/` changed:
+   `git diff --stat ed6be97~1 -- src/core` is empty).
+2. A headless frame check with every effect on (`tools/frame_trace.mjs` at 4x and 6x on a level with frost, and the
+   win), before the phone.
+3. **The phone round** (`guided-session`, its checklist through the `round-checker`): the preview build on the phone
+   with a `round=` link; the frame-rate run (Done when 9: a 30 s run and the win's confetti with plates in flight,
+   SB-T04's bar: average at least 58, no second under 50, `tools/fps_read.py`, `tools/frame_read.py`, the phone's heat);
+   then play on the phone and the PC with Motion on and off (Done when 12): tier 2 and 3 as listed above, the change-over
+   bubble passing behind its neighbour (chat 3), the Settings row. An effect that breaks the bar is cut down and the
+   ticket says what.
+4. The fresh read of the whole diff (`git diff e41983e~0..HEAD` is this chat's part; the ticket's first commit is
+   `ed6be97`): a `checker`, then the close (Done when 13).
+
+**Gotchas.**
+- Another chat's servers held 5173, 5174 and 4174; this chat built into `dist-alt` and used `preview-alt` (4176).
+- A burst emitted under its plate (as the tap's puff) is hidden by the plate when it is slow or small: the shards
+  needed the rim as their start and the plate's depth plus a little.
+- `Overlay.destroy()` now animates: code that needs the overlay's objects gone at once must not rely on it.
+
+**Start line for the next chat:** **Model:** Opus, high effort. `Read docs/tickets/SB-T16-motion-feedback.md and do it.`

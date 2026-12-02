@@ -414,6 +414,7 @@ export class CustomersView {
     const now = this.clock.now;
     this.renderLeavers(now);
     const seat = this.motion.seat;
+    const idle = this.motion.idle;
     for (let i = 0; i < this.all.length; i++) {
       const s = this.all[i];
       const c = s.customer;
@@ -429,10 +430,12 @@ export class CustomersView {
       const t = this.placeOf(s, now);
       const hop = eating ? Math.abs(Math.sin(time / 110)) * 0.08 : 0;
       const bounce = seat.bounce * hump(progress(now, s.bounceAt, seat.bounceMs));
+      // Breathing at rest (SB-T16-Q10): each spot on its own period and phase, so no two customers breathe in step.
+      const breathe = idle.breathe * Math.sin((2 * Math.PI * now) / (idle.breatheMs * (1 + 0.11 * (i % 3))) + i * 1.9);
       const k = s.scale * t.k * ART_SCALE;
       s.body
         .setPosition(t.x, t.feet)
-        .setScale(k * (1 - hop * 0.5 - bounce * 0.5), k * (1 + hop + bounce))
+        .setScale(k * (1 - hop * 0.5 - bounce * 0.5 - breathe * 0.5), k * (1 + hop + bounce + breathe))
         .setAlpha(t.alpha);
       const moving = t.x !== s.x || t.feet !== s.feet || t.k !== 1 || t.alpha !== 1 || t.bk !== 1;
       if (moving || s.moved) {

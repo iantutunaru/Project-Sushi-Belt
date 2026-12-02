@@ -1,5 +1,5 @@
 // SB-T16: a level played headless by the bot (or idle after one tap), the level scene frozen a set time after the
-// nth core event, screenshot at iPhone size. Usage: node tools/game_freeze.mjs <url ?level=N&test> <out.png> <event> <afterMs> <play|idle> [nth]
+// nth core event, screenshot at iPhone size. Usage: node tools/game_freeze.mjs <url ?level=N&test> <out.png> <event> <afterMs> <play|idle|mash> [nth]
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -56,6 +56,11 @@ for (let i = 0; i < 400 && !(await evaluate('window.__frozen')); i++) {
     const p = await evaluate('__sb.botTarget() ?? null');
     if (p) await touch(p);
     await sleep(450);
+  } else if (mode === 'mash') {
+    // SB-T16 chat 4: taps any plate every 150 ms, so the tray fills and a tap is refused for it ('full').
+    const p = await evaluate('__sb.anyPlate()');
+    if (p) await touch(p);
+    await sleep(150);
   } else {
     if (i === 0) { const p = await evaluate('__sb.anyPlate()'); if (p) await touch(p); }
     await sleep(250);

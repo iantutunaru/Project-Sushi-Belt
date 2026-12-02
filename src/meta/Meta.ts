@@ -21,8 +21,10 @@ export class Meta {
     readonly levels: readonly LevelDef[],
     private store: KeyValueStore | null,
     private log: EventLog | null,
+    /** The Motion switch's first position: off when the device asks for reduced motion (SB-T16-Q8). */
+    private motionDefault = true,
   ) {
-    const loaded = loadProgress(store, levels[0].id, (id) => levels.some((l) => l.id === id));
+    const loaded = loadProgress(store, levels[0].id, (id) => levels.some((l) => l.id === id), motionDefault);
     this.progress = loaded.progress;
     this.firstVisit = loaded.fresh;
   }
@@ -164,7 +166,7 @@ export class Meta {
   /** Reset progress (Settings, after the confirm): the save is removed and the game starts as a first visit. */
   reset() {
     clearProgress(this.store);
-    this.progress = P.freshProgress(this.levels[0].id);
+    this.progress = P.freshProgress(this.levels[0].id, this.motionDefault);
     for (const fn of this.listeners) fn();
   }
 }

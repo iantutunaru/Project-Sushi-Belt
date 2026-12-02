@@ -95,6 +95,28 @@ export class DecorView {
     this.draw(0);
   }
 
+  /**
+   * SB-T16 (Done when 5): an item just placed in this slot drops into it and settles; returns where each copy lands, for
+   * the burst.
+   */
+  landed(slot: DecorSlot, drop: number, ms: number): { x: number; y: number }[] {
+    const imgs = this.items.get(slot) ?? [];
+    return imgs.map((img) => {
+      const y = img.y;
+      const sy = img.scaleY;
+      this.scene.tweens.killTweensOf(img);
+      img.setY(y - drop).setAlpha(0);
+      this.scene.tweens.chain({
+        targets: img,
+        tweens: [
+          { y, alpha: 1, duration: ms, ease: 'Quad.easeIn' },
+          { scaleY: sy * 0.88, duration: 70, yoyo: true, ease: 'Quad.easeOut' },
+        ],
+      });
+      return { x: img.x, y };
+    });
+  }
+
   /** Pulse one slot (the first purchase), or none. */
   pulse(slot: DecorSlot | null) {
     this.pulseSlot = slot;

@@ -16,8 +16,14 @@ interface SaveFile {
 }
 
 /** Read the save. `isLevel` says whether a level id exists in the table (a removed level falls back to the first). */
-export function loadProgress(store: KeyValueStore | null, firstLevel: number, isLevel: (id: number) => boolean): { progress: Progress; fresh: boolean } {
-  const fresh = () => ({ progress: freshProgress(firstLevel), fresh: true });
+export function loadProgress(
+  store: KeyValueStore | null,
+  firstLevel: number,
+  isLevel: (id: number) => boolean,
+  /** The Motion switch where the save has none (a first visit, a save from before SB-T16): the device's setting. */
+  motion = true,
+): { progress: Progress; fresh: boolean } {
+  const fresh = () => ({ progress: freshProgress(firstLevel, motion), fresh: true });
   let raw: string | null = null;
   try {
     raw = store?.getItem(SAVE_KEY) ?? null;
@@ -28,7 +34,7 @@ export function loadProgress(store: KeyValueStore | null, firstLevel: number, is
   try {
     const file = JSON.parse(raw) as SaveFile;
     if (!file || file.v !== SAVE_VERSION || typeof file.progress !== 'object') return fresh();
-    return { progress: sanitise(file.progress, firstLevel, isLevel), fresh: false };
+    return { progress: sanitise(file.progress, firstLevel, isLevel, motion), fresh: false };
   } catch {
     return fresh();
   }
@@ -53,8 +59,8 @@ export function clearProgress(store: KeyValueStore | null) {
 }
 
 /** Every field checked against its type and the item table, so a hand-edited or damaged save cannot break the game. */
-function sanitise(s: Partial<Progress>, firstLevel: number, isLevel: (id: number) => boolean): Progress {
-  const p = freshProgress(firstLevel);
+function sanitise(s: Partial<Progress>, firstLevel: number, isLevel: (id: number) => boolean, motion: boolean): Progress {
+  const p = freshProgress(firstLevel, motion);
   if (typeof s.level === 'number' && isLevel(s.level)) {
     p.level = s.level;
     p.finished = s.finished === true;
@@ -66,7 +72,7 @@ function sanitise(s: Partial<Progress>, firstLevel: number, isLevel: (id: number
     const item = typeof id === 'string' ? itemById(id) : undefined;
     if (item?.kind === 'decor' && item.slot === slot && p.owned.includes(item.id)) p.placed[slot] = item.id;
   }
-  for (const k of ['sound', 'music', 'haptics'] as const) if (typeof s.settings?.[k] === 'boolean') p.settings[k] = s.settings[k];
+  for (const k of ['sound', 'music', 'haptics', 'motion'] as const) if (typeof s.settings?.[k] === 'boolean') p.settings[k] = s.settings[k];
   p.noAds = s.noAds === true;
   p.guided = s.guided === true;
   p.inLevel = s.inLevel === true;

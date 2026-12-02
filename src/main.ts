@@ -93,7 +93,9 @@ const setup: LevelSetup = {
 };
 
 // The progress and its save (SB-T08): coins, items, the level reached, the settings.
-const meta = new Meta(LEVELS, store, log);
+// The Motion switch starts from the device's reduced-motion setting (SB-T16-Q8).
+const reducedMotion = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const meta = new Meta(LEVELS, store, log, !reducedMotion);
 
 // The text waits for the game's font (a short cap, so a blocked font cannot hold the game back).
 await Promise.race([document.fonts.load("34px 'Lilita One'").catch(() => undefined), new Promise((r) => setTimeout(r, 2500))]);
