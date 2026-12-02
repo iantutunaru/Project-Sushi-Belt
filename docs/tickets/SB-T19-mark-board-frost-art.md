@@ -60,6 +60,9 @@ painted board, picked by the user from option sheets at game size.
 
 | Id | Decision |
 |---|---|
+| SB-T19-Q1 | **References: the Commons picks on `docs/design/sb-t19-refs.jpg`**, none of the user's own: the anger-symbol emoji (Twemoji, CC BY 4.0) for the mark's shape only; four sushi boards (B1 to B4); frost and ice photos (F1 to F4); for the cracked step a cracked ice sheet and the traditional "cracked ice" pattern (vase, window lattice). Listed in `art/references/SOURCES.md` (SB-T19 section), all 12 re-checked OK. As recommended. |
+| SB-T19-Q2 | **The pair's board shows in the chef's bubble too**, under the two plates as on the belt (today the bubble shows the plates side by side with no board, `ChefView.render`; the ticket's facts assumed it did). As recommended. Not taken: the bubble as it is. |
+| SB-T19-Q3 | **The option sheets' directions.** Anger mark: A the red four-stroke mark painted with a brown ink edge, B the same with a white sticker edge, C an angry puff of steam. Board, seen from straight above: A light hinoki, B red-brown wood, C black lacquer. Frost, each in both steps over two plate colours: A a painted frost ring over the rim with the middle clear, B a thin ice glaze over the whole plate, C chunky ice at the rim cracked in the "cracked ice" pattern. The cracked step is made with the whole frost as the model's image 1 (SB-T10's mood method). Each option measured before the sheet: the plate colour under the frost in both steps, the mark beside all five animals. As recommended. |
 
 ## Run log
 

@@ -197,3 +197,25 @@ photos.json: 55 rows
 | noren_door | indigo noren over a doorway | [Entrance_Into_Sushi_Aoki_(12282216685).jpg](https://commons.wikimedia.org/wiki/File:Entrance_Into_Sushi_Aoki_(12282216685).jpg) | City Foodsters | CC BY 2.0 | `photos/noren_door--commons-entrance-into-sushi-aoki-12282216685.jpg` |
 | noren_door | a noren hung in a door frame | [店印の暖簾.jpg](https://commons.wikimedia.org/wiki/File:%E5%BA%97%E5%8D%B0%E3%81%AE%E6%9A%96%E7%B0%BE.jpg) | Fumi Yana | CC BY 4.0 | `photos/noren_door--commons-.jpg` |
 | noren_door | noren across a shop front | [大森和蝋燭屋_内子町_May_3,_2008.jpg](https://commons.wikimedia.org/wiki/File:%E5%A4%A7%E6%A3%AE%E5%92%8C%E8%9D%8B%E7%87%AD%E5%B1%8B_%E5%86%85%E5%AD%90%E7%94%BA_May_3,_2008.jpg) | nanao wagatsuma | CC BY 2.0 | `photos/noren_door--commons-may-3-2008.jpg` |
+
+## Reference photos for the anger mark, the pair's board and the frost (SB-T19)
+
+Found with `tools/commons_search.py` (grids in `art/work/t19/refs`, gitignored), fetched with its `--get`, re-checked
+by `tools/commons_licence_check.py` on 2026-12-02 (all 12 OK) [V]. Sheet: `docs/design/sb-t19-refs.jpg`; the
+user's pick SB-T19-Q1 (none of the user's own photos). The Twemoji file is an SVG; its copy is Commons' PNG render on
+white.
+
+| Subject | For | Commons file | Author | Licence | Copy |
+|---|---|---|---|---|---|
+| anger_mark | the anger mark's shape only (a manga symbol, no real object) | [Twemoji_1f4a2.svg](https://commons.wikimedia.org/wiki/File:Twemoji_1f4a2.svg) | Twitter | CC BY 4.0 | `photos/anger_mark--commons-twemoji-1f4a2.jpg` |
+| pair_board | red-brown wooden geta (board B) | [Firefly_squid_gunkan_sushi.jpg](https://commons.wikimedia.org/wiki/File:Firefly_squid_gunkan_sushi.jpg) | BanzJapan | CC0 | `photos/pair_board--commons-firefly-squid-gunkan-sushi.jpg` |
+| pair_board | light hinoki board (board A) | [Osaka_20221209185809_(52654124991).jpg](https://commons.wikimedia.org/wiki/File:Osaka_20221209185809_(52654124991).jpg) | inunami | CC BY 2.0 | `photos/pair_board--commons-osaka-20221209185809-52654124991.jpg` |
+| pair_board | a geta on feet, its top | [Higashiizu,_Shizuoka_(54925704037).jpg](https://commons.wikimedia.org/wiki/File:Higashiizu,_Shizuoka_(54925704037).jpg) | Kzaral | CC BY 4.0 | `photos/pair_board--commons-higashiizu-shizuoka-54925704037.jpg` |
+| pair_board | light geta with rolls | [Plato_de_sushi_servido_en_La_Plata,_Argentina_02.jpg](https://commons.wikimedia.org/wiki/File:Plato_de_sushi_servido_en_La_Plata,_Argentina_02.jpg) | Fernando Archuby | CC BY 4.0 | `photos/pair_board--commons-plato-de-sushi-servido-en-la-plata-argen.jpg` |
+| frost | frost crystals (frost A, the ring) | [Ice_crystals_on_glass.jpg](https://commons.wikimedia.org/wiki/File:Ice_crystals_on_glass.jpg) | James from Boulder, USA | CC BY 2.0 | `photos/frost--commons-ice-crystals-on-glass.jpg` |
+| frost | ice fern crystals | [Crystals_3.jpg](https://commons.wikimedia.org/wiki/File:Crystals_3.jpg) | Jlenick17 | CC BY 4.0 | `photos/frost--commons-crystals-3.jpg` |
+| frost | frosted ice, its blue-white (frost B, the glaze) | [Cracked_Ice_(438553803).jpg](https://commons.wikimedia.org/wiki/File:Cracked_Ice_(438553803).jpg) | Sharon Mollerus | CC BY 2.0 | `photos/frost--commons-cracked-ice-438553803.jpg` |
+| frost | a frozen puddle's layers | [Cracked_ice_(22280107296).jpg](https://commons.wikimedia.org/wiki/File:Cracked_ice_(22280107296).jpg) | Ruth Hartnup from Vancouver, Canada | CC BY 2.0 | `photos/frost--commons-cracked-ice-22280107296.jpg` |
+| frost_cracked | a crack through an ice sheet (the cracked step) | [Ice_(1577621223).jpg](https://commons.wikimedia.org/wiki/File:Ice_(1577621223).jpg) | Angelo DeSantis from Berkeley, US | CC BY 2.0 | `photos/frost_cracked--commons-ice-1577621223.jpg` |
+| frost_cracked | the 'cracked ice' pattern (frost C, the cracked step) | [Chinese_Vase_with_Prunus_on_a_‘Cracked_Ice’_Ground_-_ABDMS024071.jpg](https://commons.wikimedia.org/wiki/File:Chinese_Vase_with_Prunus_on_a_%E2%80%98Cracked_Ice%E2%80%99_Ground_-_ABDMS024071.jpg) | not stated | Public domain | `photos/frost_cracked--commons-chinese-vase-with-prunus-on-a-cracked-ic.jpg` |
+| frost_cracked | the 'cracked ice' pattern as a lattice | [冰裂窗_Cracked_Ice_Window_-_panoramio.jpg](https://commons.wikimedia.org/wiki/File:%E5%86%B0%E8%A3%82%E7%AA%97_Cracked_Ice_Window_-_panoramio.jpg) | lienyuan lee | CC BY 3.0 | `photos/frost_cracked--commons-cracked-ice-window-panoramio.jpg` |
