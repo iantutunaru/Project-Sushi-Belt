@@ -63,3 +63,35 @@ the iced plate first (knock 0 s, ticks from 4 s, crashes 10 and 18 s, crack 12 s
 nothing; R5's Place and the price buttons, the bell on a placed or bought item; Retry starts the level music again;
 nothing plays during the pretend ad and the level music starts from its beginning after Close. It could not tell:
 whether touching the chef keeps the iPhone's Auto-Lock off (the phone's setting), and everything heard on the phone.
+
+## Results
+
+Round played 2026-12-02 on the iPhone (iOS Chrome 158 and Safari) and the PC (Chrome), on the build of `2461f6e`. The
+user's reply, every row passing: `R1 smooth · R2 none · R3 yes · R4 yes, smooth · R5 yes · R6 yes · R7 a yes b yes c yes ·
+R8 yes, a b c yes · R9 silent · R10 same, yes · R11 none`. Files sent: one Chrome page load
+(`docs/sessions/events/2026-12-02T19-53-23_t09r2_iOS-Chrome-*`, with its frames file): level 9 twice (one left, one won at
+19:56:56), R5's purchases (`decor:wallArt:0`, `decor:lantern:1`, two deluxe dishes), then level 20 opened and left; the
+tap files of the same load (`docs/sessions/taps/2026-12-02T19-5*_t09r2_*`, and one `t16r2_L20_p3` kept on the phone since
+round t16r2). The other page loads (R3's fail, R7, R8 in Safari, R9) sent no file: a load sends when a play ends on it,
+and those were left by a new address (the project's notes, "Tools between rounds").
+
+| Row | The user | What it settles |
+|---|---|---|
+| R1 | "smooth" | The level loop's AAC seam is gapless on the iPhone in Chrome (the open unknown of the hand-over); the first touch on the chef unlocked the sound. |
+| R2 | "none" (no sound missing, late, too loud or too quiet) | Every play cue heard in balance with the music, the served run rising, the win's run, fade and coin clinks (Done when 1, 7). |
+| R3 | "yes" | The refused knock, the countdown's ticks, the strikes, the fail's run and fade, the ice's crack and tinkle. |
+| R4 | "yes, smooth" | Home's loop is its own tune and its seam is gapless on the iPhone. |
+| R5 | "yes" | The decor drop's bell. |
+| R6 | "yes" | Sound, Music and Haptics each off at once and kept after a reload (Done when 5). |
+| R7 | "a yes b yes c yes" | Chrome on the iPhone: silent while paused after the Home Screen, a lock and a tab switch; the sound back after the tap (Done when 6). |
+| R8 | "yes, a b c yes" | The same in Safari, and the sound heard there (Done when 6). |
+| R9 | "silent" | The ringer switch silences the game, as kept (SB-T04). |
+| R10 | "same, yes" | The PC the same as the phone; after Continue the level music starts again from its beginning (Done when 7). |
+| R11 | "none" | |
+
+Two notes the user added, outside this ticket's Done when, put in the backlog (`docs/design/backlog.md`, the bottom two
+rows): "ice effect is hard to notice" (which part, the look or the sound, is not yet known: R3 heard the crack and
+tinkle on their moments and R2 found no sound too quiet), and "the lanterns should be in front of the painting" (cause
+read in the code: the lanterns and the wall picture share one depth, `BOARD_DEPTH.wallDecor` in
+`src/view/DecorView.ts`, so the order they are added decides).
+
