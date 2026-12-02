@@ -1,6 +1,7 @@
 // A stand-in for a feed portal or itch.io: embeds a spike in a cross-origin iframe (same PC, other port, so
 // another origin) and can hide it or scroll it out of view. Ports: dev host 5174 embeds 5173; preview host
-// 4174 embeds 4173. Query: ?page=pixi|phaser|probe, ?port=NNNN to override, ?allow=0 to drop the allow list.
+// 4174 embeds 4173. Query: ?page=pixi|phaser|probe|game, ?port=NNNN to override, ?allow=0 to drop the allow list.
+// SB-T11: page=game embeds the game itself (the root of the other port), for the frame rows of its phone round.
 
 const params = new URLSearchParams(location.search);
 const page = params.get('page') ?? 'pixi';
@@ -10,12 +11,15 @@ const withAllow = params.get('allow') !== '0';
 
 const frame = document.getElementById('frame') as HTMLIFrameElement;
 const card = document.getElementById('card')!;
-const src = `${location.protocol}//${location.hostname}:${port}${location.pathname.replace(/host\/(index\.html)?$/, '')}${page}/`;
+const src =
+  page === 'game'
+    ? `${location.protocol}//${location.hostname}:${port}/`
+    : `${location.protocol}//${location.hostname}:${port}${location.pathname.replace(/host\/(index\.html)?$/, '')}${page}/`;
 if (withAllow) frame.setAttribute('allow', 'autoplay; fullscreen');
 frame.src = src;
 
 const pages = document.getElementById('pages')!;
-for (const p of ['pixi', 'phaser', 'probe']) {
+for (const p of ['game', 'pixi', 'phaser', 'probe']) {
   for (const allow of [true, false]) {
     const a = document.createElement('a');
     const q = new URLSearchParams(params);

@@ -4,8 +4,12 @@ itch.io needs an index.html at the zip's root; this adds a small chooser there t
 Phaser scenes and the probe. The host page is left out (itch.io itself is the host). The user uploads the zip.
 
 Run after `npm run build:spikes`: python tools/itch_zip.py  ->  dist-itch/sb-t04-spikes.zip
+
+SB-T11: `python tools/itch_zip.py game`, after `npm run build`: the game's build as it is (its index.html at the root,
+Vite's manifest left out)  ->  dist-itch/sushi-parade.zip, for the draft upload (SB-T11-Q4) and the page (SB-T12).
 """
 
+import sys
 import zipfile
 from pathlib import Path
 
@@ -28,7 +32,25 @@ text-decoration:none}</style></head><body>
 """
 
 
+def game() -> None:
+    out = OUT.parent / "sushi-parade.zip"
+    if not (DIST / "index.html").exists() or (DIST / "spikes").exists():
+        raise SystemExit("dist/ is not the game's build: run npm run build first")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for f in sorted(DIST.rglob("*")):
+            rel = f.relative_to(DIST).as_posix()
+            if f.is_dir() or rel.startswith(".vite/"):
+                continue
+            z.write(f, rel)
+    names = zipfile.ZipFile(out).namelist()
+    print(f"wrote {out} ({out.stat().st_size} bytes, {len(names)} files)")
+
+
 def main() -> None:
+    if len(sys.argv) > 1 and sys.argv[1] == "game":
+        game()
+        return
     if not (DIST / ".vite" / "manifest.json").exists():
         raise SystemExit("dist/ is missing: run npm run build:spikes first")
     OUT.parent.mkdir(parents=True, exist_ok=True)
