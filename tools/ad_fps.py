@@ -96,7 +96,8 @@ def read(path: str) -> int:
     head = frames_head(path)
     if head:
         drawn = int(head["canvas"].split("x")[0]) / head["vw"]
-        density = f"canvas {head['canvas']}, drawn at {drawn:g}x (the screen's own {head['dpr']}x)"
+        smooth = {1: ", smoothing on", 0: ", smoothing OFF"}.get(head.get("smooth"), "")  # no field before round 3
+        density = f"canvas {head['canvas']}, drawn at {drawn:g}x (the screen's own {head['dpr']}x){smooth}"
     else:
         density = "canvas unknown (no frames file)"
     print(f"{os.path.basename(path)}\n  {doc.get('browser', '?')}  {density}")

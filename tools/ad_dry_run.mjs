@@ -69,7 +69,7 @@ for (let i = 0; i < 1500; i++) {
   await sleep(50);
 }
 const phase = (await evaluate('__sb.state()')).phase;
-const canvas = await evaluate("(() => { const c = document.querySelector('canvas'); return c.width + 'x' + c.height + ' shown ' + Math.round(c.getBoundingClientRect().width) + 'x' + Math.round(c.getBoundingClientRect().height); })()");
+const canvas = await evaluate("(() => { const c = document.querySelector('canvas'); return c.width + 'x' + c.height + ' shown ' + Math.round(c.getBoundingClientRect().width) + 'x' + Math.round(c.getBoundingClientRect().height) + ', smoothing ' + (__sb.game.renderer.gl.getContextAttributes().antialias ? 'on' : 'off'); })()");
 const x2 = phase === 'won' && (await tapButton('x2', 6000));
 const closed = x2 && (await tapButton('adClose', 9000));
 if (closed) await sleep(16000);

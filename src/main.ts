@@ -27,6 +27,9 @@ import './style.css';
 
 const params = new URLSearchParams(location.search);
 const dpr = Number(params.get('dpr')) || window.devicePixelRatio || 1;
+// `aa=0` asks for a drawing surface without the browser's smoothing (multisampling), for SB-T11's round 3: Phaser
+// asks for a smoothed one unless told otherwise, and on a 3x screen that multiplies the drawing work per pixel.
+const smoothSurface = params.get('aa') !== '0';
 
 // The local store; a browser may block it (private mode), then everything still runs without it.
 let store: KeyValueStore | null = null;
@@ -148,7 +151,7 @@ const game = new Phaser.Game({
   antialias: true,
   // The sprite sheets are power-of-two: mipmaps keep the art smooth where it shows smaller than it was cut (a PC
   // screen at about 1 device pixel per design pixel; SB-T15).
-  render: { mipmapFilter: 'LINEAR_MIPMAP_LINEAR' },
+  render: { mipmapFilter: 'LINEAR_MIPMAP_LINEAR', antialiasGL: smoothSurface },
   banner: false,
   scale: {
     mode: Phaser.Scale.NONE,
