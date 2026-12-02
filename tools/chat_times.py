@@ -1,21 +1,15 @@
 """Where each chat's time goes, read from the Claude Code transcripts of this project.
 
 Per chat (main transcript only): the first request's context, the context at the first project Edit or Write and
-the requests before it, tool time by kind of command; with --slow N, the slowest tool calls of the last N chats.
+the requests up to it, tool time by kind of command; with --slow N, the slowest tool calls of the last N chats.
 Usage: chat_times.py [--slow N]. Read-only.
 """
 import json
 import re
 import sys
 from collections import defaultdict
-from datetime import datetime
-from pathlib import Path
 
-ROOT = Path.home() / ".claude" / "projects" / "E--Documents-Claude-Games-for-CV-Project-Sushi-Belt"
-
-
-def ts(s):
-    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+from chat_log import ROOT, ts
 
 
 def kind(name, inp):
@@ -35,7 +29,7 @@ def kind(name, inp):
             ("comfy/art pipeline", r"comfy|art/pipeline|t1\d_|t19_"),
             ("node tools/*", r"node tools/|node \S*scratchpad|npx tsx"),
             ("python", r"python"),
-            ("usage", r"npm run usage"),
+            ("usage", r"npm run usage"),  # a label in the --slow list; its time is in "other"
         ]
         for k, p in pats:
             if re.search(p, c2):
@@ -69,7 +63,7 @@ def analyse(path):
     seen_msg = set()
     t0 = t1 = None
     for r in rows:
-        if r.get("type") == "summary" or r.get("isSidechain"):
+        if r.get("isSidechain"):
             continue
         if "timestamp" not in r or "message" not in r:
             continue

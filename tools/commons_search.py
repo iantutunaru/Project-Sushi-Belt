@@ -11,7 +11,8 @@ The licence is re-read later by tools/commons_licence_check.py once a photo is r
 
 --limit: seconds the whole run may take, 100 unless given (SB-T20-Q3). At the limit the run stops, keeps what it has
 (the subject's meta.json and grid), prints a line starting with STOPPED and exits with code 2. A run that needs more
-is started in the background with a larger --limit. Checked by tools/commons_search_check.py.
+is started in the background with a larger --limit. Checked by tools/commons_search_check.py. The limit holds each
+request, each wait and each read of an answer; a name lookup that hangs is outside it.
 """
 import argparse, io, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from PIL import Image, ImageDraw, ImageFont
@@ -27,8 +28,8 @@ UA = {"User-Agent": "sb-art-ref-search/1.0"}
 THUMB = 250
 # The whole run's time limit in seconds, under the 2 minutes a foreground command may take. Before it, a file that
 # Commons kept refusing cost the full ladder of waits below, 300 s, and the run had no end: in SB-T19 chat 3 the two
-# files after the first eight came 301 s apart each (their times in art/work/t19/stars/refs/star_symbol), and the
-# call was cut at 600 s with nothing printed, its output held back by "| tail".
+# files after the first eight came 301 s apart each (the times are in SB-T20's run log, chat 2), and the call was
+# cut at 600 s with nothing printed, its output held back by "| tail".
 LIMIT = 100
 WAITS = [20, 40, 60, 80, 100]  # seconds before each new try after a 429
 deadline = time.monotonic() + LIMIT
@@ -50,7 +51,15 @@ def http(url):
         if left() <= 0:
             raise TimeLimit(f"no time left before {url}")
         try:
-            return urllib.request.urlopen(req, timeout=max(1, min(20, left()))).read()
+            with urllib.request.urlopen(req, timeout=max(1, min(20, left()))) as r:
+                parts = []
+                while True:
+                    part = r.read(1 << 16)
+                    if not part:
+                        return b"".join(parts)
+                    parts.append(part)
+                    if left() <= 0:
+                        raise TimeLimit(f"the answer from {url} was still coming in")
         except urllib.error.HTTPError as e:
             if e.code != 429 or attempt == len(WAITS):
                 raise
@@ -62,6 +71,10 @@ def http(url):
                                 f"{max(0, left()):.0f} s are left")
             print(f"429 from Commons, try {attempt + 2} in {wait} s ({left():.0f} s left): {url}", flush=True)
             time.sleep(wait)
+        except OSError as e:  # no answer in the request's own time (URLError and TimeoutError are OSErrors)
+            if left() <= 1:
+                raise TimeLimit(f"no answer from {url} before the limit ({e})") from e
+            raise
 
 
 def take_limit(argv):

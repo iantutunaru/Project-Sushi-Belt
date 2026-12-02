@@ -1,7 +1,7 @@
 # SB-T20 Speed check and cleanup
 
 **Model:** Fable, high effort (chat 1: the user's pick; chat 2: its question round re-evaluates how the last four
-tickets are run, SB-T20-Q8). **Size:** 2 chats.
+tickets are run, SB-T20-Q8). **Size:** 2 chats; ran 2.
 **Depends on:** none. **Settles:** why the chats ran slower, in numbers; the leftovers cleared; the rules and files
 changed so that a chat gets more done; why tickets overran and what changes for SB-T09, SB-T11, SB-T12 and SB-T13.
 
@@ -19,11 +19,13 @@ it, and look at why tickets need more chats than planned.
 4. The brief for the 2-minute hook is in this file (SB-T20-Q3, Q11). Done, chat 1.
 5. The file changes are made: the wait rule in the ticket rules and the cause and time limit of
    `tools/commons_search.py` (Q3); the `art/` and `tools/` script lists moved out of `AGENTS.md` (Q4); the recheck
-   line in `docs/sessions.md` (Q7); the hand-over limit with its script, shown to pass and to fail (Q10).
+   line in `docs/sessions.md` (Q7); the hand-over limit with its script, shown to pass and to fail (Q10). Done,
+   chat 2.
 6. The overrun look: the run logs of SB-T15, SB-T17, SB-T19 and SB-T16 read, the causes named with their numbers, a
-   question round, and the rule changes for SB-T09, SB-T11, SB-T12 and SB-T13 logged (Q5, Q8).
-7. A note in the index asks the stage close to run the scripts again and judge the larger chats (Q4).
-8. The fresh read of the ticket's diff, then the close.
+   question round, and the rule changes for SB-T09, SB-T11, SB-T12 and SB-T13 logged (Q5, Q8). Done, chat 2 (Q12 to
+   Q15).
+7. A note in the index asks the stage close to run the scripts again and judge the larger chats (Q4). Done, chat 2.
+8. The fresh read of the ticket's diff, then the close. Done, chat 2.
 
 ## Facts (measured 2026-12-02, chat 1)
 
@@ -45,7 +47,7 @@ Slower or wasteful:
 
 | What | Measured |
 |---|---|
-| Dead waits, SB-T19 chats 3 and 4 | 27.5 of 109 wall minutes: `commons_search.py` never returned (601 s, cause unknown), a wait loop whose exit condition could not come true (601 s), a screenshot script retried to its 280 s limit twice (453 s). All foreground, against the shared "Long runs" rule. Two more foreground waits of 271 s and 218 s in SB-T19 chat 1, one of 218 s in SB-T16 chat 4. |
+| Dead waits, SB-T19 chats 3 and 4 | 27.5 of 109 wall minutes: `commons_search.py` never returned (601 s; the cause, found in chat 2, is in the run log), a wait loop whose exit condition could not come true (601 s), a screenshot script retried to its 280 s limit twice (453 s). All foreground, against the shared "Long runs" rule. Two more foreground waits of 271 s and 218 s in SB-T19 chat 1, one of 218 s in SB-T16 chat 4. |
 | Working room per chat | The first request carries 92k tokens (81k on 2026-11-30; what fills it is not measured). In 5 of the last 8 build chats the first project edit came at 178k to 196k. Chats end near 265k. |
 | Planned chats against ran | SB-T07 2 and 5; SB-T14 2 and 4; SB-T15 1 to 2 and 5; SB-T18 1 to 2 and 3; SB-T17 2 to 3 and 14; SB-T19 1 and 4. |
 | SB-T16's hand-over | 19.7k of the file's 39.8k characters. |
@@ -77,7 +79,8 @@ The causes, with their numbers:
    carries 85 to 90k, the first project edit comes at 107 to 196k, the peak is 224 to 284k; the work room is 72 to
    163k (median 103k for SB-T17). The sizes were estimated on 2026-11-30, when build chats peaked at 301 to 406k
    (SB-T03 397k, SB-T04 406k, SB-T06 331k; SB-T08 378k and SB-T14's first 335k the day after): about twice the
-   work room. From SB-T15 on no chat passed 300k. SB-T20-Q4 (quiet zone 330k) gives back about 180k.
+   work room. From SB-T15 on no chat passed 300k. With SB-T20-Q4's quiet zone of 330k the work room is about 170k (330k less the median context at the first
+   project edit, 160k).
 2. **The ticket file is read again by every chat and grows.** SB-T17's own file was the largest thing read before
    the first edit in 10 of its 14 chats: 26k characters in chat 4, 59k in chat 10. Its hand-overs were kept one
    under another (248 of 793 lines at the close), its run log is 367 lines. `docs/tickets/README.md` (13k) and
@@ -112,7 +115,7 @@ close: one chat opened with the connectors this project does not use switched of
 | SB-T20-Q11 | The hook is built in agent-setup by a chat the user starts there once the branch `ianis/real-stretch-counts` is merged, from the brief below. |
 | SB-T20-Q12 | **Work that comes up in the middle of a ticket goes to the backlog by default** (`docs/design/backlog.md`), with its cost in chats; the user pulls it into a ticket by saying so; what fails one of the 15 criteria is fixed at once (ticket rule 3). As recommended. Not taken: into the running ticket as until now (about 7 chats in SB-T15, SB-T17 and SB-T19), a new ticket right away. |
 | SB-T20-Q13 | **A look, a layout or a sound is decided only on something seen or heard**: a sheet at game size (a rough mock-up is enough) or a page with play buttons, never on a description, also for a later ticket (ticket rule 8; extends SB-Q23's rule 2). As recommended. |
-| SB-T20-Q14 | **The sizes of the tickets left, with a chat ending at each long step of the user's** (over about 45 minutes; the hand-over written before the step is handed over): SB-T09 2 chats (was 1), SB-T11 3 (was 1 to 2), SB-T12 2 (was 1), SB-T13 1; 8 chats against 4 to 5. Estimates from the measured work room (about 104k a chat before, about 180k to the new quiet zone), not measurements; each ticket's chats are listed in its file. As recommended. Not taken: the old sizes. |
+| SB-T20-Q14 | **The sizes of the tickets left, with a chat ending at each long step of the user's** (over about 45 minutes; the hand-over written before the step is handed over): SB-T09 2 chats (was 1), SB-T11 3 (was 1 to 2), SB-T12 2 (was 1), SB-T13 1; 8 chats against 4 to 5. Estimates from the measured work room (about 104k a chat before, about 170k to the new quiet zone), not measurements; each ticket's chats are listed in its file. As recommended. Not taken: the old sizes. |
 | SB-T20-Q15 | **Three working rules:** a chat that starts a ticket checks the ticket's facts that name code or files against the code before its first question round (rule 1); the hand-over sits above the run log and replaces the one before it, and a continuing chat reads to the end of the hand-over (rule 5, the ticket template); the hand-over is written before a long step is handed to the user (rule 8). As recommended. |
 
 ## Brief for the 2-minute hook (agent-setup)
@@ -130,6 +133,23 @@ close: one chat opened with the connectors this project does not use switched of
 - **To settle there:** whether helper agents fall under it (the round checker's own runs reached 181 s), and
   whether the limit is one number for every project.
 
+## Handoff
+
+Closed 2026-12-02 after 2 chats. Nothing is open in this ticket. What it left for others:
+
+- **The 2-minute hook** (Q3, Q11): the brief above, for a chat the user starts in agent-setup.
+- **The stage close** (SB-T13): the note of 2026-12-02 in `docs/tickets/README.md` (the chat scripts run again, the
+  larger chats judged, what fills a chat's first request).
+- **SB-T16's chat 5 and SB-T09's chat 1** are the first two chats at the larger size (Q4): each writes its fresh
+  read's findings and how many were true into its run log.
+- **Rules that are not this project's alone** (rules 1, 3, 5, 8 and 9 of `docs/tickets/README.md`,
+  `tools/handoff_size.py`): candidates for agent-setup with `setup-promote`, on the user's word.
+- `tools/usage.mjs` still warns about two chats with no ticket id (93f5e022, 03c2e3e6); not this ticket's.
+
+**Model:** Opus, high effort.
+
+`Read docs/tickets/SB-T16-motion-feedback.md and do it.`
+
 ## Run log
 
 - **Chat 1** (2026-12-02, Fable at high, started by the user as a question round; peak context under the 250k
@@ -139,34 +159,47 @@ close: one chat opened with the connectors this project does not use switched of
   dangling objects. The five scripts copied into `tools/` and run from there. The chat size line added to
   `AGENTS.md`; the hook's own pattern matches the new file and not the one before it. No game code changed, so the
   tests were not rerun.
-
-## Handoff
-
-Open, for chat 2:
-
-1. **File changes** (Done when 5):
-   - Q3: a line in the ticket rules of `docs/tickets/README.md`: every wait loop and network script carries a time
-     limit, and a run over 2 minutes goes to the background. Find why `tools/commons_search.py` hung in SB-T19 chat
-     3 (the call is in `python tools/chat_long_calls.py 600 a965685d`; cause unknown, not looked into), then give
-     its requests a time limit.
-   - Q4: move the `art/` and `tools/` script lists from `AGENTS.md` to `art/README.md` and `tools/README.md`; one
-     line each stays. The five `chat_*.py` scripts are not listed anywhere yet: list them in `tools/README.md`.
-   - Q7: the recheck line in `docs/sessions.md`.
-   - Q10: the 6,000 character limit in ticket rule 5 and the script that prints a ticket's section sizes and fails
-     above it; show it failing on `SB-T16-motion-feedback.md` as it is now and passing on a short hand-over.
-2. **The overrun look** (Done when 6), then its question round.
-3. **Tidy the scripts:** `tools/chat_times.py` keeps two dead lines and an unused `model_time`; the fresh read
-   covers all five.
-4. **Index note** for the stage close (Done when 7), the fresh read, the close.
-
-Gotchas:
-
-- Every chat until the close shares the `sb-t16` checkout: `git status` and the last commits first, commit by path.
-- The scripts sort chats by the transcript file's change time; a chat the app touched later can show up among the
-  "last N".
-- `tools/usage.mjs` still warns about two chats with no ticket id (93f5e022, 03c2e3e6); not this ticket's.
-- ComfyUI is stopped; a chat that makes art starts it again.
-
-**Model:** Fable, high effort.
-
-`Read docs/tickets/SB-T20-speed-check-cleanup.md and do it.`
+- **Chat 2** (2026-12-02, Fable at high, header matches; peak context about 325k, past the old sizes and under
+  this project's 330k quiet zone; one `checker`, about 121k tokens; one headless chat run twice on Sonnet).
+  - **The Commons hang's cause** (Q3): the script's own ladder of waits after a 429, 20 + 40 + 60 + 80 + 100 =
+    300 s for one file, with no end for the run. The files it wrote in SB-T19 chat 3 (gitignored, local times,
+    `art/work/t19/stars/refs/star_symbol`): `00` 15:45:28, `02` 15:45:49, `04` 15:46:10, `07` 15:46:32 (one 20 s wait
+    each time), `08` 15:46:33, `09` 15:51:34, `10` 15:56:36: 301 s apart twice, then the tool cut the call at 600 s.
+    Nothing was printed because the output went through `| tail`. The 429s themselves came from the 480 px
+    thumbnails (SB-T19's run log, chat 3).
+  - **The time limit** (`--limit`, 100 s; `tools/commons_search_check.py`, a local server, four cases): the script
+    passes all four (stops in 0.5 s, 6.5 s and 8.2 s of 8); a copy with the three `left()` tests off fails
+    "refused" (cut at 38 s) and "retry-after" (15.6 s, code 0); the script before the fresh read's fix fails
+    "slow" (a traceback, code 1). A live run of 3 files: 2.9 s, code 0, before and after the fix.
+  - **`tools/handoff_size.py`** (Q10): fails on SB-T16's hand-over (19,706), on a file with two hand-overs of 5,001
+    and on one with a 9,020-character "## Handoff, chat 2"; passes on the four tickets left and on this file.
+  - **`AGENTS.md`** 11,963 to 7,109 characters (Q4); `tools/README.md` and `art/README.md` name every file in
+    `tools/` and `art/pipeline/` (a scratch check: 0 problems; with one name removed and one made up, both
+    reported). `t19_layout.probe.ts` runs by `npm run probe -- tools/t19_layout.probe.ts` (run here), not by the
+    `npx tsx` line `AGENTS.md` had.
+  - **The chat scripts** tidied and put on one `tools/chat_log.py` (the transcripts folder from the checkout's
+    path; an error when there is none, shown from a copy in the scratch folder): the output of all five is the
+    same before and after for every chat but this one.
+  - **The overrun look** (its section above), question round 3, Q12 to Q15; ticket rules 1, 2, 3, 5, 8, 9 and the
+    template; the sizes and chats of SB-T09, SB-T11, SB-T12; SB-Q27. The reading of "run at each close" in Q10:
+    before a chat's hand-over is committed.
+  - **A headless chat quoted the rules** (code profile; Sonnet, in two throwaway worktrees, removed): on the commit
+    before this ticket it answered NONE for a rule on waits and for a hand-over limit, and found no file listing
+    the scripts; on chat 2's commit `9bd1697` it quoted rule 9, the 6,000 characters of rule 5, `tools/README.md`
+    and rule 3's backlog line.
+  - **Fresh read** (`checker`, about 121k tokens, 4.7 minutes): 14 findings, all true (one in part), 14 fixed, none
+    dropped; one touches a decision and is reported to the user. Fixed: the request's own time limit ended the
+    search in a traceback (now a stop; the check's "slow" case); the check covered one guard (now four cases; the
+    test at the top of the loop is not isolated, said in its header); `handoff_size.py` passed two hand-overs or a
+    renamed one; the hang's evidence cited from gitignored `art/work/` (the times are above); rule 2 against rule
+    3 (rule 2 now names what goes to the index and what to the backlog); this file's section order; "gives back
+    about 180k" (the work room is about 170k: 330k less the median first edit at 160k; Q14 and rule 8 corrected);
+    the five scripts' copied `ROOT` and `ts` (`chat_log.py`); `chat_helpers.py` without a `.meta.json`;
+    `chat_readin.py` on a prompt with no answer; `chat_times.py`'s dead skip and its docstring; `npm run probe`
+    runs every probe (`tools/README.md`); SB-Q27's rule numbers, `art/README.md`'s stale lines, SB-T12's fresh
+    read. True in part: `chat_times.py`'s "usage" pattern is the label in the `--slow` list, kept with a comment.
+    **Touching a decision:** Q4 says the larger chats are judged after the next two chats, `AGENTS.md` and Done
+    when 7 say at the stage close. Not changed: the index note now has the next two chats record their fresh
+    reads' findings and the stage close judge them.
+  - Not rerun: `npm test`, `npm run typecheck` (no file under `src/` changed). No server or job of this chat is
+    left running.

@@ -4,14 +4,8 @@ the model's own seconds, and the start of its final report. Usage: chat_helpers.
 import json
 import sys
 from collections import defaultdict
-from datetime import datetime
-from pathlib import Path
 
-ROOT = Path.home() / ".claude" / "projects" / "E--Documents-Claude-Games-for-CV-Project-Sushi-Belt"
-
-
-def ts(s):
-    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+from chat_log import ROOT, ts
 
 
 n = int(sys.argv[1]) if len(sys.argv) > 1 else 10
@@ -20,7 +14,10 @@ for p in sorted(ROOT.glob("*.jsonl"), key=lambda p: p.stat().st_mtime)[-n:]:
     if not d.exists():
         continue
     for a in sorted(d.glob("agent-*.jsonl"), key=lambda x: x.stat().st_mtime):
-        meta = json.loads(a.with_name(a.stem + ".meta.json").read_text(encoding="utf-8"))
+        mp = a.with_name(a.stem + ".meta.json")
+        if not mp.exists():
+            continue
+        meta = json.loads(mp.read_text(encoding="utf-8"))
         if meta.get("agentType") not in ("checker", "round-checker"):
             continue
         uses, cnt, sec, slow = {}, defaultdict(int), defaultdict(float), []

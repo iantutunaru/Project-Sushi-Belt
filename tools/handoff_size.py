@@ -2,9 +2,11 @@
 
   python tools/handoff_size.py <ticket.md> [...]
 
-Prints the characters of every "## " section of each file and exits with code 1 when a "## Handoff" section is
-longer than LIMIT, or when a file has none. A section runs from its heading line to the next "## " heading; a
-heading inside a ``` block does not count. Run before a chat's hand-over is committed.
+Prints the characters of every "## " section of each file and exits with code 1 when a file's hand-over is longer
+than LIMIT, when it has more than one hand-over section (rule 5: a hand-over replaces the one before it), or when
+it has none. A hand-over section is one whose heading starts with "## Handoff" or "## Hand-over" ("## Handoff,
+chat 2" counts); their sizes are added. A section runs from its heading line to the next "## " heading; a heading
+inside a ``` block does not count. Run before a chat's hand-over is committed.
 """
 import sys
 
@@ -24,6 +26,10 @@ def sections(text):
     return out
 
 
+def is_handoff(name):
+    return name.lower().startswith(("## handoff", "## hand-over"))
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
@@ -33,12 +39,17 @@ def main():
         secs = sections(text)
         print(f"{path}: {len(text)} characters")
         for name, n in secs:
-            over = name == "## Handoff" and n > LIMIT
-            bad |= over
-            print(f"  {n:6}  {name}" + (f"   OVER the limit of {LIMIT} by {n - LIMIT}" if over else ""))
-        if not any(name == "## Handoff" for name, _ in secs):
+            print(f"  {n:6}  {name}")
+        sizes = [n for name, n in secs if is_handoff(name)]
+        if not sizes:
             bad = True
-            print('  no "## Handoff" section')
+            print("  no hand-over section")
+        if len(sizes) > 1:
+            bad = True
+            print(f"  {len(sizes)} hand-over sections, {sum(sizes)} characters in all: rule 5 keeps one")
+        if sum(sizes) > LIMIT:
+            bad = True
+            print(f"  the hand-over is OVER the limit of {LIMIT} by {sum(sizes) - LIMIT}")
     sys.exit(1 if bad else 0)
 
 

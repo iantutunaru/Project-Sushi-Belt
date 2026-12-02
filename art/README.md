@@ -14,7 +14,7 @@ search, the game's sprite sheets) are in `tools/` (`tools/README.md`, "Art and s
 
 **How to make a sprite:** the SB-T03 handoff in `docs/tickets/closed/SB-T03-art-check.md`, and SB-T10's gotchas in
 `docs/tickets/closed/SB-T10-make-sprites.md`. The game's 47 masters and their size on screen: that ticket's Result.
-ComfyUI must run (port 8188); SB-T20 stopped it.
+The jobs need ComfyUI running on port 8188.
 
 ## The scripts in `pipeline/`
 
@@ -29,8 +29,8 @@ ComfyUI must run (port 8188); SB-T20 stopped it.
 - **SB-T17** (the board and the UI kit): 19 files `t17_*.py`: the board as a Blender render (`t17_board.py`), its
   style pass (`t17_pass.py`) and layers (`t17_layers.py`), the kit (`t17_kit.py`), the icons (`t17_icons.py`), the
   logo (`t17_logo.py`), the Home and panel option sheet (`t17_menus.py`), and the studies each chat made; the
-  header of each says which chat and decision it served. `t17_sheet.py` no longer imports (its `layout()` reads
-  `src/view/layout.ts` as JSON, which chat 12's layout broke), so `t17_icons.py sheet` and `final` fail too.
+  header of each says which chat and decision it served. `t17_sheet.py` no longer imports: the note of SB-T17's
+  chat 14 in `docs/tickets/README.md`.
 - **SB-T19** (the anger mark, pair board, frost and strike stars): `t19_jobs.py` (`round1`, `cracked`, `stars`),
   `t19_cut.py` (the frost made see-through and measured; needs `npm run probe -- tools/t19_layout.probe.ts` first),
   `t19_sheet.py` (option sheets on the game's layers), `t19_stars.py` (the stars' gold shift, lost grey, option

@@ -4,14 +4,8 @@ did from the first checker or round-checker to its last message. Usage: chat_clo
 import json
 import re
 import sys
-from datetime import datetime
-from pathlib import Path
 
-ROOT = Path.home() / ".claude" / "projects" / "E--Documents-Claude-Games-for-CV-Project-Sushi-Belt"
-
-
-def ts(s):
-    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+from chat_log import ROOT, ts
 
 
 def rows(path):

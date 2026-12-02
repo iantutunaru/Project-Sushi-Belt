@@ -6,14 +6,8 @@ import json
 import statistics
 import sys
 from collections import defaultdict
-from datetime import datetime
-from pathlib import Path
 
-ROOT = Path.home() / ".claude" / "projects" / "E--Documents-Claude-Games-for-CV-Project-Sushi-Belt"
-
-
-def ts(s):
-    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+from chat_log import ROOT, ts
 
 
 def size(content):
@@ -91,8 +85,8 @@ def analyse(path, detail):
                         if t_edit is None:
                             label = inp.get("file_path") or inp.get("skill") or inp.get("subagent_type") or (inp.get("command") or inp.get("pattern") or "")[:90]
                             read_before.append((size(b.get("content")), name, str(label).replace("\n", " ")))
-    if t0 is None:
-        return None
+    if t0 is None or not gaps or first_ctx is None:
+        return None  # no prompt, or a prompt that got no answer
 
     def med(name):
         v = quick.get(name)

@@ -65,7 +65,7 @@ Rounds: at most two in a chat (ticket rule 8).
 
 Chats (SB-T20-Q14): chat 1, the facts check, the questions, the zip, the page kit, the README, the texts and the
 shot list; chat 2, after the user has recorded, uploaded and published: the live address, the live page measured,
-the close. The cover, the screenshots and the page's look are picked on a sheet, never from a description (rule 8).
+the fresh read (the zip script changes) and the close. The cover, the screenshots and the page's look are picked on a sheet, never from a description (rule 8).
 
 ## Decisions
 

@@ -3,14 +3,8 @@ Usage: chat_long_calls.py <seconds> <chat id prefix> [...]. Read-only.
 """
 import json
 import sys
-from datetime import datetime
-from pathlib import Path
 
-ROOT = Path.home() / ".claude" / "projects" / "E--Documents-Claude-Games-for-CV-Project-Sushi-Belt"
-
-
-def ts(s):
-    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+from chat_log import ROOT, ts
 
 
 def text(c):

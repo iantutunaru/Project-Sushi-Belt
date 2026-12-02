@@ -19,9 +19,11 @@ line here (moved out of `AGENTS.md` by SB-T20-Q4). The scripts that make art are
 
 ## Levels, bots and probes
 
-Run with `npm run probe -- tools/<name>.probe.ts`, or the line in the file's header. Results in `docs/research/`.
+One probe: `npm run probe -- tools/<name>.probe.ts`, or the line in the file's header. `npm run probe` alone runs
+every `tools/*.probe.ts` (`vitest.probe.config.ts`): a long batch, started in the background. Results in
+`docs/research/`.
 
-- `difficulty_probe.probe.ts` (`npm run probe`): bots play generated levels on the rules core, win rate per lever
+- `difficulty_probe.probe.ts`: bots play generated levels on the rules core, win rate per lever
   (`docs/research/difficulty-probe.md`).
 - `reserve_probe.probe.ts`, `dig_probe.probe.ts`, `lever_sweep.probe.ts` (SB-T07): does the choice of plates to
   park or to dig matter; which levers make a level a puzzle (`reserve-choice-probes.md`, `lever-sweep.md`).
@@ -87,8 +89,9 @@ Run with `npm run probe -- tools/<name>.probe.ts`, or the line in the file's hea
 
 - `usage.mjs` (`npm run usage`; `usage-split.mjs` its time split): cost and time per chat, written into
   `metrics.md`.
-- SB-T20's, all read-only, from the chats' transcripts in `~/.claude/projects/`; they sort chats by the transcript
-  file's change time, so a chat the app touched later can show up among the "last N":
+- SB-T20's, all read-only, from the chats' transcripts in `~/.claude/projects/` (`chat_log.py` finds this
+  checkout's folder there and stops with an error when there is none); they sort chats by the transcript file's
+  change time, so a chat the app touched later can show up among the "last N":
   - `chat_times.py [--slow N]`: per chat, the first request's context, the context at the first project edit and
     tool time by kind of command; with `--slow N`, the slowest calls of the last N chats.
   - `chat_readin.py [N]`: per chat, the model's seconds per request, the quick tools' own time, minutes and tokens
