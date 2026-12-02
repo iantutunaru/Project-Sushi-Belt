@@ -65,3 +65,39 @@ falls from y 49 to 109 after the close); R5's timing (the holes first full at 25
 play at your speed (failed at 78 s at 1.0 s a look, won at 70 s at 1.5 s), the house button on both panels, the input off
 during every scene change and on again after it, motion on and off (and on in every fade on the build before), the
 fixes check on this build and failing on `05f906e`.
+
+## Results
+
+Round played 2026-12-02 on the iPhone (iOS Chrome 158), about 17:53 to 17:59 UTC, and on the PC (Chrome 158) at 18:00, on
+the build of `2220ea6`. Four phone page loads and one PC load sent their files
+(`docs/sessions/{events,frames,taps}/2026-12-02T17-5*_t16r2_*`, `2026-12-02T1[78]-*_t16r2_Chrome-*`); read with
+`tools/fps_read.py` and `tools/frame_read.py`.
+
+| Row | The user | The files |
+|---|---|---|
+| R1 (the strength) | "right" | Level 9 won in 52.5 s (first load). |
+| R2 (the ice breaking) | "yes" | Two `frostMelted` in the first play. |
+| R3 (the change-over) | "all good" | 13 change-overs in the first play. |
+| R4 (the win) | "yes" | The seconds round the win and the panel's pop: 60, 59, 60. |
+| R5 (the two reasons) | "yes" | Second load: one `tapRefused` logged in the first play's file; the second play failed at 48.1 s (overflow, 14 served). |
+| R6 (the countdown, the strike) | "yes" | As R5. |
+| R7 (the switch) | "yes, all good" | Fourth load, Motion off: level 9 won in 46.3 s. The third load: Home, then level 20 opened from Home for 8 s. |
+| R8 (the PC, the drop-in) | "all good" | PC: level 9 won; then 30 s on Home. |
+| R9 (heat, anything odd) | "cool, all good"; and "the timeout counter near chef has its number not centred" | |
+
+**The frame rate (Done when 9).** SB-T04's bar is a 30 s run averaging at least 58 with no second under 50.
+- **Play with every effect on:**
+  - The first 30 s average 59.7 with a worst second of 52 (load 1), and 59.7 with 52 (load 4, Motion off). Both meet the bar.
+  - Load 2 averaged 59.5, but its worst second was 49: the level's first second, with a 166 ms gap where the level is built.
+  - Every second after a level's first is 58 to 61.
+- **The heaviest moment** (the win's confetti, the panel's pop, the stars, the coins): its seconds were 60, 59 and 60.
+- **The seconds under 50** are the screens being built: a level's first second (49 to 52; level 20 opened from Home 45 to 50), and one second at 44 two to four seconds after each win, as the page was left. This happened with Motion off as well.
+- **What the phone's step split shows** (`frame_read.py`, load 1):
+  - Every core event's step is at most 7 ms, the effects included (`plateLanded` 7, `orderComplete` 7, `won` 7).
+  - The 3 slow steps are all builds that send textures to the GPU: 59 ms at the opening, with 10 or more texture renders, and 32 ms after the win.
+  - These are the long frames SB-T18 left where a level or panel is built (82 and 43 ms), which SB-T11 measures again.
+- The PC averaged 169 and met the bar. The phone was cool.
+
+**What it settles.** Done when 9 and 12 are met: every row passed on the phone and the PC, with the motion on and off, and the frame rate holds through play and the win with every effect on. Two follow-ups:
+- The plate tapped at the win that stops in mid-air (SB-T16-Q31: fixed in this ticket).
+- The countdown number not centred (a feedback hypothesis, checked headless before any fix).

@@ -80,7 +80,8 @@ export class ChefView {
       g.fillEllipse(0, 0, gw, gh);
     });
     const { w: cw, h: ch } = CHEF.count;
-    bakeTexture(scene, COUNT_KEY, { x: -cw / 2 - 2, y: -ch / 2 - 2, w: cw + 7, h: ch + 12 }, tex, drawPlacard);
+    const countBox = { x: -cw / 2 - 2, y: -ch / 2 - 2, w: cw + 7, h: ch + 12 };
+    bakeTexture(scene, COUNT_KEY, countBox, tex, drawPlacard);
     this.glow = scene.add.image(CHEF.x, CHEF.y, GLOW_KEY).setScale(CHEF.s / tex).setDepth(body - 0.0005).setVisible(false);
     this.chef = addLook(scene, CHEF.x, CHEF.y, chefFrame('calm')).setScale(CHEF.s * ART_SCALE).setDepth(body);
     this.bubble = addLook(scene, CHEF.x, CHEF.bubbleY, BUBBLE_KEY).setScale(ART_SCALE).setDepth(depth + 0.2).setVisible(false);
@@ -105,7 +106,9 @@ export class ChefView {
       .setOrigin(0.5)
       .setDepth(depth + 0.4);
     // On the station's front edge, over the front layer (body + 0.001).
-    this.placard = scene.add.image(CHEF.count.x, CHEF.count.y, COUNT_KEY).setScale(1 / tex).setDepth(body + 0.002).setVisible(false);
+    // The board's middle (the drawing's 0, 0) on the number: the baked box reaches further right and down for the shadow and
+    // the legs, so its own middle sat the number 2 px right of the board's and 4 px low (seen in SB-T16 round 2).
+    this.placard = scene.add.image(CHEF.count.x, CHEF.count.y, COUNT_KEY).setOrigin(-countBox.x / countBox.w, -countBox.y / countBox.h).setScale(1 / tex).setDepth(body + 0.002).setVisible(false);
     this.count = scene.add.text(CHEF.count.x, CHEF.count.y, '', { ...text(26), strokeThickness: 5 }).setOrigin(0.5).setDepth(body + 0.003);
   }
 

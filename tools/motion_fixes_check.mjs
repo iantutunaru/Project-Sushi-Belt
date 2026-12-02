@@ -6,6 +6,8 @@
 //    shards (bar: two different depths, one per plate).
 //  - inputDuringLeave: Pause, then Restart; the level scene's input right after the tap (bar: false), and once the level
 //    has started again (bar: true).
+//  - flightAfterEnd (SB-T16-Q31): a plate tapped on the restarted level, then the level ended under its flight (the phase
+//    set to won, as the core does at the last order); how far the drawn plate moves in the next 600 ms (bar: over 20 px).
 // Usage: node tools/motion_fixes_check.mjs <url> (e.g. http://localhost:4173/). Prints JSON and exits 1 on a failed bar.
 // Stops at a time limit of 60 s.
 import { spawn } from 'node:child_process';
@@ -89,12 +91,28 @@ out.inputDuringLeave = await evaluate("__sb.game.scene.getScene('level').input.e
 await sleep(900);
 out.inputAfterRestart = await evaluate("__sb.game.scene.getScene('level').input.enabled");
 
+// A plate in flight when the level ends (on the restarted level): the drawn plate carries on, the core no longer steps it.
+{
+  if (await evaluate("!!document.querySelector('.sb-pause.on')")) await touch({ x: 195, y: 422 });
+  const p = (await evaluate('__sb.botTarget()')) ?? (await evaluate('__sb.anyPlate()'));
+  if (p) await touch(p);
+  out.flightAfterEnd = await evaluate(`new Promise((done) => { const b = ${B}; const f = b.sim.flights[0];
+    if (!f) return done(null);
+    b.sim.phase = 'won';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const a = b.views.flights.plates.live.get(f.plate.id);
+      const at = { x: a.x, y: a.y };
+      setTimeout(() => { const c = b.views.flights.plates.live.get(f.plate.id) ?? a;
+        done(Math.round(Math.hypot(c.x - at.x, c.y - at.y))); }, 600); })); })`);
+}
+
 const depths = out.shardDepths ?? [];
 out.pass = {
   trayFlashes: out.trayFlashesPerSec <= 3,
   glints: out.glintsPerSec <= 3,
   shardDepths: depths.length === 2 && depths[0] !== depths[1],
   inputDuringLeave: out.inputDuringLeave === false && out.inputAfterRestart === true,
+  flightAfterEnd: out.flightAfterEnd > 20,
 };
 out.ok = Object.values(out.pass).every(Boolean);
 console.log(JSON.stringify({ url, ...out }, null, 2));

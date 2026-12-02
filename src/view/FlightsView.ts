@@ -35,6 +35,13 @@ export class FlightsView {
   private plates: KeyedSprites;
   /** Plate id -> the effects' clock when its flight was first drawn (the pop's start). */
   private born = new Map<number, number>();
+  /**
+   * SB-T16-Q31: plate id -> how far its flight was and the clock when the level ended under it. The core stops stepping at
+   * a win or a fail, so a plate tapped in the last instant stopped in mid-air on the end screen; the view now carries
+   * it on to where it was going at the core's speed. Never backwards: after Continue the core resumes a flight to a seat
+   * from where it stopped, and the plate waits at the seat until the core lands it.
+   */
+  private ended = new Map<number, { t: number; at: number }>();
 
   constructor(
     scene: Phaser.Scene,
@@ -55,9 +62,14 @@ export class FlightsView {
     const slots = sim.tray.slots.length;
     const m = this.motion.tap;
     const now = this.clock.now;
+    const over = sim.phase === 'won' || sim.phase === 'failed';
+    const msPerTick = 1000 / sim.tuning.ticksPerSecond;
     this.plates.begin();
     for (const f of sim.flights) {
-      const t = 1 - f.left / f.total;
+      let t = 1 - f.left / f.total;
+      let end = this.ended.get(f.plate.id);
+      if (over && !end) this.ended.set(f.plate.id, (end = { t, at: now }));
+      if (end) t = Math.max(t, Math.min(1, end.t + (now - end.at) / (f.total * msPerTick)));
       const u = this.eased(t);
       const a = fromPoint(f.from, slots);
       const b = toPoint(f.to, slots);
@@ -86,5 +98,6 @@ export class FlightsView {
     }
     this.plates.end();
     if (this.born.size > sim.flights.length) for (const id of this.born.keys()) if (!this.plates.live.has(id)) this.born.delete(id);
+    for (const id of this.ended.keys()) if (!this.plates.live.has(id)) this.ended.delete(id);
   }
 }
