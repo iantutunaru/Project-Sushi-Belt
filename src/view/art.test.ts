@@ -5,8 +5,9 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { DISH_IDS } from '../data/dishes';
 import { DECOR } from '../meta/economy';
+import art1 from '../assets/sprites/art1.json';
 import manifest from '../assets/sprites/manifest.json';
-import { allowedTexture, ANGER_MARK, ANIMALS, artFrames, BACKDROP, cardPlate, chefFrame, COIN, customerFrame, decorFrame, deluxePlate, frostFrame, LOGO, PAIR_BOARD, PAW, plainPlate, STRIKE_STAR, STRIKE_STAR_LOST, UNKNOWN_PLATE } from './art';
+import { allowedTexture, ANGER_MARK, ANIMALS, artFrames, BACKDROP, cardPlate, chefFrame, COIN, customerFrame, decorFrame, deluxePlate, frostFrame, LOGO, PAIR_BOARD, PAW, plainPlate, STAR_D, STRIKE_STAR, STRIKE_STAR_LOST, UNKNOWN_PLATE } from './art';
 
 const ROOT = resolve(__dirname, '../..');
 
@@ -49,6 +50,14 @@ describe('sprite sheets', () => {
   it('put level 1 and 2 plates, the cast, the anger mark, the stars and the board in the first group', () => {
     const first = [plainPlate('california'), plainPlate('salmonNigiri'), customerFrame('bear', 'annoyed'), chefFrame('happy'), COIN, PAW, BACKDROP, ANGER_MARK, STRIKE_STAR, STRIKE_STAR_LOST];
     expect(first.filter((n) => artFrames().get(n) !== 'art1')).toEqual([]);
+  });
+
+  // The star's size is in two places (art.ts STAR_D, build_sprites.py STAR_D): the built frame, less its hard shadow
+  // (5 design px), must be STAR_D across, or every star shows at a wrong size (SB-T19 chat 3's fresh read).
+  it('built the strike star at the size the code scales it from', () => {
+    const d = art1.meta.density;
+    const f = (art1.frames as Record<string, { frame: { w: number; h: number } }>)[STRIKE_STAR].frame;
+    expect(Math.abs(Math.max(f.w, f.h) - Math.round(5 * d) - STAR_D * d)).toBeLessThanOrEqual(1);
   });
 
   it('let the placeholder check pass the sheets and the code-drawn style parts only', () => {

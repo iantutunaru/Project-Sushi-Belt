@@ -8,7 +8,8 @@
 `lost` keeps the white sticker edge and the dark ink and turns the gold body grey, its light and shade kept: each body
 pixel's lightness against the body's median, times the grey. `sheet` pastes each option's kept and lost star into the
 shots of tools/stars_shot.mjs (stars hidden; their centres and sizes in the .json beside each shot) with the build's
-hard shadow, and lays the top bar and the Win panel out per option at design size, beside today's code-drawn stars.
+hard shadow, and lays the top bar and the Win panel out per option at design size, beside the stars as the game shows
+them now (a shot with SB_KEEP=1; the code-drawn ones when the sheet was made, before SB-T19-Q9).
 """
 import json, os, sys
 import numpy as np
@@ -17,7 +18,7 @@ from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from t10_coin_gold import shift  # noqa: E402
 
-LOST = np.array([0x8A, 0x8F, 0x9C], float)
+LOST = np.array([0x8A, 0x8F, 0x9C], float)  # the code-drawn lost star's grey before SB-T19-Q9
 INK = (27, 29, 42)
 SHADOW, SHADOW_ALPHA = 5, 90  # tools/build_sprites.py: design px, alpha of 255
 DESIGN_PER_CSS = 540 / 390  # the game's design width over the iPhone's CSS width
@@ -72,8 +73,8 @@ def paste_stars(shot_png, kept_png, lost_png):
 
 
 def sheet(bar_png, win_png, today_bar, today_win, out, options):
-    """options: [(label, kept.png or None for today, lost.png)]; the bar row (CSS y 70 to 140), the panel's star row
-    (CSS y 290 to 400), at design size."""
+    """options: [(label, kept.png or None for today, lost.png)]; the bar row (CSS y 76 to 132), the panel's star row
+    (CSS y 280 to 400), at design size."""
     cols = []
     for label, kept, lost_png in options:
         if kept:
@@ -141,7 +142,7 @@ if __name__ == "__main__":
         refs(sys.argv[2])
     elif cmd == "sheet":
         bar, win, tbar, twin, out = sys.argv[2:7]
-        opts = [("Today (code-drawn)", None, None)]
+        opts = [(os.environ.get("T19_TODAY", "Today"), None, None)]  # the sheet of Q9 said "Today (code-drawn)"
         for arg in sys.argv[7:]:
             label, d = arg.split("=", 1)
             opts.append((label, os.path.join(d, "kept.png"), os.path.join(d, "lost.png")))

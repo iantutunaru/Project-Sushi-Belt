@@ -173,6 +173,48 @@ a round: the chat was past its quiet zone. Into the hand-over.
 
 Peak context of chat 2: about 265k. Helpers: one `checker`, about 165k tokens.
 
+Chat 3, 2026-12-02, Opus 5.5 high (header matches). Two other chats wrote in the main checkout in the 30 minutes before
+it; none touched this ticket's files.
+
+**The mark's size** (Q7): a fresh level 9 countdown frame at 52 (`docs/design/sb-t19-l9-countdown-mark52.jpg`) shows
+each mark running into the next customer's order bubble; at 40 (`...-mark40.jpg`) clear. `MARK_W` 40 in
+`tools/build_sprites.py` and `t19_sheet.py`; art1 rebuilt. (A Python edit wrote CRLF into both scripts; put back to LF,
+the manifest unchanged.)
+
+**The stars** (Q8, Q9). Candidates first (`t19_jobs.py stars`, 12 in about 2 minutes): A faceted gold and B chubby
+with the coin as image 1, C tamago; all came out cream-pale (the LoRA), so `t19_stars.py gold` applies SB-T10's coin
+shift, and `lost` turns the same picture into the old lost grey (#8a8f9c), its light and shade kept. The references
+came after the candidates (the Commons search was stalled) but before the question; they were not model inputs.
+**Commons:** the search's 480 px thumbnails drew 429s for minutes per file (2 files in 25 minutes); at 250 px, 12 in
+25 s (a scratch variant), and the fixed `tools/commons_search.py` (THUMB 250, its own 0.3 s pacing) 6 in 6.8 s. Six
+references (`docs/design/sb-t19-refs-stars.jpg`, SOURCES.md's chat 3 section), all re-checked OK. **The sheet**
+(`docs/design/sb-t19-sheet-stars.jpg`): `tools/stars_shot.mjs` shoots level 9 headless with 2 kept, the stars hidden,
+their centres and sizes read from the game (28 and 91.8 design px, as `HUD.stars.r` and the panel's 1.35 x 34 x 2);
+`t19_stars.py sheet` pastes each option there with the build's hard shadow. **Measured** (palette_check's CIEDE2000,
+normal, protan, deutan, tritan): kept against lost A 33.6, 33.8, 34.9, 27.4; B 35.5, 35.7, 37.1, 27.7; C 38.2,
+38.3, 39.4, 31.1; today's code-drawn 38.3, 38.5, 39.7, 30.4; a star against itself 0 (the fail case); kept against the
+bar (#2b3965) 52 to 75. Seen at bar size: A's lost star reads as a silver medal.
+
+**Into the game:** masters `art/sprites/t19/strike_star.png`, `strike_star_lost.png` (recipe in its README); frames
+`star`, `starLost` on art1 at `STAR_D` 92 with the hard shadow; `HudView` (bar and flight) and `ResultPanels` through
+`addLook` and `starScale`; `textures.ts`, `makeTextures` and `COLOURS.star`, `starLost` removed; `CODE_TEXTURES` drops
+`star`, `starLost`. Note: the Fail panel draws no stars (Q8's wording named it).
+
+**Checks.** `art.test.ts`: 3 of 4 failed before the build, 4 passed after; its placeholder test fails with the old code
+list (1 failed) and passes with the new; the new size test (the built star frame less its shadow is `STAR_D` across)
+fails at `STAR_D` 80 and passes at 92. `npm test` 123 passed; typecheck clean; `node tools/play_check.mjs` on the preview
+build (4175) all true, no placeholder, no errors (twice, before and after the read's fixes); `npm run size`: art1 674 KB
+(+26 for the stars, after the mark's -26), art2 317 KB. Frames from the game: the bar (2 kept, 1 lost), the Win panel,
+the lost star 0.2 s into its flight with the grey one in its place in the bar.
+
+**Fresh read** (`checker`, about 80k tokens): 5 findings, all true, all fixed: `stars_shot.mjs` matched the old texture
+keys and returned no stars once the stars were art (seen: an empty list; after the fix 3 and 6 stars at the old
+centres, 27.9 and 91.8 px); `t19_stars.py`'s "code-drawn" label and its crop numbers in a docstring; the unused
+`COLOURS.star`, `starLost`; `STAR_D` in two places untied (the size test above). Its "cannot tell" on the pivot after
+`setLook`: settled by the flight frame and the shot tool's centres.
+
+Peak context of chat 3: about 275k. Helpers: one `checker`, about 80k tokens.
+
 ## Handoff
 
 ### Chat 1 hand-over (2026-12-02)
@@ -260,5 +302,27 @@ true findings fixed. Commits `cd32026` to the chat's last. The preview server th
 - `game_freeze.mjs` on `?test&level=N`: `overflowWarning` + `idle` gives the countdown, `frostMelted` + `play` the
   cracked step; the chef holding a pair needs another moment (not found yet).
 - Another chat's dev server may hold 5173; this chat used `preview-4175`.
+
+**Start line for the next chat:** **Model:** Opus, high effort. `Read docs/tickets/SB-T19-mark-board-frost-art.md and do it.`
+
+### Chat 3 hand-over (2026-12-02)
+
+**Done:** Q7 (the mark at 40), Q8 and Q9 (the strike stars as sprites, B chubby), their checks and the fresh read with its
+five fixes; `AGENTS.md` lists SB-T19's scripts. Done when 1 to 5 met for all four parts; Done when 6, the phone round,
+is left. The preview server this chat started (4175) is stopped.
+
+**Left, in order:**
+1. **The phone round** (Done when 6; `guided-session`, its checklist `docs/sessions/SB-T19-r1.md` through the
+   `round-checker` before it reaches the user; `npm run build`, then the preview build on `preview-host` 4174; the PC
+   at 192.168.10.18, check with `ipconfig`). Rows: level 7 (`?level=7`: the red-brown board under a pair on the belt,
+   and in the chef's bubble, not yet seen anywhere); level 9 (`?level=9`: the frost whole and cracked on a stack's top
+   plate, the plate colour readable); a countdown (the mark at 40 on every seated animal, clear of the bubbles); the
+   stars in the top bar, a lost star flying to the chef, the Win panel's stars; anything odd.
+2. Close: the index row in `docs/tickets/README.md`, `git mv` to `closed/`.
+
+**Gotchas.**
+- `tools/stars_shot.mjs` needs the page to settle 3 s before reading (earlier the centres came out at half scale).
+- `commons_search.py`: 250 px thumbnails; `filetype:bitmap` in the words skips SVGs (fetch an emoji by name with `--get`).
+- The ones in chat 2's hand-over still hold (`build_sprites.py`'s own hash; `t19_layout.probe.ts` before `t19_cut.py`).
 
 **Start line for the next chat:** **Model:** Opus, high effort. `Read docs/tickets/SB-T19-mark-board-frost-art.md and do it.`

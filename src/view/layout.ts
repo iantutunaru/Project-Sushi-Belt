@@ -29,8 +29,6 @@ export const COLOURS = {
   /** The tap hint's pulsing ring. */
   hint: 0xffe066,
   /** A strike marker kept, and one lost (SB-T07-Q24). */
-  star: 0xf6c13b,
-  starLost: 0x8a8f9c,
 };
 
 /** A linked pair on the belt (SB-T14-Q1): two smaller plates side by side along the belt, on one board. */

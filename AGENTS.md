@@ -41,7 +41,7 @@ This repo and its files are public. Never, without the user's OK:
   `paw2` to `paw4`), `t10_picks.py` (`copy`: the picks with their graphs into `art/sprites/t10/`, the coin
   gold-shifted by `t10_coin_gold.py`), `t10_sheet_r1.py` and `t10_sheet_c2.py` (option sheets and the final sheet at
   game size), `t10_hand_guide.py` (the hint paw's pose guide); SB-T15's `t15_framing_sheet.py` (the customers' framing)
-  and `t15_plate_sheet.py` (plate fill and dish size options at game size, measured; `--fits`). Credits for the README: `art/references/CREDITS.md`.
+  and `t15_plate_sheet.py` (plate fill and dish size options at game size, measured; `--fits`). SB-T19's in `art/pipeline/` (the anger mark, pair board, frost and strike stars, masters in `art/sprites/t19/` with their recipe in its `README.md`): `t19_jobs.py` (`round1`, `cracked`, `stars`), `t19_cut.py` (the frost made see-through and measured; needs `npx tsx tools/t19_layout.probe.ts` first), `t19_sheet.py` (option sheets on the game's layers), `t19_stars.py` (the stars' gold shift, lost grey, option and reference sheets); `tools/stars_shot.mjs` (the stars' places on screen, headless). Credits for the README: `art/references/CREDITS.md`.
   **The game's sprite sheets** (SB-T15-Q3, Q4, Q6): `src/assets/sprites/art1.webp` (level 1's board, before the first
   tap) and `art2.webp` (behind play), with their atlases, committed; rebuilt from the masters by
   `python tools/build_sprites.py` (WebP q90 at 2.2 device px per design px), checked by `src/view/art.test.ts` (fails

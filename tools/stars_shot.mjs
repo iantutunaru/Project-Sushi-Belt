@@ -57,13 +57,15 @@ const stars = await evaluate(`(() => {
   const found = [];
   const walk = (list) => { for (const o of list) {
     if (o.list) walk(o.list);
-    else if (o.texture && (o.texture.key === 'star' || o.texture.key === 'starLost') && o.visible && o.alpha > 0) {
-      // The texture is the star and its shadow (below, right): the shape's centre and size from the bounds.
+    else if (o.texture && o.texture.key === 'art1' && (o.frame.name === 'star' || o.frame.name === 'starLost') && o.visible && o.alpha > 0) {
+      // An art frame (src/view/art.ts STRIKE_STAR): the star and its hard shadow (below, right), its origin the pivot
+      // on the shape's centre. The shadow is tools/build_sprites.py's SHADOW 5 design px at DENSITY 2.2: 11 device px.
       const b = o.getBounds();
-      const k = 34 / 73; // STAR_R / (2 * STAR_R + SHADOW), src/view/textures.ts
-      const c = window.__sb.page(b.x + b.width * k, b.y + b.height * k);
-      const e = window.__sb.page(b.x + b.width * k + b.width * 2 * k, b.y + b.height * k);
-      found.push({ kept: o.texture.key === 'star', x: c.x, y: c.y, size: e.x - c.x, design: b.width * 2 * k });
+      const fw = o.frame.realWidth;
+      const side = b.width * (fw - 11) / fw; // the sticker's larger side (the star is wider than tall), design px
+      const c = window.__sb.page(b.x + b.width * o.originX, b.y + b.height * o.originY);
+      const e = window.__sb.page(b.x + b.width * o.originX + side, b.y + b.height * o.originY);
+      found.push({ kept: o.frame.name === 'star', x: c.x, y: c.y, size: e.x - c.x, design: side });
       if (!${!!process.env.SB_KEEP}) o.setAlpha(0);
     } } };
   walk(s.children.list);

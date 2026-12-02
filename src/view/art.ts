@@ -75,7 +75,7 @@ export const PAIR_BOARD = 'pairBoard';
 export const STRIKE_STAR = 'star';
 export const STRIKE_STAR_LOST = 'starLost';
 /** The star frame's larger side in design pixels (tools/build_sprites.py STAR_D): the Win panel's size. */
-const STAR_D = 92;
+export const STAR_D = 92;
 /** Scale that shows a star frame `d` design pixels across (its sticker's larger side). */
 export const starScale = (d: number) => (d / STAR_D) * ART_SCALE;
 /** Frost over a frozen plate by melting steps left (SB-T14-Q2, Q17; SB-T19-Q6): 2 whole, 1 cracked; flattened to the
