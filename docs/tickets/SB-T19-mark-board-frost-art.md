@@ -113,6 +113,24 @@ mark A `mark_ink__3` (white edge stripped), B `mark_sticker__3`, C `mark_steam__
 
 Peak context of chat 1: about 275k (the hook's count at the hand-over). Helpers: none.
 
+Chat 2, 2026-12-02, Opus 5.5 high (header matches). **The user asked for less transparent frost options** before the
+picks. Each option's opacity swept for the densest that keeps the worst view at the bar 10 (a half-size sweep in the
+scratchpad, which repeated chat 1's numbers within 0.8; the finals cut and measured at full size by `t19_cut.py`). The
+measure's untinted path checked unchanged: chat 1's B cut re-measured gives 20.4, 14.2, 14.6, 14.3 again.
+
+- **Denser white ice** (`docs/design/sb-t19-sheet-frost-white.jpg`): B glaze 0.7 (was 0.5): whole 16.3, 10.7, 10.9,
+  11.0, moves 6.8 to 14.8; cracked 20.8, 14.6, 14.4, 15.1, moves 2.6 to 6.3. C chunks 0.42 (was 0.35): whole 19.3,
+  11.3, 10.7, 12.6; cracked 21.7, 15.5, 15.6, 15.6. Fail cases: B 0.9 gives 2.6, C 0.45 deutan 9.7. A ring cannot get
+  denser: 0.34 gives deutan 9.9, 0.37 gives 9.5 (it stays at 0.3).
+- **Tinted ice** (`docs/design/sb-t19-sheet-frost-tint.jpg`; `T19_TINT=0.5`: the ice's RGB multiplied by the plate's
+  colour mixed half with white, as Phaser's `setTint` would draw it, one tint per plate in code): A 0.74 (worst 10.5),
+  B 0.8 (11.4), C 0.76 (10.3). Control: a white tint (w 1.0) repeats the untinted numbers (B 0.9: 2.6). With a stronger
+  tint (w 0.3) even solid ice passes (B at 1.0: 11.0, half-size sweep). Seen on the sheet: the tint greys the white
+  highlights, so the plates read as dull rather than iced.
+- Code: `t19_cut.py` (`T19_TINT` in the measure) and `t19_sheet.py` (`tint`, `T19_TINT`, `T19_TITLE`, `T19_LABELS`).
+  Cuts in `art/work/t19/cut/` (`frostB70_*`, `frostC42_*`, `frostA74_*`, `frostB80_*`, `frostC76_*`, measures beside
+  them).
+
 ## Handoff
 
 ### Chat 1 hand-over (2026-12-02)

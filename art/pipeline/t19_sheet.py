@@ -8,9 +8,12 @@ board at 0.72 of it). Geometry from the game: tools/t19_layout.probe.ts writes a
 
 Candidates are RGBA cut-outs (the frost already made see-through by t19_cut.py). The board gets the game's hard
 shadow; the mark and the frost none, as today.
+
+The frost sheet reads T19_TINT=<w> (each frost tinted toward its plate's colour, see tint; 1 = none), T19_TITLE and
+T19_LABELS (three labels, comma-separated) for the denser rounds.
 """
 import json, math, os, sys
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 SPR = os.path.join(ROOT, "src", "assets", "sprites")
@@ -216,6 +219,20 @@ def board_sheet(paths, out):
 # --- the frost -------------------------------------------------------------------------------------------------------
 FROST_D = 96  # design px: (PLATE_R + 4) * 2, today's frost
 PLATE_ASPECT = 0.701  # the plain plate frame's height against its width (t19_cut.py PLATE_ASPECT): plates are flattened
+DISH_COLOUR = {"california": 0x3244a4, "salmonNigiri": 0xcf2422, "salmonAvocado": 0xe6c957,  # src/data/dishes.ts
+               "philadelphia": 0x4e8364, "shrimpTempura": 0x5d324b, "dragon": 0xe77ea3}
+
+
+def tint(fr, dish, w):
+    """The frost tinted toward the dish's plate colour as Phaser's setTint would draw it: the ice's RGB multiplied by
+    the colour mixed with white by `w` (1 = white, no tint). Lets the ice be denser and still carry the colour."""
+    if w >= 1:
+        return fr
+    c = DISH_COLOUR[dish]
+    t = tuple(round(v + (255 - v) * w) for v in ((c >> 16) & 255, (c >> 8) & 255, c & 255))
+    r, g, b, a = fr.split()
+    mul = ImageChops.multiply(Image.merge("RGB", (r, g, b)), Image.new("RGB", fr.size, t))
+    return Image.merge("RGBA", (*mul.split(), a))
 
 
 def flat_frost(fr):
@@ -223,7 +240,7 @@ def flat_frost(fr):
     return trim(fr).resize((FROST_D * 4, round(FROST_D * PLATE_ASPECT * 4)), Image.LANCZOS)
 
 
-def frost_panel(whole, cracked):
+def frost_panel(whole, cracked, w=1.0):
     c = board_scene()
     # Indigo on the near run: plain, whole, cracked; ochre on the far run: cracked, whole, plain.
     for plate, fs, frs in (("plate:california:plain", [0.94, 0.0, 0.06], [None, whole, cracked]),
@@ -232,24 +249,27 @@ def frost_panel(whole, cracked):
             p = belt(f)
             c.put_frame(plate, p["x"], p["y"], p["s"])
             if fr is not None:
-                c.put(fr, p["x"], p["y"], p["s"] / 4)
+                c.put(tint(fr, plate.split(":")[1], w), p["x"], p["y"], p["s"] / 4)
     ch = L["chef"]
     c.put_frame("chef:alarmed", ch["x"], ch["y"], ch["s"])
     c.layer("board:front")
     c.put_frame("kit:bubble:chef", ch["x"], ch["bubbleY"])
     hs = L["heldScale"]
     c.put_frame("plate:dragon:plain", ch["x"], ch["bubbleY"], hs)
-    c.put(whole, ch["x"], ch["bubbleY"], hs / 4)
+    c.put(tint(whole, "dragon", w), ch["x"], ch["bubbleY"], hs / 4)
     return c.crop(40, 350, 500, 960)
 
 
 def frost_sheet(paths, out):
+    w = float(os.environ.get("T19_TINT", "1"))
+    labels = os.environ.get("T19_LABELS", "A,B,C").split(",")
     panels = []
-    for i, label in enumerate("ABC"):
+    for i, label in enumerate(labels):
         whole = flat_frost(Image.open(paths[2 * i]).convert("RGBA"))
         cracked = flat_frost(Image.open(paths[2 * i + 1]).convert("RGBA"))
-        panels.append((label, frost_panel(whole, cracked)))
-    assemble("SB-T19 frost: A ring over the rim, B ice glaze clear in the middle, C chunky ice",
+        panels.append((label, frost_panel(whole, cracked, w)))
+    assemble(os.environ.get("T19_TITLE", "SB-T19 frost: A ring over the rim, B ice glaze clear in the middle, "
+                                         "C chunky ice"),
              "Left to right on both runs: cracked, whole, bare (indigo near, ochre far). In the bubble: whole "
              "frost on a sakura plate. Design size; the phone shows 0.72 of it.", panels, out)
 

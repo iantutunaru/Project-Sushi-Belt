@@ -9,6 +9,8 @@
       `base` opacity; the cracked step clipped to the whole one's shape (the model fills the ring's empty middle), so
       both steps are one piece of ice; then measured
   python art/pipeline/t19_cut.py measure <whole.png> <cracked.png>
+      T19_TINT=<w> (frost and measure) measures the frost tinted toward each plate's colour, as Phaser's setTint does
+      (the ice's RGB multiplied by the dish colour mixed with white by w; 1 = no tint): denser ice, colour kept
 
 The measure: each of the six plain plate frames (the game's sheets) under the frost at game size; the median colour
 of the plate's band (0.78 to 0.95 of its radius, outside the dish) per plate. Reported: the closest pair of the six
@@ -23,9 +25,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from palette_check import MACHADO, de2000, lin, sim, to_lab  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from t19_sheet import frame  # noqa: E402
+from t19_sheet import frame, tint  # noqa: E402
 
 DISHES = ["california", "salmonNigiri", "salmonAvocado", "philadelphia", "shrimpTempura", "dragon"]
+TINT = float(os.environ.get("T19_TINT", "1"))
 
 
 def lum(p):
@@ -169,11 +172,12 @@ def plate_under(frost, dish):
 
 
 def measure(whole, cracked):
-    print(f"{'step':8} {'worst pair: normal protan deutan tritan':44} frost shows (dE bare->frosted, min..max)")
+    print(f"{'step':8} {'worst pair: normal protan deutan tritan':44} frost shows (dE bare->frosted, min..max)"
+          + (f"  [tint w {TINT}]" if TINT < 1 else ""))
     for name, fr in (("whole", whole), ("cracked", cracked)):
         cols, moved = [], []
         for dish in DISHES:
-            bare, frosted, *r = plate_under(fr, dish)
+            bare, frosted, *r = plate_under(tint(fr, dish, TINT), dish)
             cb, cf = band_colour(bare, *r), band_colour(frosted, *r)
             cols.append(labs(cf))
             moved.append(de2000(labs(cb)["normal"], labs(cf)["normal"]))
