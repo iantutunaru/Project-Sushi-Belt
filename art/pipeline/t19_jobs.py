@@ -6,6 +6,7 @@ pair's board and the frost (SB-T19-Q3's directions; references SB-T19-Q1, art/re
       --lora "sbt03\\sb_woodblock_v1_000001000.safetensors" --cutout
   python art/pipeline/t19_jobs.py cracked <frost A.png> <frost B.png> <frost C.png> > art/work/t19/cracked_jobs.json
       (with the mark's steam option again, steam())
+  python art/pipeline/t19_jobs.py stars > art/work/t19/stars/jobs.json   (SB-T19-Q8, chat 3)
 
 round1: the mark (A ink edge, B white sticker edge, C a puff of steam), the board seen from straight above (A light
 hinoki, B red-brown, C black lacquer), the frost whole (A a ring over the rim, B a glaze over the whole plate, C chunky
@@ -120,11 +121,41 @@ def steam(seeds=4, seed0=19600):
                        f"and simple, front view. The steam has no face, no eyes, no mouth.{TAIL}"} for k in range(seeds)]
 
 
+COIN = os.path.join(ROOT, "art", "sprites", "t10", "coin.png")
+NOFACE = " No face."
+STARS = {
+    # A: the classic gold star, in the coin's gold (the top bar shows them side by side).
+    "star_gold": ([COIN], "one bold five-pointed star, front view, symmetrical, sharp straight points, the same warm "
+                  "gold colour, shading and drawing style as the coin in image 1: golden yellow with a pale highlight "
+                  "on the upper facets and a deeper amber shade below, like a gold medal star"),
+    # B: a chubby star with rounded points, the casual-game look.
+    "star_puffy": ([COIN], "one chubby five-pointed star with soft rounded points, front view, symmetrical, plump "
+                   "and cute, the same warm gold colour and drawing style as the coin in image 1, a glossy pale "
+                   "highlight near the top left"),
+    # C: a star cut from tamago (the sweet rolled omelette of sushi), the restaurant's own star.
+    "star_tamago": ([], "one five-pointed star cut out of Japanese tamagoyaki rolled omelette, front view, "
+                    "symmetrical, bold and simple, golden yellow egg with thin rolled layers showing as curved lines "
+                    "across it, slightly browned edges"),
+}
+
+
+def stars(seeds=4, seed0=19700):
+    out, seed = [], seed0
+    for name, (refs, prompt) in STARS.items():
+        for k in range(seeds):
+            seed += 1
+            out.append({"name": f"{name}__{k}", "seed": seed, "refs": refs,
+                        "prompt": f"{TRIGGER}, {prompt}.{TAIL}{NOFACE}"})
+    return out
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "round1":
         jobs = round1()
     elif sys.argv[1] == "cracked":
         jobs = cracked(sys.argv[2:5]) + steam()
+    elif sys.argv[1] == "stars":
+        jobs = stars()
     else:
         sys.exit(__doc__)
     print(json.dumps(jobs, indent=1))
