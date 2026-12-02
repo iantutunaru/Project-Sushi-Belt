@@ -2,7 +2,10 @@
 // (SB-T17-Q52, Q57, Q59): rows centred, the same margin inside the panel on every side, Home on the top-right corner.
 // Win: the stars kept (SB-T07-Q27), the coins counted up, a big Next, x2 by the ad under it.
 // Fail: a big Retry (one tap, the same level), Continue by the ad under it (once per attempt).
+// SB-T16: the Win panel pops in, its stars are stamped one by one, the coins count up; the buttons work from the first
+// frame and a tap anywhere else jumps every part to its end (SB-T16-Q9).
 import type * as Phaser from 'phaser';
+import type { Motion } from '../fx/motion';
 import { BUTTON_H, BUTTON_TEXT, coinImage, column, kitText, MENU, Overlay, panelCorner, ROW_H, TEXT_SIZE, type KitButton } from '../ui/kit';
 import { COLOURS, PANEL } from '../view/layout';
 import { STAR_KEY, STAR_LOST_KEY, STAR_ORIGIN } from '../view/textures';
@@ -37,6 +40,8 @@ export class WinPanel {
   private shown = 0;
   private x2!: KitButton;
   readonly home: KitButton;
+  /** The parts still moving, each with what puts it at its end at once. */
+  private moving: { tween: Phaser.Tweens.Tween; end: () => void }[] = [];
 
   constructor(
     private scene: Phaser.Scene,
@@ -45,8 +50,11 @@ export class WinPanel {
     stars: PanelStars | null,
     coins: number,
     actions: WinActions,
+    motion: Motion['win'] | null = null,
   ) {
     const o = (this.overlay = new Overlay(scene, depth, 0.45));
+    /** The stars, stamped one by one after the panel's pop. */
+    const stamps: { img: Phaser.GameObjects.Image; s: number }[] = [];
     const drawStars = (top: number) => {
       if (!stars) return;
       const gap = 104;
@@ -54,7 +62,8 @@ export class WinPanel {
         const sx = PX + (i - (stars.of - 1) / 2) * gap;
         // The middle star sits a little higher, as on a podium.
         const sy = top + 58 - (i === (stars.of - 1) / 2 ? 12 : 0);
-        o.add(scene.add.image(sx, sy, i < stars.kept ? STAR_KEY : STAR_LOST_KEY).setOrigin(STAR_ORIGIN.x, STAR_ORIGIN.y).setScale(1.35 / tex));
+        const img = o.add(scene.add.image(sx, sy, i < stars.kept ? STAR_KEY : STAR_LOST_KEY).setOrigin(STAR_ORIGIN.x, STAR_ORIGIN.y).setScale(1.35 / tex));
+        stamps.push({ img, s: 1.35 / tex });
       }
     };
     const drawCoins = (x: number, y: number) => {
@@ -76,19 +85,47 @@ export class WinPanel {
     this.x2 = x2(PX, tops[3] + BUTTON_H.main / 2, 220);
     const c = homeOnCorner(h);
     this.home = home(c.x, c.y);
+    if (motion) {
+      this.track(o.pop(motion.panelFrom, motion.panelMs, PX, PY), () => o.settle());
+      stamps.forEach(({ img, s }, i) => {
+        const end = () => img.setScale(s).setAlpha(1);
+        img.setScale(s * motion.starFrom).setAlpha(0);
+        this.track(
+          scene.tweens.add({ targets: img, scale: s, alpha: 1, delay: motion.panelMs * 0.7 + i * motion.starGapMs, duration: motion.starMs, ease: 'Quad.easeIn' }),
+          end,
+        );
+      });
+      o.onBackdrop(() => this.finish());
+    }
     this.countTo(coins);
+  }
+
+  /** A part that moves until `tween` ends; `end` puts it at its end at once (it may run twice). */
+  track(tween: Phaser.Tweens.Tween, end: () => void) {
+    this.moving.push({ tween, end });
+  }
+
+  /** A tap off the buttons: every part jumps to its end (SB-T16-Q9). */
+  finish() {
+    const moving = this.moving;
+    this.moving = [];
+    for (const { tween, end } of moving) {
+      tween.stop();
+      end();
+    }
   }
 
   /** Count the coin line up to `n` (the win's coins; after x2, twice that). */
   countTo(n: number) {
     const from = { v: this.shown };
-    this.scene.tweens.add({
+    const tween = this.scene.tweens.add({
       targets: from,
       v: n,
       duration: 500 + 20 * Math.abs(n - this.shown),
       ease: 'Quad.easeOut',
       onUpdate: () => this.coinText.setText(`+${Math.round(from.v)}`),
     });
+    this.track(tween, () => this.coinText.setText(`+${n}`));
     this.shown = n;
   }
 

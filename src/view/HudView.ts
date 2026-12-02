@@ -23,6 +23,8 @@ export class HudView {
   /** One star per strike; none when a level fails at the first countdown (Tuning.strikes 1). */
   private stars: Phaser.GameObjects.Image[] = [];
   private coinText: Phaser.GameObjects.Text;
+  private coinIcon: Phaser.GameObjects.Image;
+  private coinBase: number;
   readonly pause: KitButton;
 
   constructor(
@@ -62,13 +64,24 @@ export class HudView {
     this.frame = scene.add.image(meter.x - 2, top - 2, METER_KEY.frame).setOrigin(0).setScale(1 / tex).setDepth(depth + 0.05);
     this.pause = kitButton(scene, tex, { id: 'pause', x: HUD.pause.x, y: HUD.y, w: HUD.pause.d, h: HUD.pause.d, round: true, icon: 'pause', depth: depth + 0.2, onTap: onPause });
     kitText(scene, tex, HUD.level.x, HUD.y, String(levelId), TEXT_SIZE.body + 6).setDepth(depth + 0.1);
-    coinImage(scene, HUD.coins.iconX, HUD.y, HUD.coins.r).setDepth(depth + 0.1);
+    this.coinIcon = coinImage(scene, HUD.coins.iconX, HUD.y, HUD.coins.r).setDepth(depth + 0.1);
+    this.coinBase = this.coinIcon.scale;
     this.coinText = kitText(scene, tex, HUD.coins.textX, HUD.y, '', TEXT_SIZE.body).setOrigin(0, 0.5).setDepth(depth + 0.1);
     this.setCoins(coins);
   }
 
   setCoins(n: number) {
     this.coinText.setText(n.toLocaleString('en-US'));
+  }
+
+  /** A coin landed on the counter (SB-T16, the win): the icon and the count grow by `by` and settle. */
+  pulseCoins(by: number, ms: number) {
+    for (const o of [this.coinIcon, this.coinText]) {
+      const s = o === this.coinIcon ? this.coinBase : 1;
+      this.scene.tweens.killTweensOf(o);
+      o.setScale(s);
+      this.scene.tweens.add({ targets: o, scale: s * (1 + by), duration: ms / 2, ease: 'Quad.easeOut', yoyo: true });
+    }
   }
 
   /** Where coins fly to (the Win panel's count-up, SB-T08-Q13). */

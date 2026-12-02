@@ -1,0 +1,43 @@
+// The win on the board (SB-T16 Done when 3): confetti falls over the board, under every plate, the chef and the bubbles
+// (rule 4); the chef's happy mood is ChefView's. The panel's pop, the stars stamped and the coin counter's pulse belong
+// to the Win panel (src/screens/ResultPanels.ts, LevelScene.showWin), and none of it makes the player wait (SB-T16-Q9).
+import { DISHES } from '../data/dishes';
+import { ART_SCALE } from '../view/art';
+import { DESIGN_W, HUD } from '../view/layout';
+import type { FxContext } from './context';
+import { GOLD, PIECE } from './context';
+
+/** The confetti's colours: the dishes' and gold. */
+const COLOURS = [...Object.values(DISHES).map((d) => d.colour), GOLD];
+
+export class WinFx {
+  constructor(ctx: FxContext) {
+    const m = ctx.motion.win;
+    if (m.confetti <= 0) return;
+    const confetti = ctx.emitter(
+      PIECE.confetti,
+      ctx.depths.underPlates - 0.01,
+      {
+        x: { min: -DESIGN_W / 2 + 10, max: DESIGN_W / 2 - 10 },
+        speedX: { min: -50, max: 50 },
+        speedY: { min: 40, max: 220 },
+        gravityY: 260,
+        lifespan: { min: m.confettiLifeMs * 0.7, max: m.confettiLifeMs },
+        rotate: { start: 0, end: 720 },
+        scale: { min: ART_SCALE * 0.9, max: ART_SCALE * 1.3 },
+        alpha: { start: 1, end: 0, ease: 'Cubic.easeIn' },
+      },
+      m.confetti * 2,
+    );
+    ctx.sim.on((e) => {
+      if (e.type !== 'won') return;
+      ctx.scene.time.delayedCall(m.confettiMs, () => {
+        const per = Math.ceil(m.confetti / COLOURS.length);
+        for (const c of COLOURS) {
+          confetti.setParticleTint(c);
+          confetti.explode(per, DESIGN_W / 2, HUD.h + 6);
+        }
+      });
+    });
+  }
+}

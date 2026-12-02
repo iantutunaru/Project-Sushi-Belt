@@ -98,8 +98,10 @@ const meta = new Meta(LEVELS, store, log);
 // The text waits for the game's font (a short cap, so a blocked font cannot hold the game back).
 await Promise.race([document.fonts.load("34px 'Lilita One'").catch(() => undefined), new Promise((r) => setTimeout(r, 2500))]);
 
+/** The motion options page (SB-T16-Q17): `?motion` (or `?motion=<tab>`) opens it instead of the game. */
+const motionLab = params.has('motion');
 /** A first visit opens level 1 at once: only its art waits (SB-T15-Q4). */
-const firstVisitStart = !picked && meta.firstVisit;
+const firstVisitStart = !picked && meta.firstVisit && !motionLab;
 
 /**
  * Loads the art the first screen needs (SB-T15-Q4: `art1`, level 1's board; for any other first screen `art2` too),
@@ -115,6 +117,11 @@ class BootScene extends Phaser.Scene {
     if (!firstVisitStart) queueArt(this.load, 'art2');
   }
   create() {
+    if (motionLab) {
+      // Its own chunk, loaded only with the parameter: a player never downloads it.
+      void import('./lab/motionLab').then((m) => m.startMotionLab(game));
+      return;
+    }
     this.scene.launch('artLoader');
     this.sound.mute = !meta.progress.settings.sound;
     if (picked) this.scene.start('level', { level: picked } satisfies LevelSceneData);

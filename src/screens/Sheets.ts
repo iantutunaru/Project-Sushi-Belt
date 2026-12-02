@@ -92,7 +92,7 @@ export class MessageSheet {
     const { tops, h } = column([text.height, rowH], CY);
     o.panel(tex, CX, CY, pw, h);
     text.setY(tops[0] + text.height / 2);
-    o.root.bringToTop(text);
+    o.inner.bringToTop(text);
     const gap = 24;
     const w = buttons.length > 1 ? (inner - gap) / 2 : 220;
     buttons.forEach((b, i) => {

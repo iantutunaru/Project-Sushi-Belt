@@ -326,6 +326,10 @@ export const kitButton = (scene: Phaser.Scene, tex: number, opts: ButtonOpts) =>
  */
 export class Overlay {
   readonly root: Phaser.GameObjects.Container;
+  /** The panel and its buttons, over the dim and the block (SB-T16: scaled as one when the panel pops in). */
+  readonly inner: Phaser.GameObjects.Container;
+  private block: Phaser.GameObjects.Zone;
+  private fade: Phaser.Tweens.Tween;
   private parts: Phaser.GameObjects.GameObject[] = [];
 
   constructor(
@@ -336,10 +340,34 @@ export class Overlay {
     const dim = scene.add.graphics();
     dim.fillStyle(0x000000, dimAlpha);
     dim.fillRect(-DESIGN_W, -DESIGN_H, DESIGN_W * 3, DESIGN_H * 3);
-    const block = scene.add.zone(DESIGN_W / 2, DESIGN_H / 2, DESIGN_W * 3, DESIGN_H * 3).setInteractive();
-    this.root = scene.add.container(0, 0, [dim, block]).setDepth(depth);
+    const block = (this.block = scene.add.zone(DESIGN_W / 2, DESIGN_H / 2, DESIGN_W * 3, DESIGN_H * 3).setInteractive());
+    this.inner = scene.add.container(0, 0);
+    this.root = scene.add.container(0, 0, [dim, block, this.inner]).setDepth(depth);
     this.root.setAlpha(0);
-    scene.tweens.add({ targets: this.root, alpha: 1, duration: 160 });
+    this.fade = scene.tweens.add({ targets: this.root, alpha: 1, duration: 160 });
+  }
+
+  /**
+   * SB-T16: the panel and its buttons pop in from `from` of their size about (cx, cy) over `ms`. The buttons work from
+   * the first frame (SB-T16-Q9): their hit areas follow the scale. Returns the tween.
+   */
+  pop(from: number, ms: number, cx: number, cy: number): Phaser.Tweens.Tween {
+    const s = { v: from };
+    const apply = () => this.inner.setScale(s.v).setPosition(cx * (1 - s.v), cy * (1 - s.v));
+    apply();
+    return this.scene.tweens.add({ targets: s, v: 1, duration: ms, ease: 'Back.easeOut', onUpdate: apply, onComplete: apply });
+  }
+
+  /** Every part at its place now: the dim faded in, the panel at full size (a tap that jumps to the end). */
+  settle() {
+    this.fade.stop();
+    this.root.setAlpha(1);
+    this.inner.setScale(1).setPosition(0, 0);
+  }
+
+  /** A tap on the dim area round the panel (not on a button). */
+  onBackdrop(fn: () => void) {
+    this.block.on('pointerdown', fn);
   }
 
   /**
@@ -354,7 +382,7 @@ export class Overlay {
   }
 
   add<T extends Phaser.GameObjects.GameObject>(obj: T): T {
-    this.root.add(obj);
+    this.inner.add(obj);
     this.parts.push(obj);
     return obj;
   }
