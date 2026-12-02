@@ -1,7 +1,7 @@
 # SB-T17 Board and UI art
 
 **Model:** Opus, high effort. **Size:** 2 to 3 chats planned (photos, the shape test and the option sheet; the pieces made
-and judged; into the game, the phone round and the measurements); after SB-T17-Q8 (perspective) about 4 to 5.
+and judged; into the game, the phone round and the measurements); after SB-T17-Q8 (perspective) about 4 to 5; ran 14.
 **Depends on:** SB-T15 (the sprites in the game), SB-T18 (the frame stalls on the phone, SB-T15-Q24).
 **Settles:** the board and the UI kit in the same painted woodblock style as the sprites: the belt and the chef's
 island with depth, the counter and its tray, the top bar, the buttons, the panels and the bubbles. SB-T16 then
@@ -77,6 +77,30 @@ every plate stays the same size and in the same place, so the tap areas and the 
 - Judge the reference photos and the shape test.
 - Pick from the board and the kit option sheets.
 - Judge the every-screen sheet, then the game on the phone.
+
+## Result
+
+Closed 2026-12-02 after 14 chats. Every item of Done when is met:
+
+1. Met: 18 reference photos with licences (Q1, `docs/design/sb-t17-refs.png`, `art/references/`).
+2. Met: the shape test passed (Q2, Q3); the board later became the plain Blender render (Q28).
+3. Met: the board with depth approved, `docs/design/sb-t17-board-final.png` (Q8 to Q35): one-point perspective,
+   the steel work counter with the chef in it, the lane ducking under the belt, the decor on the new wall and counter.
+4. Met: the kit picked and painted, `docs/design/sb-t17-kit-final.png` (Q36 to Q46): washi panels and buttons, the
+   indigo cloth bar, white paper bubbles, painted round buttons and icons; later the logo "Sushi Parade" (Q50, Q53),
+   Home H2 and panels P3 by one rule (Q56 to Q59), the play icon (Q60), the short curtains (Q65 to Q68).
+5. Met: every piece in the game; the every-screen sheet judged one style (Q61, `docs/design/sb-t17-screens-c12.png`),
+   then on the phone: `docs/sessions/SB-T17-r1.md`, every row passed (2026-12-02).
+6. Met: plates, tap areas and timings unchanged (`npm run levels` 0 of 20 rows need a change; the play check passes on
+   the preview build). Bytes 1.335 MB gzip before the first tap, 1.597 MB in all (SB-T15 0.768 and 1.001; SB-Q13 3 and
+   5). Load: first tap at 4.70 s on the phone (SB-T15 4.7 to 5.0 s). Frame rate on the phone: every level meets
+   SB-T04's bar (levels 2 to 15, average 60.0 over 639 s; the only second under 50 is the one before the page went to
+   the background); core events slow in 0 to 0.6% of their frames. Headless (level 12, CPU 6x): Phaser's step p99 3.0
+   ms (SB-T15 5.8); the screen painted 1.56 times a frame (SB-T15 about 1.2, chat 14 cut it from 2.38).
+
+Left for later tickets (also in the index's notes): one long frame (35 to 70 ms headless, a shader link) at a level's
+start, and the long frames when a level or panel is built (SB-T16 and SB-T11 hold the frame rate); the phone slightly
+warm after 14 minutes (SB-T11); the tagline for the itch.io page and the README (SB-T12).
 
 ## Decisions
 
@@ -510,9 +534,19 @@ every plate stays the same size and in the same place, so the tap areas and the 
   - **Load time** is the phone's (SB-T15 measured it in a phone round): in the phone round's numbers.
   - **The README** does not exist yet; it and the itch.io text are SB-T12's. SB-T12's question round now says the
     name is settled (Q50, Q51) and the tagline (content-047) is its question.
-  - **The phone round:** `docs/sessions/SB-T17-r1.md` on the preview server (4174, `npm run preview:host`).
+  - **The phone round** (`docs/sessions/SB-T17-r1.md`, preview server 4174): every row passed; the user played
+    levels 1 to 15, the look one style on the phone, the corner Home first try, the curtains right, the phone
+    slightly warm. Numbers in its Results (every level meets SB-T04's bar; first tap 4.70 s). Done when 5 and 6 met;
+    the ticket closed.
+  - Found: a round link sends a page's events when a play ends, so what is done after the last play (here R4 and
+    R5's Home, Shop and curtain) is lost when a new address replaces the page. Noted in `docs/sessions.md`.
+  - Helpers: two `round-checker` runs, 192k and 89k tokens. Peak context under the 250k quiet zone (the size hook
+    did not fire).
 
 ## Handoff
+
+Closed (chat 14): see Result. SB-T16 is ready. Nothing of SB-T17 is open. The hand-overs below are kept for their
+gotchas (Blender and ComfyUI commands, the sprite build, the masters).
 
 Chat 13 done: the play icon straight (Q60), the every-screen sheet judged one style (Q61), the door bubble, the one-dish
 bubble and the lip (Q62 to Q64), the indigo and wave curtains painted short in the game (Q66 to Q68), see the run log.

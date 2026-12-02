@@ -61,4 +61,25 @@ two corrections to this paragraph), none open. R5 still works after a lantern bu
 
 ## Results
 
-Not played yet.
+Round played 2026-12-02 on the iPhone 13 (iOS Chrome 158), about 10:46 to 11:00 UTC. Two loads sent their files: two
+events files and two frames files (`*_t17r1_iOS-*`, R1 loaded 10-45-55, R6 10-58-18) and 19 tap files. Read with
+`python tools/fps_read.py`, `python tools/frame_read.py`, `node tools/pacing_read.mjs t17r1`.
+
+| Row | The user | The numbers |
+|---|---|---|
+| R1 | "In all looks good" | The user played on past level 6 to level 15 (12 min). First tap accepted at 4.70 s (SB-T15: 4.7 to 5.0 s, on a download 0.57 MB smaller). The lantern bought at the detour (0:32). Every level meets the bar (average at least 58, no second under 50): levels 2 to 14 average 59.0 to 60.1, worst second 51 to 59; level 15's whole-level window misses with one second at 48, the last second before the page went to the background (`session_end` at 10:11, back 86 s later); its first 30 s and the rest after the return meet it. All windows: average 60.0. |
+| R2 | "looks good" | |
+| R3 | "pass" | |
+| R4 | "all good" | Not in the files: the Home, Shop, Collection and curtain actions after level 15's win were never sent. A page sends its events when a play ends, and R6's address replaced the page before another play ended. |
+| R5 | "all good" | (as R4) |
+| R6 | "all good" | First tap at 2.43 s. Level 12 idle to the fail, then Retry and won (attempt 2, 43.7 s): both windows meet the bar (worst second 51 at the level's build, then 58). |
+| R7 | "slightly warm" | After about 14 minutes of play (SB-T18 round 2: warm after 13). |
+| R8 | "all good" | |
+
+**The slow steps** (`frame_read.py`, R1's page, 621 s in levels): long frames 0.05 a second; the core events almost
+never slow (a tap 0.2%, a landing, the chef's plate and an order complete 0%, a customer leaving or sitting 0.5 to 0.6%;
+SB-T18's target under 10%). What is left: 16 frames with 10 or more renders into textures (a level or a panel being
+built; every one slow), and 17 with 1 to 4 (the door count's pill and texts), as SB-T18 left it.
+
+**Settled:** Done when 5 (every piece in the game, judged one style on the PC sheet, Q61, and on the phone, R1 to R5)
+and the phone side of Done when 6 (load and frame rate). Nothing failed; no fix list.
