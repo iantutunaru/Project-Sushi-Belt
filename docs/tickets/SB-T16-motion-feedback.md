@@ -182,6 +182,9 @@ recommended one unless the row says otherwise.
   Peak context about 260k.
 - 2026-12-02, chat 1 (Opus, high effort): two question rounds (Q17 to Q24), SB-T19 written, the groundwork
   committed; no helpers. Peak context about 270k (stopped at the quiet zone, before the options page).
+- 2026-12-02, chat 2 (Opus, high effort): the composer, the views' hooks, the six effect modules, the win's
+  presentation and the options page built and checked; no question round (the quiet zone came early, at about 257k,
+  from reading the views); no helpers. Peak context about 295k.
 
 ## Handoff
 
@@ -275,5 +278,50 @@ Checked: `npm test` (122 passed), typecheck, `play_check.mjs` on the dev server 
 - Multi-line Python goes in a scratchpad file: two Bash heredocs failed to parse in this chat.
 - The size grew. This ticket now needs about 3 chats: chat 2, the page, the picks and tier 1; after SB-T19, chat 3,
   tiers 2 and 3, the Motion switch, the frame-rate run and the play round.
+
+### Chat 2 hand-over (2026-12-02)
+
+**Done** (items 1 to 4 of chat 1's list and most of item 6; commit `6c46ff9` on `sb-t16`):
+- **The composer** `src/scenes/board.ts` (`Board`, `DEPTH`): the views, the Sim fed at the game's speed
+  (`advance(delta, run)`), `refresh()`, `render(time)`; it is the `FxContext` (`emitter`, `setSpeed`). LevelScene draws
+  with it; Home does not (no Sim there).
+- **The views' hooks:** `FlightsView` (eased path, pop, squash and stretch, `arc` from the table), `TrayView.settle`,
+  `BeltView.dropIn` (fall in the first 60%, squash after; a pair's board, a stack's top and the frost move with it).
+- **The effect modules** in `src/fx/`: `TapFx`, `SetDownFx` (ghost plate at the seat, `cheer`, bits, flash),
+  `ChangeOverFx`, `OrderFx`, `FinishFx` (`isLastPlate`), `WinFx`. **Changed from chat 1's plan:** the order's bits and
+  the confetti sit at `depths.underPlates` (9.5: over the counter and the bodies, under the far run's plates at 10.6
+  and the bubbles), not 40.05, where falling bits would pass over the far run's plates (rule 4).
+- **The win:** `Overlay.inner`, `pop`, `settle`, `onBackdrop` (`src/ui/kit.ts`); `WinPanel` takes `motion.win`: the
+  pop, the stars stamped, `track`/`finish` (a tap off the buttons jumps every part to its end, the coin flights too);
+  `HudView.pulseCoins` as each coin lands. `PANEL_DELAY_MS` kept at 900 (the beat ends before it).
+- **The options page** `src/lab/motionLab.ts` behind `?motion` / `?motion=<tab>` (its own chunk): tabs a, b1, b2,
+  c, d, three stages each on a crop, a hand-made level and a script; Play all, Full per stage, a tap plays a stage
+  again, stages loop. Checked in the browser pane at 375x812: every tab draws, the taps fire, tab d reaches the win
+  with the pop, the stamps and the count-up.
+- `src/README.md`: `fx/`, `board.ts`, `?motion`, where a new cue goes.
+
+Checked: typecheck; `npm test` 122 passed (one run had a checker test time out at 5 s while the PC was busy; the
+committed code failed the same way, and the next run passed); `play_check.mjs` on the dev server: no failed check, no
+error, no placeholder.
+
+**Left, in order:**
+1. Look at the page first for what headless shots could not judge: the puff's colour (`PUFF_TINT` in `TapFx`), the
+   tick's pop in seat variant C (the tick's origin is its top-left, so it pops from the corner: centre it if C is
+   picked), the confetti's spread, the amount of order bits.
+2. **The user's round on the phone** (`guided-session`, its checklist through the `round-checker`): the page on the
+   dev server with `--host` (`dev-host`, port 5174), each tab; the picks per moment and whether the beat stays (Q11).
+   Log the picks as decisions and fold them into `MOTION`.
+3. Screenshots for Done when 7 (a burst beside the belt, the win's confetti, a strike); `play_check.mjs` on the preview
+   build; `npm run size` to confirm the lab chunk is not in the first load.
+4. Then SB-T19 (the art), then chat 3: tiers 2 and 3, the Motion switch, the frame-rate run, the play round.
+
+**Gotchas.**
+- A stage starts inside `game.scene.add(..., true)`, before the page has made its label: the layout skips a missing
+  label and runs again at the end of `show()`.
+- Python on Windows writes CRLF unless the file is opened with `newline=''`.
+- The browser pane throttles a hidden tab, so a screenshot after a wait may show a stage that has not moved. Read a
+  stage's state with `?motion=<tab>&test` (`window.__sb.game.scene.getScene('stage-<moment>-<A|B|C>')`).
+- `Board.setSpeed` sets `scene.tweens.timeScale`, so every tween in the scene slows during the beat; it goes back to 1
+  when the scene shuts down.
 
 **Start line for the next chat:** **Model:** Opus, high effort. `Read docs/tickets/SB-T16-motion-feedback.md and do it.`
