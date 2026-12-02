@@ -245,6 +245,23 @@ chef can never hold a frozen plate there; level 7 is won with no strike, so the 
 9; Continue leaves 1 star; the pair in the bubble once or twice a play, 1 to 4 s). The frozen plate in the bubble seen
 headless on level 15 instead (`docs/sessions/SB-T19-shots/l15-chef-bubble-frost.png`).
 
+**The phone round** (Done when 6, `docs/sessions/SB-T19-r1.md`, 2026-12-02, iPhone, iOS Chrome 158): all 8 rows pass,
+"all good" on each: the board on the belt and in the larger bubble (a pair seen in it), the frost whole and cracked with
+the plate's colour readable, the anger mark on every seated customer clear of the bubbles, the star's flight and the
+grey star left, the Win panels' stars. The files agree: level 7 won in 43.8 s; level 9 won in 45.8 s, then in 48.0 s
+after a full 6.0 s countdown (the strike).
+
+**Fresh read** (`checker` on chat 4's diff, about 69k tokens): the game code correct; 5 findings, all true, all fixed:
+`t19_bubble_sizes.mjs` anchored its scaling at the old bubble's tail (now from the frame's pivot and height: the tip
+moves 0.05 px at 1.25x, the old script's 5.5 px, both run on the build); `t19_bubble_sheet.py`'s labels assumed the old
+size (now f times a base, default 133 x 104; 92 x 72 gives Q10's sheet's labels); the scripts' headers and their file
+prefix; `layout.ts`'s `bubbleY` repeated the size as bare numbers (now from `CHEF_BUBBLE`, the value unchanged,
+549.54); `AGENTS.md` lists the two scripts; `preview-alt` moved to 4176 (it shared 4175 with `preview-4175`), the
+`dist-alt/` build noted in `docs/sessions.md`. After the fixes `npm test` 124 passed, typecheck clean.
+
+Peak context of chat 4: about 250k (the size hook's count at the close). Helpers: one `round-checker` in two runs (about 134k and 150k tokens), one
+`checker` (about 69k tokens).
+
 ## Handoff
 
 ### Chat 1 hand-over (2026-12-02)
@@ -294,7 +311,7 @@ picks round.
   the `t19_cut.py` lines in the run log re-cut them.
 - Another chat's dev server may hold 5173; the phone round uses the preview build.
 
-**Start line for the next chat:** **Model:** Opus, high effort. `Read docs/tickets/SB-T19-mark-board-frost-art.md and do it.`
+**Start line for the next chat:** **Model:** Opus, high effort. `Read docs/tickets/closed/SB-T19-mark-board-frost-art.md and do it.`
 
 ### Chat 2 hand-over (2026-12-02)
 
@@ -333,7 +350,7 @@ true findings fixed. Commits `cd32026` to the chat's last. The preview server th
   cracked step; the chef holding a pair needs another moment (not found yet).
 - Another chat's dev server may hold 5173; this chat used `preview-4175`.
 
-**Start line for the next chat:** **Model:** Opus, high effort. `Read docs/tickets/SB-T19-mark-board-frost-art.md and do it.`
+**Start line for the next chat:** **Model:** Opus, high effort. `Read docs/tickets/closed/SB-T19-mark-board-frost-art.md and do it.`
 
 ### Chat 3 hand-over (2026-12-02)
 
@@ -355,4 +372,20 @@ is left. The preview server this chat started (4175) is stopped.
 - `commons_search.py`: 250 px thumbnails; `filetype:bitmap` in the words skips SVGs (fetch an emoji by name with `--get`).
 - The ones in chat 2's hand-over still hold (`build_sprites.py`'s own hash; `t19_layout.probe.ts` before `t19_cut.py`).
 
-**Start line for the next chat:** **Model:** Opus, high effort. `Read docs/tickets/SB-T19-mark-board-frost-art.md and do it.`
+**Start line for the next chat:** **Model:** Opus, high effort. `Read docs/tickets/closed/SB-T19-mark-board-frost-art.md and do it.`
+
+### Chat 4 hand-over (2026-12-02): closed
+
+**Done:** Q10 (the chef's bubble at 133 x 104), the phone round (all 8 rows pass), the fresh read's five fixes. All six
+Done-when items met; the ticket is done and in `closed/`. The preview server this chat started is stopped.
+
+**Left:** nothing in this ticket. Next is SB-T16's chat 4 (tiers 2 and 3: the frost's shards and glint, the full tray's
+flash), now on the final looks.
+
+**Gotchas for the next chats.**
+- When another chat's server holds `dist/`, build into `dist-alt/` and use `preview-alt` (4176); `npm run size` reads
+  `dist/` only.
+- On level 9 the one frozen plate is on the belt from the start, so the chef never holds a frozen plate there (level 15
+  does, drops 23 and 24).
+
+**Start line for the next chat:** **Model:** Opus, high effort. `Read docs/tickets/SB-T16-motion-feedback.md and do it.`
