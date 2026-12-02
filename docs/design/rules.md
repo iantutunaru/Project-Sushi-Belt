@@ -284,40 +284,40 @@ listener on the core's events (`src/fx/`, `src/README.md`). Medium strength (SB-
 finished order and the win the show, the camera shakes only on a strike and a fail; strong answers follow the
 player's success (Q12); nothing covers a plate's colour or an order bubble (pillar 1); no coins during a level (Q6).
 **Motion off** (Settings, first set from the device's reduced-motion setting, Q8): no camera shake, no confetti, no
-idle motion, bursts at half; pops and flights stay. SB-T09 fills the sound and haptic columns.
+idle motion, bursts at half; pops and flights stay. SB-T09 filled the sound and haptic columns (SB-T09-Q4 to Q7): every effect at one loudness, mixed in `src/audio/sounds.ts`; the files and credits in `art/audio/`; with Sound, Music or Haptics off in Settings that part is silent at once.
 
 | Moment | Event | What is seen | Strength | With Motion off | Sound | Haptic |
 |---|---|---|---|---|---|---|
-| Tap a plate | `plateSent` from the belt | the plate pops to 115% and eases into its 0.35 s arc; a ring of flour dust where it left the belt (Q25) | light | dust at half | | |
-| Dish served | `plateLanded` at a seat | the plate squashes and fades into the order; the customer bounces once and turns happy; the bubble's tick draws itself in (Q26) | strong | same | | |
-| Plate parked | `plateLanded` in the tray | the plate settles with a light squash (Q26) | light | same | | |
-| Chef sets a plate down | `plateAdded` (not `slid`) | the plate falls 44 design px onto the belt and squashes (Q27); a plate slid to a free spot moves there from his hands (SB-T14-Q20) | light | same | | |
-| Refused tap | `tapRefused` | the plate shakes; `full`: the tray's slots flash a red ring once; `frozen`: the frost glints; a new flash no sooner than 0.34 s after the last | medium | same | | |
-| Frost cracks | `frostMelted`, a step left | light blue ice shards fly off the plate's rim; the frost shows cracked (SB-T19-Q6) | light | shards at half | | |
-| Frost gone | `frostMelted`, none left | shards and a white glint on the plate's rim: it can be tapped | medium | shards at half | | |
-| Order complete | `orderComplete` | 16 paper bits in the order's dish colours from the seat, under every plate and bubble; gold sparks for a deluxe dish (Q16, Q30); the customer eats, hopping | strong | bits at half | | |
-| Customers change over | `customerLeft` and `customerSeated` (one tick) | the leaver ducks behind the counter; the next hops twice from the doorway to the seat with its bubble, in 0.3 s; the next in the queue steps into the doorway (Q28) | medium | same | | |
-| Countdown starts | `overflowWarning` | the chef jumps, turns alarmed, glows and shakes; his bubble turns red with "!"; the placard shows the seconds, each new number popping in; the seated customers turn annoyed with the anger mark (SB-T19-Q4); the top bar's meter pulses | strong (the warning) | same | | |
-| Countdown cleared | `overflowCleared` | all of the above stops | none | same | | |
-| Strike | `strike` | the pushed plates flash white and tumble off the belt; a star flies from the top bar to the chef (SB-T07-Q26); a small camera shake | strong | no shake | | |
-| Last plate | the last `plateSent` | the game runs at half speed for a third of a second as it lands (Q29) | medium | same | | |
-| Win | `won` | 44 pieces of confetti over the board, under every plate and bubble; the chef happy; after 0.9 s the panel pops in, the stars are stamped one by one, coins fly to the counter, which pulses as each lands; the buttons work from the first frame and a tap jumps to the end (Q9) | strongest | no confetti | | |
-| Fail | `failed` | the plates tumble off the belt; a strong camera shake; the panel pops in after 0.9 s | strong | no shake | | |
-| Continue | `continued` | the spilled plates are back on the belt | none | same | | |
-| Buttons | a kit button released | the face sinks onto its lip while pressed (SB-T17-Q46) and the button bounces once on release | light | same | | |
-| Panels | an overlay opens or closes | the panel pops in from 86% as the dim fades in; it drops out (to 90%, fading) in 0.13 s, its buttons dead at once | light | same | | |
-| Scene change | Next, Retry, Restart, Home, Level N, Reset | a 0.15 s fade to the ink colour, 0.22 s back in; nothing takes a tap while it fades out | light | same | | |
-| Life at rest | every frame | the chef and the customers breathe, 2.2% taller and back over about 2.6 s, each out of step, the chef half a breath off the first seat (Q10) | ambient | none | | |
-| Item bought (Home) | an item placed in a decor slot | as its screen closes, it drops into its slot and settles; paper bits burst from it | medium | bits at half | | |
-| New dish | the new-dish card opens | the dish pops in after the panel | light | same | | |
-| First tap | `started` | the first visit's logo and the HARD banner fade | light | same | | |
+| Tap a plate | `plateSent` from the belt | the plate pops to 115% and eases into its 0.35 s arc; a ring of flour dust where it left the belt (Q25) | light | dust at half | a soft click (Kenney `click_003`) |  |
+| Dish served | `plateLanded` at a seat | the plate squashes and fades into the order; the customer bounces once and turns happy; the bubble's tick draws itself in (Q26) | strong | same | a koto-like pluck, one pentatonic step higher per serve within 1.5 s, up to five (SB-T09-Q4) | a 15 ms buzz |
+| Plate parked | `plateLanded` in the tray | the plate settles with a light squash (Q26) | light | same | a wood thunk (Kenney `impactWood_light_002`) |  |
+| Chef sets a plate down | `plateAdded` (not `slid`) | the plate falls 44 design px onto the belt and squashes (Q27); a plate slid to a free spot moves there from his hands (SB-T14-Q20) | light | same | none (every 2 s, SB-T09-Q5) |  |
+| Refused tap | `tapRefused` | the plate shakes; `full`: the tray's slots flash a red ring once; `frozen`: the frost glints; a new flash no sooner than 0.34 s after the last | medium | same | a heavier wood knock (Kenney `impactWood_heavy_000`) |  |
+| Frost cracks | `frostMelted`, a step left | light blue ice shards fly off the plate's rim; the frost shows cracked (SB-T19-Q6) | light | shards at half | a light glass crack (Kenney `impactGlass_light_000`) |  |
+| Frost gone | `frostMelted`, none left | shards and a white glint on the plate's rim: it can be tapped | medium | shards at half | a bright glass tinkle (Kenney `glass_005`) |  |
+| Order complete | `orderComplete` | 16 paper bits in the order's dish colours from the seat, under every plate and bubble; gold sparks for a deluxe dish (Q16, Q30); the customer eats, hopping | strong | bits at half | a bell arpeggio |  |
+| Customers change over | `customerLeft` and `customerSeated` (one tick) | the leaver ducks behind the counter; the next hops twice from the doorway to the seat with its bubble, in 0.3 s; the next in the queue steps into the doorway (Q28) | medium | same | none |  |
+| Countdown starts | `overflowWarning` | the chef jumps, turns alarmed, glows and shakes; his bubble turns red with "!"; the placard shows the seconds, each new number popping in; the seated customers turn annoyed with the anger mark (SB-T19-Q4); the top bar's meter pulses | strong (the warning) | same | a wood block on each whole second shown, the first as it starts | a double buzz, 30 ms, 70 off, 30 |
+| Countdown cleared | `overflowCleared` | all of the above stops | none | same | the ticks stop |  |
+| Strike | `strike` | the pushed plates flash white and tumble off the belt; a star flies from the top bar to the chef (SB-T07-Q26); a small camera shake | strong | no shake | plates crashing (Kenney `impactPlate_heavy_001`); the run starts again |  |
+| Last plate | the last `plateSent` | the game runs at half speed for a third of a second as it lands (Q29) | medium | same | its served sound |  |
+| Win | `won` | 44 pieces of confetti over the board, under every plate and bubble; the chef happy; after 0.9 s the panel pops in, the stars are stamped one by one, coins fly to the counter, which pulses as each lands; the buttons work from the first frame and a tap jumps to the end (Q9) | strongest | no confetti | a rising koto run; the level music fades out in 0.4 s (SB-T09-Q6); a chip clink as each coin lands (Kenney `chip-lay-1`) |  |
+| Fail | `failed` | the plates tumble off the belt; a strong camera shake; the panel pops in after 0.9 s | strong | no shake | a falling koto run; the level music fades out |  |
+| Continue | `continued` | the spilled plates are back on the belt | none | same | the level music again from its start |  |
+| Buttons | a kit button released | the face sinks onto its lip while pressed (SB-T17-Q46) and the button bounces once on release | light | same | a click on release (Kenney `click1`) |  |
+| Panels | an overlay opens or closes | the panel pops in from 86% as the dim fades in; it drops out (to 90%, fading) in 0.13 s, its buttons dead at once | light | same | none (the button's click covers them) |  |
+| Scene change | Next, Retry, Restart, Home, Level N, Reset | a 0.15 s fade to the ink colour, 0.22 s back in; nothing takes a tap while it fades out | light | same | Home's loop and the level's cross over (0.4 s fade out) |  |
+| Life at rest | every frame | the chef and the customers breathe, 2.2% taller and back over about 2.6 s, each out of step, the chef half a breath off the first seat (Q10) | ambient | none | the music: Home's loop on Home, the level loop in a level |  |
+| Item bought (Home) | an item placed in a decor slot | as its screen closes, it drops into its slot and settles; paper bits burst from it | medium | bits at half | the bell arpeggio as it lands |  |
+| New dish | the new-dish card opens | the dish pops in after the panel | light | same | none |  |
+| First tap | `started` | the first visit's logo and the HARD banner fade | light | same | its tap |  |
 
 Flashing (WCAG 2.3.1, `docs/research/juice-feedback.md` section 9): no pulse or flash runs faster than three a second
 (the chef's glow about 2.7, the meter about 2.3, the anger mark about 2.1, the tray's red ring and the frost's glint at most once every 0.34 s however fast the taps come).
 
-Sound: about 10 effects and 2 music loops (Home, level), from CC0 packs (licence checked per pack) or, for music,
-an AI tool; picked from an audio option sheet in the juice ticket. Haptics: a short buzz on a served dish, a double
-buzz on a warning (SB-T01-Q25; iOS Safari support checked in SB-T04), placed in the table above by SB-T09.
+Sound (SB-T09-Q7): 13 effects (Kenney CC0 packs and sounds made in Python) and 2 music loops made locally with
+ACE-Step 1.5, picked on the listening page; credits in `art/audio/CREDITS.md`. Haptics: a short buzz on a served dish, a
+double buzz as the countdown starts, where the browser can vibrate (none on the iPhone, SB-T04) and Haptics is on.
 
 ## 10. Analytics
 
