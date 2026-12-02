@@ -4,10 +4,12 @@
 and at 60 when it is drawn at 2x. There are two ways to draw fewer pixels' worth of work, and this round measures and
 shows both so you can pick with numbers (SB-T11-Q8):
 - **fewer pixels:** draw at 2x instead of 3x (you saw this in round 2, on level 1 only);
-- **no smoothing:** the game has been asking the browser to smooth the edges of drawn shapes (the same thing as MSAA
-  in Unity's Quality settings), which multiplies the work per pixel. Nobody chose it; it is the library's default. A
-  new link parameter switches it off. Sprites and text are pictures and keep their soft edges either way; only the
-  straight edges of shapes drawn by code could look more jagged.
+- **no smoothing:** the game has been asking the browser for a smoothed drawing surface (the same thing as MSAA in
+  Unity's Quality settings). Nobody chose it; it is the library's default. Whether it costs your phone anything is
+  not known (Apple's graphics chips do this smoothing cheaply); this round measures it. A new link parameter switches
+  it off. Expected: little or no visible difference, since almost everything the game shows is a picture with its own
+  soft edge, and the shapes drawn by code are baked into pictures too. Where it could show: the edge of a picture that
+  is cut straight or turned at an angle.
 
 One target (the fix for the pixel load), this is its second round; the pick is confirmed in one more (chat 3).
 
@@ -20,7 +22,8 @@ the 4173 test site (used only by rounds).
 1. Level 1 opens. Before your first tap, look at the plates, the customers' order bubbles, the belt's edges and the
    coin number at the top right (no hurry: the level's clock starts at your first tap).
 2. Play the level to the win. On the Win panel tap the small **x2** button under **Next**. A dark screen counts down
-   from 5: wait, then tap **Close**. **Count slowly to fifteen.**
+   from 5: wait, then tap **Close**. **Count slowly to fifteen.** The small line at the bottom left then says
+   `sent 1` and `frames` with a number; if it says `NOT SENT`, say so in your reply.
 3. Tap the round **house** button at the Win panel's top-right corner. On Home, look at the wall, the lanterns, the
    big **Level** button and the bottom bar. Tap **Shop** (bottom bar) and look at the pack rows, their prices and the
    small text. Stay about five seconds, then go on to the next link.
@@ -43,10 +46,22 @@ rates come from the files the links send.
   ("smoothing on"), with `aa=0` an unsmoothed one ("smoothing off"), at 3x and at 2x; `tools/ad_fps.py` prints the
   same from the frames file each load sends (a new `smooth` field in its first line), so each of your loads says
   which of the four states it ran in.
-- **Where smoothing changes the picture** (level 9's opening board, `tools/board_shot.mjs`, on against off, apart
-  from the 0.45% of pixels that differ between two shots of the same state because the board moves at rest): 193 of
-  2.96 million pixels, on the edges of the order bubbles and the customers. So the bubbles' outlines are the place to
-  look; a headless shot cannot say how it reads on the phone's screen.
+- **Where smoothing changes the picture: cannot tell headless.** Level 9's opening board shot with smoothing on and
+  off (`tools/board_shot.mjs`, `tools/board_diff.py`) differs only inside the customers, by about one pixel, which
+  reads as their idle motion caught at another moment, not as smoothing (the round check: two shots with smoothing on
+  were identical, on against off differed in 0.49% of pixels, all in the customers; this chat's own figure of 193
+  pixels on the bubble outlines was taken while another headless run loaded the PC and did not reproduce, so it is
+  dropped). How it reads on the phone's screen is what R2 and R3 ask.
+- **How the result is read:** the ad's seconds with `python tools/ad_fps.py --round t11r3`; Home and the Shop with
+  `python tools/frame_read.py` on each load's frames file (sent when the page is hidden), not with `fps_read.py`: the
+  events file's last parcel is labelled with the scene it ends in, so its "home" parcel also holds Win-panel seconds,
+  and the Shop's last seconds are only in the frames file.
+- Round check (round-checker), run 1: the rows and steps work as written (the house button after x2, Home with no
+  guide, "Shop" in the bottom bar, four packs with prices; the default build smoothed and `aa=0` unsmoothed at 3x and
+  2x; the comparison sound). 4 findings, all true, all fixed: the "Why" said only code-drawn shapes could change (they
+  are baked into pictures and cannot; reworded, and the cost of smoothing is now stated as unknown); the 193-pixel
+  figure above; Home's numbers come from the frames file; the message now names the status line. Cannot tell: how
+  smoothing reads on the phone (the round's own question).
 - `node tools/play_check.mjs` on the new build through every screen with real touches, as the game is and with
   `?aa=0`: every check true, 35 events, no page error (a suite unchanged). At `?dpr=2` it passed before round 2.
 - `npm run typecheck` clean, `npm test` 137 passed.
