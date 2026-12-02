@@ -17,7 +17,7 @@ import { LevelScene } from './scenes/LevelScene';
 import { chooseTap } from './core/bot';
 import { TUNING } from './core/tuning';
 import { liveTaps, setButtonSound, toPage } from './ui/kit';
-import { GameAudio } from './audio/GameAudio';
+import { GameAudio, MUSIC_KEYS } from './audio/GameAudio';
 import { Haptics, type Vibrator } from './audio/haptics';
 import { queueSfx } from './audio/sounds';
 import { allowedTexture, queueArt } from './view/art';
@@ -223,6 +223,7 @@ game.events.once(Phaser.Core.Events.POST_RENDER, () => (firstFrame = true));
 const pause = new PauseController(document.getElementById('app')!, {
   pause() {
     pausedAt ??= performance.now();
+    audio.setPaused(true);
     game.sound?.pauseAll(); // undefined until Phaser has booted
     if (firstFrame) game.loop.sleep();
     else game.events.once(Phaser.Core.Events.POST_RENDER, () => pause.paused && game.loop.sleep());
@@ -236,6 +237,7 @@ const pause = new PauseController(document.getElementById('app')!, {
     const ctx = (game.sound as Phaser.Sound.WebAudioSoundManager).context;
     if (ctx && ctx.state !== 'running') void ctx.resume();
     game.sound.resumeAll();
+    audio.setPaused(false);
     game.loop.wake();
   },
 });
@@ -261,7 +263,8 @@ if (params.has('test')) {
     game,
     /**
      * The sound (SB-T09): the loop playing, the effects played lately (cue and detune), the sounds Phaser has playing,
-     * whether the AudioContext runs, and whether the browser can vibrate.
+     * whether the AudioContext runs, whether the browser can vibrate, each effect's plays since the load and the
+     * loops in the cache.
      */
     audio: () => ({
       music: audio.playing,
@@ -269,6 +272,8 @@ if (params.has('test')) {
       playing: game.sound.getAllPlaying().map((s) => s.key),
       context: (game.sound as Phaser.Sound.WebAudioSoundManager).context?.state ?? 'none',
       vibrate: haptics.supported,
+      counts: { ...audio.counts },
+      loaded: MUSIC_KEYS.filter((k) => game.cache.audio.exists(k)),
     }),
     /** Which scene shows, the Sim's state in a level, and the progress. */
     state: () => {

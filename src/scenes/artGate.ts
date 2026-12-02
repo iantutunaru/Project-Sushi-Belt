@@ -34,9 +34,14 @@ export class ArtLoaderScene extends Phaser.Scene {
     const audio = gameAudio(this);
     if (!audio) return;
     queueMusic(this.load);
-    this.load.on(Phaser.Loader.Events.FILE_COMPLETE, (key: string) => MUSIC_KEYS.includes(key) && this.time.delayedCall(0, () => audio.musicLoaded()));
-    // Phaser decodes audio after the file arrives; the cache has it once the loader's own decode step is done.
-    this.load.once(Phaser.Loader.Events.COMPLETE, () => audio.musicLoaded());
+    // Phaser puts a decoded file in the cache before FILE_COMPLETE; each loop starts as it arrives (not while the game
+    // is paused: GameAudio holds it until the resume). COMPLETE asks once more, harmless, and drops the listener.
+    const onFile = (key: string) => MUSIC_KEYS.includes(key) && this.time.delayedCall(0, () => audio.musicLoaded());
+    this.load.on(Phaser.Loader.Events.FILE_COMPLETE, onFile);
+    this.load.once(Phaser.Loader.Events.COMPLETE, () => {
+      this.load.off(Phaser.Loader.Events.FILE_COMPLETE, onFile);
+      audio.musicLoaded();
+    });
     this.load.start();
   }
 }

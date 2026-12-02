@@ -12,9 +12,8 @@ import hashlib, json, os, shutil, subprocess, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(ROOT, "art", "pipeline"))
-from t09_audio_info import FFMPEG  # noqa: E402
+from t09_audio_info import FFMPEG, norm_effect  # noqa: E402
 from t09_loops import encode  # noqa: E402
-from t09_page import norm_effect  # noqa: E402
 
 MASTERS = os.path.join(ROOT, "art", "audio")
 OUT = os.path.join(ROOT, "src", "assets", "audio")

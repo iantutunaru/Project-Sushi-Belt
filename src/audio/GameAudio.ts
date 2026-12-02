@@ -2,7 +2,9 @@
 // playing while the Music switch is on and the loop has loaded, fades it at a win or a fail and between Home and a level.
 // The switches are read from the save at each call, so a change in Settings holds at once and after a reload (Done when
 // 5). The automatic pause (main.ts) pauses every sound with Phaser's pauseAll and resumes them in the player's tap; a
-// loop stopped by the Music switch is not paused, so a resume does not bring it back.
+// loop stopped by the Music switch is not paused, so a resume does not bring it back. While paused no loop starts: the
+// loader finishes a file outside the game loop, so a loop can arrive behind the pause overlay (SB-T09 chat 2, the
+// fresh read); it starts with the resume.
 import * as Phaser from 'phaser';
 import type { Settings } from '../meta/progress';
 import type { SoundOut } from './SoundFx';
@@ -19,6 +21,7 @@ export class GameAudio implements SoundOut {
   private want: MusicKey | null = null;
   private current: { key: MusicKey; sound: Fade['sound'] } | null = null;
   private fades: Fade[] = [];
+  private paused = false;
 
   constructor(
     private game: Phaser.Game,
@@ -36,12 +39,16 @@ export class GameAudio implements SoundOut {
     if (now - (this.lastAt.get(cue) ?? -Infinity) < SFX[cue].gapMs) return;
     this.lastAt.set(cue, now);
     this.game.sound.play(key, { volume: SFX[cue].volume, detune });
+    this.counts[cue] = (this.counts[cue] ?? 0) + 1;
     this.recent.push({ cue, detune });
     if (this.recent.length > 40) this.recent.shift();
   }
 
   /** The effects played lately, newest last (the headless check reads them through `?test`). */
   readonly recent: { cue: Sfx; detune: number }[] = [];
+
+  /** How often each effect has played since the page loaded (the headless check). */
+  readonly counts: Partial<Record<Sfx, number>> = {};
 
   /** The loop a screen wants (Home, a level), or none; it starts once loaded and the switch is on. */
   music(m: MusicKey | null) {
@@ -73,6 +80,12 @@ export class GameAudio implements SoundOut {
     this.apply();
   }
 
+  /** The automatic pause (main.ts): no loop starts while paused; one wanted meanwhile starts with the resume. */
+  setPaused(paused: boolean) {
+    this.paused = paused;
+    if (!paused) this.apply();
+  }
+
   /** A loop finished loading (behind play). */
   musicLoaded() {
     this.apply();
@@ -90,7 +103,7 @@ export class GameAudio implements SoundOut {
       this.fadeOut(this.current.sound);
       this.current = null;
     }
-    if (on && !this.current) {
+    if (on && !this.current && !this.paused) {
       const sound = this.game.sound.add(musicKey(w!), { loop: true, volume: AUDIO.musicVolume }) as Fade['sound'];
       sound.play();
       this.current = { key: w!, sound };

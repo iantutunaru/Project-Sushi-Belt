@@ -72,11 +72,11 @@ export interface Tappable {
   point(): { x: number; y: number };
 }
 
-/** Live tappables by id, for the headless check. */
 /** Called on every kit button's release before its tap (SB-T09: the button sound); set once by main.ts. */
 let onButton: () => void = () => undefined;
 export const setButtonSound = (fn: () => void) => (onButton = fn);
 
+/** Live tappables by id, for the headless check. */
 const registry = new Map<string, Tappable>();
 /** Each tappable's owner, so an overlay that starts to drop out can take its own out of the registry (SB-T16). */
 const owners = new Map<Tappable, Phaser.GameObjects.GameObject>();

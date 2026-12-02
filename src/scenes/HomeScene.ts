@@ -133,7 +133,7 @@ export class HomeScene extends Phaser.Scene {
 
     const off = meta.onChange(() => this.refresh());
     this.events.once('shutdown', off);
-    // SB-T09: Home's own loop (it fades in for the level's, and back).
+    // SB-T09: Home's own loop; the level's fades out in 0.4 s as it starts (and the other way round).
     gameAudio(this)?.music('home');
     this.refresh();
     fitCamera(this, this.dpr);

@@ -11,7 +11,7 @@ import html, json, os, sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(__file__))
-from t09_audio_info import decode, info  # noqa: E402
+from t09_audio_info import decode, info, norm_effect  # noqa: E402
 from t09_loops import encode, make_loop, seam_jump  # noqa: E402
 import wave  # noqa: E402
 
@@ -90,20 +90,6 @@ MUSIC = [
 ]
 SFX_KBPS = 96
 MUSIC_KBPS = 96
-
-
-def norm_effect(src, wav_out, target_db=-18.0):
-    """One effect at a shared loudness (RMS of its loud part), peak no higher than -1 dBFS, mono WAV."""
-    x = decode(src)
-    loud = x[np.abs(x) > 0.05 * np.max(np.abs(x))]
-    rms = np.sqrt(np.mean(loud ** 2)) if len(loud) else 1.0
-    g = min(10 ** (target_db / 20) / rms, 0.89 / np.max(np.abs(x)))
-    y = x * g
-    with wave.open(wav_out, "wb") as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(44100)
-        w.writeframes((y * 32767).astype(np.int16).tobytes())
 
 
 def write_page(data):

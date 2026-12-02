@@ -12,8 +12,9 @@ line here (moved out of `AGENTS.md` by SB-T20-Q4). The scripts that make art are
   reloads, reset); screenshots with `SB_SHOTS=<folder>`; `SB_MOTION=off` runs with the device's reduced motion on
   (SB-T16 Done when 10).
 - `sound_check.mjs` (SB-T09): `node tools/sound_check.mjs <url>`, what the game plays, headless: the loop behind play,
-  the tap and serve sounds with a buzz each, the rising run, the pause, Home's loop, the Music, Sound and Haptics
-  switches at once and after a reload.
+  the tap and serve sounds with a buzz each, the rising run, the pause, Home's loop, the Music and Sound switches at
+  once and after a reload, Haptics off kept with no buzz on a serve, a loop that loads during a pause silent until the
+  tap.
 - `build_audio.py` (SB-T09): the game's sound files from the masters in `art/audio/` (effects MP3 mono, the loops AAC
   and MP3), the manifest `src/audio/sounds.test.ts` reads, the bytes per file; `--masters` copies the picks in first.
 - `check_levels.probe.ts` (`npm run levels`, SB-T07 chat 5): every row of the level table through the checker, the
