@@ -1,0 +1,122 @@
+{
+  "kind": "events",
+  "round": "t11r3",
+  "browser": "iOS-Chrome-158.0.8127.35",
+  "loadedAt": "2026-12-02T22:43:05.257Z",
+  "events": [
+    {
+      "name": "session_start",
+      "at": "2026-12-02T22:43:05.257Z",
+      "ab": "A"
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-02T22:43:06.006Z",
+      "ab": "A",
+      "data": {
+        "level": 1,
+        "attempt": 1
+      }
+    },
+    {
+      "name": "first_tap",
+      "at": "2026-12-02T22:43:06.821Z",
+      "ab": "A",
+      "data": {
+        "ms": 1772
+      }
+    },
+    {
+      "name": "level_complete",
+      "at": "2026-12-02T22:43:10.381Z",
+      "ab": "A",
+      "data": {
+        "level": 1,
+        "seconds": 3.4,
+        "attempts": 1
+      }
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-02T22:43:15.668Z",
+      "ab": "A",
+      "data": {
+        "s": "52,60,60,60,60,60,60,60,60,60",
+        "avg": 59.25,
+        "long34": 5,
+        "maxGap": 105,
+        "scene": "level",
+        "touches": 8,
+        "inputMax": 18,
+        "longTouch": 1,
+        "longSlow": 2,
+        "stepAvg": 2.95,
+        "stepMax": 53
+      }
+    },
+    {
+      "name": "ad_offer",
+      "at": "2026-12-02T22:43:18.758Z",
+      "ab": "A",
+      "data": {
+        "placement": "x2",
+        "shown": true,
+        "watched": true
+      }
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-02T22:43:25.678Z",
+      "ab": "A",
+      "data": {
+        "s": "60,60,60,60,60,60,60,60,60,60",
+        "avg": 60.04,
+        "long34": 0,
+        "maxGap": 33,
+        "scene": "level",
+        "touches": 2,
+        "inputMax": 3,
+        "longTouch": 0,
+        "longSlow": 0,
+        "stepAvg": 4.1,
+        "stepMax": 14
+      }
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-02T22:43:35.683Z",
+      "ab": "A",
+      "data": {
+        "s": "60,60,60,60,60,60,60,60,60,60",
+        "avg": 60.07,
+        "long34": 0,
+        "maxGap": 21,
+        "scene": "level",
+        "touches": 0,
+        "inputMax": 0,
+        "longTouch": 0,
+        "longSlow": 0,
+        "stepAvg": 4.39,
+        "stepMax": 7
+      }
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-02T22:43:45.688Z",
+      "ab": "A",
+      "data": {
+        "s": "60,60,60,60,60,60,60,60,59,59",
+        "avg": 59.88,
+        "long34": 2,
+        "maxGap": 48,
+        "scene": "home",
+        "touches": 6,
+        "inputMax": 32,
+        "longTouch": 2,
+        "longSlow": 0,
+        "stepAvg": 4.22,
+        "stepMax": 19
+      }
+    }
+  ]
+}

@@ -75,3 +75,31 @@ rates come from the files the links send.
 - `npm run typecheck` clean, `npm test` 137 passed.
 - `tools/ad_fps.py`: proven both ways before round 2 (`docs/sessions/SB-T11-r2.md`, Automatic); since then it only
   prints the smoothing state.
+
+## Results
+
+The user's reply (2026-12-03): `R1 done · R2 no · R3 sprites got blurrier · R4 sprites got blurrier · R5 none`.
+Three page loads reached the PC, not four (`python tools/ad_fps.py --round t11r3`, `python tools/frame_read.py`;
+iPhone 13, iOS Chrome 158):
+
+| Load (UTC) | Drawn at | Smoothing (what the browser gave) | Seconds inside the ad | Level 1 in play | Home and the Shop, mixed |
+|---|---|---|---|---|---|
+| 22:41:25 | 3x | on | 45, 43, 45, 53 (average 46.5) | 60.0 | 57.7 over 14 s |
+| 22:42:19 | 3x | **off** | 60, 60, 60, 60 | 60.0 | 59.6 over 11 s |
+| 22:43:05 | 2x | on | 60, 60, 60, 60 | 60.0 | 59.5 over 16 s |
+
+- **Settled (SB-T11-Q8's question):** the cost is the browser's smoothing. At the screen's full 3x with smoothing off
+  the mock ad holds 60 in every second, and the 5 s after it too; with smoothing on it is 45 again (round 2: 45.0,
+  44.8, 45.2). One load of the 3x-off state; the size and steadiness of the effect (a spread of 0.2 between loads in
+  round 2) make one load enough to pick on, and the confirming round measures it again.
+- **R2:** nothing looked worse at 3x with smoothing off than as the game is today, on level 1, Home (the dashed
+  decoration spots among it) and the Shop.
+- **R3, R4:** at 2x the sprites looked blurrier, with smoothing off and on. Round 2's "nothing less sharp" was a look
+  at level 1 only, before the first tap; this round's look was longer and on three screens. So 2x is out on its look.
+- **Not done:** the fourth load. The third file is 2x with smoothing on by the browser's own report, which is link
+  4's state; a 2x load with smoothing off did not arrive. Which link's files went missing cannot be told from the PC
+  (the preview server keeps no request log). It does not change the pick: both 2x states are out on the look.
+- **Home and the Shop:** 57.7 frames a second with smoothing on at 3x, 59.6 with it off, 59.5 at 2x; each figure is
+  mixed with the seconds before it (see "How the result is read"). The single long frames on a tap that opens a panel
+  are still there in all three (3 to 4 in 11 to 16 s, the longest 51 ms): SB-T11-Q9 stands.
+- Still unknown: the frame rate on a phone weaker than the iPhone 13, with smoothing off or on.
