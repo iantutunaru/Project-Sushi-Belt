@@ -13,7 +13,7 @@ Dependencies point down only. `core` imports nothing from the other folders.
 | `data/` | The level table (`levels.ts`: SB-T14's 20 rows, each built by the core's generator from row and seed, SB-T07-Q35; SB-T06's hand-made level kept as the core tests' fixture `LEVEL_FULL_LOOP`, no longer played; `levels.test.ts` pins every level, runs the checker on every row and checks what the teaching levels hold) and dish looks (`dishes.ts`: plate colour, placeholder symbol) | `core` |
 | `meta/` | The meta layer (rules section 6, SB-T08): `economy.ts` (coins a star, the decor and deluxe items with their prices, the mock packs), `progress.ts` (the progress and every rule that changes it, pure), `save.ts` (the local save with a version, safe on missing storage), `flow.ts` (the next level, new dishes, dishes met), `Meta.ts` (one instance: progress, save after every change, the meta's analytics events); no Phaser, no DOM | `core`, `data`, `analytics` types |
 | `analytics/` | The event log (`log.ts`: console and local store, A/B version on every event), a level's events (`levelLog.ts`, on `sim.on`), the tap file of a guided round (`tapFile.ts`); no Phaser, no DOM | `core` |
-| `view/` | Phaser drawing, one class per board part (belt, chef, tray, customers with the door's queue badge, flights, the top bar, hint, decor); every coordinate in `layout.ts`; the art (`art.ts`: the sprite sheets' frames and loading, SB-T15), the code-drawn shapes baked once (`sketch.ts`) and the few code-drawn textures (`textures.ts`) | `core`, `data`, `meta`, `ui` |
+| `view/` | Phaser drawing, one class per board part (the painted board's layers in `BoardView`, belt, chef, tray, customers with the door's queue badge, flights, the top bar, hint, decor); every coordinate in `layout.ts` and, for the board in perspective (SB-T17-Q8), `world.ts` (the camera: `project`, `scaleAt`, `beltScreen`, `trayScreen`; plates and the chef drawn at `depthAt` of their world depth); the art (`art.ts`: the sprite sheets' frames and loading, SB-T15), the code-drawn shapes baked once (`sketch.ts`) and the few code-drawn textures (`textures.ts`) | `core`, `data`, `meta`, `ui` |
 | `ui/` | `kit.ts`, the one kit every screen draws with (SB-T08 Done when 2): buttons, round icon buttons, panels, text, icons, the coin, the overlay; the font, sizes and colours by role; the register of live tappables for the headless check | `view/layout`, `view/art` (the coin) |
 | `screens/` | Overlays drawn with the kit: Win and Fail (`ResultPanels.ts`), Pause, the mock ad and the message sheet (`Sheets.ts`), Shop, Collection, a decor slot's sheet and Settings (`MetaScreens.ts`), the logo, the HARD banner and the new-dish card (`LevelCards.ts`) | `meta`, `ui`, `view` |
 | `platform/` | The browser: automatic pause and resume (`pause.ts`); a guided round's status line and the sending of its tap files and event log (`round.ts`); the frame rate in a round, one `fps` event per 10 s (`frameRate.ts`, fed by `main.ts`: per frame the step from Phaser's `PRE_STEP` to `POST_RENDER`, per touch its handling; per window the per-second rates, frames over 34 ms, `longTouch` and `longSlow` (long frames near a touch, with a step of 10 ms or more), `stepAvg`, `stepMax`, `inputMax`; read by `tools/fps_read.py`); the step split of a round (SB-T18): `frameProbe.ts` (pure: per frame the two halves, the level scene's parts, every WebGL call by name, renders into textures, Text redraws, objects made, core events; one line per frame worth reading, one per 10 s) and `probeHooks.ts` (wraps WebGL, the display list and Text before the game is made; sends the lines to `docs/sessions/frames/`, read by `tools/frame_read.py`) | `analytics` types, Phaser (`probeHooks.ts` only) |
@@ -85,11 +85,19 @@ phase back to `ready`; the view puts the spilled plates back.
   `view/textures.ts` (`BOARD_KEY`, `frostKey`) and placed by `BeltView` and `ChefView`; sizes in `layout.ts` (`PAIR`).
 - **A screen:** a class in `screens/` drawn with `ui/kit.ts` (an `Overlay`, kit buttons with an id); never its own
   button. Home is a scene; Shop, Collection, Settings and the slot sheet are overlays over it, so a purchase shows
-  behind them at once. A rule it needs goes in `meta/` with a test, a change of progress through `Meta`.
+  behind them at once. A panel's rows are placed by the menus' one rule (SB-T17-Q52): `column()` and `MENU` in
+  `ui/kit.ts` (44 design px inside the panel's edge, 26 between rows, every row centred, list cells 12 apart), a round
+  button on its top-right corner by `panelCorner()`; the panel is as wide as its widest row plus the margin a side,
+  or 500 for a list. A rule it needs goes in `meta/` with a test, a change of progress through `Meta`.
 - **An item or a price:** a row in `meta/economy.ts`, then rerun `tools/price_table.probe.ts` and record the table
   in the ticket that changed it. A third decor option per slot is one row per slot and its master in
   `tools/build_sprites.py` (`DECOR`), then a sheet rebuild (below).
-- **The look of buttons, panels and text:** `ui/kit.ts` only (painted pieces in SB-T17, SB-T15-Q15).
+- **The look of buttons, panels and text:** `ui/kit.ts` only. SB-T17: painted frames (`KIT`: `kit:panel` and
+  `kit:button:<role>` nine-sliced by `addSlice` in `view/art.ts` with their painted corners, round buttons
+  `kit:round:<main|danger|off>`, each on its lip (the face tinted) and soft shadow; `kit:bar` the whole top bar;
+  `icon:<name>` the 9 painted icons; `kit:bubble:<seat|door>:<n>` and `kit:bubble:chef` the order bubbles), built
+  into `art1` by `tools/build_sprites.py` `kit_frames` (sizes and corners there and in `KIT`). Sizes by role:
+  `BUTTON_H` (go 72, main 52). Badges, tags, dots, stars and the cards stay code-drawn (`sticker`).
 - **An effect (SB-T16), a sound, haptics (SB-T09):** a listener on `sim.on(...)` in its own module, attached in
   `LevelScene`; the core does not change.
 - **An analytics event:** `log.log(name, data)` on the `EventLog` made in `main.ts`; an event of a level goes

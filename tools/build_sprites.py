@@ -12,7 +12,15 @@ Saved as WebP at quality 90 (SB-T15-Q6). The atlas is Phaser's JSON hash with `p
 
 The plates are composed here: SB-T10's round plate in the dish's plate colour (SB-T10-Q7; the fill and the dish's
 size and place: FILL, DISH_FIT, DISH_CENTRED, SB-T15-Q18, Q19) with the dish on it; the plate of a dish not met yet
-is the same plate in dark grey with the roll's ink silhouette. The customers are cut at the counter line (SB-T15-Q1: 165 design px tall, the counter hides 36%).
+is the same plate in dark grey with the roll's ink silhouette. The customers are full body (SB-T17-Q22: the painted
+counter layer hides what it covers), 165 design px tall, the pivot at their feet.
+
+SB-T17: a third sheet, `board`, holds the painted board's layers (art/sprites/t17/board/, cut by
+art/pipeline/t17_layers.py: base, counter, front, the two runners) and the tray hole (art/sprites/t17/tray_hole.png)
+at the render's own 2 device px per design px (its `meta.density`), not resampled; it loads with art1.
+The kit (SB-T17-Q36 to Q45, `kit_frames`): panel, buttons by role with the shadow, round buttons, the whole top bar,
+the bubbles at their sizes, the 9 icons (art1), the flat runners for the shop (art2); it uses art/pipeline's
+t17_kit and t17_pop (nine, bubble, recolour, the bar's darkening), tracked as inputs.
 """
 import argparse, hashlib, io, json, os, sys
 from PIL import Image, ImageChops, ImageFilter
@@ -37,25 +45,31 @@ DISHES = {
 }
 LEVEL1_DISHES = {"california", "salmonNigiri"}  # levels 1 and 2 (rules section 8): the first visit's dishes
 UNKNOWN_RIM = 0x3A3D4A
-DECOR = {  # id: (master, slot box w, h in design px: layout.ts DECOR_SPOTS)
-    "decor:lantern:0": ("lantern", 36, 76), "decor:lantern:1": ("decor_paper_lantern", 36, 76),
-    "decor:wallArt:0": ("decor_wave_print", 56, 66), "decor:wallArt:1": ("decor_fuji_print", 56, 66),
-    "decor:plant:0": ("decor_bamboo_pot", 46, 84), "decor:plant:1": ("decor_bonsai", 46, 84),
-    "decor:sign:0": ("decor_wooden_sign", 104, 34), "decor:sign:1": ("decor_lit_sign", 104, 34),
-    "decor:curtain:0": ("decor_indigo_curtain", 88, 40), "decor:curtain:1": ("decor_wave_curtain", 88, 40),
+# id: (master, w, h in design px; None keeps the master's shape). SB-T17-Q30 to Q32: lanterns 58 tall, the picture
+# 100 wide, plants 90 tall; Q23: the curtains short across the door frame (106 x 32), painted short in chat 13
+# (Q66, Q68; art/pipeline/t17_curtains.py). The runners (`decor:sign:*`, Q34) are on the board sheet.
+DECOR = {
+    "decor:lantern:0": ("lantern", None, 58), "decor:lantern:1": ("decor_paper_lantern", None, 58),
+    "decor:wallArt:0": ("decor_wave_print", 100, None), "decor:wallArt:1": ("decor_fuji_print", 100, None),
+    "decor:plant:0": ("decor_bamboo_pot", None, 90), "decor:plant:1": ("decor_bonsai", None, 90),
+    "decor:curtain:0": ("decor_indigo_curtain_short", 106, 32),
+    "decor:curtain:1": ("decor_wave_curtain_short", 106, 32),
 }
+# SB-T17-Q12, Q65: a plain white curtain always hangs in the doorway, painted short (white__1_r35, chat 14).
+CURTAIN_PLAIN = "decor_white_curtain_short"
+T17 = os.path.join(ROOT, "art", "sprites", "t17")
+BOARD_DENSITY = 2.0
 ANIMALS = ["cat", "tanuki", "fox", "rabbit", "bear"]
 MOODS = {"waiting": "", "happy": "_happy", "annoyed": "_annoyed"}
 CHEF_MOODS = {"calm": "", "alarmed": "_alarmed", "happy": "_happy"}
 PLATE_D = 88      # layout.ts PLATE_R 44
 CARD_SCALE = 1.5  # the new-dish card's plate (src/screens/LevelCards.ts), its own frames (SB-T15-Q10)
-CUSTOMER_H = 165  # SB-T15-Q1
-CUSTOMER_HIDDEN = 0.36
+CUSTOMER_H = 165  # SB-T15-Q1; full body since SB-T17-Q22
 CHEF_H = 150  # layout.ts CHEF.h
 COIN_D = 60
 PAW_H = 72
-LOGO_H = 120
-BACKDROP = (540, 172)  # the strip from the top bar (y 80) to the counter (y 252)
+LOGO_W = 440  # SB-T17-Q53: the painted logo, at its first-visit width (Q55); Home draws it smaller
+BACKDROP = (540, 172)  # the strip on the back wall, its foot on the floor (src/view/world.ts WALL_FOOT_Y)
 
 used = {}
 
@@ -64,6 +78,8 @@ def master(name):
     p = os.path.join(T10, name + ".png")
     if not os.path.exists(p):
         p = os.path.join(SBT03, name + ".png")
+    if not os.path.exists(p):
+        p = os.path.join(T17, name + ".png")
     used[os.path.relpath(p, ROOT).replace("\\", "/")] = p
     return Image.open(p).convert("RGBA")
 
@@ -247,16 +263,23 @@ def frames():
             im = trim(master(f"cust_{a}{suffix}"))
             h = px(CUSTOMER_H)
             im = im.resize((max(1, round(im.width * h / im.height)), h), Image.LANCZOS)
-            keep = round(h * (1 - CUSTOMER_HIDDEN))
-            im = im.crop((0, 0, im.width, keep))
-            # Pivot: the middle of the figure at the counter line (its bottom edge).
-            f[f"cust:{a}:{mood}"] = (1, *frame(im, (im.width / 2, keep)))
+            # Pivot: the middle of the figure at its feet (SB-T17-Q22: full body, the counter layer hides the rest).
+            f[f"cust:{a}:{mood}"] = (1, *frame(im, (im.width / 2, h)))
     for mood, suffix in CHEF_MOODS.items():
         im = fit(master(f"chef_mouse{suffix}"), 10_000, px(CHEF_H))
         f[f"chef:{mood}"] = (1, *frame(im, (im.width / 2, im.height / 2)))
     for item, (name, w, h) in DECOR.items():
-        im = fit(master(name), px(w), px(h))
-        f[item] = (2, *frame(im, (im.width / 2, im.height / 2)))
+        im = trim(master(name))
+        if w and h:  # fitted to the box (the short curtains, painted at its shape)
+            im = im.resize((px(w), px(h)), Image.LANCZOS)
+        else:
+            k = px(w) / im.width if w else px(h) / im.height
+            im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
+        # Pivot: the middle of the top edge (lanterns hang from the cord, the picture and curtains from their top),
+        # except plants, which stand on the counter (the middle of the bottom edge).
+        f[item] = (2, *frame(im, (im.width / 2, im.height if ":plant:" in item else 0)))
+    plain = trim(master(CURTAIN_PLAIN)).resize((px(DECOR["decor:curtain:0"][1]), px(DECOR["decor:curtain:0"][2])), Image.LANCZOS)
+    f["curtainPlain"] = (1, *frame(plain, (plain.width / 2, 0)))
     coin = fit(master("coin"), px(COIN_D))
     f["coin"] = (1, *frame(coin, (coin.width / 2, coin.height / 2)))
     paw = fit(master("paw"), 10_000, px(PAW_H))
@@ -264,14 +287,149 @@ def frames():
     a = paw.getchannel("A")
     row = [x for x in range(paw.width) if a.getpixel((x, 2)) > 128] or [paw.width // 2]
     f["paw"] = (1, *frame(paw, ((row[0] + row[-1]) / 2, 0)))
-    logo = fit(master("logo_chef"), 10_000, px(LOGO_H))
-    f["logoChef"] = (1, *frame(logo, (logo.width / 2, logo.height / 2)))
     bd = master("backdrop").convert("RGB")
     w, h = px(BACKDROP[0]), px(BACKDROP[1])
     full_h = round(bd.height * w / bd.width)
     bd = bd.resize((w, full_h), Image.LANCZOS)
     top = (full_h - h) // 2
-    f["backdrop"] = (1, bd.crop((0, top, w, top + h)).convert("RGBA"), (0, 0))
+    bd = bd.crop((0, top, w, top + h))
+    # Its plain left plank read as a white gap (SB-T15-Q16): covered by the plank next to it, as t17_world.compose does
+    # (there at 1 px per design px: columns 32 to 58 over 6, 32 to 38 over 0).
+    bd.paste(bd.crop((px(32), 0, px(58), h)), (px(6), 0))
+    bd.paste(bd.crop((px(32), 0, px(38), h)), (0, 0))
+    f["backdrop"] = (1, bd.convert("RGBA"), (0, 0))
+    return f
+
+
+def board_frames():
+    """The board sheet's frames (SB-T17): name -> (image, pivot px), at BOARD_DENSITY, not resampled."""
+    f = {}
+    lay = json.load(open(os.path.join(T17, "board", "layers.json"), encoding="utf-8"))
+    assert lay["density"] == BOARD_DENSITY
+    names = {"base": "board:base", "counter": "board:counter", "front": "board:front", "runner0": "decor:sign:0", "runner1": "decor:sign:1"}
+    for src, name in names.items():
+        p = os.path.join(T17, "board", src + ".png")
+        used[os.path.relpath(p, ROOT).replace("\\", "/")] = p
+        f[name] = (Image.open(p).convert("RGBA"), (0, 0))  # placed by its top-left (layers.json, src/view/board.ts)
+    p = os.path.join(T17, "tray_hole.png")
+    used[os.path.relpath(p, ROOT).replace("\\", "/")] = p
+    piv = json.load(open(p.replace(".png", ".json"), encoding="utf-8"))
+    f["board:hole"] = (Image.open(p).convert("RGBA"), (piv["x"], piv["y"]))
+    # The logo (SB-T17-Q53) rides in this sheet at its density: art1 has no room left, and this sheet loads with art1
+    # (the logo shows before level 1's first tap, Q55). Pivot: its centre.
+    logo = fit(master("logo"), round(LOGO_W * BOARD_DENSITY), 10_000)
+    f["logo"] = (logo, (logo.width / 2, logo.height / 2))
+    return f
+
+
+# SB-T17's kit (Q36 to Q45): painted pieces in art/sprites/t17/, cut as stretchable frames. Design px; the code
+# nine-slices the panel and the buttons (src/ui/kit.ts KIT_SLICE holds the same margins).
+KIT_PANEL_W, KIT_PANEL_M = 230, 46  # the panel's width in the frame, its corner (0.2 of the width)
+KIT_BUTTON_H, KIT_BUTTON_M = 62, 26  # every long button's height in the frame, its corner (0.42 of the height)
+KIT_ROUND_D = 74
+KIT_SHADOW_PAD, KIT_SHADOW_BLUR, KIT_SHADOW_ALPHA = 8, 2.5, 0.45  # Q38's soft cast shadow
+KIT_ICON = 46  # an icon's drawn part at its largest
+KIT_SHOP_SIGN_W = 84  # the flat runner in the shop's cell (Q34)
+# Q38, Q42: go in the game's green, main a lighter indigo; ad, danger, off are masters already in their colours.
+KIT_RECOLOUR = {"go": 0x2F8F4E, "main": 0x4F67A8}
+KIT_ROUND = {"main": 0x4F67A8, "danger": 0xD8342C, "off": 0x8A8F9C}
+ICONS = ["pause", "home", "shop", "collection", "settings", "close", "restart", "play", "ad"]
+# The order bubbles (src/view/CustomersView.ts bubbleShape: w = n 38 k + 14 k, h 50 k, the tail 12 k under it), the
+# chef's (src/view/layout.ts CHEF: 92 x 72, the tail 14 under it).
+BUBBLE_ICON_GAP, BUBBLE_BODY_H, BUBBLE_TAIL = 38, 50, 12
+BUBBLE_MIN_W = 62  # SB-T17-Q63: a one-dish bubble at 52 x 50 read tall; the body is never narrower than this
+DOOR_K = 0.65
+CHEF_BUBBLE = (92, 72, 14)
+
+
+def pipeline():
+    """art/pipeline's kit helpers (t17_kit: nine, bubble, recolour, cut; t17_pop: the bar's darkening), tracked as
+    inputs."""
+    pdir = os.path.join(ROOT, "art", "pipeline")
+    if pdir not in sys.path:
+        sys.path.insert(0, pdir)
+    import t17_kit, t17_pop
+    for m in (t17_kit, t17_pop):
+        used[os.path.relpath(m.__file__, ROOT).replace("\\", "/")] = m.__file__
+    return t17_kit, t17_pop
+
+
+def silhouette_shadow(face):
+    """Q38's soft cast shadow: the piece's silhouette in ink, padded, blurred."""
+    pad = px(KIT_SHADOW_PAD)
+    a = face.getchannel("A").point(lambda v: round(v * KIT_SHADOW_ALPHA))
+    out = Image.new("RGBA", (face.width + 2 * pad, face.height + 2 * pad), INK + (0,))
+    alpha = Image.new("L", out.size, 0)
+    alpha.paste(a, (pad, pad))
+    out.putalpha(alpha.filter(ImageFilter.GaussianBlur(KIT_SHADOW_BLUR * DENSITY)))
+    return out
+
+
+def bubble_frame(tk, src, w, h, tail):
+    """The B1 bubble at body w x h design px with its tail `tail` under it, pivot the body's centre."""
+    W, H = px(w), px(h + tail)
+    k = H * 0.9 / src.height  # the kept corners and tail, as chat 6's mock (t17_kit.mock)
+    return tk.bubble(src, W, H, k), (W / 2, px(h) / 2)
+
+
+def kit_frames():
+    """The kit's frames: name -> (group, image, pivot px). Group 1 (level 1 shows the bar, the pause button and the
+    panels); the shop's runner pictures in group 2."""
+    tk, tp = pipeline()
+    f = {}
+    pan = master("kit_panel")
+    pan = pan.resize((px(KIT_PANEL_W), round(pan.height * px(KIT_PANEL_W) / pan.width)), Image.LANCZOS)
+    f["kit:panel"] = (1, pan, (pan.width / 2, pan.height / 2))
+    for role in ("go", "main", "ad", "danger", "off"):
+        b = master(f"kit_button_{role}")
+        if role in KIT_RECOLOUR:
+            b = tk.recolour(b, KIT_RECOLOUR[role])
+        h = px(KIT_BUTTON_H)
+        b = b.resize((round(b.width * h / b.height), h), Image.LANCZOS)
+        f[f"kit:button:{role}"] = (1, b, (b.width / 2, b.height / 2))
+        if role == "go":
+            s = silhouette_shadow(b)
+            f["kit:button:shadow"] = (1, s, (s.width / 2, s.height / 2))
+    rnd = master("kit_round")
+    for role, col in KIT_ROUND.items():
+        r = tk.recolour(rnd, col).resize((px(KIT_ROUND_D), px(KIT_ROUND_D)), Image.LANCZOS)
+        f[f"kit:round:{role}"] = (1, r, (r.width / 2, r.height / 2))
+        if role == "main":
+            s = silhouette_shadow(r)
+            f["kit:round:shadow"] = (1, s, (s.width / 2, s.height / 2))
+    # The top bar, whole (Q41, T2): its ends squashed sideways, which a nine-slice in code cannot do.
+    bar = master("kit_bar")
+    mb = bar.height * 0.42
+    img = tk.nine(bar, px(540), px(80), (bar.height * 0.4, mb, bar.height * 0.4, mb), (px(14), px(30), px(14), px(30)))
+    import numpy as np
+    a = np.asarray(img).astype(float)
+    blue = a[..., 2] > a[..., 0] + 25  # the cloth, not its white hem or the ink
+    a[..., :3][blue] = np.clip(a[..., :3][blue] * (np.array(tp.OLD_BAR) / np.array(tp.PAINTED_BAR)), 0, 255)
+    f["kit:bar"] = (1, Image.fromarray(a.astype("uint8"), "RGBA"), (0, 0))
+    bsrc = master("kit_bubble")
+    for door, k in ((False, 1.0), (True, DOOR_K)):
+        for n in (1, 2, 3):
+            bw = max(BUBBLE_MIN_W, n * BUBBLE_ICON_GAP + 14)
+            im, pv = bubble_frame(tk, bsrc, bw * k, BUBBLE_BODY_H * k, BUBBLE_TAIL * k)
+            f[f"kit:bubble:{'door' if door else 'seat'}:{n}"] = (1, im, pv)
+    im, pv = bubble_frame(tk, bsrc, *CHEF_BUBBLE)
+    f["kit:bubble:chef"] = (1, im, pv)
+    for name in ICONS:
+        ic = master(f"icon_{name}")
+        x0, y0, x1, y1 = ic.getchannel("A").getbbox()
+        cx, cy = ic.width / 2, ic.height / 2  # the master is centred on its weight (t17_icons.masters)
+        half = max(cx - x0, x1 - cx, cy - y0, y1 - cy)
+        ic = ic.crop((round(cx - half), round(cy - half), round(cx + half), round(cy + half)))
+        k = px(KIT_ICON) / max(x1 - x0, y1 - y0)
+        ic = ic.resize((max(1, round(ic.width * k)),) * 2, Image.LANCZOS)
+        f[f"icon:{name}"] = (1, ic, (ic.width / 2, ic.height / 2))
+    for opt, name in enumerate(("decor_indigo_runner", "decor_red_runner")):
+        im = master(name).convert("RGB")
+        x0, y0, x1, y1 = im.convert("L").point(lambda v: 255 if v < 80 else 0).getbbox()
+        im = im.crop((x0 + 3, y0 + 3, x1 - 3, y1 - 3)).convert("RGBA")  # inside its ink line (t17_world.cloth_texture)
+        w = px(KIT_SHOP_SIGN_W)
+        im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+        f[f"shop:sign:{opt}"] = (2, *frame(im, (im.width / 2, im.height / 2)))
     return f
 
 
@@ -321,9 +479,12 @@ def inputs_hash():
 
 def build():
     fr = frames()
+    fr.update(kit_frames())
+    for n, (im, pv) in board_frames().items():
+        fr[n] = ("board", im, pv)
     os.makedirs(OUT, exist_ok=True)
     report = {}
-    for g in (1, 2):
+    for g in (1, 2, "board"):
         names = {n: im for n, (gg, im, _) in fr.items() if gg == g}
         pos, h = pack(names)
         sheet = Image.new("RGBA", (2048, h), (0, 0, 0, 0))
@@ -338,12 +499,15 @@ def build():
                         "pivot": {"x": round(pv[0] / im.width, 5), "y": round(pv[1] / im.height, 5)}}
         b = io.BytesIO()
         sheet.save(b, "WEBP", quality=QUALITY, method=6)
-        open(os.path.join(OUT, f"art{g}.webp"), "wb").write(b.getvalue())
-        meta = {"image": f"art{g}.webp", "size": {"w": 2048, "h": h}, "scale": 1, "density": DENSITY}
-        with open(os.path.join(OUT, f"art{g}.json"), "w", encoding="utf-8", newline="\n") as fh:
+        key = "board" if g == "board" else f"art{g}"
+        open(os.path.join(OUT, f"{key}.webp"), "wb").write(b.getvalue())
+        meta = {"image": f"{key}.webp", "size": {"w": 2048, "h": h}, "scale": 1, "density": BOARD_DENSITY if g == "board" else DENSITY}
+        if g == "board":  # each layer's top-left in design px (src/view/board.ts places them)
+            meta["layers"] = json.load(open(os.path.join(T17, "board", "layers.json"), encoding="utf-8"))["layers"]
+        with open(os.path.join(OUT, f"{key}.json"), "w", encoding="utf-8", newline="\n") as fh:
             json.dump({"frames": dict(sorted(atlas.items())), "meta": meta}, fh, indent=1)
             fh.write("\n")
-        report[f"art{g}"] = {"frames": len(names), "size": f"2048x{h}", "bytes": len(b.getvalue())}
+        report[key] = {"frames": len(names), "size": f"2048x{h}", "bytes": len(b.getvalue())}
     manifest = {"density": DENSITY, "quality": QUALITY, "sheets": report, "inputs": inputs_hash()}
     with open(os.path.join(OUT, "manifest.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(manifest, fh, indent=1)
@@ -355,6 +519,8 @@ def build():
 
 def check():
     frames()  # fills `used` with every master the sheets read
+    kit_frames()
+    board_frames()
     old = json.load(open(os.path.join(OUT, "manifest.json"), encoding="utf-8"))["inputs"]
     new = inputs_hash()
     stale = sorted(k for k in set(old) | set(new) if old.get(k) != new.get(k))

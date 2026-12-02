@@ -9,19 +9,43 @@ import art1Atlas from '../assets/sprites/art1.json';
 import art1Url from '../assets/sprites/art1.webp?url';
 import art2Atlas from '../assets/sprites/art2.json';
 import art2Url from '../assets/sprites/art2.webp?url';
+import boardAtlas from '../assets/sprites/board.json';
+import boardUrl from '../assets/sprites/board.webp?url';
 
 export const ART_DENSITY = art1Atlas.meta.density;
 /** Scale that shows an art frame at its design size. */
 export const ART_SCALE = 1 / ART_DENSITY;
 
-export type ArtGroup = 'art1' | 'art2';
-const SHEETS: Record<ArtGroup, { url: string; atlas: typeof art1Atlas | typeof art2Atlas }> = {
+/**
+ * The sheets: `art1` and `art2` (the two load groups), and `boardSheet` (SB-T17): the painted board's layers, the tray
+ * hole and the runners at the render's own density (2 device px per design px); it loads with `art1`.
+ */
+export type ArtGroup = 'art1' | 'art2' | 'boardSheet';
+interface Atlas {
+  frames: Record<string, unknown>;
+  meta: { density: number };
+}
+const SHEETS: Record<ArtGroup, { url: string; atlas: Atlas }> = {
   art1: { url: art1Url, atlas: art1Atlas },
   art2: { url: art2Url, atlas: art2Atlas },
+  boardSheet: { url: boardUrl, atlas: boardAtlas },
 };
 /** Frame name -> the sheet that holds it. */
 const SHEET_OF = new Map<string, ArtGroup>();
-for (const g of ['art1', 'art2'] as const) for (const f of Object.keys(SHEETS[g].atlas.frames)) SHEET_OF.set(f, g);
+for (const g of ['art1', 'art2', 'boardSheet'] as const) for (const f of Object.keys(SHEETS[g].atlas.frames)) SHEET_OF.set(f, g);
+
+/** Scale that shows a frame at its design size (its sheet's density; `ART_SCALE` for art1 and art2). */
+export const artScale = (key: string) => 1 / SHEETS[SHEET_OF.get(key) ?? 'art1'].atlas.meta.density;
+
+/** The painted board's layers (SB-T17, art/pipeline/t17_layers.py): frame name and its top-left in design px. */
+export const BOARD_LAYERS = boardAtlas.meta.layers;
+export const BOARD_BASE = 'board:base';
+export const BOARD_COUNTER = 'board:counter';
+export const BOARD_FRONT = 'board:front';
+/** A tray hole (SB-T17-Q47), placed by its centre. */
+export const TRAY_HOLE = 'board:hole';
+/** The plain short curtain always in the doorway (SB-T17-Q12, Q23); a bought curtain replaces it. */
+export const CURTAIN_PLAIN = 'curtainPlain';
 
 /** Every frame name in the sheets (the tests check the code's names against it). */
 export const artFrames = (): ReadonlyMap<string, ArtGroup> => SHEET_OF;
@@ -33,7 +57,8 @@ export type ChefMood = 'calm' | 'alarmed' | 'happy';
 
 export const COIN = 'coin';
 export const PAW = 'paw';
-export const LOGO_CHEF = 'logoChef';
+/** The painted logo, "Sushi Parade" (SB-T17-Q53), 440 design px wide at ART_SCALE. */
+export const LOGO = 'logo';
 export const BACKDROP = 'backdrop';
 export const UNKNOWN_PLATE = 'plate:unknown';
 export const plainPlate = (dish: DishId) => `plate:${dish}:plain`;
@@ -44,6 +69,8 @@ export const customerFrame = (animal: Animal, mood: CustomerMood) => `cust:${ani
 export const chefFrame = (mood: ChefMood) => `chef:${mood}`;
 /** A decor item's frame is its id (`decor:<slot>:<option>`, src/meta/economy.ts). */
 export const decorFrame = (id: string) => id;
+/** A decor item's picture in the shop: its frame, except the runners, shown flat (`shop:sign:<option>`, SB-T17-Q34). */
+export const shopFrame = (id: string) => (id.startsWith('decor:sign:') ? `shop:sign:${id.slice('decor:sign:'.length)}` : id);
 
 /** The dishes whose deluxe version is bought (rules section 2): their plates play with the deluxe look. */
 let deluxeOwned: ReadonlySet<DishId> = new Set();
@@ -65,6 +92,23 @@ export function addLook(scene: Phaser.Scene, x: number, y: number, key: string):
   return sheet ? scene.add.image(x, y, sheet, key) : scene.add.image(x, y, key);
 }
 
+/**
+ * A nine-slice of an art frame (SB-T17's kit, SB-T15-Q15): `w` x `h` design px, its corners `m` design px kept at their
+ * painted size. A size smaller than two corners is drawn larger and scaled down, so a corner is never cut.
+ */
+export function addSlice(scene: Phaser.Scene, x: number, y: number, key: string, w: number, h: number, m: number): Phaser.GameObjects.NineSlice {
+  const d = 1 / artScale(key);
+  const f = Math.max(1, (2 * m) / w, (2 * m) / h);
+  const c = m * d;
+  return scene.add.nineslice(x, y, SHEET_OF.get(key) ?? 'art1', key, w * d * f, h * d * f, c, c, c, c).setScale(artScale(key) / f);
+}
+
+/** Change a nine-slice's frame (frames of one kind share their size and corners, src/ui/kit.ts). */
+export function setSliceLook(ns: Phaser.GameObjects.NineSlice, key: string) {
+  if (ns.frame.name !== key) ns.setFrame(key);
+  return ns;
+}
+
 /** Change an image's look (an art frame's pivot becomes its origin). */
 export function setLook(img: Phaser.GameObjects.Image, key: string): Phaser.GameObjects.Image {
   const sheet = SHEET_OF.get(key);
@@ -74,12 +118,13 @@ export function setLook(img: Phaser.GameObjects.Image, key: string): Phaser.Game
   return img;
 }
 
-/** Queue a group's sheet on a scene's loader (the atlas data is in the bundle). */
-export function queueArt(load: Phaser.Loader.LoaderPlugin, group: ArtGroup) {
-  if (!load.scene.textures.exists(group)) load.atlas(group, SHEETS[group].url, SHEETS[group].atlas);
+/** Queue a group's sheet on a scene's loader (the atlas data is in the bundle); `art1` brings the board sheet. */
+export function queueArt(load: Phaser.Loader.LoaderPlugin, group: 'art1' | 'art2') {
+  for (const g of group === 'art1' ? (['art1', 'boardSheet'] as const) : ([group] as const))
+    if (!load.scene.textures.exists(g)) load.atlas(g, SHEETS[g].url, SHEETS[g].atlas);
 }
 
-export const artReady = (scene: Phaser.Scene, group: ArtGroup = 'art2') => scene.textures.exists(group);
+export const artReady = (scene: Phaser.Scene, group: 'art1' | 'art2' = 'art2') => scene.textures.exists(group);
 
 /** The coin frame's coin diameter in design pixels (tools/build_sprites.py COIN_D). */
 const COIN_D = 60;
@@ -88,13 +133,15 @@ export const coinScale = (r: number) => ((2 * r) / COIN_D) * ART_SCALE;
 
 /** Every texture key the game draws in code (src/view/textures.ts) or Phaser makes; anything else must be art. */
 export const CODE_TEXTURES: readonly string[] = ['star', 'starLost', 'frost:1', 'frost:2', 'board', '__DEFAULT', '__WHITE', '__NORMAL',
-  // Code-drawn shapes baked into textures (src/view/sketch.ts): the slat, the anger mark, the chef's glow and bubbles, the hint's rings,
+  // Code-drawn shapes baked into textures (src/view/sketch.ts): the slat, the anger mark, the chef's glow, the hint's rings,
   // the order bubbles' tick, the top bar's meter.
-  'slat', 'anger', 'chefGlow', 'chefBubble', 'chefBubble:warn', 'hintDisc', 'hintRing', 'tick', 'meter:on', 'meter:warn', 'meter:off', 'meter:frame'];
-/** Baked by size: a Sketch, an order bubble (seat or door, 1 to 3 dishes), the door badge's pill by its width. */
-const SIZED_TEXTURE = /^(sketch:\d+|bubble:(seat|door):[123]|doorBadge:\d+)$/;
+  'slat', 'anger', 'chefGlow', 'hintDisc', 'hintRing', 'tick', 'meter:on', 'meter:warn', 'meter:off', 'meter:frame',
+  // SB-T17: the countdown's placard, the lanterns' cord.
+  'chefCount', 'decorCord'];
+/** Baked by size: a Sketch, the door badge's pill by its width. */
+const SIZED_TEXTURE = /^(sketch:\d+|doorBadge:\d+)$/;
 /** The texture keys an image may show: the two sheets and the code-drawn style parts (the placeholder check). */
-export const allowedTexture = (key: string) => key === 'art1' || key === 'art2' || CODE_TEXTURES.includes(key) || SIZED_TEXTURE.test(key);
+export const allowedTexture = (key: string) => key === 'art1' || key === 'art2' || key === 'boardSheet' || CODE_TEXTURES.includes(key) || SIZED_TEXTURE.test(key);
 
 /** Game event sent once `art2` has loaded. */
 export const ART2_READY = 'art2-ready';

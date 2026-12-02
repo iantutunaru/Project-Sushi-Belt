@@ -22,7 +22,7 @@ publishes. The assistant publishes nothing (`AGENTS.md`, Safety).
   SB-T09; the AI models and their licences (`docs/research/model-licences.md`, SB-Q11).
 - From earlier tickets: the path to about 100 levels (SB-T14: `closed/SB-T14-blockers-levels.md`, Result chat 2,
   item 8; still holds after chat 4), the "what I would test next" text and whether
-  saves survive on Safari (SB-T11), the app icon and the logo (SB-T10).
+  saves survive on Safari (SB-T11), the app icon (SB-T10), the logo (SB-T17-Q53).
 - The README's parts (criterion 9 and the brief's "Repo"): pitch, play link, how AI was used, hours and cost, a
   link to `iantutunaru/ai-agent-setup`, each AI model with its licence, the art pipeline beside the code
   workflow, a note that bought assets are not in git.
@@ -49,7 +49,10 @@ publishes. The assistant publishes nothing (`AGENTS.md`, Safety).
 
 ## The question round covers
 
-- The game's final name (Sushi Belt is a working title) and the page's one-line description.
+- The page's one-line description (the tagline: rulebook content-047, a tagline states the value; none written yet,
+  `docs/design/sb-t17-layout-check.md`). The name is settled: "Sushi Parade" on screen, in the README and on the
+  page; the docs keep "Sushi Belt" as the working title (SB-T17-Q50, Q51). The logo is SB-T17's
+  (`art/sprites/t17/logo.png`, Q53), not SB-T10's.
 - Which screenshots, and their order.
 - Page colours and layout options itch.io offers, from the user's own look at the edit page.
 

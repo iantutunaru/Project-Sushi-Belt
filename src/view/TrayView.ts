@@ -1,50 +1,37 @@
-// The counter and the tray on it: slot outlines (baked once, src/view/sketch.ts) and the plates waiting there.
+// The tray on the customers' counter (SB-T17-Q47): one painted hole per slot, centred, on the counter painted without
+// holes, and the plates waiting in them, drawn at the counter's depth.
 import type * as Phaser from 'phaser';
 import type { Sim } from '../core/sim';
-import { ART_SCALE, plateKey } from './art';
-import { COLOURS, COUNTER, DESIGN_W, TRAY } from './layout';
-import { Sketch } from './sketch';
+import { addLook, ART_SCALE, artScale, plateKey, TRAY_HOLE } from './art';
+import { BOARD_DEPTH } from './layout';
 import { KeyedSprites } from './sprites';
+import { TRAY_W, trayScreen, type ScreenPoint } from './world';
 
-export const traySlotX = (slot: number) => TRAY.x0 + slot * TRAY.gap;
+/** Tray slot `slot` of `count` on the screen; a reserve plate there is drawn at `TRAY_W.plateScale * s`. */
+export const trayPoint = (slot: number, count: number): ScreenPoint => trayScreen(slot, count);
 
 export class TrayView {
   private plates: KeyedSprites;
 
-  constructor(
-    scene: Phaser.Scene,
-    tex: number,
-    depth: number,
-    slots: number,
-  ) {
-    const counter = new Sketch(scene, { x: 0, y: COUNTER.top - 3, w: DESIGN_W, h: COUNTER.bottom - COUNTER.top + 6 }, tex, depth);
-    const g = counter.g;
-    g.fillStyle(COLOURS.counterEdge, 1);
-    g.fillRect(0, COUNTER.top, DESIGN_W, COUNTER.bottom - COUNTER.top);
-    g.fillStyle(COLOURS.counter, 1);
-    g.fillRect(0, COUNTER.top, DESIGN_W, COUNTER.bottom - COUNTER.top - 10);
-    g.lineStyle(3, COLOURS.ink, 1);
-    g.lineBetween(0, COUNTER.top, DESIGN_W, COUNTER.top);
-    g.lineBetween(0, COUNTER.bottom, DESIGN_W, COUNTER.bottom);
+  constructor(scene: Phaser.Scene, slots: number) {
     for (let s = 0; s < slots; s++) {
-      g.fillStyle(COLOURS.counterEdge, 0.5);
-      g.fillCircle(traySlotX(s), TRAY.y, TRAY.slotR);
-      g.lineStyle(3, COLOURS.ink, 0.6);
-      g.strokeCircle(traySlotX(s), TRAY.y, TRAY.slotR);
+      const p = trayScreen(s, slots);
+      addLook(scene, p.x, p.y, TRAY_HOLE).setScale(artScale(TRAY_HOLE)).setDepth(BOARD_DEPTH.holes);
     }
-    counter.commit();
-    this.plates = new KeyedSprites(scene, depth + 0.1);
+    this.plates = new KeyedSprites(scene, BOARD_DEPTH.tray);
   }
 
   render(sim: Sim) {
+    const n = sim.tray.slots.length;
     this.plates.begin();
     sim.tray.slots.forEach((_, s) => {
       const plate = sim.tray.plateAt(s);
       if (!plate) return;
+      const p = trayScreen(s, n);
       this.plates
         .get(plate.id, plateKey(plate.dish))
-        .setPosition(traySlotX(s), TRAY.y)
-        .setScale(TRAY.plateScale * ART_SCALE);
+        .setPosition(p.x, p.y)
+        .setScale(TRAY_W.plateScale * p.s * ART_SCALE);
     });
     this.plates.end();
   }

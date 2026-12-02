@@ -1,17 +1,18 @@
-// Home (rules section 7, SB-T08-Q2): the board at rest. The level's restaurant with its decor, empty seats and the
-// belt; the Level button stands where the chef stands, Shop, Collection and Settings under it; the logo and the coins
-// in the top bar. Tapping a decor slot opens its sheet. The first purchase's detour pulses the affordable item with
-// the hint's hand (SB-T08-Q8). Holds no rules: everything goes through Meta.
+// Home (rules section 7, SB-T08-Q2, SB-T17-Q56, Q58): the board at rest. The level's restaurant with its decor, empty
+// seats and the belt; the painted logo over the chef's station, the Level button under it; Shop and Collection in a
+// bottom bar; Settings and the coins in the top bar. Tapping a decor slot opens its sheet. The first purchase's detour
+// pulses the affordable item with the hint's hand (SB-T08-Q8). Holds no rules: everything goes through Meta.
 import * as Phaser from 'phaser';
 import type { DecorSlot } from '../meta/economy';
 import type { Meta } from '../meta/Meta';
 import { CollectionScreen, SettingsScreen, ShopScreen, SlotSheet, type ScreenCtx } from '../screens/MetaScreens';
-import { coinImage, kitButton, kitText, TEXT_SIZE, type KitButton } from '../ui/kit';
+import { coinImage, KIT, kitButton, kitText, TEXT_SIZE, topBar, type KitButton } from '../ui/kit';
 import { BeltView } from '../view/BeltView';
+import { BoardView } from '../view/BoardView';
 import { CustomersView } from '../view/CustomersView';
-import { DecorView } from '../view/DecorView';
-import { COLOURS, DECOR_SPOTS, DESIGN_H, DESIGN_W, HOME, HUD } from '../view/layout';
-import { addLook, ART_SCALE, PAW, setDeluxe } from '../view/art';
+import { decorCopies, DecorView } from '../view/DecorView';
+import { BOARD_DEPTH, DESIGN_W, HOME, HUD } from '../view/layout';
+import { addLook, ART_SCALE, artScale, LOGO, PAW, setDeluxe } from '../view/art';
 import { makeTextures } from '../view/textures';
 import { TrayView } from '../view/TrayView';
 import { whenArt2 } from './artGate';
@@ -23,7 +24,7 @@ export interface HomeSceneData {
   guide?: boolean;
 }
 
-const DEPTH = { wall: 0, decor: 5, belt: 10, customerBody: 29, tray: 30, customers: 40, decorFront: 39.95, ui: 60, hand: 90 };
+const DEPTH = { wall: 0, customers: 40, ui: 60, hand: 90 };
 
 export class HomeScene extends Phaser.Scene {
   private meta!: Meta;
@@ -53,18 +54,20 @@ export class HomeScene extends Phaser.Scene {
     const { meta, tex } = this;
     makeTextures(this, tex);
     setDeluxe(meta.deluxe);
-    const wall = this.add.graphics().setDepth(DEPTH.wall);
-    wall.fillStyle(COLOURS.wall, 1);
-    wall.fillRect(0, 0, DESIGN_W, DESIGN_H);
-    wall.fillStyle(COLOURS.beltFrame, 1);
-    wall.fillRect(0, 0, DESIGN_W, HUD.h);
+    topBar(this, DEPTH.ui - 1);
+    // SB-T17-Q43 (H1): the menu on the washi panel, the restaurant in full colour round it.
+    const { logo, bottomBar } = HOME;
+    addLook(this, logo.x, logo.y, LOGO).setScale((artScale(LOGO) * logo.w) / 440).setDepth(DEPTH.ui - 0.5);
+    // The top bar's cloth turned over, its light edge facing the board: one shared element for the row (navigation-079).
+    addLook(this, DESIGN_W / 2, bottomBar.y + bottomBar.h / 2, KIT.bar).setOrigin(0.5).setFlipY(true).setDisplaySize(DESIGN_W, bottomBar.h).setDepth(DEPTH.ui - 0.5);
 
-    new BeltView(this, tex, DEPTH.belt);
-    new TrayView(this, tex, DEPTH.tray, 0);
-    new CustomersView(this, tex, DEPTH.customers, DEPTH.customerBody, 3).empty();
-    this.decor = new DecorView(this, DEPTH.decor, DEPTH.decorFront, meta.progress.placed, { onSlot: (s) => this.openSlot(s) });
+    new BoardView(this);
+    new BeltView(this, tex);
+    // The holes of the level to play (SB-T17-Q47).
+    new TrayView(this, meta.levelToPlay.traySlots);
+    new CustomersView(this, tex, DEPTH.customers, BOARD_DEPTH.customers, 3).empty();
+    this.decor = new DecorView(this, tex, meta.progress.placed, { onSlot: (s) => this.openSlot(s) });
 
-    kitText(this, tex, HOME.logo.x, HOME.logo.y, 'Sushi Belt', TEXT_SIZE.title, '#ffffff').setDepth(DEPTH.ui);
     coinImage(this, HUD.coins.iconX, HUD.y, HUD.coins.r).setDepth(DEPTH.ui);
     this.coinText = kitText(this, tex, HUD.coins.textX, HUD.y, '', TEXT_SIZE.body).setOrigin(0, 0.5).setDepth(DEPTH.ui);
 
@@ -84,12 +87,23 @@ export class HomeScene extends Phaser.Scene {
     const rounds = [
       ['shop', 'Shop', () => this.openScreen((ctx, done) => new ShopScreen(ctx, done))],
       ['collection', 'Collection', () => this.openScreen((ctx, done) => new CollectionScreen(ctx, done))],
-      ['settings', 'Settings', () => this.openScreen((ctx, done) => new SettingsScreen(ctx, done, () => this.reset(), (on) => (this.sound.mute = !on)))],
     ] as const;
     rounds.forEach(([id, caption, onTap], i) => {
       const b = kitButton(this, tex, { id, x: round.xs[i], y: round.y, w: round.d, h: round.d, round: true, icon: id, depth: DEPTH.ui, onTap });
       if (id === 'collection') this.collection = b;
-      kitText(this, tex, round.xs[i], round.captionY, caption, TEXT_SIZE.small, '#1b1d2a', false).setDepth(DEPTH.ui);
+      kitText(this, tex, round.xs[i], round.captionY, caption, TEXT_SIZE.small).setDepth(DEPTH.ui);
+    });
+    // Settings where the pause button stands in play (SB-T17-Q58).
+    kitButton(this, tex, {
+      id: 'settings',
+      x: HUD.pause.x,
+      y: HUD.y,
+      w: HUD.pause.d,
+      h: HUD.pause.d,
+      round: true,
+      icon: 'settings',
+      depth: DEPTH.ui,
+      onTap: () => this.openScreen((ctx, done) => new SettingsScreen(ctx, done, () => this.reset(), (on) => (this.sound.mute = !on))),
     });
 
     const off = meta.onChange(() => this.refresh());
@@ -118,7 +132,7 @@ export class HomeScene extends Phaser.Scene {
       this.hand = null;
       return;
     }
-    const at = item.kind === 'decor' ? DECOR_SPOTS[item.slot] : { x: HOME.round.xs[1], y: HOME.round.y };
+    const at = item.kind === 'decor' ? decorCopies(item.slot)[0].box : { x: HOME.round.xs[1], y: HOME.round.y };
     if (item.kind === 'decor') this.decor.pulse(item.slot);
     if (!this.hand) {
       this.hand = addLook(this, at.x, at.y, PAW).setScale(0.9 * ART_SCALE).setDepth(DEPTH.hand);

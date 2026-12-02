@@ -167,3 +167,33 @@ Decor from the user's photos (SB-T10-Q10, Commons had none): Lit sign (the store
 No reference for the coin (a game coin; a real coin's design is what it must not copy). The chef's paw, the logo
 sprite and the app icon take the picked chef sprite as image 1; the logo sprite and the icon take the round plate
 with the California roll on it as image 2 (`t10_jobs.py dish_on_plate()`).
+
+## Reference photos for the board and the UI kit (SB-T17)
+
+Found with `tools/commons_search.py` (grids in `art/work/t17/refs`, gitignored), picked and fetched by
+`art/pipeline/t17_refs.py`, re-checked by `tools/commons_licence_check.py` on 2026-12-01 (all 18 OK) [V]. Sheet:
+`docs/design/sb-t17-refs.png`. For the belt, the chef's island and the counter (the Blender model's shapes and
+materials), the kit's panels and buttons (lacquer trays), and the decor layout (lanterns in a row, a noren over the
+doorway; SB-T15-Q16, Q17).
+
+| Subject | For | Commons file | Author | Licence | Copy |
+|---|---|---|---|---|---|
+photos.json: 55 rows
+| kaiten_belt | chefs inside, plates on the raised belt | [Conveyor_belt_in_Seoul,_Korea_-_DSC00733.JPG](https://commons.wikimedia.org/wiki/File:Conveyor_belt_in_Seoul,_Korea_-_DSC00733.JPG) | Daderot | CC0 | `photos/kaiten_belt--commons-conveyor-belt-in-seoul-korea-dsc00733.jpg` |
+| kaiten_belt | the belt's side: steel edge, plates riding | [Shinkansen-shaped_order_delivery_conveyor_at_kaitenzushi_restaurant.jpg](https://commons.wikimedia.org/wiki/File:Shinkansen-shaped_order_delivery_conveyor_at_kaitenzushi_restaurant.jpg) | Syced | CC0 | `photos/kaiten_belt--commons-shinkansen-shaped-order-delivery-conveyo.jpg` |
+| kaiten_belt | a straight run seen from a seat | [Michael_Bunsen-Sushi_Train.JPG](https://commons.wikimedia.org/wiki/File:Michael_Bunsen-Sushi_Train.JPG) | No machine-readable author provided. Notbot assumed (based on copyright claims). | Public domain | `photos/kaiten_belt--commons-michael-bunsen-sushi-train.jpg` |
+| chef_island | chefs inside the island, belt round them | [Sushi!!!_(3558702821).jpg](https://commons.wikimedia.org/wiki/File:Sushi!!!_(3558702821).jpg) | AHLN | CC BY 2.0 | `photos/chef_island--commons-sushi-3558702821.jpg` |
+| chef_island | the island's wooden front wall | [Tokyo-Kaiten_sushi,_Japan_(2010).jpg](https://commons.wikimedia.org/wiki/File:Tokyo-Kaiten_sushi,_Japan_(2010).jpg) | Alberto Carrasco Casado | CC BY 2.0 | `photos/chef_island--commons-tokyo-kaiten-sushi-japan-2010.jpg` |
+| chef_island | the belt curving round the chef | [おすすめ品_(5843970284).jpg](https://commons.wikimedia.org/wiki/File:%E3%81%8A%E3%81%99%E3%81%99%E3%82%81%E5%93%81_(5843970284).jpg) | Dom Pates | CC BY 2.0 | `photos/chef_island--commons-5843970284.jpg` |
+| wood_counter | light wood counter: top and thickness | [Sushi_Masa_by_Ki-setsu_Interior_Omakase_Counter.jpg](https://commons.wikimedia.org/wiki/File:Sushi_Masa_by_Ki-setsu_Interior_Omakase_Counter.jpg) | Bobby.Creations | CC BY 4.0 | `photos/wood_counter--commons-sushi-masa-by-ki-setsu-interior-omakase-.jpg` |
+| wood_counter | the counter's front face, panels | [Hitoshi_006.jpg](https://commons.wikimedia.org/wiki/File:Hitoshi_006.jpg) | User:Syuhei.h | CC0 | `photos/wood_counter--commons-hitoshi-006.jpg` |
+| wood_counter | a chef behind a light wood counter | [2026-0120_Hiden_bar.jpg](https://commons.wikimedia.org/wiki/File:2026-0120_Hiden_bar.jpg) | Bobak Ha'Eri | CC BY 3.0 | `photos/wood_counter--commons-2026-0120-hiden-bar.jpg` |
+| wood_counter | a hinoki board's edge up close | [Sushi_Shin_Counter_(53123530667).jpg](https://commons.wikimedia.org/wiki/File:Sushi_Shin_Counter_(53123530667).jpg) | Yanay Rosen | Public domain | `photos/wood_counter--commons-sushi-shin-counter-53123530667.jpg` |
+| kit_lacquer | black lacquer tray (panel) | [Tray_with_rice_stalks_and_a_grasshopper_on_a_tea_kettle_MET_DP-17355-001.jpg](https://commons.wikimedia.org/wiki/File:Tray_with_rice_stalks_and_a_grasshopper_on_a_tea_kettle_MET_DP-17355-001.jpg) | Shibata Zeshin | CC0 | `photos/kit_lacquer--commons-tray-with-rice-stalks-and-a-grasshopper-.jpg` |
+| kit_lacquer | red lacquer stand (button) | [根来塗衝重-Table_Tray_MET_DP704087.jpg](https://commons.wikimedia.org/wiki/File:%E6%A0%B9%E6%9D%A5%E5%A1%97%E8%A1%9D%E9%87%8D-Table_Tray_MET_DP704087.jpg) | not stated | CC0 | `photos/kit_lacquer--commons-table-tray-met-dp704087.jpg` |
+| kit_lacquer | red lacquer tray, raised rim | [朱漆高盤_（根来塗）-Round_Negoro_Lacquer_Tray_MET_DP704100.jpg](https://commons.wikimedia.org/wiki/File:%E6%9C%B1%E6%BC%86%E9%AB%98%E7%9B%A4_%EF%BC%88%E6%A0%B9%E6%9D%A5%E5%A1%97%EF%BC%89-Round_Negoro_Lacquer_Tray_MET_DP704100.jpg) | not stated | CC0 | `photos/kit_lacquer--commons-round-negoro-lacquer-tray-met-dp704100.jpg` |
+| lantern_row | lanterns in a row from the eaves | [Zoshicho,_Nara,_Nara_Prefecture_630-8211,_Japan_-_panoramio_(12).jpg](https://commons.wikimedia.org/wiki/File:Zoshicho,_Nara,_Nara_Prefecture_630-8211,_Japan_-_panoramio_(12).jpg) | Fumihiko Ueno | CC BY 3.0 | `photos/lantern_row--commons-zoshicho-nara-nara-prefecture-630-8211-j.jpg` |
+| lantern_row | a row of lanterns from a beam | [Lanterns_hanging_off_the_roof_of_Daishō-in_(6156166850).jpg](https://commons.wikimedia.org/wiki/File:Lanterns_hanging_off_the_roof_of_Daish%C5%8D-in_(6156166850).jpg) | Maarten Heerlien from Voorschoten, The Netherlands | CC BY 2.0 | `photos/lantern_row--commons-lanterns-hanging-off-the-roof-of-daish-i.jpg` |
+| noren_door | indigo noren over a doorway | [Entrance_Into_Sushi_Aoki_(12282216685).jpg](https://commons.wikimedia.org/wiki/File:Entrance_Into_Sushi_Aoki_(12282216685).jpg) | City Foodsters | CC BY 2.0 | `photos/noren_door--commons-entrance-into-sushi-aoki-12282216685.jpg` |
+| noren_door | a noren hung in a door frame | [店印の暖簾.jpg](https://commons.wikimedia.org/wiki/File:%E5%BA%97%E5%8D%B0%E3%81%AE%E6%9A%96%E7%B0%BE.jpg) | Fumi Yana | CC BY 4.0 | `photos/noren_door--commons-.jpg` |
+| noren_door | noren across a shop front | [大森和蝋燭屋_内子町_May_3,_2008.jpg](https://commons.wikimedia.org/wiki/File:%E5%A4%A7%E6%A3%AE%E5%92%8C%E8%9D%8B%E7%87%AD%E5%B1%8B_%E5%86%85%E5%AD%90%E7%94%BA_May_3,_2008.jpg) | nanao wagatsuma | CC BY 2.0 | `photos/noren_door--commons-may-3-2008.jpg` |

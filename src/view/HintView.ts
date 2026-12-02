@@ -1,12 +1,12 @@
 // The tap hint (rules section 5, SB-T06-Q14): a pulsing ring under every plate a seated customer wants, and after
-// 2 s with no tap a hand that taps one of them. Its own module: it reads the Sim and draws; nothing calls into it
+// 2 s with no tap a hand that taps one of them. Rings sit just under their plate by depth and scale with it (SB-T17-Q8). Its own module: it reads the Sim and draws; nothing calls into it
 // but LevelScene. `onShown` is for analytics (`hint_shown`, SB-T11).
 import type * as Phaser from 'phaser';
 import type { Sim } from '../core/sim';
 import { BeltView } from './BeltView';
 import { hintActive, wantedSlots } from './hint';
 import { addLook, ART_SCALE, PAW } from './art';
-import { COLOURS, PLATE_R } from './layout';
+import { COLOURS, depthAt, PLATE_R } from './layout';
 import { bakeTexture } from './sketch';
 
 /** Seconds without a tap before the hand shows (rules section 5). */
@@ -27,7 +27,6 @@ export class HintView {
   constructor(
     private scene: Phaser.Scene,
     private tex: number,
-    private ringDepth: number,
     handDepth: number,
   ) {
     const box = { x: -RING_R - 3, y: -RING_R - 3, w: 2 * RING_R + 6, h: 2 * RING_R + 6 };
@@ -56,8 +55,8 @@ export class HintView {
 
   private addRing() {
     const r = {
-      disc: this.scene.add.image(0, 0, DISC_KEY).setDepth(this.ringDepth),
-      ring: this.scene.add.image(0, 0, RING_KEY).setDepth(this.ringDepth).setAlpha(0.6),
+      disc: this.scene.add.image(0, 0, DISC_KEY),
+      ring: this.scene.add.image(0, 0, RING_KEY).setAlpha(0.6),
     };
     this.rings.push(r);
     return r;
@@ -79,8 +78,9 @@ export class HintView {
     slots.forEach((s, i) => {
       const p = BeltView.slotPoint(sim, s);
       const r = this.rings[i] ?? this.addRing();
-      r.disc.setPosition(p.x, p.y).setScale(k).setAlpha(0.45 + 0.45 * pulse);
-      r.ring.setPosition(p.x, p.y).setScale(k);
+      const d = depthAt(p.depth) - 0.003;
+      r.disc.setPosition(p.x, p.y).setScale(k * p.s).setAlpha(0.45 + 0.45 * pulse).setDepth(d);
+      r.ring.setPosition(p.x, p.y).setScale(k * p.s).setDepth(d + 0.0001);
     });
 
     const idle = time - this.lastTap >= HAND_AFTER_MS;
@@ -93,6 +93,6 @@ export class HintView {
     // The hand follows the first wanted plate and presses on it once a second.
     const p = BeltView.slotPoint(sim, slots[0]);
     const press = Math.max(0, Math.sin(time / 160)) * 10;
-    this.hand.setPosition(p.x + 4, p.y + 6 + press);
+    this.hand.setPosition(p.x + 4 * p.s, p.y + (6 + press) * p.s);
   }
 }

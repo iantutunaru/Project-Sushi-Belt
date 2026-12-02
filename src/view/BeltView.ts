@@ -1,19 +1,24 @@
-// The belt: its band (baked once, src/view/sketch.ts), moving slats (images of one baked slat), and the plates riding on it. Also finds the plate under a tap.
+// The belt in perspective (SB-T17-Q8): the band is part of the painted board (BoardView); here are the moving slats
+// (thin ink lines, SB-T17-Q6: images of one baked line, each stretched between its two projected ends) and the plates
+// riding on it, each projected from the world and scaled by its depth (src/view/world.ts). Also finds the plate under
+// a tap; the tap area scales with the plate (SB-T17-Q8).
 import type * as Phaser from 'phaser';
 import type { Sim } from '../core/sim';
 import type { Plate } from '../core/types';
-import { pointAt, type Point } from './beltPath';
 import { ART_SCALE, plateKey } from './art';
-import { BELT, CHEF, COLOURS, HIT_R, PAIR } from './layout';
-import { bakeTexture, Sketch } from './sketch';
+import { BOARD_DEPTH, CHEF, COLOURS, depthAt, HIT_R, PAIR } from './layout';
+import { bakeTexture } from './sketch';
 import { KeyedSprites } from './sprites';
 import { stackOffsetY } from './stackLook';
 import { BOARD_KEY, BOARD_ORIGIN, frostKey } from './textures';
+import { BAND, BELT_H, beltScreen, beltWorld, project, type ScreenPoint } from './world';
 
 const SLATS = 36;
 const SLAT_KEY = 'slat';
-/** A slat's half length across the band. */
-const SLAT_H = BELT.band * 0.42;
+/** The baked slat's length; each slat is stretched to its projected length. */
+const SLAT_LEN = 40;
+/** A slat's half length across the band, in world px. */
+const SLAT_HALF = BAND * 0.42;
 /** Keys of a plate's extra images in the plate set (plate ids are 0 and up): its pair's board, its frost. */
 const boardId = (plateId: number) => -1 - plateId;
 const frostId = (plateId: number) => -1_000_000 - plateId;
@@ -36,40 +41,18 @@ export class BeltView {
   constructor(
     private scene: Phaser.Scene,
     private tex: number,
-    private depth: number,
   ) {
-    const hb = BELT.band / 2;
-    const m = 9; // the outer ink edge (7) and a little room for its antialiasing
-    const band = new Sketch(scene, { x: BELT.left - hb - m, y: BELT.top - hb - m, w: BELT.right - BELT.left + 2 * (hb + m), h: BELT.bottom - BELT.top + 2 * (hb + m) }, tex, depth);
-    const g = band.g;
-    const rr = (inset: number, colour: number) => {
-      g.fillStyle(colour, 1);
-      g.fillRoundedRect(
-        BELT.left - hb + inset,
-        BELT.top - hb + inset,
-        BELT.right - BELT.left + 2 * hb - 2 * inset,
-        BELT.bottom - BELT.top + 2 * hb - 2 * inset,
-        Math.max(4, BELT.r + hb - inset),
-      );
-    };
-    rr(-7, COLOURS.ink);
-    rr(-4, COLOURS.beltFrame);
-    rr(0, COLOURS.beltSurface);
-    rr(BELT.band, COLOURS.beltFrame);
-    rr(BELT.band + 4, COLOURS.ink);
-    rr(BELT.band + 7, COLOURS.counter);
-    band.commit();
-    bakeTexture(scene, SLAT_KEY, { x: -SLAT_H - 2, y: -3, w: 2 * SLAT_H + 4, h: 6 }, tex, (s) => {
-      s.lineStyle(3, COLOURS.beltSlat, 1);
-      s.lineBetween(-SLAT_H, 0, SLAT_H, 0);
+    bakeTexture(scene, SLAT_KEY, { x: -SLAT_LEN / 2, y: -1.5, w: SLAT_LEN, h: 3 }, tex, (g) => {
+      g.lineStyle(1.3, COLOURS.ink, 0.35);
+      g.lineBetween(-SLAT_LEN / 2, 0, SLAT_LEN / 2, 0);
     });
-    for (let k = 0; k < SLATS; k++) this.slats.push(scene.add.image(0, 0, SLAT_KEY).setScale(1 / tex).setDepth(depth + 0.1));
-    this.plates = new KeyedSprites(scene, depth + 0.2);
+    for (let k = 0; k < SLATS; k++) this.slats.push(scene.add.image(0, 0, SLAT_KEY).setDepth(BOARD_DEPTH.slats));
+    this.plates = new KeyedSprites(scene, depthAt(0));
   }
 
-  /** Belt position of a spot's plate, in design pixels. */
-  static slotPoint(sim: Sim, slot: number): Point {
-    return pointAt(BELT, sim.belt.fractionOf(slot));
+  /** Where a spot's plate is drawn: its centre on the screen, its scale and its world depth. */
+  static slotPoint(sim: Sim, slot: number): ScreenPoint {
+    return beltScreen(sim.belt.fractionOf(slot));
   }
 
   shake(plateId: number) {
@@ -82,7 +65,7 @@ export class BeltView {
   }
 
   /** Where to draw a spot's plate: its spot, or on the way there from the chef's hands while he sets it down. */
-  private drawPoint(plateId: number, p: Point, now: number): Point {
+  private drawPoint(plateId: number, p: ScreenPoint, now: number): ScreenPoint {
     const start = this.slides.get(plateId);
     if (start === undefined) return p;
     const t = (now - start) / SLIDE_MS;
@@ -91,7 +74,7 @@ export class BeltView {
       return p;
     }
     const k = 1 - (1 - t) * (1 - t);
-    return { x: CHEF.x + (p.x - CHEF.x) * k, y: CHEF.bubbleY + (p.y - CHEF.bubbleY) * k };
+    return { ...p, x: CHEF.x + (p.x - CHEF.x) * k, y: CHEF.y + (p.y - CHEF.y) * k };
   }
 
   /** Plates tumble off the belt (overflow fail, rules section 9). */
@@ -134,14 +117,14 @@ export class BeltView {
     }
   }
 
-  /** The spot whose plate is nearest the point, within the tap area; -1 if none. */
+  /** The spot whose plate is nearest the point, within the tap area scaled by the plate's depth; -1 if none. */
   nearestSlot(sim: Sim, x: number, y: number): number {
     let best = -1;
     let bestD = HIT_R;
     for (let s = 0; s < sim.belt.spots; s++) {
       if (!sim.belt.slots[s]) continue;
       const p = BeltView.slotPoint(sim, s);
-      const d = Math.hypot(p.x - x, p.y - y);
+      const d = Math.hypot(p.x - x, p.y - y) / p.s;
       if (d < bestD) {
         bestD = d;
         best = s;
@@ -153,11 +136,20 @@ export class BeltView {
   render(sim: Sim) {
     const off = sim.belt.offset / sim.belt.loopLen;
     for (let k = 0; k < SLATS; k++) {
+      // Across the band in the world: the belt's direction turned a quarter, both ends projected.
       const f = k / SLATS + off;
-      const a = pointAt(BELT, f);
-      const b = pointAt(BELT, f + 0.002);
-      // Across the band: the belt's direction turned a quarter.
-      this.slats[k].setPosition(a.x, a.y).setRotation(Math.atan2(b.y - a.y, b.x - a.x) + Math.PI / 2);
+      const a = beltWorld(f);
+      const b = beltWorld(f + 0.002);
+      const ang = Math.atan2(b.y - a.y, b.x - a.x) + Math.PI / 2;
+      const cx = Math.cos(ang) * SLAT_HALF;
+      const cy = Math.sin(ang) * SLAT_HALF;
+      const p0 = project(a.x - cx, a.y - cy, BELT_H);
+      const p1 = project(a.x + cx, a.y + cy, BELT_H);
+      const len = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+      this.slats[k]
+        .setPosition((p0.x + p1.x) / 2, (p0.y + p1.y) / 2)
+        .setRotation(Math.atan2(p1.y - p0.y, p1.x - p0.x))
+        .setScale(len / SLAT_LEN / this.tex, 1 / this.tex);
     }
 
     if (this.spilled) return;
@@ -167,13 +159,16 @@ export class BeltView {
       const plate = sim.belt.slots[s];
       if (!plate) continue;
       const f = sim.belt.fractionOf(s);
-      const p = this.drawPoint(plate.id, pointAt(BELT, f), now);
+      const p = this.drawPoint(plate.id, beltScreen(f), now);
+      const k = p.s;
+      // Nearer plates are drawn later (the chef and the station's front sit among them by depth, SB-T17).
+      const depth = depthAt(p.depth);
       const until = this.shakes.get(plate.id) ?? 0;
-      const dx = until > now ? Math.sin(now / 22) * 7 * ((until - now) / SHAKE_MS) : 0;
+      const dx = until > now ? Math.sin(now / 22) * 7 * k * ((until - now) / SHAKE_MS) : 0;
       if (plate.pair) {
         // A linked pair (SB-T14-Q1): one board along the belt, a smaller plate at each end.
-        const a = pointAt(BELT, f - 0.002);
-        const b = pointAt(BELT, f + 0.002);
+        const a = beltScreen(f - 0.002);
+        const b = beltScreen(f + 0.002);
         const ang = Math.atan2(b.y - a.y, b.x - a.x);
         const ux = Math.cos(ang);
         const uy = Math.sin(ang);
@@ -181,15 +176,15 @@ export class BeltView {
           .get(boardId(plate.id), BOARD_KEY, BOARD_ORIGIN)
           .setPosition(p.x + dx, p.y)
           .setRotation(ang)
-          .setScale(1 / this.tex)
-          .setDepth(this.depth + 0.21);
+          .setScale(k / this.tex)
+          .setDepth(depth - 0.0005);
         [plate, plate.pair].forEach((pl, i) => {
-          const k = i === 0 ? -1 : 1;
+          const side = i === 0 ? -1 : 1;
           this.plates
             .get(pl.id, plateKey(pl.dish))
-            .setPosition(p.x + dx + ux * k * PAIR.dx, p.y + uy * k * PAIR.dx)
-            .setScale(PAIR.scale * ART_SCALE)
-            .setDepth(this.depth + 0.25);
+            .setPosition(p.x + dx + ux * side * PAIR.dx * k, p.y + uy * side * PAIR.dx * k)
+            .setScale(PAIR.scale * k * ART_SCALE)
+            .setDepth(depth);
         });
         continue;
       }
@@ -201,17 +196,17 @@ export class BeltView {
         // Deeper plates sit further back.
         this.plates
           .get(pl.id, plateKey(pl.dish))
-          .setPosition(p.x + dx, p.y + stackOffsetY(size, d))
-          .setScale(ART_SCALE)
-          .setDepth(this.depth + 0.25 - d * 0.01);
+          .setPosition(p.x + dx, p.y + stackOffsetY(size, d) * k)
+          .setScale(k * ART_SCALE)
+          .setDepth(depth - d * 0.0001);
       }
       if (plate.frost) {
         // Frost (SB-T14-Q2, Q17) over the top plate, thinner after the first of its two steps.
         this.plates
           .get(frostId(plate.id), frostKey(sim.frostSteps(plate.frost)))
           .setPosition(p.x + dx, p.y)
-          .setScale(1 / this.tex)
-          .setDepth(this.depth + 0.26);
+          .setScale(k / this.tex)
+          .setDepth(depth + 0.0001);
       }
     }
     this.plates.end();

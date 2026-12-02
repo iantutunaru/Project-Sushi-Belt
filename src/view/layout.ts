@@ -1,6 +1,8 @@
-// Every screen position of the board, in design pixels (540x960 portrait). Views read this; nothing else holds a
-// coordinate (SB-T06-Q10). Order top to bottom: HUD, customers and door, counter with the tray, the belt with the
-// chef inside it (rules section 1, SB-T06-Q3, Q9).
+// Every screen position of the board, in design pixels (540x960 portrait). Views read this and src/view/world.ts (the
+// board in perspective, SB-T17-Q8: the belt, the tray, the seats and the chef are world points put on the screen by its
+// camera); nothing else holds a coordinate (SB-T06-Q10). Order top to bottom: HUD, customers and door, counter with the
+// tray, the belt with the chef inside it (rules section 1, SB-T06-Q3, Q9).
+import { CAM, CHEF_SCREEN, COUNTDOWN_SCREEN, SEATS_SCREEN, WALL_FOOT_Y } from './world';
 
 export const DESIGN_W = 540;
 export const DESIGN_H = 960;
@@ -9,6 +11,8 @@ export const COLOURS = {
   /** Behind the board and outside the design column on wide screens. */
   backdrop: 0x1d2a33,
   wall: 0xf3e9d8,
+  /** The floor behind the painted board (the render's background, t17_world.py compose). */
+  floor: 0x170f0b,
   ink: 0x1b1d2a,
   counter: 0xc79a62,
   counterEdge: 0x8a6238,
@@ -54,57 +58,105 @@ export const HUD = {
   y: 40,
   /** Height of the indigo bar. */
   h: 80,
-  pause: { x: 40, d: 54 },
-  level: { x: 96 },
+  // SB-T17-Q41: the group recentred, 26 px right of SB-T08's places, for equal margins of 39 on the painted bar.
+  pause: { x: 66, d: 54 },
+  level: { x: 122 },
   /** The strike markers (SB-T07-Q24); `r` is the star's outer radius. */
-  stars: { xs: [148, 180, 212], r: 14 },
-  meter: { x: 240, w: 140, h: 18 },
-  coins: { iconX: 410, textX: 428, r: 13 },
+  stars: { xs: [174, 206, 238], r: 14 },
+  meter: { x: 266, w: 140, h: 18 },
+  coins: { iconX: 436, textX: 454, r: 13 },
 };
 
-export const SEATS = { y: 190, xs: [95, 225, 355], faceR: 38, bubbleY: 112, iconR: 16, iconGap: 38 };
-export const DOOR = { x: 470, y: 196, w: 92, h: 128, faceScale: 0.8 };
 /**
- * The queue count on the door (SB-T08-Q14): "+N" customers behind the door customer. At the door's lower-left
- * corner, because the door customer's order bubble covers its top-left.
+ * The seated customers (SB-T17-Q15, Q22): x and the feet of the full-body frame (src/view/world.ts); the order bubble's
+ * centre y over the head; the dish icons in it. The figure is 165 design px tall (world.ts CUSTOMER_H).
  */
-export const DOOR_BADGE = { x: 424, y: 236, r: 18 };
+const BUBBLE_H = 2 * 16 + 18;
+export const SEATS = {
+  xs: SEATS_SCREEN.map((p) => p.x),
+  feet: SEATS_SCREEN[0].feet,
+  bubbleY: SEATS_SCREEN[0].feet - 165 - BUBBLE_H / 2 - 8,
+  iconR: 16,
+  iconGap: 38,
+};
+/**
+ * The door customer (SB-T17-Q23): full body at 0.65 in the doorway, feet on its floor; its bubble over the head; the
+ * short curtain across the door frame's top (`curtainTop`, 106 wide). The doorway's middle in the backdrop: x 453. The
+ * bubble sits `bubbleDx` right of the head (SB-T17-Q62), so a 3-dish one clears seat 3's 3-dish bubble (they overlapped
+ * by 11 px); its right edge is then at about 511.
+ */
+export const DOOR = { x: 453, bubbleDx: 16, feet: 236, faceScale: 0.65, bubbleY: 236 - 165 * 0.65 - (BUBBLE_H * 0.65) / 2 - 8, curtainTop: 93 };
+/** The queue count (SB-T08-Q14), right of the doorway, centred on it vertically (SB-T17-Q7). */
+export const DOOR_BADGE = { x: 521, y: 171, r: 18 };
 
 /**
- * The five decor slots (SB-T08-Q3), centre and size, behind the customers in every level and on Home. Kept clear of
- * the seats' faces and of the order bubbles where they can be.
+ * The decor (SB-T08-Q3; SB-T17-Q29 to Q32: one purchase shows several copies, SB-T15-Q17). Screen design px:
+ * lanterns hang from a cord under the top beam (their top at `cordY` + 4), the wall picture by its top middle, plants
+ * stand on the counter's ends (their base), the runner (the sign slot) lies on the counter (its painted frame's own
+ * place, src/view/art.ts BOARD_LAYERS), the curtain across the door frame's top. `box` is each copy's area on Home
+ * (the empty slot's outline and its tap zone).
  */
-export const DECOR_SPOTS = {
-  lantern: { x: 28, y: 140, w: 36, h: 76 },
-  wallArt: { x: 160, y: 142, w: 56, h: 66 },
-  plant: { x: 290, y: 210, w: 46, h: 84 },
-  sign: { x: 468, y: 108, w: 104, h: 34 },
-  curtain: { x: 470, y: 154, w: 88, h: 40 },
+export const DECOR_LAYOUT = {
+  cord: { x0: 0, x1: 400, y: 105 },
+  lantern: { xs: [20, 162, 293, 390], top: 109, h: 58, w: 30 },
+  wallArt: { x: 163, top: 108, w: 100, h: 70 },
+  plant: { xs: [32, 508], base: 320, h: 90, w: 50 },
+  curtain: { x: DOOR.x, top: DOOR.curtainTop, w: 106, h: 32 },
 } as const;
 
-export const COUNTER = { top: 252, bottom: 340 };
-export const TRAY = { y: 296, x0: 150, gap: 80, slotR: 34, plateScale: 0.72 };
+/** The back wall's foot (the backdrop strip, 172 tall, stands on it). */
+export const WALL_FOOT = WALL_FOOT_Y;
 
-/** The belt's centre line: a rounded rectangle; plates ride on it. */
-export const BELT = { left: 75, right: 465, top: 415, bottom: 875, r: 80, band: 104 };
 export const PLATE_R = 44;
-/** Taps land on the nearest plate within this distance of its centre (a generous tap area, rules section 3). */
+/**
+ * Taps land on the nearest plate within this distance of its centre, at a plate's design size (a generous tap area,
+ * rules section 3); scaled with the plate by depth (SB-T17-Q8), 77 px near, 59 far.
+ */
 export const HIT_R = 64;
 
 /**
- * The chef (SB-T15: the sprite, `h` tall and about `w` wide, centred on x, y; tools/build_sprites.py CHEF_H); `bubbleY`
- * is the waiting plate's speech bubble above, its tail at the chef's head, `countY` the countdown below (SB-T06-Q15).
+ * The chef (SB-T15: the sprite, `h` tall at scale 1, about `w` wide; tools/build_sprites.py CHEF_H) standing in his lane
+ * (src/view/world.ts CHEF_SCREEN): x, his centre y and his scale; `bubbleY` is the waiting plate's speech bubble over
+ * his head; the countdown on a small placard on the station's front edge (SB-T17-Q14).
  */
-export const CHEF = { x: 270, y: 652, w: 110, h: 150, bubbleY: 532, bubbleW: 92, bubbleH: 72, countY: 770 };
+export const CHEF = {
+  x: CHEF_SCREEN.x,
+  y: CHEF_SCREEN.centreY,
+  s: CHEF_SCREEN.s,
+  w: 110,
+  h: 150,
+  bubbleY: CHEF_SCREEN.headY - 72 / 2 - 6,
+  bubbleW: 92,
+  bubbleH: 72,
+  count: { x: COUNTDOWN_SCREEN.x, y: COUNTDOWN_SCREEN.y, w: 38, h: 36 },
+};
 
-/** The panel shown on win and fail. */
-export const PANEL = { x: 270, y: 500, w: 440, h: 420 };
+/**
+ * Draw order of the board's parts (SB-T17): the backdrop and wall decor, the painted board, the customers, the
+ * counter layer over them, what lies on the counter, the slats, then the plates by depth with the chef among them and
+ * the station's front over him; the views' own overlays (bubbles, flights, the top bar) sit above, in each scene.
+ */
+export const BOARD_DEPTH = { backdrop: 4.5, wallDecor: 5, base: 6, customers: 7, doorCurtain: 7.5, counter: 8, runner: 8.2, holes: 8.3, tray: 8.4, plants: 8.5, slats: 9 };
+/** A thing on the board at world depth y (plates, the chef): nearer is drawn later; 10.6 (far run) to 13.9 (near). */
+export const depthAt = (y: number) => 10 + (2500 - y) * 0.005;
+/** The far run's depth, for parts that must sit under every plate. */
+export const FAR_DEPTH = depthAt(CAM.yf + 60);
 
-/** Home (SB-T08-Q2): the board at rest, the Level button where the chef stands, three round buttons under it. */
+/** The panels shown on win and fail, by their centre; width and height follow their rows (SB-T17-Q57, Q59). */
+export const PANEL = { x: 270, y: 500 };
+
+/**
+ * Home (SB-T08-Q2, SB-T17-Q56, Q58): the board at rest. The painted logo over the chef's station, the Level button under
+ * it; Shop and Collection in a bottom bar (the top bar's cloth turned over); Settings at the top bar's left, where the
+ * pause button stands in play; the coins at the right. The wall, the counter and every decor slot stay in view.
+ */
 export const HOME = {
-  level: { x: 270, y: 600, w: 300, h: 100 },
-  round: { y: 735, xs: [178, 270, 362], d: 74, captionY: 790 },
-  logo: { x: 200, y: 40 },
+  /** The painted logo (SB-T17-Q53) by its centre and width. */
+  logo: { x: 270, y: 478, w: 400 },
+  level: { x: 270, y: 705, w: 320, h: 100 },
+  bottomBar: { y: 880, h: 80 },
+  /** Shop and Collection on the bottom bar, their captions white on it. */
+  round: { y: 884, xs: [170, 370], d: 70, captionY: 940 },
 };
 
 /** Fit the design into a window: scale and the top-left offset of the design area, in window pixels. */

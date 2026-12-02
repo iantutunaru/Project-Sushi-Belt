@@ -185,10 +185,10 @@ Dropped after their probes, to the backlog: the Lid (a free lift adds nothing, S
 - **Coins (SB-T08-Q5, replacing Q19's 10 and 20 a win):** **5 a star kept**, **10 a star on a Hard level** (15,
   10, 5; Hard 30, 20, 10), none on a fail **(tuning, against prices)**. x2 doubles a win.
 - **Win screen (SB-T08-Q7):** the stars kept, the coins counted up and flying to the top bar's counter, a big
-  **Next**, **x2 (watch ad)** and a small Home. **Next** goes straight into the next level; after the last level, to
-  Home.
-- **Fail screen (SB-T08-Q7):** a big **Retry** (one tap, replays the same level), **Continue (watch ad)** beside it
-  and a small Home. **Continue (SB-T08-Q6, replacing Q18's 4 plates):** the tray is emptied, one star comes back,
+  **Next**, **x2 (watch ad)** under it and a small round Home on the panel's top-right corner (SB-T17-Q57). **Next**
+  goes straight into the next level; after the last level, to Home.
+- **Fail screen (SB-T08-Q7):** a big **Retry** (one tap, replays the same level), **Continue (watch ad)** under it
+  and a small round Home on the panel's top-right corner (SB-T17-Q57). **Continue (SB-T08-Q6, replacing Q18's 4 plates):** the tray is emptied, one star comes back,
   the countdown starts again from 6 s, and the board waits frozen for the next tap; with one star left the next
   strike fails. **Once per attempt.** In the core: `Sim.continueAfterFail()`.
 - **Mock ad:** a full-screen panel saying an ad would play here, a **5 s** countdown, then a close button. No real
@@ -219,9 +219,10 @@ Dropped after their probes, to the backlog: the Lid (a free lift adds nothing, S
 
 - **First visit:** straight into level 1, the logo over the live board, fading on the first tap.
 - **Home** (the title screen; later visits and from Pause; SB-T08-Q2): the board at rest, the level's restaurant
-  with its decor, empty seats and the belt; a big **Level N** button where the chef stands (a red HARD tag on a
-  Hard level; "More levels soon" past the last level, which it replays), Shop, Collection and Settings as round
-  buttons under it, the logo and the coins in the top bar. Tapping a decor slot opens its sheet.
+  with its decor, empty seats and the belt; the painted logo over the chef's station and a big **Level N** button
+  under it (a red HARD tag on a Hard level; "More levels soon" past the last level, which it replays); Shop and
+  Collection as round buttons on a bottom bar; Settings at the top bar's left and the coins at its right (SB-T17-Q56,
+  Q58). Tapping a decor slot opens its sheet.
 - **In level:** the top bar (section 1), the centre kept clear; **Pause** (resume, restart, home). A Hard level
   opens with a red HARD banner that fades on the first tap (SB-T08-Q9).
 - **Win, Fail, mock ad, Shop** (section 6).

@@ -1,21 +1,21 @@
 {
   "game": {
     "static": {
-      "raw": 1852349,
-      "gzip": 770693,
-      "brotli": 695785,
+      "raw": 2428283,
+      "gzip": 1335068,
+      "brotli": 1260048,
       "files": [
         {
           "file": "index.html",
-          "raw": 430,
-          "gzip": 279,
-          "brotli": 184
+          "raw": 432,
+          "gzip": 284,
+          "brotli": 185
         },
         {
-          "file": "assets/game-DiS119ar.js",
-          "raw": 1466941,
-          "gzip": 385861,
-          "brotli": 311066
+          "file": "assets/game-CBY4uqyy.js",
+          "raw": 1477837,
+          "gzip": 388835,
+          "brotli": 313542
         },
         {
           "file": "assets/game-BvKmL1hJ.css",
@@ -24,10 +24,16 @@
           "brotli": 334
         },
         {
-          "file": "assets/art1-tgLwTPen.webp",
-          "raw": 373520,
-          "gzip": 373411,
-          "brotli": 373525
+          "file": "assets/art1-jEXXtQDJ.webp",
+          "raw": 652830,
+          "gzip": 651854,
+          "brotli": 652835
+        },
+        {
+          "file": "assets/board-Dr_D_ZnO.webp",
+          "raw": 285726,
+          "gzip": 282953,
+          "brotli": 282476
         },
         {
           "file": "assets/lilita-one-latin-87r-Z-Re.woff2",
@@ -38,15 +44,15 @@
       ]
     },
     "dynamic": {
-      "raw": 235880,
-      "gzip": 233354,
-      "brotli": 233174,
+      "raw": 264370,
+      "gzip": 262101,
+      "brotli": 261857,
       "files": [
         {
-          "file": "assets/art2-CPwdvXi-.webp",
-          "raw": 235880,
-          "gzip": 233354,
-          "brotli": 233174
+          "file": "assets/art2-xvG324X7.webp",
+          "raw": 264370,
+          "gzip": 262101,
+          "brotli": 261857
         }
       ]
     }

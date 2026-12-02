@@ -1,0 +1,42 @@
+{
+  "kind": "taps",
+  "round": "t17r1",
+  "level": "L11",
+  "stackLook": "peek",
+  "failForm": "B",
+  "ab": "A",
+  "browser": "iOS-Chrome-158.0.8127.35",
+  "viewport": {
+    "w": 390,
+    "h": 675,
+    "dpr": 3
+  },
+  "play": 11,
+  "startedAt": "2026-12-02T10:50:49.451Z",
+  "end": "left",
+  "endTick": 187,
+  "endMs": 5446,
+  "pausedMs": 0,
+  "taps": [
+    {
+      "tick": 0,
+      "ms": 1484,
+      "slot": 4,
+      "dish": "shrimpTempura",
+      "result": "tray",
+      "x": 458,
+      "y": 629,
+      "touch": true
+    },
+    {
+      "tick": 64,
+      "ms": 2547,
+      "slot": 1,
+      "dish": "salmonAvocado",
+      "result": "seat",
+      "x": 133,
+      "y": 504,
+      "touch": true
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "kind": "taps",
+  "round": "t17r1",
+  "level": "L12",
+  "stackLook": "peek",
+  "failForm": "B",
+  "ab": "A",
+  "browser": "iOS-Chrome-158.0.8127.35",
+  "viewport": {
+    "w": 390,
+    "h": 675,
+    "dpr": 3
+  },
+  "play": 1,
+  "startedAt": "2026-12-02T10:58:19.602Z",
+  "end": "failed",
+  "endTick": 1560,
+  "endMs": 27502,
+  "pausedMs": 0,
+  "taps": [
+    {
+      "tick": 0,
+      "ms": 1090,
+      "slot": -1,
+      "dish": null,
+      "result": "miss",
+      "x": 297,
+      "y": 482,
+      "touch": true
+    },
+    {
+      "tick": 0,
+      "ms": 1488,
+      "slot": 2,
+      "dish": "salmonNigiri",
+      "result": "seat",
+      "x": 168,
+      "y": 400,
+      "touch": true
+    }
+  ]
+}
