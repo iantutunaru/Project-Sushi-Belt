@@ -1,8 +1,7 @@
 # SB-T19 Anger mark, pair board and frost art
 
 **Model:** Opus, high effort. **Size:** 1 chat.
-**Depends on:** SB-T16 chat 1 (the options page and tier 1; this ticket runs between SB-T16's chats 1 and 2,
-SB-T16-Q22). **Settles:** the last three code-drawn looks on the board made as art in the game's style: the anger
+**Depends on:** SB-T16's options page, picks and tier 1 (this ticket runs before its tier 2, SB-T16-Q22). **Settles:** the last three code-drawn looks on the board made as art in the game's style: the anger
 mark beside an annoyed customer, the linked pair's wooden board, the frost on a frozen plate; SB-T16's tier 2
 (the frost's shards and glint, the full tray's flash) is then built on the final looks.
 

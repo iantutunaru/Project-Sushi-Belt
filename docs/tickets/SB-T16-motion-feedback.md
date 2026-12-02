@@ -180,5 +180,100 @@ recommended one unless the row says otherwise.
 - 2026-12-01, the chat that wrote this ticket (Fable, high effort; not a build chat): the code read, three
   research agents on Opus at medium (128k, 124k and 151k tokens), eight single-page checks, two question rounds.
   Peak context about 260k.
+- 2026-12-02, chat 1 (Opus, high effort): two question rounds (Q17 to Q24), SB-T19 written, the groundwork
+  committed; no helpers. Peak context about 270k (stopped at the quiet zone, before the options page).
 
 ## Handoff
+
+### Chat 1 hand-over (2026-12-02)
+
+**Done.** Two question rounds (Q17 to Q24); SB-T19 split out for the anger mark, the pair's board and the frost art.
+The groundwork is committed on branch `sb-t16` (`ed6be97`):
+- `src/fx/motion.ts`: the motion table `MOTION` (every number of the tier 1 cues) and `VARIANTS`, the options
+  page's patches per moment (tap, seat with the tray, chef, change, finish), applied with `withPatch`.
+- `src/fx/clock.ts`: `FxClock`, which runs at the game's speed so the finish beat also slows the views' motion, plus
+  the eases.
+- Six particle pieces on `art1`: `fx:bit`, `fx:confetti`, `fx:spark`, `fx:puff`, `fx:ring`, `fx:dot`. They are
+  white and tinted in the game (`fx_frames` in `tools/build_sprites.py`, +6 KB).
+- `CustomersView` motion: `cheer(seat)` (the bounce and the happy mood); `changeOver(seat, leaver, arrives)` (the
+  leaver as its own image, ducking, sliding or shrinking; the arrival travelling from the doorway with its bubble,
+  through a per-spot transform, `placeOf` and `placeParts`); the next customer stepping into the doorway; ticks
+  drawn in with `setCrop`, or popped.
+- `LevelScene` ticks an `FxClock` and hands it to `CustomersView`. The doorway step-in is live in the game now;
+  nothing calls `cheer` or `changeOver` yet.
+- Baked textures are kept when their size matches (`keepBaked` in `src/view/sketch.ts`, used by `bakeTexture` and
+  `makeTextures`). Stages side by side on one page must not remove each other's textures, and a level restart now
+  bakes nothing twice.
+
+Checked: `npm test` (122 passed), typecheck, `play_check.mjs` on the dev server (no errors, no placeholder).
+
+**Left for the next chat (this ticket's chat 2: the options page, the picks, tier 1), in order:**
+
+1. **The board composer**, `src/scenes/board.ts`: the views LevelScene makes today (BoardView, DecorView, BeltView,
+   ChefView, TrayView, CustomersView, FlightsView, optional HudView and HintView) with `refresh(sim)` and
+   `render(time)`, an `FxClock` and a `Motion`. LevelScene uses it, so the game and the page draw with one code.
+2. **The views' hooks**, each reading the motion table and timed on the `FxClock`:
+   - `FlightsView`: the eased path `u = (1 - e) t + e t^2`; the pop over the first `popMs`, on a belt flight only;
+     for `stretch > 0`, a squash then a stretch, without rotation; the `arc`.
+   - `TrayView.settle(slot)`.
+   - `BeltView.dropIn(plateId)`, for a plate set down at the hatch (not `slid`).
+3. **The effect modules** in `src/fx/`. Each is a listener on `sim.on`, attached by the composer. They share a
+   context: the scene, the views, the motion, the clock, and one particle emitter per piece (with `reserve` and
+   `maxAliveParticles`, the tint set per burst with `setParticleTint`, `timeScale` from the clock).
+   - `TapFx`: a puff where the plate left the belt.
+   - `SetDownFx`. At a seat: a ghost plate at the seat point that squashes and fades at the flights' depth,
+     `customers.cheer`, and bits when `seat.bits` is set. In the tray: `tray.settle`. From the chef: `belt.dropIn`.
+   - `ChangeOverFx`: `customerLeft` keeps the leaver; `customerSeated` in the same tick calls
+     `customers.changeOver(seat, leaver, true)`. A leave with nobody seated calls it with `false`.
+   - `OrderFx`: bits in the order's dish colours (`data/dishes.ts`) at depth 40.05, above the bodies and under the
+     bubbles (40.1), so no bubble is covered. Gold sparks when a dish of the order plays deluxe (`plateKey(d)` ends
+     in `:deluxe`).
+   - `FinishFx`. On `plateSent`, it spots the last plate: nobody waiting, and every seated order delivered or
+     inbound. From the flight's last 40% until `beatMs` of real time, the clock's `scale`, the sim's delta,
+     `tweens.timeScale` and the emitters' `timeScale` all run at `finish.slow`. With `flash`, the ghost plate
+     flashes white (`setTintMode(Phaser.TintModes.FILL)`).
+   - `WinFx`:
+     - Confetti at depth 9.5: over the board, the counter and the customers; under every plate, the chef and the
+       bubbles.
+     - The panel pop: `Overlay` gets an inner container for the panel and its buttons. It is scaled about the
+       panel's centre by moving the container along with the scale.
+     - The stars stamped from `starFrom`; the top bar's coin pulse in `HudView` as each coin lands.
+     - A tap on the overlay's block completes all of these tweens. The buttons are registered from the first frame,
+       as today.
+4. **The options page** (Q17, Q18):
+   - `?motion` makes `BootScene` load `art1` and `art2` and `import('./lab/motionLab')`, its own chunk, which adds
+     its scenes to the running game.
+   - One `StageScene` per variant. Each is its own Phaser scene: a camera viewport on a crop of the real board, a
+     real `Sim` on a hand-made `LevelDef` (kitchen 99 s, so the chef stays still unless the stage wants him), and the
+     variant's motion (`withPatch(MOTION, v.patch)`). A script taps at set times; a tap on a stage restarts it.
+   - A header with the moment tabs (a tap; b1 seat and tray; b2 chef; c change-over; d finish), the labels from
+     `VARIANTS` with the recommended one marked, "Play all", and a button that shows one stage full screen.
+   - Crops, in design px, measured on the level 13 screenshot (2.083 screen px per design px):
+     - (a) and (b1): the seats and the far run, y 140 to 480. Tap a plate on the far run so its flight stays inside
+       the crop.
+     - (b2): the chef's hatch, computed from `CHEF` and the hatch spot's `beltScreen`.
+     - (c): y 80 to 340.
+     - (d): the whole board, in a 2 x 2 grid at 0.5.
+     - Three stages stacked in 960 px leave about 270 px each.
+5. **Check it headless** (`tools/shot.mjs` on `?motion` links) and commit. Then **the user's round on the phone**
+   (`guided-session`: the page's link on the dev server with `--host`, on port 5174 while another chat holds 5173).
+   Log the picks as decisions and fold them into `MOTION`.
+6. **Tier 1 in the game**, to the picks:
+   - The composer's effects attached in `LevelScene`, the win's presentation, and a `PANEL_DELAY_MS` that fits the
+     beat.
+   - `src/README.md`: the `fx/` folder (`motion.ts` and `clock.ts` are leaves the views read; the listeners sit above
+     `view/`) and where a new cue goes.
+   - `npm test`, typecheck, `play_check.mjs` on the preview build.
+   - Screenshots of a burst beside the belt and of the win's confetti, for Done when 7.
+
+**Gotchas.**
+- `customerLeft` and `customerSeated` fire in one tick. The refresh that draws the new customer runs after both, in
+  `update`. `CustomersView` animates only after its first refresh (`settled`), so the level's opening has no motion.
+- `drawSpot` returns early when the order and ticks did not change, so per-frame placement goes through `placeParts`
+  from `spot.base`. Any part `drawSpot` places must be recorded in `base`, with its alpha.
+- Port 5173 was held by another chat's server; this chat's dev server ran on 5174 (`dev-host`).
+- Multi-line Python goes in a scratchpad file: two Bash heredocs failed to parse in this chat.
+- The size grew. This ticket now needs about 3 chats: chat 2, the page, the picks and tier 1; after SB-T19, chat 3,
+  tiers 2 and 3, the Motion switch, the frame-rate run and the play round.
+
+**Start line for the next chat:** **Model:** Opus, high effort. `Read docs/tickets/SB-T16-motion-feedback.md and do it.`
