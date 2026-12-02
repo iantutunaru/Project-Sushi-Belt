@@ -84,7 +84,11 @@ export class Sketch {
 export function keepBaked(scene: Phaser.Scene, key: string, w: number, h: number) {
   if (!scene.textures.exists(key)) return false;
   const src = scene.textures.get(key).source[0];
-  if (src && src.width === w && src.height === h) return true;
+  // A dynamic texture stores an odd size rounded up to even (Phaser's `forceEven`), so 120 x 9 is kept as 120 x 10.
+  // Compared with the exact size only, a key at an odd size never matched: each stage of the options page removed the
+  // texture the stages before it showed, and they drew nothing at a 3x screen (SB-T16 round 1's check).
+  const fits = (have: number, want: number) => have === want || have === want + (want % 2);
+  if (src && fits(src.width, w) && fits(src.height, h)) return true;
   scene.textures.remove(key);
   return false;
 }
