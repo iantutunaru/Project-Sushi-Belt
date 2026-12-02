@@ -19,7 +19,7 @@
   }
  },
  "inputs": {
-  "script": "87e57645c40f06bc",
+  "script": "1a3c063c3e0b9e49",
   "art/pipeline/t17_kit.py": "46544194d859791c",
   "art/pipeline/t17_pop.py": "bf94106f0ab64066",
   "art/sprites/sbt03/california.png": "20ee8f4639b680e7",
