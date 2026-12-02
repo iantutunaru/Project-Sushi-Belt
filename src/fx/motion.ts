@@ -98,7 +98,7 @@ export interface Motion {
 }
 
 export const MOTION: Motion = {
-  tap: { pop: 1.15, popMs: 110, stretch: 0, ease: 0.6, puff: 5, puffMs: 280, arc: 70 },
+  tap: { pop: 1.15, popMs: 110, stretch: 0, ease: 0.6, puff: 6, puffMs: 280, arc: 70 },
   seat: { squash: 0.22, squashMs: 90, fadeMs: 150, bounce: 0.08, bounceMs: 220, cheerMs: 450, tick: 'draw', tickMs: 180, bits: 0 },
   tray: { squash: 0.12, ms: 160 },
   chef: { drop: 26, ms: 150, squash: 0.12 },

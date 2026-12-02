@@ -1,6 +1,7 @@
 // The win on the board (SB-T16 Done when 3): confetti falls over the board, under every plate, the chef and the bubbles
 // (rule 4); the chef's happy mood is ChefView's. The panel's pop, the stars stamped and the coin counter's pulse belong
 // to the Win panel (src/screens/ResultPanels.ts, LevelScene.showWin), and none of it makes the player wait (SB-T16-Q9).
+import * as Phaser from 'phaser';
 import { DISHES } from '../data/dishes';
 import { ART_SCALE } from '../view/art';
 import { DESIGN_W, HUD } from '../view/layout';
@@ -18,8 +19,18 @@ export class WinFx {
       PIECE.confetti,
       ctx.depths.underPlates - 0.01,
       {
-        x: { min: -DESIGN_W / 2 + 10, max: DESIGN_W / 2 - 10 },
-        speedX: { min: -50, max: 50 },
+        // Spread over the board's width by an emit zone: Phaser ignores an `x` range when a burst is given a point
+        // (Particle.fire), so all of it came from the middle (seen frozen in chat 3).
+        emitZone: {
+          type: 'random',
+          source: {
+            getRandomPoint: (p: Phaser.Types.Math.Vector2Like) => {
+              p.x = (Math.random() - 0.5) * (DESIGN_W - 20);
+              p.y = (Math.random() - 0.5) * 16;
+            },
+          },
+        },
+        speedX: { min: -60, max: 60 },
         speedY: { min: 40, max: 220 },
         gravityY: 260,
         lifespan: { min: m.confettiLifeMs * 0.7, max: m.confettiLifeMs },

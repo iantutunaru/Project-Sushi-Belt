@@ -464,8 +464,18 @@ export class CustomersView {
         const p = progress(now, at, seat.tickMs);
         if (seat.tick === 'draw') tick.setCrop(0, 0, tick.width * easeOutQuad(p), tick.height);
         else {
+          // Popped about its middle: the tick's origin is its top-left, so the position moves with the scale (scaled
+          // about the origin, it grew out of the icon's corner, seen frozen in chat 3).
           const b = s.base.get(tick);
-          if (b) tick.setScale(b.s * t.k * Math.max(0.01, easeOutBack(p)));
+          if (b) {
+            const bx = t.x + (s.bubbleX - s.x) * t.k;
+            const by = t.feet + (s.bubbleY - s.feet) * t.k;
+            const x = bx + (t.x + (b.x - s.x) * t.k - bx) * t.bk;
+            const y = by + (t.feet + (b.y - s.feet) * t.k - by) * t.bk;
+            const full = b.s * t.k * t.bk;
+            const f = Math.max(0.01, easeOutBack(p));
+            tick.setScale(full * f).setPosition(x + ((1 - f) * tick.width * full) / 2, y + ((1 - f) * tick.height * full) / 2);
+          }
         }
         if (p >= 1) {
           s.tickAt[d] = NEVER;

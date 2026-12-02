@@ -18,11 +18,13 @@ export class TapFx {
       PIECE.puff,
       depthAt(0),
       {
-        speed: { min: 18, max: 46 },
+        // Fast and small enough that the pieces part into a ring of dust: slower or larger, they overlap into one
+        // round blot that reads as a stain on the belt (seen frozen in chat 3).
+        speed: { min: 85, max: 130 },
         angle: { min: 0, max: 360 },
         lifespan: m.puffMs,
-        scale: { start: ART_SCALE * 0.45, end: ART_SCALE * 0.95 },
-        alpha: { start: 0.75, end: 0 },
+        scale: { start: ART_SCALE * 0.35, end: ART_SCALE * 0.8 },
+        alpha: { start: 0.8, end: 0 },
         tint: PUFF_TINT,
       },
       m.puff * 6,
