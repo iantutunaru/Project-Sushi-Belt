@@ -81,9 +81,11 @@ export const SEATS = {
 };
 /**
  * The door customer (SB-T17-Q23): full body at 0.65 in the doorway, feet on its floor; its bubble over the head; the
- * short curtain across the door frame's top (`curtainTop`, 106 wide). The doorway's middle in the backdrop: x 453.
+ * short curtain across the door frame's top (`curtainTop`, 106 wide). The doorway's middle in the backdrop: x 453. The
+ * bubble sits `bubbleDx` right of the head (SB-T17-Q62), so a 3-dish one clears seat 3's 3-dish bubble (they overlapped
+ * by 11 px); its right edge is then at about 511.
  */
-export const DOOR = { x: 453, feet: 236, faceScale: 0.65, bubbleY: 236 - 165 * 0.65 - (BUBBLE_H * 0.65) / 2 - 8, curtainTop: 93 };
+export const DOOR = { x: 453, bubbleDx: 16, feet: 236, faceScale: 0.65, bubbleY: 236 - 165 * 0.65 - (BUBBLE_H * 0.65) / 2 - 8, curtainTop: 93 };
 /** The queue count (SB-T08-Q14), right of the doorway, centred on it vertically (SB-T17-Q7). */
 export const DOOR_BADGE = { x: 521, y: 171, r: 18 };
 

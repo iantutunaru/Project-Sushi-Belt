@@ -38,6 +38,7 @@ interface Spot {
   x: number;
   /** The feet (the frame's pivot) and the order bubble's centre. */
   feet: number;
+  bubbleX: number;
   bubbleY: number;
   scale: number;
   door: boolean;
@@ -115,8 +116,8 @@ export class CustomersView {
   ) {
     bakeTexture(scene, ANGER_KEY, { x: -2 * ANGER.s - 4, y: -2 * ANGER.s - 4, w: 4 * ANGER.s + 8, h: 4 * ANGER.s + 8 }, tex, (g) => drawAnger(g, ANGER.s));
     if (orderSizes.length) this.bake(TICK_KEY, TICK_BOX, drawTick);
-    for (let s = 0; s < seats; s++) this.spots.push(this.makeSpot(SEATS.xs[s], SEATS.feet, SEATS.bubbleY, 1, false));
-    this.door = this.makeSpot(DOOR.x, DOOR.feet, DOOR.bubbleY, DOOR.faceScale, true);
+    for (let s = 0; s < seats; s++) this.spots.push(this.makeSpot(SEATS.xs[s], SEATS.feet, SEATS.xs[s], SEATS.bubbleY, 1, false));
+    this.door = this.makeSpot(DOOR.x, DOOR.feet, DOOR.x + DOOR.bubbleDx, DOOR.bubbleY, DOOR.faceScale, true);
     this.all = [...this.spots, this.door];
     this.badgeText = kitText(scene, tex, DOOR_BADGE.x, DOOR_BADGE.y, '', TEXT_SIZE.small).setDepth(depth + 0.5);
     // The most customers behind the door: everyone not seated at the start, less the door customer.
@@ -161,10 +162,11 @@ export class CustomersView {
     bakeTexture(this.scene, key, box, this.tex, draw);
   }
 
-  private makeSpot(x: number, feet: number, bubbleY: number, scale: number, door: boolean): Spot {
+  private makeSpot(x: number, feet: number, bubbleX: number, bubbleY: number, scale: number, door: boolean): Spot {
     return {
       x,
       feet,
+      bubbleX,
       bubbleY,
       scale,
       door,
@@ -243,11 +245,11 @@ export class CustomersView {
     const by = spot.bubbleY;
     const key = bubbleKey(spot.door, n);
     this.bake(TICK_KEY, TICK_BOX, drawTick);
-    spot.bubble ??= addLook(this.scene, spot.x, by, key).setScale(ART_SCALE).setDepth(this.depth + 0.1);
+    spot.bubble ??= addLook(this.scene, spot.bubbleX, by, key).setScale(ART_SCALE).setDepth(this.depth + 0.1);
     setLook(spot.bubble, key).setVisible(true);
     const gap = SEATS.iconGap * k;
     for (let i = 0; i < n; i++) {
-      const x = spot.x - ((n - 1) * gap) / 2 + i * gap;
+      const x = spot.bubbleX - ((n - 1) * gap) / 2 + i * gap;
       const done = (ticked & (1 << i)) !== 0;
       if (!spot.icons[i]) {
         spot.icons[i] = addLook(this.scene, x, by, plateKey(order[i])).setDepth(this.depth + 0.2);

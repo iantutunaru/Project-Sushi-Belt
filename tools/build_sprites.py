@@ -336,6 +336,7 @@ ICONS = ["pause", "home", "shop", "collection", "settings", "close", "restart", 
 # The order bubbles (src/view/CustomersView.ts bubbleShape: w = n 38 k + 14 k, h 50 k, the tail 12 k under it), the
 # chef's (src/view/layout.ts CHEF: 92 x 72, the tail 14 under it).
 BUBBLE_ICON_GAP, BUBBLE_BODY_H, BUBBLE_TAIL = 38, 50, 12
+BUBBLE_MIN_W = 62  # SB-T17-Q63: a one-dish bubble at 52 x 50 read tall; the body is never narrower than this
 DOOR_K = 0.65
 CHEF_BUBBLE = (92, 72, 14)
 
@@ -407,7 +408,8 @@ def kit_frames():
     bsrc = master("kit_bubble")
     for door, k in ((False, 1.0), (True, DOOR_K)):
         for n in (1, 2, 3):
-            im, pv = bubble_frame(tk, bsrc, (n * BUBBLE_ICON_GAP + 14) * k, BUBBLE_BODY_H * k, BUBBLE_TAIL * k)
+            bw = max(BUBBLE_MIN_W, n * BUBBLE_ICON_GAP + 14)
+            im, pv = bubble_frame(tk, bsrc, bw * k, BUBBLE_BODY_H * k, BUBBLE_TAIL * k)
             f[f"kit:bubble:{'door' if door else 'seat'}:{n}"] = (1, im, pv)
     im, pv = bubble_frame(tk, bsrc, *CHEF_BUBBLE)
     f["kit:bubble:chef"] = (1, im, pv)

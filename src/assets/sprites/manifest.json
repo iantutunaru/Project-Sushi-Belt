@@ -5,7 +5,7 @@
   "art1": {
    "frames": 52,
    "size": "2048x2048",
-   "bytes": 653962
+   "bytes": 652622
   },
   "art2": {
    "frames": 27,
@@ -19,7 +19,7 @@
   }
  },
  "inputs": {
-  "script": "e78de12b4ebab40b",
+  "script": "1ddb92bbd0a21536",
   "art/pipeline/t17_kit.py": "46544194d859791c",
   "art/pipeline/t17_pop.py": "bf94106f0ab64066",
   "art/sprites/sbt03/california.png": "20ee8f4639b680e7",
@@ -76,7 +76,7 @@
   "art/sprites/t17/icon_collection.png": "92845abc5be16080",
   "art/sprites/t17/icon_home.png": "980e22adf4899844",
   "art/sprites/t17/icon_pause.png": "6bc3b740fa6e24ed",
-  "art/sprites/t17/icon_play.png": "dbda489982b4cf1e",
+  "art/sprites/t17/icon_play.png": "886ec5afc217c02b",
   "art/sprites/t17/icon_restart.png": "9608fdb38f34a0c4",
   "art/sprites/t17/icon_settings.png": "39ed6bea5a584214",
   "art/sprites/t17/icon_shop.png": "4bcffd0c34e14b0c",

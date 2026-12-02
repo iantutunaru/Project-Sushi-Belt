@@ -142,6 +142,11 @@ every plate stays the same size and in the same place, so the tap areas and the 
 | SB-T17-Q57 | **The win and fail panels: P3**: Home a round button on the panel's top-right corner, half over the border; Next (or Retry) first, the ad button centred under it; rows by the one rule (`column()`, 44 design px inside the panel's edge, 26 between rows, centred). Not taken: P1 the ad button and Home as a centred pair (recommended), P2 x2 on the coin line. |
 | SB-T17-Q58 | **Home's top bar: Settings moves to its left** as a round button where the pause button stands in play; the bottom bar keeps Shop and Collection; the coins stay right. As recommended. Not taken: the left left empty, the name kept beside the logo. |
 | SB-T17-Q59 | **The panels as wide as their widest row plus the same margin** (Q52 read literally): about 388 design px for the win and fail panels (the 300-wide main button plus 44 a side). As recommended. |
+| SB-T17-Q60 | **The play icon: S2 of `docs/design/sb-t17-play.png`**, drawn by `art/pipeline/t17_play.py` (an even rounded triangle, the pause master's ink 11 px and white edge 14 px on its 332 canvas), replacing A1's painted play (the user: the Resume icon reads skewed; measured 15.7 degrees off, corners up to 24 degrees from even). As recommended. Not taken: S3-9302, S3-9306 (painted again and turned: straight, thinner ink than the set); the old master turned and mirrored (a notched shield). |
+| SB-T17-Q61 | **The every-screen sheet reads as one style** (`docs/design/sb-t17-screens-c12.png`, Done when 5's sheet), apart from Q62 to Q64. As recommended. |
+| SB-T17-Q62 | **The door customer's bubble 16 design px right** of the door, so it clears seat 3's 3-dish bubble (measured from the layout: 11 px of overlap). As recommended. Not taken: seat 3's bubble moved left; leaving it. |
+| SB-T17-Q63 | **The one-dish bubble wider, about 62 design px** (was 52 x 50, reading tall), the icon unchanged. As recommended. Not taken: leaving it. |
+| SB-T17-Q64 | **The buttons' lip darker and warmer** (about 0x5a4a40 for `KIT.lipTint`, was 0x8c8c8c), shown before and after at game size before it goes in. As recommended. Not taken: leaving it. |
 
 ## Run log
 

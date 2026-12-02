@@ -135,9 +135,10 @@ export const KIT = {
   icon: (kind: Exclude<IconKind, 'coin'>) => `icon:${kind}`,
   /** An icon frame's drawn part at its largest. */
   iconSize: 46,
-  /** Q38: the lip under the face (the face at 0.55 brightness), the shadow under the lip. */
+  /** Q38: the lip under the face, the shadow under the lip. Q64: the lip tinted darker and warmer (was 0x8c8c8c, the
+   *  face at 0.55 brightness, whose white edge read as a light grey rim on the cream panels). */
   lip: 5,
-  lipTint: 0x8c8c8c,
+  lipTint: 0x5a4a40,
   shadowDrop: 3,
   /** Q46: the pressed face sinks onto its lip; the shadow tightens. */
   sink: 4,
