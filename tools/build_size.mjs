@@ -22,7 +22,10 @@ const pages = (named.length ? named : ['game', 'pixi', 'phaser', 'probe']).filte
   return false;
 });
 /** Files the game loads behind play, after the first tap (SB-T15-Q4). */
-const behindPlay = (file) => /\/art2-[^/]+\.webp$/.test(file);
+// SB-T09: the music loops load after art2 (src/scenes/artGate.ts). Each loop ships as AAC and MP3 and a browser fetches
+// only the first it can play (Phaser's loader), so the MP3 copies are listed apart as the fallback, outside the totals.
+const behindPlay = (file) => /\/art2-[^/]+\.webp$/.test(file) || /\/music_[a-z]+-[^/]+\.m4a$/.test(file);
+const fallback = (file) => /\/music_[a-z]+-[^/]+\.mp3$/.test(file);
 
 function sizes(file) {
   const buf = readFileSync(resolve(dist, file));
@@ -54,6 +57,8 @@ for (const page of pages) {
   closure(key, new Set(), out);
   const later = page === 'game' ? [...out.static].filter(behindPlay) : [];
   for (const f of later) out.static.delete(f);
+  const spare = [...out.static].filter(fallback);
+  for (const f of spare) out.static.delete(f);
   const staticFiles = [...out.static].map(sizes);
   const dynFiles = new Set();
   const seenDyn = new Set();
@@ -63,6 +68,7 @@ for (const page of pages) {
     for (const f of o.static) if (!out.static.has(f)) dynFiles.add(f);
   }
   for (const f of later) dynFiles.add(f);
+  for (const f of spare) dynFiles.delete(f);
   const dynamicFiles = [...dynFiles].map(sizes);
   const sum = (arr, k) => arr.reduce((a, b) => a + b[k], 0);
   report[page] = {
@@ -76,6 +82,7 @@ for (const page of pages) {
   for (const f of dynamicFiles) console.log(`| (${behindPlay(f.file) ? 'behind play' : 'dynamic'}) ${f.file} | ${f.raw} | ${f.gzip} | ${f.brotli} |`);
   if (dynamicFiles.length)
     console.log(`| **${page === 'game' ? 'behind play' : 'dynamic'} total (MB)** | ${mb(report[page].dynamic.raw)} | ${mb(report[page].dynamic.gzip)} | ${mb(report[page].dynamic.brotli)} |`);
+  for (const f of spare.map(sizes)) console.log(`| (fallback, not fetched where AAC plays) ${f.file} | ${f.raw} | ${f.gzip} | ${f.brotli} |`);
 }
 // The game's numbers go to docs/research/, the spikes' to spikes/results/ (SB-T04), so neither run overwrites the other.
 const outFile = pages.length === 1 && pages[0] === 'game' ? 'docs/research/build-size-game.json' : 'spikes/results/build-size.json';

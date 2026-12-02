@@ -18,6 +18,9 @@ import { AdScreen, PauseMenu } from '../screens/Sheets';
 import { coinImage, topBar } from '../ui/kit';
 import { setDeluxe } from '../view/art';
 import { HUD } from '../view/layout';
+import { gameAudio } from '../audio/GameAudio';
+import type { Haptics } from '../audio/haptics';
+import { SoundFx } from '../audio/SoundFx';
 import { whenArt2 } from './artGate';
 import { Board, DEPTH } from './board';
 import { fadeIn, fitCamera, leave, textureScale } from './camera';
@@ -77,6 +80,8 @@ export class LevelScene extends Phaser.Scene {
   private shownCoins = 0;
   /** The Win panel on screen (a tap off its buttons lands the coins at once, SB-T16-Q9). */
   private winPanel: WinPanel | null = null;
+  /** The level's sounds and haptics (SB-T09), when the game has its audio (not in a test). */
+  private soundFx: SoundFx | null = null;
 
   constructor() {
     super('level');
@@ -113,6 +118,11 @@ export class LevelScene extends Phaser.Scene {
     this.sim = this.board.sim;
     this.shownCoins = meta.coins;
     this.sim.on((e) => this.onEvent(e));
+    // SB-T09: the sounds and haptics listen like the effects; the level loop plays (from the start after a win or fail).
+    const audio = gameAudio(this);
+    const haptics = this.game.registry.get('haptics') as Haptics | undefined;
+    this.soundFx = audio && haptics ? new SoundFx(this.sim, audio, haptics) : null;
+    audio?.music('level');
     levelLog?.attach(this.sim);
     this.board.hint!.onShown(() => levelLog?.hintShown(this.level.id));
     this.shownAt = this.now();
@@ -296,6 +306,7 @@ export class LevelScene extends Phaser.Scene {
         this.shownCoins = i === n - 1 ? target : Math.min(target, this.shownCoins + Math.ceil(amount / n));
         this.board.hud!.setCoins(this.shownCoins);
         this.board.hud!.pulseCoins(pulse.coinPulse, pulse.coinPulseMs);
+        gameAudio(this)?.play('coin');
       };
       const tween = this.tweens.add({
         targets: g,
@@ -371,6 +382,7 @@ export class LevelScene extends Phaser.Scene {
     // The frame probe's parts (SB-T18, a round only): the rules core, the redraw after a core event, the views.
     let at = probe.now();
     this.board.advance(delta, this.blockers === 0);
+    this.soundFx?.frame();
     at = probe.lap('sim', at);
     if (this.board.refresh()) at = probe.lap('refresh', at);
     this.board.render(time);

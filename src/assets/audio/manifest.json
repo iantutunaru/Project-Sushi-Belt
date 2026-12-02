@@ -1,0 +1,87 @@
+{
+ "sfx": {
+  "tap": {
+   "master": "sfx/tap.ogg",
+   "sha256": "2fa929138bc3a0f432696588f66eac94b8f6d463905ec8808c6461ce4b054292",
+   "bytes": 984
+  },
+  "served": {
+   "master": "sfx/served.wav",
+   "sha256": "644010c97bdbf28d9a8624fe451d33caccd271d8923ce6889cf4865a15478731",
+   "bytes": 9134
+  },
+  "tray": {
+   "master": "sfx/tray.ogg",
+   "sha256": "b183cf7a5bd783817e0e4b82af34ac6658fa1927049089dadc8b15c2ecc771dc",
+   "bytes": 4119
+  },
+  "order": {
+   "master": "sfx/order.wav",
+   "sha256": "d6f984b1e2000b83df2050cfe7e208fe5335463c3bcabaee75f5eeef579e2cc3",
+   "bytes": 13523
+  },
+  "refused": {
+   "master": "sfx/refused.ogg",
+   "sha256": "15ff82332f342c30e469215539e1cc57e11b221aa2cf7e11e811d313a9927f3d",
+   "bytes": 4432
+  },
+  "tick": {
+   "master": "sfx/tick.wav",
+   "sha256": "505d149881cf23de3b5f9fbeed09ef9ab6eb442e62e289cb70addf8b8d97a917",
+   "bytes": 1924
+  },
+  "strike": {
+   "master": "sfx/strike.ogg",
+   "sha256": "142fd6c77f13d25f318265901163f70f8dfe12f87829169a570025be43de7011",
+   "bytes": 5059
+  },
+  "fail": {
+   "master": "sfx/fail.wav",
+   "sha256": "5d420a6bacee8d85843a6cb276a9974638401f9ff3c38bfeaddef9a78b3242a3",
+   "bytes": 18852
+  },
+  "win": {
+   "master": "sfx/win.wav",
+   "sha256": "84bd945da4dd7e522152ccb0ad94214a990a8841a275c9e457b6300e0b6eea3d",
+   "bytes": 20419
+  },
+  "button": {
+   "master": "sfx/button.ogg",
+   "sha256": "59175ac17cd49a68dd736285738441287636112a84a6f7ce0d89921bda5a5360",
+   "bytes": 1924
+  },
+  "coin": {
+   "master": "sfx/coin.ogg",
+   "sha256": "4b2111252ccb64eed67f171e061053849cfbb29873536c03948646f244a3905c",
+   "bytes": 2865
+  },
+  "crack": {
+   "master": "sfx/crack.ogg",
+   "sha256": "d750cf88097d0c3e69920e6e14496e1444e1a9da01aa4cca8f5ec8cb44c57b4f",
+   "bytes": 3492
+  },
+  "thaw": {
+   "master": "sfx/thaw.ogg",
+   "sha256": "1f6c88008d0d9fe449197512811785e1d4638daf408a96a4a02756530e019172",
+   "bytes": 2551
+  }
+ },
+ "music": {
+  "level": {
+   "master": "music/level.flac",
+   "sha256": "aaec1558b2e1bcd9cf94c5443fb69f111a47b1c3ec0c2c1b4fd97582f46da4c6",
+   "bytes": {
+    "m4a": 754525,
+    "mp3": 720710
+   }
+  },
+  "home": {
+   "master": "music/home.flac",
+   "sha256": "2b64b6ee48136e6698c1ad03ae5efb8f0a3e45b6f26d37312cb5508d2cf15710",
+   "bytes": {
+    "m4a": 726919,
+    "mp3": 686542
+   }
+  }
+ }
+}

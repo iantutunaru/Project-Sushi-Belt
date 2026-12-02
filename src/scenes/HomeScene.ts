@@ -17,6 +17,7 @@ import { decorCopies, DecorView } from '../view/DecorView';
 import { BOARD_DEPTH, DESIGN_W, HOME, HUD } from '../view/layout';
 import { addLook, ART_SCALE, artScale, LOGO, PAW, setDeluxe } from '../view/art';
 import { TrayView } from '../view/TrayView';
+import { gameAudio } from '../audio/GameAudio';
 import { whenArt2 } from './artGate';
 import { fadeIn, fitCamera, leave, textureScale } from './camera';
 import type { LevelSceneData } from './LevelScene';
@@ -121,11 +122,19 @@ export class HomeScene extends Phaser.Scene {
       round: true,
       icon: 'settings',
       depth: DEPTH.ui,
-      onTap: () => this.openScreen((ctx, done) => new SettingsScreen(ctx, done, () => this.reset(), (on) => (this.sound.mute = !on))),
+      onTap: () =>
+        this.openScreen((ctx, done) =>
+          new SettingsScreen(ctx, done, () => this.reset(), (key) => {
+            if (key === 'sound') gameAudio(this)?.soundChanged();
+            if (key === 'music') gameAudio(this)?.musicChanged();
+          }),
+        ),
     });
 
     const off = meta.onChange(() => this.refresh());
     this.events.once('shutdown', off);
+    // SB-T09: Home's own loop (it fades in for the level's, and back).
+    gameAudio(this)?.music('home');
     this.refresh();
     fitCamera(this, this.dpr);
     fadeIn(this);
@@ -154,8 +163,10 @@ export class HomeScene extends Phaser.Scene {
     for (const slot of DECOR_SLOTS) {
       if (!placed[slot] || placed[slot] === before[slot]) continue;
       const points = this.decor.landed(slot, m);
-      if (!this.burst || m.burst <= 0) continue;
       this.time.delayedCall(m.dropMs, () => {
+        // SB-T09-Q5: the order-complete sound as the item lands, with or without its burst.
+        gameAudio(this)?.play('order');
+        if (!this.burst || m.burst <= 0) return;
         for (const p of points)
           for (let i = 0; i < m.burst; i++) {
             this.burst!.setParticleTint(colours[i % colours.length]);

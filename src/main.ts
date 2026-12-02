@@ -16,7 +16,10 @@ import type { LevelSceneData, LevelSetup } from './scenes/LevelScene';
 import { LevelScene } from './scenes/LevelScene';
 import { chooseTap } from './core/bot';
 import { TUNING } from './core/tuning';
-import { liveTaps, toPage } from './ui/kit';
+import { liveTaps, setButtonSound, toPage } from './ui/kit';
+import { GameAudio } from './audio/GameAudio';
+import { Haptics, type Vibrator } from './audio/haptics';
+import { queueSfx } from './audio/sounds';
 import { allowedTexture, queueArt } from './view/art';
 import { BeltView } from './view/BeltView';
 import { COLOURS } from './view/layout';
@@ -117,6 +120,8 @@ class BootScene extends Phaser.Scene {
   preload() {
     queueArt(this.load, 'art1');
     if (!firstVisitStart) queueArt(this.load, 'art2');
+    // The effects (89 KB) sound from the first tap; the music loads behind play (SB-Q13, src/scenes/artGate.ts).
+    if (!motionLab) queueSfx(this.load);
   }
   create() {
     if (motionLab) {
@@ -125,7 +130,6 @@ class BootScene extends Phaser.Scene {
       return;
     }
     this.scene.launch('artLoader');
-    this.sound.mute = !meta.progress.settings.sound;
     if (picked) this.scene.start('level', { level: picked } satisfies LevelSceneData);
     else if (meta.firstVisit) {
       meta.enterLevel();
@@ -155,6 +159,12 @@ const game = new Phaser.Game({
 game.registry.set('dpr', dpr);
 game.registry.set('setup', setup);
 game.registry.set('meta', meta);
+// Sound, music and haptics (SB-T09), each read from the Settings switches at every call.
+const audio = new GameAudio(game, () => meta.progress.settings);
+const haptics = new Haptics(navigator as Vibrator, () => meta.progress.settings.haptics);
+game.registry.set('audio', audio);
+game.registry.set('haptics', haptics);
+setButtonSound(() => audio.play('button'));
 // In a round, the frame rate goes to the PC with the event log (SB-T15 Done when 6): one `fps` event per 10 s.
 if (round) {
   const fps = new FrameRate(
@@ -249,6 +259,17 @@ if (params.has('test')) {
   (window as unknown as Record<string, unknown>).__sb = {
     /** The Phaser game, for profiling in the console (SB-T15: where the frame time goes). */
     game,
+    /**
+     * The sound (SB-T09): the loop playing, the effects played lately (cue and detune), the sounds Phaser has playing,
+     * whether the AudioContext runs, and whether the browser can vibrate.
+     */
+    audio: () => ({
+      music: audio.playing,
+      recent: audio.recent.map((r) => `${r.cue}${r.detune ? '@' + r.detune : ''}`),
+      playing: game.sound.getAllPlaying().map((s) => s.key),
+      context: (game.sound as Phaser.Sound.WebAudioSoundManager).context?.state ?? 'none',
+      vibrate: haptics.supported,
+    }),
     /** Which scene shows, the Sim's state in a level, and the progress. */
     state: () => {
       const p = meta.progress;

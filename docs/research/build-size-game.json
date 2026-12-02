@@ -1,21 +1,21 @@
 {
   "game": {
     "static": {
-      "raw": 2482124,
-      "gzip": 1379134,
-      "brotli": 1303598,
+      "raw": 2593642,
+      "gzip": 1466148,
+      "brotli": 1387260,
       "files": [
         {
           "file": "index.html",
           "raw": 509,
           "gzip": 311,
-          "brotli": 204
+          "brotli": 207
         },
         {
-          "file": "assets/game-CsHs6CAH.js",
-          "raw": 48441,
-          "gzip": 17813,
-          "brotli": 16079
+          "file": "assets/game-DbljmEyW.js",
+          "raw": 74096,
+          "gzip": 32136,
+          "brotli": 28310
         },
         {
           "file": "assets/game-BvKmL1hJ.css",
@@ -24,22 +24,64 @@
           "brotli": 334
         },
         {
+          "file": "assets/fail-CmOGd5y5.mp3",
+          "raw": 18852,
+          "gzip": 17563,
+          "brotli": 17424
+        },
+        {
+          "file": "assets/order-QlCmHF2O.mp3",
+          "raw": 13523,
+          "gzip": 12161,
+          "brotli": 11978
+        },
+        {
+          "file": "assets/refused-DrMXCWMI.mp3",
+          "raw": 4432,
+          "gzip": 3872,
+          "brotli": 3813
+        },
+        {
+          "file": "assets/served-BDuNNP5z.mp3",
+          "raw": 9134,
+          "gzip": 8485,
+          "brotli": 8376
+        },
+        {
+          "file": "assets/strike-B0BfzfWy.mp3",
+          "raw": 5059,
+          "gzip": 4338,
+          "brotli": 4277
+        },
+        {
+          "file": "assets/tray-CVFP67qn.mp3",
+          "raw": 4119,
+          "gzip": 3431,
+          "brotli": 3374
+        },
+        {
+          "file": "assets/win-C0sL6bVg.mp3",
+          "raw": 20419,
+          "gzip": 16411,
+          "brotli": 16307
+        },
+        {
           "file": "assets/lilita-one-latin-87r-Z-Re.woff2",
           "raw": 10672,
           "gzip": 10695,
           "brotli": 10676
         },
         {
-          "file": "assets/board-BU-5IAac.js",
-          "raw": 1446038,
-          "gzip": 377632,
-          "brotli": 303872
+          "file": "assets/board-CBPRthN6.js",
+          "raw": 1452483,
+          "gzip": 379854,
+          "brotli": 305871
         },
         {
-          "file": "assets/art1-admXNIH2.webp",
-          "raw": 689952,
-          "gzip": 689283,
-          "brotli": 689957
+          "file": "assets/art1-DkU1yxDK.webp",
+          "raw": 693832,
+          "gzip": 693491,
+          "brotli": 693837
         },
         {
           "file": "assets/board-Dr_D_ZnO.webp",
@@ -50,14 +92,14 @@
       ]
     },
     "dynamic": {
-      "raw": 323233,
-      "gzip": 317472,
-      "brotli": 319326,
+      "raw": 1804683,
+      "gzip": 1769340,
+      "brotli": 1756172,
       "files": [
         {
-          "file": "assets/motionLab-BQuq7sS0.js",
-          "raw": 6379,
-          "gzip": 2813,
+          "file": "assets/motionLab-B8L4RDO1.js",
+          "raw": 6385,
+          "gzip": 2812,
           "brotli": 2467
         },
         {
@@ -65,6 +107,18 @@
           "raw": 316854,
           "gzip": 314659,
           "brotli": 316859
+        },
+        {
+          "file": "assets/music_home-CWt6Vx2k.m4a",
+          "raw": 726919,
+          "gzip": 712490,
+          "brotli": 704750
+        },
+        {
+          "file": "assets/music_level-BjNBQPAj.m4a",
+          "raw": 754525,
+          "gzip": 739379,
+          "brotli": 732096
         }
       ]
     }

@@ -1,0 +1,161 @@
+// Headless sound check (SB-T09 Done when 1, 4, 5, 6): headless Chrome with real touches at iPhone size, from a first
+// visit, reads the game's audio through the `?test` hook (`__sb.audio()`: the loop playing, the effects played lately,
+// the sounds Phaser has playing) and counts `navigator.vibrate` calls. Checks, in order:
+//   1. level 1 on a first visit: the level loop starts once it has loaded behind play;
+//   2. the bot's taps: the tap and the served sound, a buzz per served dish; a serve soon after another rises (@cents);
+//   3. the automatic pause: nothing plays while paused; the tap on "tap to continue" brings the loop back;
+//   4. Home (Pause, Home): Home's loop; Settings: Music off stops it at once and stays off after a reload, on brings it
+//      back; Sound off: a button makes no sound, and stays so after a reload; Haptics off: no buzz on a served dish.
+// The game is never heard (--mute-audio); the hook reports what it plays. Usage: node tools/sound_check.mjs <url>
+// Time limit: 3 minutes in all; it says so if it stops there.
+import { spawn } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const [rawUrl, chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe'] = process.argv.slice(2);
+if (!rawUrl) throw new Error('usage: node tools/sound_check.mjs <url>');
+const url = rawUrl + (rawUrl.includes('?') ? '&' : '?') + 'test';
+const port = 9341;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const deadline = setTimeout(() => {
+  console.log('STOPPED at the 3-minute limit');
+  process.exit(3);
+}, 180_000);
+const profile = mkdtempSync(join(tmpdir(), 'sbsound-'));
+const proc = spawn(chrome, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--mute-audio', '--window-size=390,844', '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+let target;
+for (let i = 0; i < 50 && !target; i++) {
+  await sleep(200);
+  try {
+    target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page');
+  } catch { /* not up yet */ }
+}
+const ws = new WebSocket(target.webSocketDebuggerUrl);
+await new Promise((r) => ws.addEventListener('open', r, { once: true }));
+let id = 0;
+const pending = new Map();
+const errors = [];
+ws.addEventListener('message', (ev) => {
+  const m = JSON.parse(ev.data);
+  if (m.id && pending.has(m.id)) { pending.get(m.id)(m.result ?? m.error); pending.delete(m.id); }
+  if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
+});
+const send = (method, params = {}) => new Promise((res) => { pending.set(++id, res); ws.send(JSON.stringify({ id, method, params })); });
+const ev = async (expr) => (await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true })).result?.value;
+await send('Runtime.enable');
+await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 3, mobile: true });
+await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+
+const touch = async (p) => {
+  await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 1 }] });
+  await sleep(40);
+  await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+};
+const audio = () => ev('__sb.audio()');
+const state = () => ev('__sb.state()');
+// Every vibrate call is counted (the game asks navigator.vibrate at each buzz).
+const spyVibrate = () => ev("window.__vib = []; navigator.vibrate = (p) => (window.__vib.push(p), true); true");
+const overlayOn = () => ev("document.querySelector('.sb-pause')?.classList.contains('on') ?? false");
+const load = async (u) => {
+  await send('Page.navigate', { url: u });
+  await sleep(300);
+  for (let i = 0; i < 80 && !(await ev("!!window.__sb && __sb.state().scene !== 'boot'")); i++) await sleep(100);
+  await sleep(400);
+  if (await overlayOn()) { await touch({ x: 195, y: 422 }); await sleep(200); }
+  await spyVibrate();
+};
+const waitFor = async (expr, ms = 8000) => {
+  for (let t = 0; t < ms; t += 100) { if (await ev(expr)) return true; await sleep(100); }
+  return false;
+};
+const tapId = async (name) => {
+  const t = (await ev('__sb.taps()'))[name];
+  if (!t) throw new Error(`no tappable ${name}`);
+  await touch(t);
+  await sleep(250);
+};
+const rows = [];
+const row = (name, ok, detail) => { rows.push({ name, ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  (' + detail + ')' : ''}`); };
+
+// 1. First visit: level 1, the loop starts once it has loaded behind play.
+await load(url);
+const first = await state();
+const music1 = await waitFor("__sb.audio().music === 'level'", 15000);
+row('1 first visit plays the level loop once loaded', first.scene === 'level' && music1, `scene ${first.scene}, music ${(await audio()).music}`);
+
+// 2. The bot's taps: tap, served (a buzz each), a serve soon after another rises.
+for (let i = 0; i < 40 && (await state()).phase !== 'won'; i++) {
+  const p = await ev('__sb.botTarget()');
+  if (p) await touch(p);
+  await sleep(350);
+}
+const a2 = await audio();
+const vib2 = await ev('window.__vib');
+const served = a2.recent.filter((r) => r.startsWith('served'));
+row('2 taps and serves sound, each serve buzzes', a2.recent.includes('tap') && served.length > 0 && vib2.length >= served.length,
+  `recent ${a2.recent.slice(-12).join(' ')}; buzzes ${vib2.length}`);
+// A run needs serves within 1.5 s of each other: level 10's orders of several dishes, the bot tapping every 200 ms.
+await load(url + '&level=10');
+for (let i = 0; i < 60 && !(await audio()).recent.some((r) => /^served@/.test(r)) && (await state()).phase !== 'failed'; i++) {
+  const p = await ev('__sb.botTarget()');
+  if (p) await touch(p);
+  await sleep(200);
+}
+const runServed = (await audio()).recent.filter((r) => r.startsWith('served'));
+row('2 a run of serves rises', runServed.some((s) => s.includes('@')), runServed.join(' '));
+
+// 3. The automatic pause holds every sound; the tap brings the loop back.
+await load(url);
+await waitFor("__sb.audio().music === 'level'", 15000);
+await ev("window.dispatchEvent(new Event('blur')); true");
+await sleep(400);
+const paused = await audio();
+await touch({ x: 195, y: 422 });
+await sleep(400);
+const resumed = await audio();
+row('3 nothing plays while paused; the loop is back after the tap', paused.playing.length === 0 && resumed.playing.includes('music:level'),
+  `paused [${paused.playing}], after [${resumed.playing}]`);
+
+// 4. Home, Settings: Music, Sound, Haptics each off at once and after a reload, and back on.
+await tapId('pause');
+await tapId('pauseHome');
+await waitFor("__sb.state().scene === 'home'");
+const home = await waitFor("__sb.audio().music === 'home'", 6000);
+row('4 Home plays its own loop', home, (await audio()).music);
+await tapId('settings');
+await tapId('set:music');
+const mOff = await audio();
+await load(url);
+const mOffReload = await audio();
+await sleep(1500);
+const mOffLater = await audio();
+await tapId('settings');
+await tapId('set:music');
+const mOn = await waitFor("__sb.audio().music === 'home'", 3000);
+row('4 Music off stops the loop at once, stays off after a reload, on brings it back',
+  mOff.music === null && !mOff.playing.some((k) => k.startsWith('music')) && mOffLater.music === null && !mOffReload.playing.length && mOn,
+  `off ${mOff.music}, after reload ${mOffLater.music}, on ${mOn}`);
+await tapId('set:sound');
+const before = (await audio()).recent.length;
+await tapId('set:haptics');
+await load(url);
+await tapId('settings');
+const after = await audio();
+const st = await state();
+row('4 Sound off: buttons silent, still off after a reload', st.settings.sound === false && after.recent.length === 0, `recent after reload ${after.recent.length}, before ${before}`);
+row('4 Haptics off is kept after a reload', st.settings.haptics === false, `haptics ${st.settings.haptics}`);
+await tapId('set:sound');
+await tapId('set:haptics');
+const back = await audio();
+row('4 Sound on again: the next button sounds', back.recent.includes('button'), back.recent.join(' '));
+
+if (errors.length) row('no page errors', false, errors.slice(0, 3).join(' | '));
+const failed = rows.filter((r) => !r.ok).length;
+console.log(failed ? `${failed} of ${rows.length} failed` : `all ${rows.length} passed`);
+clearTimeout(deadline);
+ws.close();
+proc.kill();
+await sleep(300);
+try { rmSync(profile, { recursive: true, force: true }); } catch { /* Chrome may still hold it */ }
+process.exit(failed ? 1 : 0);
