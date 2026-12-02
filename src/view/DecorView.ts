@@ -44,8 +44,9 @@ export function decorCopies(slot: DecorSlot): Copy[] {
   }
 }
 
+// The lanterns and their cord hang in front of the wall picture (SB-T21-Q1: the second lantern was hidden behind it).
 const SLOT_DEPTH: Record<DecorSlot, number> = {
-  lantern: BOARD_DEPTH.wallDecor,
+  lantern: BOARD_DEPTH.wallDecor + 0.02,
   wallArt: BOARD_DEPTH.wallDecor,
   plant: BOARD_DEPTH.plants,
   sign: BOARD_DEPTH.runner,
@@ -77,7 +78,7 @@ export class DecorView {
       g.lineStyle(1.4, COLOURS.ink, 1);
       for (const x of lantern.xs) g.lineBetween(x, cord.y, x, lantern.top + 1);
     });
-    this.cord = scene.add.image(cord.x0, cord.y - 2, CORD_KEY).setOrigin(0).setScale(1 / tex).setDepth(BOARD_DEPTH.wallDecor - 0.01).setVisible(false);
+    this.cord = scene.add.image(cord.x0, cord.y - 2, CORD_KEY).setOrigin(0).setScale(1 / tex).setDepth(BOARD_DEPTH.wallDecor + 0.01).setVisible(false);
     if (home) {
       this.g = scene.add.graphics().setDepth(BOARD_DEPTH.plants + 0.05);
       for (const slot of DECOR_SLOTS)
