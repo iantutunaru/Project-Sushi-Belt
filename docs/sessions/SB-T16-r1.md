@@ -58,4 +58,17 @@ Reply in one line, for example: `R1 A, puff seen · R2 A · R3 B · R4 A · R5 B
 
 ## Results
 
-(after the round)
+2026-12-02, on the iPhone in Chrome, the user's reply: `R1 A, puff seen · R2 A · R3 B · R4 A · R5 B · R6 all good · R7 none`.
+
+| Row | Came back | Settles |
+|---|---|---|
+| R1 | A, the puff seen | SB-T16-Q25: the tap is A, pop and puff |
+| R2 | A | SB-T16-Q26: the set-down at a seat and in the tray is A |
+| R3 | B | SB-T16-Q27: the chef's set-down is B, the higher drop (not the recommended A); folded into `MOTION.chef` |
+| R4 | A | SB-T16-Q28: the change-over is A, walk over |
+| R5 | B | SB-T16-Q29: the half-speed beat stays (Q11), no flash |
+| R6 | all good | SB-T16-Q30: the order's bits and the confetti stay as built |
+| R7 | none | |
+
+Still unknown: how the picks feel inside a whole level (the play round, after SB-T19) and the phone's frame rate with every
+effect on (Done when 9).

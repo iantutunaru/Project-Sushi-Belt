@@ -1,21 +1,21 @@
 {
   "game": {
     "static": {
-      "raw": 2428283,
-      "gzip": 1335068,
-      "brotli": 1260048,
+      "raw": 2452118,
+      "gzip": 1348488,
+      "brotli": 1273184,
       "files": [
         {
           "file": "index.html",
-          "raw": 432,
-          "gzip": 284,
-          "brotli": 185
+          "raw": 509,
+          "gzip": 312,
+          "brotli": 202
         },
         {
-          "file": "assets/game-CBY4uqyy.js",
-          "raw": 1477837,
-          "gzip": 388835,
-          "brotli": 313542
+          "file": "assets/game-C8r1EoND.js",
+          "raw": 48478,
+          "gzip": 17851,
+          "brotli": 16095
         },
         {
           "file": "assets/game-BvKmL1hJ.css",
@@ -24,30 +24,42 @@
           "brotli": 334
         },
         {
-          "file": "assets/art1-jEXXtQDJ.webp",
-          "raw": 652830,
-          "gzip": 651854,
-          "brotli": 652835
+          "file": "assets/lilita-one-latin-87r-Z-Re.woff2",
+          "raw": 10672,
+          "gzip": 10695,
+          "brotli": 10676
+        },
+        {
+          "file": "assets/board-BRWWUPPI.js",
+          "raw": 1447079,
+          "gzip": 378196,
+          "brotli": 304528
+        },
+        {
+          "file": "assets/art1-xFEAjFbr.webp",
+          "raw": 658868,
+          "gzip": 658034,
+          "brotli": 658873
         },
         {
           "file": "assets/board-Dr_D_ZnO.webp",
           "raw": 285726,
           "gzip": 282953,
           "brotli": 282476
-        },
-        {
-          "file": "assets/lilita-one-latin-87r-Z-Re.woff2",
-          "raw": 10672,
-          "gzip": 10695,
-          "brotli": 10676
         }
       ]
     },
     "dynamic": {
-      "raw": 264370,
-      "gzip": 262101,
-      "brotli": 261857,
+      "raw": 270766,
+      "gzip": 264924,
+      "brotli": 264334,
       "files": [
+        {
+          "file": "assets/motionLab-bUCl3EQ-.js",
+          "raw": 6396,
+          "gzip": 2823,
+          "brotli": 2477
+        },
         {
           "file": "assets/art2-xvG324X7.webp",
           "raw": 264370,

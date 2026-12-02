@@ -8,7 +8,9 @@
 // (Q12). Motion fits the material: paper and ceramic, a quick pop and settle, no long wobble (ticket rule 8).
 //
 // `MOTION` holds the values the game plays. `VARIANTS` are the motion options page's (SB-T16 Done when 2, Q19, Q20):
-// patches on `MOTION`, one per variant of a moment; the user's picks are folded into `MOTION`.
+// patches on `MOTION`, one per variant of a moment; the user's picks are folded into `MOTION` (round 1, SB-T16-Q25 to
+// Q30: every moment its recommended version but the chef's set-down, B), so a picked variant's patch is empty and the
+// others give their own numbers.
 
 export interface Motion {
   /** The tap and the lift-off (`plateSent` from the belt): the plate pops under the finger and eases into its arc. */
@@ -101,7 +103,7 @@ export const MOTION: Motion = {
   tap: { pop: 1.15, popMs: 110, stretch: 0, ease: 0.6, puff: 6, puffMs: 280, arc: 70 },
   seat: { squash: 0.22, squashMs: 90, fadeMs: 150, bounce: 0.08, bounceMs: 220, cheerMs: 450, tick: 'draw', tickMs: 180, bits: 0 },
   tray: { squash: 0.12, ms: 160 },
-  chef: { drop: 26, ms: 150, squash: 0.12 },
+  chef: { drop: 44, ms: 180, squash: 0.18 },
   change: { style: 'walk', ms: 300, hopH: 14, outMs: 180, doorMs: 240 },
   order: { bits: 16, speed: 230, lifeMs: 620, gravity: 520, gold: 8 },
   finish: { beatMs: 330, slow: 0.5, flash: false },
@@ -153,9 +155,9 @@ export const VARIANTS: Record<MomentId, Variant[]> = {
     { id: 'C', label: 'C  Soft settle', note: 'small squash, no bounce, the tick pops in', patch: { seat: { squash: 0.1, bounce: 0, cheerMs: 0, tick: 'pop' }, tray: { squash: 0.06 } } },
   ],
   chef: [
-    { id: 'A', label: 'A  Drop and settle', note: 'falls 26 px onto the belt, a small squash', recommended: true, patch: {} },
-    { id: 'B', label: 'B  Higher drop', note: 'falls 44 px, a firmer squash', patch: { chef: { drop: 44, ms: 180, squash: 0.18 } } },
-    { id: 'C', label: 'C  Settle only', note: 'no fall, a soft squash', patch: { chef: { drop: 0, squash: 0.08 } } },
+    { id: 'A', label: 'A  Drop and settle', note: 'falls 26 px onto the belt, a small squash', recommended: true, patch: { chef: { drop: 26, ms: 150, squash: 0.12 } } },
+    { id: 'B', label: 'B  Higher drop', note: 'falls 44 px, a firmer squash (picked, Q27)', patch: {} },
+    { id: 'C', label: 'C  Settle only', note: 'no fall, a soft squash', patch: { chef: { drop: 0, ms: 150, squash: 0.08 } } },
   ],
   change: [
     { id: 'A', label: 'A  Walk over', note: 'leaver ducks; arrival hops twice from the door', recommended: true, patch: {} },

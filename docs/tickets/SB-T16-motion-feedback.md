@@ -1,7 +1,7 @@
 # SB-T16 Motion and visual feedback
 
-**Model:** Opus, high effort. **Size:** 2 chats (the options page, the picks and tier 1; tiers 2 and 3, the Motion
-switch, the frame rate run and the play round).
+**Model:** Opus, high effort. **Size:** 4 chats (chats 1 to 3: the questions, the options page, the picks and tier
+1; after SB-T19, chat 4: tiers 2 and 3, the Motion switch, the frame rate run, the cue list and the play round).
 **Depends on:** SB-T15 (the customers' framing, the mood sprites, the frame rate fixed), SB-T17 (the final look of
 the board and the kit, SB-Q26).
 **Settles:** the visual half of criterion 3 (hit feedback, particles, camera shake) and pillar 3 for the eye: every
@@ -174,6 +174,12 @@ recommended one unless the row says otherwise.
 | SB-T16-Q22 | **The three redraws are a new ticket, [SB-T19](SB-T19-mark-board-frost-art.md)** (SB-T10's method: reference photos, option sheets, the picks into the sprite sheets), run after this ticket's chat 1 and before chat 2, so tier 2's frost shards and glint and the full tray's flash are built on the final looks. Not taken: one more chat inside SB-T16. |
 | SB-T16-Q23 | **"The tray" of Q21 is the linked pair's wooden board** (the user's own answer: "the tray that holds 2 dishes which chef prepares", SB-T14-Q1, `BOARD_KEY`), not the counter's tray holes. |
 | SB-T16-Q24 | **The new frost keeps the plate's colour readable:** an ice crust seen through, in two visible steps (whole, then cracked). Not taken: an opaque block hiding the dish (a rule change, levels 9 to 19 through the checker again). |
+| SB-T16-Q25 | **The tap: A "Pop and puff"** (round 1, R1; the puff on the belt seen). The plate pops to 115% and eases into its arc, a ring of dust where it left the belt. Not taken: B squash and stretch; C pop only. |
+| SB-T16-Q26 | **The set-down at a seat and in the tray: A** (R2): the squash, the customer's bounce, the tick drawn in; the tray hole a light settle. Not taken: B with a ring of paper bits; C a soft settle with the tick popped in. |
+| SB-T16-Q27 | **The chef's set-down: B "Higher drop"** (R3, the user's own pick against the recommended A): the plate falls 44 design px onto the belt in 180 ms with a firmer squash (0.18). Not taken: A a 26 px drop; C no fall. |
+| SB-T16-Q28 | **The change-over: A "Walk over"** (R4): the leaver ducks behind the counter, the arrival hops twice from the door with its bubble. Not taken: B one hop; C pop. |
+| SB-T16-Q29 | **The finish: B, the half-speed beat stays** (R5; settles Q11): a third of a second at half speed as the last plate lands, no flash. Not taken: A no beat; C the beat with a white flash. |
+| SB-T16-Q30 | **The order's paper bits and the win's confetti stay as built** (R6, "all good"): 16 bits per order, 44 confetti pieces spread over the board's width. |
 
 ## Run log
 
@@ -185,6 +191,9 @@ recommended one unless the row says otherwise.
 - 2026-12-02, chat 2 (Opus, high effort): the composer, the views' hooks, the six effect modules, the win's
   presentation and the options page built and checked; no question round (the quiet zone came early, at about 257k,
   from reading the views); no helpers. Peak context about 295k.
+- 2026-12-02, chat 3 (Opus, high effort): the options page's open details looked at frame by frame and fixed, a
+  blocker found by the round check (blank stages at 3x) fixed, round 1 (the picks, Q25 to Q30), tier 1 folded in and
+  Done when 7's shots; two `round-checker` runs (Opus, high; about 120k and 109k tokens).
 
 ## Handoff
 
@@ -325,3 +334,55 @@ error, no placeholder.
   when the scene shuts down.
 
 **Start line for the next chat:** **Model:** Opus, high effort. `Read docs/tickets/SB-T16-motion-feedback.md and do it.`
+
+### Chat 3 hand-over (2026-12-02)
+
+**Done** (commits `2d80473` to the commit of this hand-over, on `sb-t16`):
+- **The options page's open details**, looked at on frames frozen headless at set times (`tools/lab_freeze.mjs`):
+  - The tap's puff read as one brown blot, a stain on the belt: its pieces now fly apart into a ring of dust
+    (`TapFx`: speed 85 to 130, smaller; `MOTION.tap.puff` 6).
+  - The win's confetti all came from one point: Phaser ignores an `x` range on a burst given a point
+    (`Particle.fire`), so `WinFx` spreads it with an emit zone over the board's width.
+  - Seat variant C's tick popped from the icon's corner: it now scales about its middle (`CustomersView`, the ticks
+    loop).
+- **A blocker the round check found:** at a 3x screen the page's stages drew nothing (and b2 at 2x). A dynamic texture
+  stores an odd size rounded up to even, so `keepBaked` (`src/view/sketch.ts`) never matched, and each stage removed
+  the textures of the stages before it. `keepBaked` now accepts the exact or the even-rounded size. The game shares the
+  code; its play check passes at 3x and 2x, and level restarts bake right.
+- **Round 1** (`docs/sessions/SB-T16-r1.md`): the picks are Q25 to Q30. Every moment took its recommended version
+  except the chef's set-down, B (the higher drop). `MOTION.chef` is now B, and the page's variant A carries its own
+  numbers. The half-speed beat stays (Q11). The order's bits and the confetti stay as built.
+- **Tier 1 in the game:** live through the composer (`Board` attaches every effect with `MOTION`; LevelScene's Win
+  panel takes `motion.win`). `PANEL_DELAY_MS` stays at 900: the beat ends before it.
+- **Done when 7, in part:** the heaviest frames of level 6 at iPhone size (`tools/game_freeze.mjs`): an order's burst,
+  the win's confetti, a strike (`docs/sessions/SB-T16-shots/heaviest-frames-order-win-strike.jpg`). Every plate on the
+  belt and in the tray holes and every seated customer's bubble are uncovered. Seen there: during the 0.3 s walk-over,
+  the arriving customer's bubble passes behind the bubble of the seat beside the doorway (the seated one stays whole,
+  in front). It is the picked variant A; the play round judges it.
+- `npm run size`: the lab chunk is dynamic (2.5 KB brotli), out of the first load; the static total is 1.273 MB brotli.
+
+Checked: `npm test` 122 passed, typecheck, `play_check.mjs` on the preview build (ok, no failed check, no error).
+
+**Left, in order:**
+1. **SB-T19** (the anger mark, the pair's board and the frost as art), its own chat, before tier 2 (Q22).
+2. **This ticket's chat 4:**
+   - Tier 2 (Done when 4), then tier 3 (Done when 5).
+   - The Motion switch (Done when 6).
+   - The cue list in rules section 9 (Done when 11).
+   - `src/README.md`: the picks (it already has `fx/`, `board.ts` and `?motion`).
+   - Done when 7 for tier 2's frames (a strike's fallen plates flashing).
+   - The frame-rate run on the iPhone with every effect on (Done when 9: a `round=` link, `tools/fps_read.py`,
+     `tools/frame_read.py`). The bar: a 30 s run averaging at least 58, no second under 50.
+   - `play_check.mjs` with the motion on and off (Done when 10).
+   - The play round on the phone and the PC, motion on and off (Done when 12). Then close.
+
+**Gotchas.**
+- The browser pane, when hidden, shows stale frames of a WebGL canvas. Judge motion on headless frozen frames instead:
+  `tools/lab_freeze.mjs` for the page, `tools/game_freeze.mjs` for a level.
+- A lab link takes `&dpr=3` to draw as the iPhone does. Check every tab at 3x and 2x after any change to baking.
+- Phone rounds use the preview build (`preview-host`, 4174, after `npm run build`), never the dev server
+  (`docs/sessions.md`).
+- `src/view/CustomersView.ts` and `src/view/sketch.ts` are CRLF in the working copy (git warns); edit them with the edit
+  tool or with Python using `newline=''`.
+
+**Start line for the next chat:** **Model:** Opus, high effort. `Read docs/tickets/SB-T19-mark-board-frost-art.md and do it.`
