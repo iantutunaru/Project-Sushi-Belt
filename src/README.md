@@ -26,7 +26,7 @@ Dependencies point down only. `core` imports nothing from the other folders.
 
 | In the address | Does |
 |---|---|
-| `ab=A` or `ab=B` | The A/B version every logged event carries; remembered for later visits; default A (SB-Q21; what differs is SB-T11's) |
+| `ab=A` or `ab=B` | The A/B version every logged event carries; remembered for later visits; default A (SB-Q21). What differs (SB-T11-Q2, Q5): B's Win panel swaps its two rows size for size, x2 the big button and Next a "No thanks" under it (`WinLayout` in `screens/ResultPanels.ts`, `LevelSetup.winLayout`) |
 | `level=<n>` | Opens level n of the table instead of level 1 (SB-T07-Q41); an unknown number logs the numbers there are. SB-T07's round levels are frozen in `tools/rounds/` (SB-T07-Q40) and no longer open in the game |
 | `round=<name>` | A guided round: every play's taps go to the PC as a file (`docs/sessions/taps/`, written by the dev and preview servers; the file names the level as `L<n>`; a play left from Pause or by hiding the page is sent as `left`), the event log since the page loaded goes too (`docs/sessions/events/`, one file per load, read by `tools/pacing_read.mjs`), and one small status line shows |
 | `test` | The headless check's hook (`window.__sb`: `audio()` the loop playing, the effects played lately and what Phaser has playing (SB-T09); `state()` with the scene and the progress, `taps()` every tappable on screen by id, `page(x, y)`, `botTarget()`, `anyPlate()`; SB-T15: `textures()` every texture key an image on screen shows, `placeholders()` those that are neither a sprite sheet nor a code-drawn style part, `game` the Phaser game for `tools/frame_profile.mjs`) |

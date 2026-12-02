@@ -29,6 +29,12 @@ const HOME_D = 64;
 /** Home on the panel's top-right corner, half over the border (Q57). */
 const homeOnCorner = (h: number) => panelCorner(PX, PY, PW, h);
 
+/**
+ * The Win panel's layout, the A/B switch's one difference (SB-T11-Q2, Q5): A, a big Next with x2 under it; B, the
+ * same two rows swapped size for size: x2 the big button, Next a "No thanks" under it (`docs/design/sb-t11-ab-win.png`).
+ */
+export type WinLayout = 'A' | 'B';
+
 export interface WinActions {
   next: () => void;
   double: () => void;
@@ -41,6 +47,7 @@ export class WinPanel {
   private coinAt = { x: 0, y: 0 };
   private shown = 0;
   private x2!: KitButton;
+  private nextButton!: KitButton;
   readonly home: KitButton;
   /** The parts still moving, each with what puts it at its end at once. */
   private moving: { tween: Phaser.Tweens.Tween; end: () => void }[] = [];
@@ -53,6 +60,7 @@ export class WinPanel {
     coins: number,
     actions: WinActions,
     motion: Motion['win'] | null = null,
+    private layout: WinLayout = 'A',
   ) {
     const o = (this.overlay = new Overlay(scene, depth, 0.45));
     /** The stars, stamped one by one after the panel's pop. */
@@ -84,8 +92,15 @@ export class WinPanel {
     o.panel(tex, PX, PY, PW, h);
     drawStars(tops[0]);
     drawCoins(PX - 56, tops[1] + RH.coins / 2);
-    next(tops[2] + BUTTON_H.go / 2);
-    this.x2 = x2(PX, tops[3] + BUTTON_H.main / 2, 220);
+    if (layout === 'B') {
+      this.x2 = o.button(tex, { id: 'x2', x: PX, y: tops[2] + BUTTON_H.go / 2, w: MAIN_W, h: BUTTON_H.go, label: 'x2', icon: 'ad', role: 'ad', onTap: actions.double });
+      this.nextButton = o.button(tex, {
+        id: 'next', x: PX, y: tops[3] + BUTTON_H.main / 2, w: 220, h: BUTTON_H.main, label: 'No thanks', role: 'main', textSize: BUTTON_TEXT.main, onTap: actions.next,
+      });
+    } else {
+      this.nextButton = next(tops[2] + BUTTON_H.go / 2);
+      this.x2 = x2(PX, tops[3] + BUTTON_H.main / 2, 220);
+    }
     const c = homeOnCorner(h);
     this.home = home(c.x, c.y);
     if (motion) {
@@ -140,6 +155,8 @@ export class WinPanel {
   /** x2 was used (or skipped by No ads): grey, once per win. */
   doubled() {
     this.x2.setEnabled(false);
+    // In B the way on no longer refuses anything (SB-T11-Q2).
+    if (this.layout === 'B') this.nextButton.setLabel('Next');
   }
 
   destroy() {

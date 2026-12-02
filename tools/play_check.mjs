@@ -13,6 +13,9 @@
 //   8. Collection: a deluxe dish bought, a decor item bought and another placed;
 //   9. a reload on Home returns to Home; a reload mid level returns to the same level;
 //  10. Settings, Reset progress, Clear: back to level 1 with the logo, coins 0.
+// SB-T11 (Done when 3, 4): the Win panel's layout by the link's A/B version (A: Next above x2; B: x2 above "No thanks",
+// SB-T11-Q2, Q5); the page hidden logs session_end and shown again session_start; before the reset, every event of
+// rules section 10 with its data and the version on each, the export command (sbLog.json) and no text on the page.
 // On every screen it also checks that no placeholder is drawn (SB-T15 Done when 2): every image shows a sprite sheet
 // or a code-drawn style part (`__sb.placeholders()`, the list in src/view/art.ts).
 // Needs the page's ?test hook. Usage: node tools/play_check.mjs <url> [chrome.exe]
@@ -27,6 +30,8 @@ const [rawUrl, chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe']
 if (!rawUrl) throw new Error('usage: node tools/play_check.mjs <url> [chrome.exe]');
 const withParam = (u, p) => u + (u.includes('?') ? '&' : '?') + p;
 const url = withParam(rawUrl, 'test');
+/** The A/B version the link asks for (the game's default is A). */
+const abWanted = /[?&]ab=b/i.test(rawUrl) ? 'B' : 'A';
 const port = 9336;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const profile = mkdtempSync(join(tmpdir(), 'sbplay-'));
@@ -163,6 +168,8 @@ const won1 = await playToEnd();
 await sleep(1500);
 await shot('win-panel');
 const coinsWin = (await state()).coins;
+const tWin = await taps();
+results.ab = { winLayout: abWanted === 'B' ? tWin.x2?.y < tWin.next?.y : tWin.next?.y < tWin.x2?.y };
 await tap('x2');
 await sleep(300);
 await shot('mock-ad-countdown');
@@ -286,6 +293,59 @@ await load(url);
 s = await state();
 results.reload.sameLevel = s.scene === 'level' && s.levelId === levelBefore;
 
+// SB-T11: the page hidden and shown again (the handler's path; a real hide is the phone round's), then the event audit.
+const seen = async () => (await evaluate('sbLog().length'));
+const n0 = await seen();
+await evaluate(`Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+  document.dispatchEvent(new Event('visibilitychange')); 1`);
+const hidden = (await evaluate('sbLog().slice(' + n0 + ').map((e) => e.name)')) ?? [];
+await evaluate(`Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
+  document.dispatchEvent(new Event('visibilitychange')); 1`);
+const shown = (await evaluate('sbLog().slice(' + (n0 + hidden.length) + ').map((e) => e.name)')) ?? [];
+results.analytics = { sessionEndOnHide: hidden.includes('session_end'), sessionStartOnShow: shown.includes('session_start') };
+await touch({ x: 195, y: 422 }); // the hide paused the game: the tap resumes it
+await sleep(300);
+const events = await evaluate('sbLog()');
+const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+const isStr = (v) => typeof v === 'string' && v.length > 0;
+const isBool = (v) => typeof v === 'boolean';
+/** Rules section 10: each event's data fields and what each must be. */
+const spec = {
+  session_start: {},
+  session_end: { seconds: isNum },
+  first_tap: { ms: isNum },
+  level_start: { level: isNum, attempt: isNum },
+  level_complete: { level: isNum, seconds: isNum, attempts: isNum },
+  level_fail: { level: isNum, cause: isStr, seconds: isNum, customers_served: isNum },
+  retry: { level: isNum },
+  hint_shown: { level: isNum },
+  ad_offer: { placement: (v) => v === 'x2' || v === 'continue', shown: isBool, watched: isBool },
+  shop_open: {},
+  mock_purchase: { pack: isStr },
+  item_buy: { kind: (v) => v === 'deluxe' || v === 'decor', id: isStr, price: isNum },
+};
+const badData = events.filter((e) => {
+  const f = spec[e.name];
+  if (!f) return true;
+  const d = e.data ?? {};
+  return Object.keys(f).length !== Object.keys(d).length || Object.entries(f).some(([k, ok]) => !ok(d[k]));
+});
+const names = new Set(events.map((e) => e.name));
+const missing = Object.keys(spec).filter((n) => !names.has(n));
+const ads = events.filter((e) => e.name === 'ad_offer').map((e) => e.data);
+Object.assign(results.analytics, {
+  everyEvent: missing.length === 0,
+  dataRight: badData.length === 0,
+  versionOnEach: events.every((e) => e.ab === abWanted),
+  x2Watched: ads.some((a) => a.placement === 'x2' && a.shown && a.watched),
+  continueWatched: ads.some((a) => a.placement === 'continue' && a.shown && a.watched),
+  exportWorks: await evaluate('JSON.parse(sbLog.json()).length === sbLog().length'),
+  nothingOnScreen: await evaluate("document.body.innerText.trim() === ''"),
+  count: events.length,
+  ...(missing.length ? { missing } : {}),
+  ...(badData.length ? { badData: badData.slice(0, 5) } : {}),
+});
+
 // 10. Reset progress.
 await tap('pause');
 await tap('pauseHome');
@@ -301,7 +361,7 @@ results.art = { noPlaceholder: Object.keys(placeholders).length === 0, ...(Objec
 results.errors = errors;
 results.totalSeconds = +((Date.now() - t0) / 1000).toFixed(1);
 const flat = Object.entries(results).filter(([k]) => k !== 'errors' && k !== 'totalSeconds').flatMap(([k, v]) => Object.entries(v).map(([kk, vv]) => [`${k}.${kk}`, vv]));
-const failedChecks = flat.filter(([k, v]) => v === false && k !== 'win.coins').map(([k]) => k);
+const failedChecks = flat.filter(([k, v]) => v === false && k !== 'win.coins' && k !== 'analytics.count').map(([k]) => k);
 const ok = !failedChecks.length && !errors.length;
 console.log(JSON.stringify({ url, ok, failedChecks, ...results }, null, 2));
 ws.close();

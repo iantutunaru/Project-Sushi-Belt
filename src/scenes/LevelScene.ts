@@ -13,7 +13,7 @@ import type { AdPlacement, Meta } from '../meta/Meta';
 import { motionFor } from '../fx/motion';
 import { probe } from '../platform/frameProbe';
 import { BoardBanner, NewDishCard } from '../screens/LevelCards';
-import { FailPanel, WinPanel } from '../screens/ResultPanels';
+import { FailPanel, WinPanel, type WinLayout } from '../screens/ResultPanels';
 import { AdScreen, PauseMenu } from '../screens/Sheets';
 import { coinImage, topBar } from '../ui/kit';
 import { setDeluxe } from '../view/art';
@@ -46,6 +46,8 @@ export interface LevelSetup {
   clock?: () => number;
   /** Called at the first tap that starts a level, once per page load (`first_tap`). */
   firstTap?: () => void;
+  /** The Win panel's layout, set by the A/B version (SB-T11-Q2); A when not given. */
+  winLayout?: WinLayout;
   /** Set in a guided round: every play's taps are recorded and posted. */
   round?: { meta: Omit<TapFileMeta, 'play'>; post: (file: TapFile) => void } | null;
 }
@@ -260,7 +262,7 @@ export class LevelScene extends Phaser.Scene {
           this.flyCoins(panel.coinPoint, paid);
         }),
       home: () => this.goHome(),
-    }, this.board.motion.win);
+    }, this.board.motion.win, this.setup.winLayout);
     panel.home.setDot(!!this.meta.affordable);
     this.winPanel = panel;
     this.flyCoins(panel.coinPoint, paid);

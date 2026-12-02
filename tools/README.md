@@ -10,7 +10,12 @@ line here (moved out of `AGENTS.md` by SB-T20-Q4). The scripts that make art are
 - `play_check.mjs` (SB-T06, SB-T08): `node tools/play_check.mjs <url>` plays the game headless with real touches
   through every screen (first visit, win, x2 ad, fail, Continue ad, Pause, Home, Shop, Collection, Settings,
   reloads, reset); screenshots with `SB_SHOTS=<folder>`; `SB_MOTION=off` runs with the device's reduced motion on
-  (SB-T16 Done when 10).
+  (SB-T16 Done when 10). SB-T11: with `?ab=B` in the link it checks B's Win layout (A's without); it hides and shows
+  the page (`session_end`, `session_start`) and audits the event log: every event of rules section 10 with its data,
+  the version on each, `sbLog.json()`, no text on the page.
+- `load_check.mjs` (SB-T11): `node tools/load_check.mjs <url> [--cpu 4] [--net slow4g|fast3g|none] [--runs 3]`, the
+  mid-range phone's stand-in: a cold first visit in headless Chrome, processor and network slowed; seconds to playable
+  and to the first tap accepted, bytes on the wire to playable and in all.
 - `sound_check.mjs` (SB-T09): `node tools/sound_check.mjs <url>`, what the game plays, headless: the loop behind play,
   the tap and serve sounds with a buzz each, the rising run, the pause, Home's loop, the Music and Sound switches at
   once and after a reload, Haptics off kept with no buzz on a serve, a loop that loads during a pause silent until the
@@ -67,6 +72,7 @@ every `tools/*.probe.ts` (`vitest.probe.config.ts`): a long batch, started in th
   compared pixel by pixel, for a drawing change that must not change the look.
 - `door_pill_shot.mjs` (SB-T18): the door count's pill for every count of a level at iPhone size.
 - `stars_shot.mjs` (SB-T19): the stars' places on screen.
+- `win_shot.mjs` (SB-T11): the Win panel after level 1 played by the bot, at iPhone size (the A/B option sheet).
 - `lab_freeze.mjs`, `game_freeze.mjs` (SB-T16): the motion options page's stages, or a level played by the bot,
   idle or mashing (taps every 150 ms, for a refused tap), frozen a set time after a start or a core event.
 - `frame_profile.mjs` (SB-T15): where a frame's time goes, headless at phone size. `frame_trace.mjs`: a Chrome
@@ -92,7 +98,8 @@ every `tools/*.probe.ts` (`vitest.probe.config.ts`): a long batch, started in th
 
 ## Release
 
-- `itch_zip.py` (SB-T04): the itch.io zip. `make_test_loop.py`: the test sound.
+- `itch_zip.py` (SB-T04): the itch.io zip; `python tools/itch_zip.py game` (SB-T11), after `npm run build`, the
+  game's zip, `dist-itch/sushi-parade.zip`. `make_test_loop.py`: the test sound.
 
 ## Cost and chat times
 

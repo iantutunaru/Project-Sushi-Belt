@@ -77,6 +77,8 @@ if (round) {
   onLogged();
 }
 const setup: LevelSetup = {
+  // The A/B version's one difference (SB-T11-Q2, Q5): B's Win panel makes x2 the big button.
+  winLayout: log.ab,
   levelLog,
   clock,
   firstTap: () => log.log('first_tap', { ms: Math.round(performance.now()) }),

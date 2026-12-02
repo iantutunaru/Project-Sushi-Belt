@@ -322,7 +322,10 @@ double buzz as the countdown starts, where the browser can vibrate (none on the 
 ## 10. Analytics
 
 (Q31) Logged to the console and a local store (localStorage), exported by a console command; nothing on screen
-(no debug UI).
+(no debug UI). Every event carries the A/B version (SB-Q21), set by the link (`ab=B`) and remembered; **B differs in
+one thing (SB-T11-Q2, Q5):** the Win panel's x2 is the big button and Next a "No thanks" under it (A: the big Next, x2
+under it). Metric: the share of wins whose x2 ad is watched (`ad_offer`, placement x2); guardrail: levels played a
+session.
 
 | Event | Data |
 |---|---|
