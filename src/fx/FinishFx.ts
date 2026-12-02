@@ -7,9 +7,6 @@ import type { Sim } from '../core/sim';
 import type { Flight } from '../core/types';
 import type { Fx, FxContext } from './context';
 
-/** Where in its flight the last plate starts the beat. */
-const BEAT_FROM = 0.6;
-
 /** True once the plate just sent is the last one the level needs. */
 export function isLastPlate(sim: Sim): boolean {
   if (sim.customers.waiting > 0) return false;
@@ -35,7 +32,7 @@ export class FinishFx implements Fx {
     const f = this.flight;
     if (!f || ctx.motion.finish.beatMs <= 0) return;
     if (this.left === null) {
-      if (1 - f.left / f.total < BEAT_FROM && ctx.sim.flights.includes(f)) return;
+      if (1 - f.left / f.total < ctx.motion.finish.beatFrom && ctx.sim.flights.includes(f)) return;
       this.left = ctx.motion.finish.beatMs;
       ctx.setSpeed(ctx.motion.finish.slow);
       return;

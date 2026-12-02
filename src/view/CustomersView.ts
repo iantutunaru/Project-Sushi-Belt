@@ -431,7 +431,7 @@ export class CustomersView {
       const hop = eating ? Math.abs(Math.sin(time / 110)) * 0.08 : 0;
       const bounce = seat.bounce * hump(progress(now, s.bounceAt, seat.bounceMs));
       // Breathing at rest (SB-T16-Q10): each spot on its own period and phase, so no two customers breathe in step.
-      const breathe = idle.breathe * Math.sin((2 * Math.PI * now) / (idle.breatheMs * (1 + 0.11 * (i % 3))) + i * 1.9);
+      const breathe = idle.breathe * Math.sin((2 * Math.PI * now) / (idle.breatheMs * (1 + idle.spread * (i % 3))) + i * idle.phaseStep);
       const k = s.scale * t.k * ART_SCALE;
       s.body
         .setPosition(t.x, t.feet)

@@ -12,9 +12,6 @@ import { SEAT_SCALE } from '../view/FlightsView';
 import type { FxContext } from './context';
 import { PIECE } from './context';
 
-/** How long the last plate shows white. */
-const FLASH_MS = 90;
-
 export class SetDownFx {
   constructor(private ctx: FxContext) {
     const m = ctx.motion.seat;
@@ -24,10 +21,10 @@ export class SetDownFx {
             PIECE.bit,
             ctx.depths.underPlates,
             {
-              speed: { min: 90, max: 150 },
+              speed: m.bitsSpeed,
               angle: { min: 0, max: 360 },
-              lifespan: 380,
-              gravityY: 240,
+              lifespan: m.bitsMs,
+              gravityY: m.bitsGravity,
               scale: { start: ART_SCALE * 0.9, end: ART_SCALE * 0.5 },
               alpha: { start: 1, end: 0 },
               rotate: { min: 0, max: 360 },
@@ -67,7 +64,7 @@ export class SetDownFx {
     const img = addLook(scene, x, y, key).setScale(k).setDepth(depths.flights);
     if (flash) {
       img.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
-      scene.time.delayedCall(FLASH_MS, () => img.active && img.clearTint().setTintMode(Phaser.TintModes.MULTIPLY));
+      scene.time.delayedCall(motion.finish.flashMs, () => img.active && img.clearTint().setTintMode(Phaser.TintModes.MULTIPLY));
     }
     scene.tweens.chain({
       targets: img,

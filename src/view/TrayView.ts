@@ -10,10 +10,10 @@ import { BOARD_DEPTH, COLOURS } from './layout';
 import { KeyedSprites } from './sprites';
 import { TRAY_W, trayScreen, type ScreenPoint } from './world';
 
-/** Tray slot `slot` of `count` on the screen; a reserve plate there is drawn at `TRAY_W.plateScale * s`. */
 /** The ring piece (44 px) against a plate (88 px): drawn at this many times the plate's scale it rings the plate. */
 const RING_OVER = 2.6;
 
+/** Tray slot `slot` of `count` on the screen; a reserve plate there is drawn at `TRAY_W.plateScale * s`. */
 export const trayPoint = (slot: number, count: number): ScreenPoint => trayScreen(slot, count);
 
 export class TrayView {
@@ -38,8 +38,13 @@ export class TrayView {
     this.plates = new KeyedSprites(scene, BOARD_DEPTH.tray);
   }
 
-  /** A tap was refused for a full tray (SB-T16 Done when 4): the slots flash a red ring once. */
+  /**
+   * A tap was refused for a full tray (SB-T16 Done when 4): the slots flash a red ring once. A tap within
+   * `refused.gapMs` of the last flash's start adds none: taps repeated faster would flash it faster than three times a
+   * second (WCAG 2.3.1, Done when 7).
+   */
   flash() {
+    if (this.clock.now - this.flashAt < this.motion.refused.gapMs) return;
     this.flashAt = this.clock.now;
   }
 

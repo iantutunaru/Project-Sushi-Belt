@@ -471,6 +471,8 @@ export class Overlay {
     }
     const s = { v: this.inner.scaleX };
     const to = s.v * m.panelOutTo;
+    // From the alpha it has: closed during its fade-in, the dim fades on from there instead of jumping to full first.
+    const a0 = this.root.alpha;
     this.scene.tweens.add({
       targets: s,
       v: to,
@@ -478,7 +480,7 @@ export class Overlay {
       ease: 'Quad.easeIn',
       onUpdate: (tw) => {
         this.scaleAbout(s.v);
-        this.root.setAlpha(1 - tw.progress);
+        this.root.setAlpha(a0 * (1 - tw.progress));
       },
       onComplete: () => this.root.destroy(),
     });

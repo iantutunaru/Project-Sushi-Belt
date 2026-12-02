@@ -15,6 +15,8 @@ line here (moved out of `AGENTS.md` by SB-T20-Q4). The scripts that make art are
   next passing seed for a row that fails, the curve in numbers.
 - `build_size.mjs` (`npm run size`): the game's bytes (the game's since SB-T15, the spikes' before).
 - `commons_search_check.py` (SB-T20-Q3): the time limit of `commons_search.py`, against a local server.
+- `motion_fixes_check.mjs` (SB-T16 chat 5): the fresh read's fixes on a build, headless: refused-tap flashes at most
+  three a second, two frost cracks keeping their own depths, no input while a screen fades out.
 
 ## Levels, bots and probes
 

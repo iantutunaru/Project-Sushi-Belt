@@ -7,6 +7,7 @@
 import type * as Phaser from 'phaser';
 import { DECOR_SLOTS, type DecorSlot } from '../meta/economy';
 import { addLook, ART_SCALE, artScale, BACKDROP, BOARD_LAYERS, CURTAIN_PLAIN, decorFrame, setLook } from './art';
+import type { Motion } from '../fx/motion';
 import { drawEmptySlot } from './decorLook';
 import { BOARD_DEPTH, COLOURS, DECOR_LAYOUT, WALL_FOOT } from './layout';
 import { bakeTexture, type Box } from './sketch';
@@ -99,18 +100,22 @@ export class DecorView {
    * SB-T16 (Done when 5): an item just placed in this slot drops into it and settles; returns where each copy lands, for
    * the burst.
    */
-  landed(slot: DecorSlot, drop: number, ms: number): { x: number; y: number }[] {
+  landed(slot: DecorSlot, m: Motion['home']): { x: number; y: number }[] {
     const imgs = this.items.get(slot) ?? [];
-    return imgs.map((img) => {
-      const y = img.y;
-      const sy = img.scaleY;
+    const copies = decorCopies(slot);
+    const id = this.placed[slot] ?? (slot === 'curtain' ? CURTAIN_PLAIN : null);
+    if (!id) return [];
+    const s = artScale(id === CURTAIN_PLAIN ? id : decorFrame(id));
+    return imgs.map((img, i) => {
+      // The rest place from the layout, not the image: a drop still running would leave it mid-way (the fresh read).
+      const y = copies[i].y;
       this.scene.tweens.killTweensOf(img);
-      img.setY(y - drop).setAlpha(0);
+      img.setScale(s).setY(y - m.drop).setAlpha(0);
       this.scene.tweens.chain({
         targets: img,
         tweens: [
-          { y, alpha: 1, duration: ms, ease: 'Quad.easeIn' },
-          { scaleY: sy * 0.88, duration: 70, yoyo: true, ease: 'Quad.easeOut' },
+          { y, alpha: 1, duration: m.dropMs, ease: 'Quad.easeIn' },
+          { scaleY: s * (1 - m.settle), duration: m.settleMs, yoyo: true, ease: 'Quad.easeOut' },
         ],
       });
       return { x: img.x, y };

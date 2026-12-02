@@ -142,7 +142,7 @@ export class ChefView {
     const now = this.clock.now;
     const { idle, warning } = this.motion;
     // Breathing (SB-T16-Q10): a few percent taller and a little narrower, slow; the customers breathe out of step.
-    const b = idle.breathe * Math.sin((2 * Math.PI * now) / idle.breatheMs);
+    const b = idle.breathe * Math.sin((2 * Math.PI * now) / idle.breatheMs + idle.chefPhase);
     const hop = warning.alarmHop * hump(progress(now, this.alarmAt, warning.alarmMs));
     const ks = CHEF.s * ART_SCALE;
     setLook(this.chef, chefFrame(mood))
@@ -188,7 +188,8 @@ export class ChefView {
     this.bang.setVisible(overflow).setPosition(CHEF.x + dx + CHEF.bubbleW / 2, CHEF.bubbleY - CHEF.bubbleH / 2);
     if (overflow) {
       const pulse = 0.35 + 0.3 * Math.abs(Math.sin(time / 120));
-      this.glow.setVisible(true).setAlpha(pulse);
+      // The glow stays round him as he shakes and jumps (SB-T16 fresh read: it stayed put while he jumped).
+      this.glow.setVisible(true).setAlpha(pulse).setPosition(CHEF.x + dx, CHEF.y - hop);
       const n = String(Math.ceil(k.warning! / sim.tuning.ticksPerSecond));
       if (n !== this.shownCount) {
         this.shownCount = n;

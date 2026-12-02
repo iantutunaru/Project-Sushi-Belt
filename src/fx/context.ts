@@ -52,6 +52,30 @@ export interface Fx {
   frame?(realMs: number): void;
 }
 
+/**
+ * Bursts that each keep their own depth. An emitter's depth moves every live piece of it, so a burst set at the depth
+ * of one plate on the belt would carry the pieces still flying from another plate with it (over the plates between, or
+ * under their own plate and lost; SB-T16's fresh read). Each burst takes the emitter whose last burst is the oldest.
+ */
+export class DepthBursts {
+  private last: number[];
+
+  constructor(
+    private emitters: Phaser.GameObjects.Particles.ParticleEmitter[],
+    private clock: FxClock,
+  ) {
+    this.last = emitters.map(() => -Infinity);
+  }
+
+  /** The emitter the next burst takes, at `depth`. */
+  next(depth: number): Phaser.GameObjects.Particles.ParticleEmitter {
+    let i = 0;
+    for (let j = 1; j < this.last.length; j++) if (this.last[j] < this.last[i]) i = j;
+    this.last[i] = this.clock.now;
+    return this.emitters[i].setDepth(depth);
+  }
+}
+
 /** The pieces' frames on art1 (tools/build_sprites.py `FX`), white, tinted per burst. */
 export const PIECE = { bit: 'fx:bit', confetti: 'fx:confetti', spark: 'fx:spark', puff: 'fx:puff', ring: 'fx:ring', dot: 'fx:dot' } as const;
 

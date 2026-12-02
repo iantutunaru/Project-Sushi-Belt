@@ -104,7 +104,9 @@ phase back to `ready`; the view puts the spilled plates back.
   takes the `FxContext` and listens on `ctx.sim.on(...)` (a `frame(realMs)` if it works per frame), made in
   `Board`'s constructor (`scenes/board.ts`); a moving part of a view is a hook on that view timed on the `FxClock`
   (`BeltView.dropIn`, `TrayView.settle` and `flash`, `CustomersView.cheer` and `changeOver`, `ChefView.alarm`; the breathing and the countdown's pop are drawn per frame from the table). With the Motion switch off (`settings.motion`, `motionFor`), a cue that is decoration gets a 0 or half in `motionFor`; one that says what happened stays. Particles through `ctx.emitter`
-  (pieces on `art1`, `tools/build_sprites.py` `FX`). The core does not change. **A sound, haptics (SB-T09):** the
+  (pieces on `art1`, `tools/build_sprites.py` `FX`); a burst drawn at a plate's depth on the belt takes one emitter of a
+  `DepthBursts` pool (`fx/context.ts`), since an emitter's depth moves all its live pieces. A flash that a repeated tap
+  can start waits `MOTION.refused.gapMs` after the last (under three flashes a second, WCAG 2.3.1). The core does not change. **A sound, haptics (SB-T09):** the
   same, a listener on `sim.on(...)` in its own module.
 - **An analytics event:** `log.log(name, data)` on the `EventLog` made in `main.ts`; an event of a level goes
   into `analytics/levelLog.ts` (it listens on `sim.on(...)`), an event of a screen is logged by that screen.

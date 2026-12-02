@@ -26,6 +26,8 @@ export interface Motion {
     /** Puff pieces where the plate left the belt; 0 none. */
     puff: number;
     puffMs: number;
+    /** The puff pieces' speed, outward from where the plate sat. */
+    puffSpeed: Range;
     /** The arc's height over the straight line. */
     arc: number;
   };
@@ -43,8 +45,11 @@ export interface Motion {
     /** The bubble's tick: drawn in left to right, or popped in. */
     tick: 'draw' | 'pop';
     tickMs: number;
-    /** Paper bits round the landing; 0 none. */
+    /** Paper bits round the landing; 0 none (the options page's variant B). */
     bits: number;
+    bitsSpeed: Range;
+    bitsMs: number;
+    bitsGravity: number;
   };
   /** A plate parked in the tray: a lighter settle. */
   tray: { squash: number; ms: number };
@@ -77,8 +82,11 @@ export interface Motion {
     beatMs: number;
     /** The game's speed during the beat. */
     slow: number;
-    /** A white flash on the last plate as it lands. */
+    /** The beat starts when the last plate's flight is this far along (0 to 1). */
+    beatFrom: number;
+    /** A white flash on the last plate as it lands, this long. */
     flash: boolean;
+    flashMs: number;
   };
   /** The win (Q9: never makes the player wait; a tap jumps to the end). */
   win: {
@@ -86,6 +94,10 @@ export interface Motion {
     confetti: number;
     confettiMs: number;
     confettiLifeMs: number;
+    /** Each piece's sideways speed (either way, up to this) and its fall speed; the pull down. */
+    confettiSpeedX: number;
+    confettiSpeedY: Range;
+    confettiGravity: number;
     /** The panel pops in from this size. */
     panelFrom: number;
     panelMs: number;
@@ -103,12 +115,17 @@ export interface Motion {
     shards: number;
     shardSpeed: number;
     shardMs: number;
+    shardGravity: number;
     /** The glint: a white star that grows and fades over the plate, also on a tap refused for frost. */
     glintMs: number;
     glintSize: number;
   };
   /** A tap the rules refused shows its cause on top of the plate's shake: the full tray's holes flash red. */
-  refused: { flashMs: number };
+  refused: {
+    flashMs: number;
+    /** A refused tap's flash (the tray's rings, the frost's glint) starts no sooner than this after the last one. */
+    gapMs: number;
+  };
   /** The overflow countdown: the chef jumps as it starts; each new number pops in. */
   warning: { alarmHop: number; alarmMs: number; countPop: number; countMs: number };
   /** A strike: the fallen plates flash white before they tumble. */
@@ -128,23 +145,66 @@ export interface Motion {
   };
   // ---- Tier 3 (SB-T16 Done when 5) ----
   /** Life at rest (Q10): the chef and the customers breathe, taller by `breathe` at the top, each out of step. */
-  idle: { breathe: number; breatheMs: number };
+  idle: {
+    breathe: number;
+    breatheMs: number;
+    /** Customer spot i breathes over `breatheMs * (1 + spread * (i % 3))`, its phase `i * phaseStep` radians. */
+    spread: number;
+    phaseStep: number;
+    /** The chef's phase in radians: off spot 0's, which shares his period. */
+    chefPhase: number;
+  };
   /** Home: a bought decor item drops into its slot with a burst; the new-dish card's dish pops in. */
-  home: { drop: number; dropMs: number; burst: number; cardFrom: number; cardMs: number; cardDelayMs: number };
+  home: {
+    drop: number;
+    dropMs: number;
+    /** It settles with a squash: flatter by this, there and back in twice `settleMs`. */
+    settle: number;
+    settleMs: number;
+    burst: number;
+    burstSpeed: Range;
+    burstMs: number;
+    burstGravity: number;
+    cardFrom: number;
+    cardMs: number;
+    cardDelayMs: number;
+  };
+}
+
+/** A particle range, as Phaser takes it. */
+export interface Range {
+  min: number;
+  max: number;
 }
 
 export const MOTION: Motion = {
-  tap: { pop: 1.15, popMs: 110, stretch: 0, ease: 0.6, puff: 6, puffMs: 280, arc: 70 },
-  seat: { squash: 0.22, squashMs: 90, fadeMs: 150, bounce: 0.08, bounceMs: 220, cheerMs: 450, tick: 'draw', tickMs: 180, bits: 0 },
+  tap: { pop: 1.15, popMs: 110, stretch: 0, ease: 0.6, puff: 6, puffMs: 280, puffSpeed: { min: 85, max: 130 }, arc: 70 },
+  seat: {
+    squash: 0.22,
+    squashMs: 90,
+    fadeMs: 150,
+    bounce: 0.08,
+    bounceMs: 220,
+    cheerMs: 450,
+    tick: 'draw',
+    tickMs: 180,
+    bits: 0,
+    bitsSpeed: { min: 90, max: 150 },
+    bitsMs: 380,
+    bitsGravity: 240,
+  },
   tray: { squash: 0.12, ms: 160 },
   chef: { drop: 44, ms: 180, squash: 0.18 },
   change: { style: 'walk', ms: 300, hopH: 14, outMs: 180, doorMs: 240 },
   order: { bits: 16, speed: 230, lifeMs: 620, gravity: 520, gold: 8 },
-  finish: { beatMs: 330, slow: 0.5, flash: false },
+  finish: { beatMs: 330, slow: 0.5, beatFrom: 0.6, flash: false, flashMs: 90 },
   win: {
     confetti: 44,
     confettiMs: 250,
     confettiLifeMs: 1700,
+    confettiSpeedX: 60,
+    confettiSpeedY: { min: 40, max: 220 },
+    confettiGravity: 260,
     panelFrom: 0.82,
     panelMs: 280,
     starFrom: 2.2,
@@ -153,16 +213,30 @@ export const MOTION: Motion = {
     coinPulse: 0.28,
     coinPulseMs: 180,
   },
-  frost: { shards: 12, shardSpeed: 200, shardMs: 460, glintMs: 320, glintSize: 1.6 },
-  // One flash of a third of a second: under three flashes a second (WCAG 2.3.1, research section 9) even when taps repeat.
-  refused: { flashMs: 340 },
+  frost: { shards: 12, shardSpeed: 200, shardMs: 460, shardGravity: 300, glintMs: 320, glintSize: 1.6 },
+  // One flash of a third of a second, and a new one no sooner than that after the last: under three flashes a second
+  // (WCAG 2.3.1, research section 9) even when taps repeat faster.
+  refused: { flashMs: 340, gapMs: 340 },
   warning: { alarmHop: 12, alarmMs: 240, countPop: 1.4, countMs: 220 },
   strike: { flashMs: 110 },
   // The values LevelScene used before SB-T16 (SB-T07-Q26: the strike's smaller than the fail's).
   shake: { strikeMs: 260, strike: 0.006, failMs: 450, fail: 0.012 },
   ui: { buttonBounce: 0.08, buttonMs: 170, panelFrom: 0.86, panelMs: 220, panelOutTo: 0.9, panelOutMs: 130, fadeOutMs: 150, fadeInMs: 220 },
-  idle: { breathe: 0.022, breatheMs: 2600 },
-  home: { drop: 60, dropMs: 260, burst: 14, cardFrom: 0.3, cardMs: 280, cardDelayMs: 120 },
+  // The chef half a breath off spot 0, which shares his period.
+  idle: { breathe: 0.022, breatheMs: 2600, spread: 0.11, phaseStep: 1.9, chefPhase: Math.PI },
+  home: {
+    drop: 60,
+    dropMs: 260,
+    settle: 0.12,
+    settleMs: 70,
+    burst: 14,
+    burstSpeed: { min: 110, max: 220 },
+    burstMs: 600,
+    burstGravity: 480,
+    cardFrom: 0.3,
+    cardMs: 280,
+    cardDelayMs: 120,
+  },
 };
 
 /**

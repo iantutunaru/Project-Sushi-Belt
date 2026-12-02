@@ -5,7 +5,7 @@
 import * as Phaser from 'phaser';
 import { DISHES } from '../data/dishes';
 import { GOLD, PIECE } from '../fx/context';
-import { motionFor } from '../fx/motion';
+import { MOTION, motionFor } from '../fx/motion';
 import { DECOR_SLOTS, type DecorSlot } from '../meta/economy';
 import type { Meta } from '../meta/Meta';
 import { CollectionScreen, SettingsScreen, ShopScreen, SlotSheet, type ScreenCtx } from '../screens/MetaScreens';
@@ -76,10 +76,10 @@ export class HomeScene extends Phaser.Scene {
     this.burst = this.add.particles(0, 0, 'art1', {
       frame: PIECE.bit,
       emitting: false,
-      speed: { min: 110, max: 220 },
+      speed: MOTION.home.burstSpeed,
       angle: { min: 200, max: 340 },
-      lifespan: 600,
-      gravityY: 480,
+      lifespan: MOTION.home.burstMs,
+      gravityY: MOTION.home.burstGravity,
       rotate: { min: 0, max: 360 },
       scale: { start: ART_SCALE * 0.9, end: ART_SCALE * 0.5 },
       alpha: { start: 1, end: 0, ease: 'Cubic.easeIn' },
@@ -136,7 +136,9 @@ export class HomeScene extends Phaser.Scene {
     const { meta } = this;
     this.coinText.setText(meta.coins.toLocaleString('en-US'));
     this.decor.set(meta.progress.placed);
-    this.dropNew(meta.progress.placed);
+    // A purchase or a placing from an open screen drops in when it closes (its done calls this again): under the open
+    // screen's dim the drop and its burst were over before anyone saw them (SB-T16's fresh read).
+    if (!this.open) this.dropNew(meta.progress.placed);
     this.collection.setDot(!!meta.affordable);
     this.updateGuide();
   }
@@ -150,7 +152,7 @@ export class HomeScene extends Phaser.Scene {
     const colours = [GOLD, ...Object.values(DISHES).map((d) => d.colour)];
     for (const slot of DECOR_SLOTS) {
       if (!placed[slot] || placed[slot] === before[slot]) continue;
-      const points = this.decor.landed(slot, m.drop, m.dropMs);
+      const points = this.decor.landed(slot, m);
       if (!this.burst || m.burst <= 0) continue;
       this.time.delayedCall(m.dropMs, () => {
         for (const p of points)

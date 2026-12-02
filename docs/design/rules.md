@@ -292,7 +292,7 @@ idle motion, bursts at half; pops and flights stay. SB-T09 fills the sound and h
 | Dish served | `plateLanded` at a seat | the plate squashes and fades into the order; the customer bounces once and turns happy; the bubble's tick draws itself in (Q26) | strong | same | | |
 | Plate parked | `plateLanded` in the tray | the plate settles with a light squash (Q26) | light | same | | |
 | Chef sets a plate down | `plateAdded` (not `slid`) | the plate falls 44 design px onto the belt and squashes (Q27); a plate slid to a free spot moves there from his hands (SB-T14-Q20) | light | same | | |
-| Refused tap | `tapRefused` | the plate shakes; `full`: the tray's slots flash a red ring once; `frozen`: the frost glints | medium | same | | |
+| Refused tap | `tapRefused` | the plate shakes; `full`: the tray's slots flash a red ring once; `frozen`: the frost glints; a new flash no sooner than 0.34 s after the last | medium | same | | |
 | Frost cracks | `frostMelted`, a step left | light blue ice shards fly off the plate's rim; the frost shows cracked (SB-T19-Q6) | light | shards at half | | |
 | Frost gone | `frostMelted`, none left | shards and a white glint on the plate's rim: it can be tapped | medium | shards at half | | |
 | Order complete | `orderComplete` | 16 paper bits in the order's dish colours from the seat, under every plate and bubble; gold sparks for a deluxe dish (Q16, Q30); the customer eats, hopping | strong | bits at half | | |
@@ -306,14 +306,14 @@ idle motion, bursts at half; pops and flights stay. SB-T09 fills the sound and h
 | Continue | `continued` | the spilled plates are back on the belt | none | same | | |
 | Buttons | a kit button released | the face sinks onto its lip while pressed (SB-T17-Q46) and the button bounces once on release | light | same | | |
 | Panels | an overlay opens or closes | the panel pops in from 86% as the dim fades in; it drops out (to 90%, fading) in 0.13 s, its buttons dead at once | light | same | | |
-| Scene change | Next, Retry, Restart, Home, Level N | a 0.15 s fade to the ink colour, 0.22 s back in | light | same | | |
-| Life at rest | every frame | the chef and the customers breathe, 2.2% taller and back over about 2.6 s, each out of step (Q10) | ambient | none | | |
-| Item bought (Home) | an item placed in a decor slot | it drops into its slot and settles; paper bits burst from it | medium | bits at half | | |
+| Scene change | Next, Retry, Restart, Home, Level N, Reset | a 0.15 s fade to the ink colour, 0.22 s back in; nothing takes a tap while it fades out | light | same | | |
+| Life at rest | every frame | the chef and the customers breathe, 2.2% taller and back over about 2.6 s, each out of step, the chef half a breath off the first seat (Q10) | ambient | none | | |
+| Item bought (Home) | an item placed in a decor slot | as its screen closes, it drops into its slot and settles; paper bits burst from it | medium | bits at half | | |
 | New dish | the new-dish card opens | the dish pops in after the panel | light | same | | |
 | First tap | `started` | the first visit's logo and the HARD banner fade | light | same | | |
 
 Flashing (WCAG 2.3.1, `docs/research/juice-feedback.md` section 9): no pulse or flash runs faster than three a second
-(the chef's glow about 2.7, the meter about 2.3, the anger mark about 2.1, the tray's red ring once per refused tap).
+(the chef's glow about 2.7, the meter about 2.3, the anger mark about 2.1, the tray's red ring and the frost's glint at most once every 0.34 s however fast the taps come).
 
 Sound: about 10 effects and 2 music loops (Home, level), from CC0 packs (licence checked per pack) or, for music,
 an AI tool; picked from an audio option sheet in the juice ticket. Haptics: a short buzz on a served dish, a double

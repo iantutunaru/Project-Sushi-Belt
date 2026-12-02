@@ -31,6 +31,7 @@ const leaving = new WeakSet<Phaser.Scene>();
 /** The scene fades in from the ink colour as it starts. */
 export function fadeIn(scene: Phaser.Scene) {
   leaving.delete(scene);
+  scene.input.enabled = true;
   const ms = MOTION.ui.fadeInMs;
   if (ms > 0) scene.cameras.main.fadeIn(ms, ...FADE_RGB);
 }
@@ -39,6 +40,9 @@ export function fadeIn(scene: Phaser.Scene) {
 export function leave(scene: Phaser.Scene, go: () => void) {
   if (leaving.has(scene)) return;
   leaving.add(scene);
+  // Nothing on the screen takes a tap while it fades out: a button tapped then would act on a scene already leaving
+  // (Resume after Restart, Continue after Retry; SB-T16's fresh read). `fadeIn` turns input on again.
+  scene.input.enabled = false;
   const ms = MOTION.ui.fadeOutMs;
   if (ms <= 0) {
     go();
