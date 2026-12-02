@@ -11,11 +11,11 @@ commit that adds this checklist). iPhone on the home Wi-Fi. In Chrome open
 [192.168.10.18:4174/?motion=a](http://192.168.10.18:4174/?motion=a). Read-only round: nothing is changed on the phone.
 
 **How the page works.** The row of buttons at the top picks the moment: **a**, **b1**, **b2**, **c**, **d**. Each
-moment shows its versions stacked, each with its label above it. They play by themselves and start again every few
+moment shows its versions side by side or stacked, each with its label above it. They play by themselves and start again every few
 seconds; **tap a version to play it again** from the start. **Full** shows one version over the whole page, **Back**
 returns. **Play all** starts every version at once, so you can compare them in step. On tab **d**, once the win
 panel is up a tap on the stage does nothing: tap **Next** on its panel or **Play all** to see it again. On the narrow
-phone screen a label may be cut short ("★ rec..."), so each row below names the recommended version.
+phone screen a label may be cut short after the ★, so each row below names the recommended version.
 
 | Row | Where | Bring back |
 |---|---|---|
@@ -48,6 +48,13 @@ Reply in one line, for example: `R1 A, puff seen · R2 A · R3 B · R4 A · R5 B
 - Seen and left for your eye: the plate landing at a customer covers the customer's face for about a sixth of a
   second while it squashes and fades (where the plate has always landed); in b1 version B the bits round the landing
   are in the plate's colour, so a blue plate's bits are faint on the black bear.
+
+- **The round check** (two runs): 7 findings, 7 fixed, none open. The first run found the blocker above (blank stages
+  at 3x) and four wording faults (the recommended mark cut short, tab d's tap after the win, "eats" in R4, a claim of
+  frame-by-frame looks at every tab); the second confirmed the fix on every tab at 3x and 2x, at three phone sizes,
+  through tab switches, Full, Back and Play all (every stage at least 97% drawn, no page error; blank before the fix),
+  the game's play check at 3x and 2x and two level restarts, and found two wording faults (fixed). It could not
+  tell: anything only the phone shows (touch, frame rate), and the message to you as sent.
 
 ## Results
 
