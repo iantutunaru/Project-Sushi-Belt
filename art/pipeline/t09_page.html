@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sushi Parade: sounds and music to pick (SB-T09)</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; margin: 0; background: #f4ecdf; color: #2b2320; }
+  header { padding: 14px 16px; background: #2b2320; color: #f4ecdf; position: sticky; top: 0; z-index: 2; }
+  header h1 { font-size: 18px; margin: 0 0 4px; }
+  header p { margin: 0; font-size: 13px; opacity: 0.85; }
+  main { padding: 8px 12px 120px; max-width: 760px; margin: 0 auto; }
+  section { background: #fffaf2; border: 1px solid #d8c8b0; border-radius: 10px; margin: 12px 0; padding: 10px 12px; }
+  h2 { font-size: 16px; margin: 2px 0 8px; }
+  .cand { display: grid; grid-template-columns: 34px 1fr auto; gap: 6px 10px; align-items: center; padding: 8px 0; border-top: 1px dashed #e2d4bf; }
+  .cand:first-of-type { border-top: 0; }
+  .tag { font-weight: 700; font-size: 18px; text-align: center; }
+  .meta { font-size: 12px; color: #6b5a4e; }
+  .meta a { color: #6b5a4e; }
+  .rec { font-size: 11px; background: #e8d9a8; border-radius: 4px; padding: 1px 5px; margin-left: 4px; }
+  button { font: inherit; font-size: 15px; padding: 8px 12px; border-radius: 8px; border: 1px solid #8a7462; background: #fff; color: #2b2320; }
+  button:active { background: #eadfce; }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  label.pick { display: flex; align-items: center; gap: 4px; font-size: 13px; }
+  .fmt { display: flex; gap: 12px; align-items: center; font-size: 14px; margin: 4px 0 6px; }
+  footer { position: fixed; bottom: 0; left: 0; right: 0; background: #2b2320; color: #f4ecdf; padding: 10px 12px; display: flex; gap: 8px; align-items: center; z-index: 2; }
+  footer textarea { flex: 1; height: 44px; font-size: 12px; }
+  .now { font-size: 12px; min-height: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sushi Parade: sounds and music to pick</h1>
+  <p>Tap a play button, then pick one per row. Ringer on, volume up. Each file plays as the game would ship it. "On paper" marks my guess before listening; your ear decides.</p>
+  <div class="now" id="now"></div>
+</header>
+<main id="main"></main>
+<footer>
+  <button id="copy">Copy my picks</button>
+  <textarea id="out" readonly placeholder="Your picks appear here; paste them back into the chat."></textarea>
+</footer>
+<script>
+const DATA = /*DATA*/null;
+const STEPS = [0, 200, 400, 700, 900]; // SB-T09-Q4: pentatonic steps in cents
+let ctx = null;
+const buffers = new Map();
+let musicNode = null;
+let fmt = 'm4a';
+const picks = {};
+const now = (t) => (document.getElementById('now').textContent = t);
+
+function audio() {
+  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx.state !== 'running') ctx.resume();
+  return ctx;
+}
+async function buffer(url) {
+  if (!buffers.has(url)) {
+    const p = fetch(url).then((r) => r.arrayBuffer()).then((b) => new Promise((ok, no) => audio().decodeAudioData(b, ok, no)));
+    buffers.set(url, p);
+  }
+  return buffers.get(url);
+}
+async function play(url, { detune = 0, at = 0, loop = false, offset = 0 } = {}) {
+  const c = audio();
+  const b = await buffer(url);
+  const s = c.createBufferSource();
+  s.buffer = b;
+  s.detune.value = detune;
+  s.loop = loop;
+  s.connect(c.destination);
+  s.start(c.currentTime + at, offset);
+  return { node: s, buf: b };
+}
+function stopMusic() {
+  if (musicNode) { try { musicNode.stop(); } catch (e) {} musicNode = null; }
+}
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'on') for (const [ev, f] of Object.entries(v)) e.addEventListener(ev, f);
+    else if (k === 'html') e.innerHTML = v;
+    else e.setAttribute(k, v);
+  }
+  for (const k of kids) e.append(k);
+  return e;
+}
+function credit(c) {
+  const lic = c.url ? `<a href="${c.url}" target="_blank" rel="noopener">${c.licence}</a>` : c.licence;
+  return `${c.credit} · ${lic}`;
+}
+function pickBox(group, id) {
+  const r = el('input', { type: 'radio', name: group, value: id, on: { change: () => (picks[group] = id) } });
+  return el('label', { class: 'pick' }, r, 'pick');
+}
+
+const main = document.getElementById('main');
+main.append(el('section', {}, el('h2', {}, 'Music loops'),
+  el('p', { class: 'meta', html: 'A loop plays on and on, as in the game: listen through the restart, or tap <b>Seam</b> to jump 5 s before it. AAC and MP3 are the same music; if one clicks or pauses at the seam on your phone, say which.' }),
+  el('div', { class: 'fmt' }, 'Format:',
+    el('label', {}, el('input', { type: 'radio', name: 'fmt', checked: '', on: { change: () => (fmt = 'm4a') } }), ' AAC (.m4a)'),
+    el('label', {}, el('input', { type: 'radio', name: 'fmt', on: { change: () => (fmt = 'mp3') } }), ' MP3'),
+    el('button', { on: { click: () => { stopMusic(); now(''); } } }, 'Stop'))));
+
+for (const row of DATA.music) {
+  const sec = el('section', {}, el('h2', {}, row.label));
+  row.cands.forEach((c, i) => {
+    const kb = Math.round(c.files[fmt].bytes / 1024);
+    const go = async (seam) => {
+      stopMusic();
+      const url = c.files[fmt].file;
+      const b = await buffer(url);
+      const r = await play(url, { loop: true, offset: seam ? Math.max(0, b.duration - 5) : 0 });
+      musicNode = r.node;
+      now(`Playing ${row.label} ${i + 1} (${fmt.toUpperCase()}), loop of ${b.duration.toFixed(1)} s`);
+    };
+    sec.append(el('div', { class: 'cand' },
+      el('div', { class: 'tag' }, String(i + 1)),
+      el('div', {}, el('div', { html: credit(c) }),
+        el('div', { class: 'meta' }, `loop ${c.s} s from ${c.start} s · seam match ${Math.round(c.sim * 100)}% · AAC ${Math.round(c.files.m4a.bytes / 1024)} KB, MP3 ${Math.round(c.files.mp3.bytes / 1024)} KB`)),
+      el('div', { class: 'btns' },
+        el('button', { on: { click: () => go(false) } }, 'Play'),
+        el('button', { on: { click: () => go(true) } }, 'Seam'),
+        pickBox(row.id, `${row.id} ${i + 1}`))));
+  });
+  main.append(sec);
+}
+
+for (const cue of DATA.cues) {
+  const sec = el('section', {}, el('h2', {}, cue.label));
+  cue.cands.forEach((c, i) => {
+    const tag = 'ABC'[i];
+    const btns = [el('button', { on: { click: () => play(c.file) } }, 'Play')];
+    if (cue.steps) btns.push(el('button', { on: { click: () => STEPS.forEach((d, j) => play(c.file, { detune: d, at: j * 0.35 })) } }, 'A run'));
+    if (cue.id === 'coin') btns.push(el('button', { on: { click: () => [0, 1, 2, 3, 4].forEach((j) => play(c.file, { at: j * 0.07 })) } }, '5 coins'));
+    if (cue.id === 'tick') btns.push(el('button', { on: { click: () => [0, 1, 2, 3, 4, 5].forEach((j) => play(c.file, { at: j })) } }, '6 s'));
+    if (cue.id === 'tap') btns.push(el('button', { on: { click: () => [0, 1, 2, 3, 4, 5].forEach((j) => play(c.file, { at: j * 0.25 })) } }, 'Fast taps'));
+    btns.push(pickBox(cue.id, `${cue.id} ${tag}`));
+    sec.append(el('div', { class: 'cand' },
+      el('div', { class: 'tag' }, tag),
+      el('div', {}, el('div', { html: credit(c) + (i === 0 ? '<span class="rec">on paper</span>' : '') }),
+        el('div', { class: 'meta' }, `${c.s.toFixed(2)} s · ${Math.round(c.bytes / 102.4) / 10} KB`)),
+      el('div', { class: 'btns' }, ...btns)));
+  });
+  main.append(sec);
+}
+
+document.getElementById('copy').addEventListener('click', async () => {
+  const groups = [...DATA.music.map((m) => m.id), ...DATA.cues.map((c) => c.id)];
+  const text = groups.map((g) => picks[g] ?? `${g} ?`).join(', ');
+  const out = document.getElementById('out');
+  out.value = text;
+  try { await navigator.clipboard.writeText(text); now('Copied. Paste it into the chat.'); } catch (e) { out.select(); now('Select the text and copy it.'); }
+});
+</script>
+</body>
+</html>

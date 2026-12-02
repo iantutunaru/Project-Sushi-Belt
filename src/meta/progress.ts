@@ -8,6 +8,8 @@ export interface Settings {
   sound: boolean;
   music: boolean;
   haptics: boolean;
+  /** The Motion switch (SB-T16-Q8): off means no camera shake, no confetti, no idle motion, thinner bursts. */
+  motion: boolean;
 }
 
 export interface Progress {
@@ -31,14 +33,15 @@ export interface Progress {
   cardsSeen: DishId[];
 }
 
-export function freshProgress(firstLevel: number): Progress {
+/** `motion`: the Motion switch's first position, from the device's reduced-motion setting (SB-T16-Q8). */
+export function freshProgress(firstLevel: number, motion = true): Progress {
   return {
     level: firstLevel,
     finished: false,
     coins: 0,
     owned: [],
     placed: Object.fromEntries(DECOR_SLOTS.map((s) => [s, null])) as Record<DecorSlot, string | null>,
-    settings: { sound: true, music: true, haptics: true },
+    settings: { sound: true, music: true, haptics: true, motion },
     noAds: false,
     guided: false,
     inLevel: false,

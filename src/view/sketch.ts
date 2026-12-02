@@ -75,10 +75,28 @@ export class Sketch {
   }
 }
 
+/**
+ * True when `key` already holds a texture of `w` x `h` pixels: a baked key's drawing depends only on its size, so it
+ * is kept, not baked again. A level restart then bakes nothing it baked before, and scenes running side by side (the
+ * motion options page, SB-T16) never remove a texture another scene still shows. A key at another size (another
+ * level's meter, another device ratio) is removed and baked again.
+ */
+export function keepBaked(scene: Phaser.Scene, key: string, w: number, h: number) {
+  if (!scene.textures.exists(key)) return false;
+  const src = scene.textures.get(key).source[0];
+  // A dynamic texture stores an odd size rounded up to even (Phaser's `forceEven`), so 120 x 9 is kept as 120 x 10.
+  // Compared with the exact size only, a key at an odd size never matched: each stage of the options page removed the
+  // texture the stages before it showed, and they drew nothing at a 3x screen (SB-T16 round 1's check).
+  const fits = (have: number, want: number) => have === want || have === want + (want % 2);
+  if (src && fits(src.width, w) && fits(src.height, h)) return true;
+  scene.textures.remove(key);
+  return false;
+}
+
 /** Bake a shape drawn by `draw` (design pixels, in `box`) into a plain texture under `key`, once; for images moved
  * every frame. Show it with `.setScale(1 / tex)` and an origin inside the box. */
 export function bakeTexture(scene: Phaser.Scene, key: string, box: Box, tex: number, draw: (g: Phaser.GameObjects.Graphics) => void) {
-  if (scene.textures.exists(key)) scene.textures.remove(key);
+  if (keepBaked(scene, key, Math.ceil(box.w * tex), Math.ceil(box.h * tex))) return;
   const g = scene.make.graphics({}, false);
   draw(g);
   g.setScale(tex).setPosition(-box.x * tex, -box.y * tex);

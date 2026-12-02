@@ -11,6 +11,8 @@ fit a swipe-feed web portal. Hiring reviewers use the result by playing it on an
 the public repo. "Done" means all 15 acceptance criteria in the game brief are met within one working
 week, the itch.io page is live, and the README shows the hours and AI cost.
 
+**Chat size:** quiet zone 330k, planned 400k (SB-T20-Q4: for this project only; judged at the stage close).
+
 ## Safety
 
 This repo and its files are public. Never, without the user's OK:
@@ -32,42 +34,15 @@ This repo and its files are public. Never, without the user's OK:
 - `docs/decisions/`: decision logs, ids `SB-Qnn` (project-wide) and `SB-Txx-Qn` (a ticket's).
 - `docs/research/`: research files, every claim with its source and label.
 - `docs/design/`: Vision, Rules, Backlog and the option sheets.
-- `art/`: art references and their licences (`art/references/SOURCES.md`, reference photos in
-  `art/references/photos.json`), the art pipeline (`art/pipeline/`: LoRA training config and wrapper, job scripts),
-  sprites with their ComfyUI graphs (`art/sprites/`); `art/work/` is gitignored scratch. How to make a sprite: the
-  SB-T03 handoff in `docs/tickets/closed/SB-T03-art-check.md`, and SB-T10's gotchas in
-  `docs/tickets/closed/SB-T10-make-sprites.md`. The game's 47 masters and their size on screen: that ticket's
-  Result. SB-T10's scripts in `art/pipeline/`: `t10_jobs.py` (every job it ran: `round1`, `moods`, `decor`, `chat2`,
-  `paw2` to `paw4`), `t10_picks.py` (`copy`: the picks with their graphs into `art/sprites/t10/`, the coin
-  gold-shifted by `t10_coin_gold.py`), `t10_sheet_r1.py` and `t10_sheet_c2.py` (option sheets and the final sheet at
-  game size), `t10_hand_guide.py` (the hint paw's pose guide); SB-T15's `t15_framing_sheet.py` (the customers' framing)
-  and `t15_plate_sheet.py` (plate fill and dish size options at game size, measured; `--fits`). Credits for the README: `art/references/CREDITS.md`.
+- `art/`: art references and their licences, the pipeline that makes the sprites, the masters with their ComfyUI
+  graphs; `art/work/` is gitignored scratch. The folders, how to make a sprite and every pipeline script:
+  `art/README.md` (SB-T20-Q4).
   **The game's sprite sheets** (SB-T15-Q3, Q4, Q6): `src/assets/sprites/art1.webp` (level 1's board, before the first
   tap) and `art2.webp` (behind play), with their atlases, committed; rebuilt from the masters by
   `python tools/build_sprites.py` (WebP q90 at 2.2 device px per design px), checked by `src/view/art.test.ts` (fails
   when a master changed after the last build); how the code uses them: `src/README.md`, "Art".
-- `tools/`: project scripts (`palette_check.py` and `palette_search.py`: plate colour separation under colour-blind
-  simulation; `comfy_gen.py`: FLUX.2 Klein generation through local ComfyUI; `contact_sheet.py`: sprite sheets at game
-  size; `commons_licence_check.py`: re-reads Wikimedia Commons licences; SB-T10's `commons_search.py` (Commons search
-  filtered to allowed licences, numbered grids, `--get` fetches the picks), `option_sheet.py` (rows of sprites at game
-  size, the plate rim tinted), `sprite_check.py` (dish against plate colour, cut-out edges, body kept across moods),
-  `credits.py` (writes `art/references/CREDITS.md`); SB-T15's `build_sprites.py` (the sprite sheets), `sprite_sizes.py`
-  (bytes per format and density), `screens_sheet.py` (the every-screen sheet from the play check's screenshots),
-  `frame_profile.mjs` (where a frame's time goes, headless at phone size), `frame_trace.mjs` (a Chrome trace headless at
-  iPhone size, CPU slowed 1x/4x/6x: long frames, slow steps, garbage collection, texture uploads), `fps_read.py` (a
-  round's frame-rate file: first 30 s, whole level, the trend, the first tap, per window the long frames near a touch
-  or with a slow step), SB-T18's `frame_read.py` (a round's frames files from `docs/sessions/frames/`: where a slow step's
-  time goes, by part, by WebGL function, by trigger), `board_shot.mjs` and `board_diff.py` (a level's opening board shot the same on every run, two shots compared pixel by pixel: a drawing change that must not change the look), `door_pill_shot.mjs` (the door count's pill for every count of a level at iPhone size, before and after SB-T18-Q1); SB-T17's `panel_margins.py` (the menus' margins measured on play-check screenshots; `art/pipeline/t17_menus.py` makes the Home and panel option sheet); `usage.mjs` (`npm run usage`: cost and time per chat, written into `metrics.md`);
-  SB-T04's `build_size.mjs` (`npm run size`: the game's bytes since SB-T15), `spike_timing.mjs`,
-  `touch_resume_check.mjs`, `results_table.py`, `itch_zip.py`, `make_test_loop.py`: build size, headless timing, a
-  real-touch resume check, the phone results table, the itch.io zip, the test sound); SB-T07's `shot.mjs`
-  (phone-sized screenshots of any link), `tap_read.probe.ts` and `tap_detail.probe.ts` (replay a round's tap files from
-  `docs/sessions/taps/`, print the timing, the moves to the reserve and the bots on the same levels), `round_levels.probe.ts` (round 1's levels), SB-T07 chat 4's `round2_levels.probe.ts` (round 2's picks; the round levels are frozen in `tools/rounds/` so the tap files replay), SB-T07 chat 5's `check_levels.probe.ts` (`npm run levels`: the level table through the checker),
-  `dig_bots.ts` (the probes' bots); SB-T06's `play_check.mjs`:
-  plays the game headless with real touches through every screen (SB-T08: first visit, win, x2 ad, fail, Continue ad,
-  Pause, Home, Shop, Collection, Settings, reloads, reset), screenshots with `SB_SHOTS=<folder>`; SB-T08's
-  `price_table.probe.ts` (coins earned level by level against every price); `difficulty_probe.probe.ts` (`npm run probe`): bots play generated levels on the rules
-  core, win rate per lever; results in `docs/research/difficulty-probe.md`).
+- `tools/`: the project's scripts, one line each by purpose in `tools/README.md` (the checks, probes, a round's
+  files, headless shots, art, release, cost and chat times). A new script gets its line there, not here (SB-T20-Q4).
 - **The game's code:** `index.html` and `src/`. **Read `src/README.md` first**: the module map (layers, the core's
   events, where to add a level, blocker, screen, effect or sprite). Rules core in `src/core/` (no Phaser).
 - `spikes/`: SB-T04's PixiJS and Phaser test scenes, probe and iframe host page, with the phone results in

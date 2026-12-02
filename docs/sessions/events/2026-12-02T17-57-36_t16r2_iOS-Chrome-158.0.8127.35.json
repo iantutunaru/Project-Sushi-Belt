@@ -1,0 +1,106 @@
+{
+  "kind": "events",
+  "round": "t16r2",
+  "browser": "iOS-Chrome-158.0.8127.35",
+  "loadedAt": "2026-12-02T17:57:36.483Z",
+  "events": [
+    {
+      "name": "session_start",
+      "at": "2026-12-02T17:57:36.484Z",
+      "ab": "A"
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-02T17:57:37.204Z",
+      "ab": "A",
+      "data": {
+        "level": 9,
+        "attempt": 1
+      }
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-02T17:57:44.958Z",
+      "ab": "A",
+      "data": {
+        "level": 20,
+        "attempt": 1
+      }
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-02T17:57:46.944Z",
+      "ab": "A",
+      "data": {
+        "s": "52,58,59,50,45,46,55,59,59,60",
+        "avg": 54.33,
+        "long34": 6,
+        "maxGap": 125,
+        "scene": "level",
+        "touches": 12,
+        "inputMax": 20,
+        "longTouch": 0,
+        "longSlow": 3,
+        "stepAvg": 2.99,
+        "stepMax": 61
+      }
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-02T17:57:52.529Z",
+      "ab": "A",
+      "data": {
+        "s": "57,59,60,60,57",
+        "avg": 58.57,
+        "long34": 3,
+        "maxGap": 46,
+        "scene": "level",
+        "touches": 0,
+        "inputMax": 0,
+        "longTouch": 0,
+        "longSlow": 0,
+        "stepAvg": 2.31,
+        "stepMax": 15
+      }
+    },
+    {
+      "name": "session_end",
+      "at": "2026-12-02T17:57:52.530Z",
+      "ab": "A",
+      "data": {
+        "seconds": 16
+      }
+    },
+    {
+      "name": "session_start",
+      "at": "2026-12-02T17:57:54.635Z",
+      "ab": "A"
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-02T17:57:55.169Z",
+      "ab": "A",
+      "data": {
+        "s": "",
+        "avg": 0,
+        "long34": 0,
+        "maxGap": 0,
+        "scene": "level",
+        "touches": 0,
+        "inputMax": 0,
+        "longTouch": 0,
+        "longSlow": 0,
+        "stepAvg": null,
+        "stepMax": 0
+      }
+    },
+    {
+      "name": "session_end",
+      "at": "2026-12-02T17:57:55.170Z",
+      "ab": "A",
+      "data": {
+        "seconds": 1
+      }
+    }
+  ]
+}

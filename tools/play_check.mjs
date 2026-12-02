@@ -57,6 +57,10 @@ const evaluate = async (expr) => (await send('Runtime.evaluate', { expression: e
 await send('Runtime.enable');
 await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 3, mobile: true });
 await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+// SB-T16 (Done when 10): SB_MOTION=off runs the whole check with the device asking for reduced motion, so the game's
+// Motion switch starts off (SB-T16-Q8); the settings step checks the switch's first position and flips it both ways.
+const motionOn = process.env.SB_MOTION !== 'off';
+if (!motionOn) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 
 const load = async (u) => {
   await send('Page.navigate', { url: u });
@@ -228,6 +232,11 @@ await tap('settings');
 await tap('set:sound');
 await shot('settings');
 results.settings = { soundOff: (await state()).settings.sound === false };
+results.settings.motionFirst = (await state()).settings.motion === motionOn;
+await tap('set:motion');
+results.settings.motionFlips = (await state()).settings.motion === !motionOn;
+await tap('set:motion');
+results.settings.motionBack = (await state()).settings.motion === motionOn;
 await tap('close');
 
 // 7. A win with coins to spend: the one detour to Home, the slot pulses, its sheet buys it.

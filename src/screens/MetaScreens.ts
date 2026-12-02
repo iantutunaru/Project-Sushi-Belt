@@ -6,7 +6,7 @@ import type { DishId } from '../core/types';
 import { DISHES, DISH_IDS } from '../data/dishes';
 import { DECOR, DELUXE, DECOR_SLOTS, type DecorItem, type DecorSlot } from '../meta/economy';
 import type { Meta } from '../meta/Meta';
-import { owns } from '../meta/progress';
+import { owns, type Settings } from '../meta/progress';
 import { coinImage, column, MENU, Overlay, panelCorner, TEXT_SIZE, type KitButton } from '../ui/kit';
 import { addLook, ART_SCALE, artScale, deluxePlate, plainPlate, shopFrame, UNKNOWN_PLATE } from '../view/art';
 import { Sketch } from '../view/sketch';
@@ -286,9 +286,10 @@ export class SettingsScreen extends MetaScreen {
     ctx: ScreenCtx,
     onClose: () => void,
     private onReset: () => void,
-    private onSound: (on: boolean) => void,
+    /** A switch changed (the sound and music take it at once, SB-T09 Done when 5). */
+    private onSwitch: (key: keyof Settings) => void,
   ) {
-    const { tops, h } = column([TITLE_H, SET_ROW, SET_ROW, SET_ROW, RESET.h + 5], CY);
+    const { tops, h } = column([TITLE_H, SET_ROW, SET_ROW, SET_ROW, SET_ROW, RESET.h + 5], CY);
     super(ctx, onClose, h, RESET.w + 2 * MENU.pad);
     this.tops = tops;
     this.title(tops[0], 'Settings');
@@ -301,6 +302,8 @@ export class SettingsScreen extends MetaScreen {
       ['sound', 'Sound'],
       ['music', 'Music'],
       ['haptics', 'Haptics'],
+      // SB-T16-Q8: off means no camera shake, no confetti, no idle motion, thinner bursts.
+      ['motion', 'Motion'],
     ] as const;
     rows.forEach(([key, name], i) => {
       const y = this.tops[1 + i] + SET_ROW / 2;
@@ -309,11 +312,11 @@ export class SettingsScreen extends MetaScreen {
       const on = meta.progress.settings[key];
       this.button(tex, { id: `set:${key}`, x: CX + TOGGLE.gap + TOGGLE.w / 2, y, w: TOGGLE.w, h: SET_ROW, label: on ? 'On' : 'Off', role: on ? 'go' : 'off', textSize: TEXT_SIZE.body, onTap: () => {
         meta.setSetting(key, !on);
-        if (key === 'sound') this.onSound(!on);
+        this.onSwitch(key);
         this.rebuild();
       } });
     });
-    this.button(tex, { id: 'reset', x: CX, y: this.tops[4] + RESET.h / 2, w: RESET.w, h: RESET.h, label: 'Reset progress', role: 'danger', textSize: TEXT_SIZE.body + 2, onTap: () => {
+    this.button(tex, { id: 'reset', x: CX, y: this.tops[5] + RESET.h / 2, w: RESET.w, h: RESET.h, label: 'Reset progress', role: 'danger', textSize: TEXT_SIZE.body + 2, onTap: () => {
       new MessageSheet(scene, tex, 'Clear all progress? This cannot be undone.', [
         { id: 'confirmKeep', label: 'Keep', role: 'main', onTap: () => undefined },
         { id: 'confirmClear', label: 'Clear', role: 'danger', onTap: () => this.onReset() },

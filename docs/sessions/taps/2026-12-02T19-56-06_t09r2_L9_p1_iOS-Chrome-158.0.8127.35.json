@@ -1,0 +1,142 @@
+{
+  "kind": "taps",
+  "round": "t09r2",
+  "level": "L9",
+  "stackLook": "peek",
+  "failForm": "B",
+  "ab": "A",
+  "browser": "iOS-Chrome-158.0.8127.35",
+  "viewport": {
+    "w": 390,
+    "h": 675,
+    "dpr": 3
+  },
+  "play": 1,
+  "startedAt": "2026-12-02T19:53:24.595Z",
+  "end": "left",
+  "endTick": 282,
+  "endMs": 108962,
+  "pausedMs": 51271,
+  "taps": [
+    {
+      "tick": 0,
+      "ms": 1776,
+      "slot": -1,
+      "dish": null,
+      "result": "miss",
+      "x": 261,
+      "y": 679,
+      "touch": true
+    },
+    {
+      "tick": 0,
+      "ms": 99723,
+      "slot": -1,
+      "dish": null,
+      "result": "miss",
+      "x": 286,
+      "y": 663,
+      "touch": true
+    },
+    {
+      "tick": 0,
+      "ms": 100336,
+      "slot": -1,
+      "dish": null,
+      "result": "miss",
+      "x": 325,
+      "y": 730,
+      "touch": true
+    },
+    {
+      "tick": 0,
+      "ms": 100523,
+      "slot": -1,
+      "dish": null,
+      "result": "miss",
+      "x": 318,
+      "y": 731,
+      "touch": true
+    },
+    {
+      "tick": 0,
+      "ms": 100970,
+      "slot": -1,
+      "dish": null,
+      "result": "miss",
+      "x": 381,
+      "y": 707,
+      "touch": true
+    },
+    {
+      "tick": 0,
+      "ms": 101756,
+      "slot": -1,
+      "dish": null,
+      "result": "miss",
+      "x": 343,
+      "y": 580,
+      "touch": true
+    },
+    {
+      "tick": 0,
+      "ms": 101953,
+      "slot": -1,
+      "dish": null,
+      "result": "miss",
+      "x": 316,
+      "y": 612,
+      "touch": true
+    },
+    {
+      "tick": 0,
+      "ms": 102088,
+      "slot": -1,
+      "dish": null,
+      "result": "miss",
+      "x": 307,
+      "y": 615,
+      "touch": true
+    },
+    {
+      "tick": 0,
+      "ms": 102914,
+      "slot": 3,
+      "dish": "salmonAvocado",
+      "result": "seat",
+      "x": 416,
+      "y": 397,
+      "touch": true
+    },
+    {
+      "tick": 214,
+      "ms": 106479,
+      "slot": -1,
+      "dish": null,
+      "result": "miss",
+      "x": 251,
+      "y": 622,
+      "touch": true
+    },
+    {
+      "tick": 224,
+      "ms": 106641,
+      "slot": -1,
+      "dish": null,
+      "result": "miss",
+      "x": 255,
+      "y": 646,
+      "touch": true
+    },
+    {
+      "tick": 245,
+      "ms": 106993,
+      "slot": 0,
+      "dish": "salmonAvocado",
+      "result": "seat",
+      "x": 149,
+      "y": 485,
+      "touch": true
+    }
+  ]
+}

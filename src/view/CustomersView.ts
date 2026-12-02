@@ -2,26 +2,33 @@
 // Each customer is an animal, a full-body frame standing on its feet behind the counter, whose layer hides the lower
 // half (SB-T15-Q1, SB-T17-Q22); the door customer full body in the doorway (SB-T17-Q23). Its animal fixed by its place in the
 // queue; moods (SB-T10-Q5): happy while eating, annoyed on every seated customer while the chef's countdown runs
-// (SB-T15-Q2) with the anger mark drawn in code beside the head (SB-T10-Q21), else waiting.
+// (SB-T15-Q2) with the anger mark beside the head (SB-T10-Q21; a sprite since SB-T19-Q4), else waiting.
 //
 // Nothing here renders into a texture during play (SB-T18): on the iPhone each such render costs about 1.2 ms of
 // script, and redrawing every bubble on every core event (about 12 renders) was the game's frame stall. The bubbles
 // are painted frames (SB-T17-Q37, B1 white paper), one per order size and spot size; a spot keeps its dish icons and its ticks as
 // images and only switches what they show, and only when its order or what was delivered changed. Moods, the
 // eating hop and the mark's pulse run every frame.
+//
+// SB-T16's motion (src/fx/motion.ts): a served customer bounces once and cheers, a tick draws itself in, and customers
+// change over in about 0.3 s: the leaver goes out as an image of its own, the arrival travels from the doorway to the
+// seat with its bubble, the next steps into the doorway. Each spot's body and bubble are placed through a transform
+// (where the spot is drawn now against where it stands), so the core's seat is taken at once while the eye sees the
+// walk (SB-T16-Q13).
 import type * as Phaser from 'phaser';
 import type { Sim } from '../core/sim';
 import type { Customer, DishId } from '../core/types';
+import { easeInOutSine, easeInQuad, easeOutBack, easeOutQuad, FxClock, hump, progress } from '../fx/clock';
+import { MOTION, type Motion } from '../fx/motion';
 import { kitText, TEXT_SIZE } from '../ui/kit';
-import { addLook, animalOf, ART_SCALE, customerFrame, plateKey, setLook, type CustomerMood } from './art';
+import { addLook, ANGER_MARK, animalOf, ART_SCALE, customerFrame, plateKey, setLook, type CustomerMood } from './art';
 import { COLOURS, DOOR, DOOR_BADGE, PLATE_R, SEATS } from './layout';
 import { bakeTexture, type Box } from './sketch';
 
-/** The anger mark beside the head: offset from the feet (the frame's pivot) at scale 1, and its size. */
-const ANGER = { dx: 46, dy: -159, s: 13 };
+/** The anger mark beside the head (SB-T19-Q4, an art frame placed by its centre): offset from the feet at scale 1. */
+const ANGER = { dx: 46, dy: -159 };
 /** Where a plate lands at a seat: this far above the feet. */
 const SEAT_POINT_DY = 130;
-const ANGER_KEY = 'anger';
 /** The painted bubble for an order of `n` dishes, at a seat or at the door (the door customer is smaller); placed by
  * its body's centre (tools/build_sprites.py `kit_frames`: body n 38 k + 14 k by 50 k, the tail 12 k under it). */
 const bubbleKey = (door: boolean, n: number) => `kit:bubble:${door ? 'door' : 'seat'}:${n}`;
@@ -54,22 +61,39 @@ interface Spot {
   /** The order the bubble shows now (null: no bubble) and which of its dishes are ticked, one bit per dish. */
   order: readonly DishId[] | null;
   ticked: number;
+  /** Where each bubble part stands when the spot is at rest (its transform is the identity). */
+  base: Map<Phaser.GameObjects.Image, { x: number; y: number; s: number; a: number }>;
+  /** When each dish's tick appeared (the tick drawing in). */
+  tickAt: number[];
+  /** A dish served: the bounce's start, and the happy mood until `cheerUntil`. */
+  bounceAt: number;
+  cheerUntil: number;
+  /** Arriving from the door (or popping in) since `arriveAt`; stepping into the doorway since `stepAt`. */
+  arriveAt: number;
+  stepAt: number;
+  /** The transform was not the identity on the last frame (the parts must be put back once). */
+  moved: boolean;
 }
 
-/** The anger mark (SB-T10-Q21): four red curved strokes round a centre, ink edged, the same on every animal. */
-function drawAnger(g: Phaser.GameObjects.Graphics, s: number) {
-  g.clear();
-  // Each stroke bows in towards the centre and leaves it open, as the mark is drawn in manga.
-  for (const [w, colour] of [[s * 0.4, COLOURS.ink], [s * 0.2, COLOURS.warn]] as const) {
-    g.lineStyle(w, colour, 1);
-    for (let i = 0; i < 4; i++) {
-      const a = (i * Math.PI) / 2 + Math.PI / 4;
-      g.beginPath();
-      g.arc(Math.cos(a) * s * 1.25, Math.sin(a) * s * 1.25, s * 0.8, a + Math.PI - 0.62, a + Math.PI + 0.62);
-      g.strokePath();
-    }
-  }
+/** A spot's drawing transform: its feet at (x, feet), its size times `k`, the bubble's own size times `bk`. */
+interface Place {
+  x: number;
+  feet: number;
+  k: number;
+  alpha: number;
+  bk: number;
 }
+
+/** A customer leaving its seat, drawn as an image of its own while the seat already shows the next one. */
+interface Leaver {
+  img: Phaser.GameObjects.Image;
+  x: number;
+  feet: number;
+  scale: number;
+  at: number;
+}
+
+const NEVER = -1e9;
 
 function drawTick(g: Phaser.GameObjects.Graphics) {
   const r = TICK_R;
@@ -99,6 +123,9 @@ export class CustomersView {
    * length the level can show, so every pill is baked when the scene starts and none during play.
    */
   private badgeWidths = new Map<number, number>();
+  private leavers: Leaver[] = [];
+  /** The first refresh places customers without motion (the level opening). */
+  private settled = false;
 
   /**
    * `bodyDepth` is under the counter (the counter hides the lower body); `depth` is for the bubbles and the badge,
@@ -113,8 +140,9 @@ export class CustomersView {
     private bodyDepth: number,
     seats: number,
     orderSizes: readonly number[] = [],
+    private motion: Motion = MOTION,
+    private clock: FxClock = new FxClock(),
   ) {
-    bakeTexture(scene, ANGER_KEY, { x: -2 * ANGER.s - 4, y: -2 * ANGER.s - 4, w: 4 * ANGER.s + 8, h: 4 * ANGER.s + 8 }, tex, (g) => drawAnger(g, ANGER.s));
     if (orderSizes.length) this.bake(TICK_KEY, TICK_BOX, drawTick);
     for (let s = 0; s < seats; s++) this.spots.push(this.makeSpot(SEATS.xs[s], SEATS.feet, SEATS.xs[s], SEATS.bubbleY, 1, false));
     this.door = this.makeSpot(DOOR.x, DOOR.feet, DOOR.x + DOOR.bubbleDx, DOOR.bubbleY, DOOR.faceScale, true);
@@ -171,14 +199,50 @@ export class CustomersView {
       scale,
       door,
       body: addLook(this.scene, x, feet, customerFrame('cat', 'waiting')).setScale(scale * ART_SCALE).setDepth(this.bodyDepth).setVisible(false),
-      anger: this.scene.add.image(0, 0, ANGER_KEY).setDepth(this.bodyDepth + 0.01).setVisible(false),
+      anger: addLook(this.scene, 0, 0, ANGER_MARK).setDepth(this.bodyDepth + 0.01).setVisible(false),
       bubble: null,
       icons: [],
       ticks: [],
       customer: null,
       order: null,
       ticked: 0,
+      base: new Map(),
+      tickAt: [],
+      bounceAt: NEVER,
+      cheerUntil: NEVER,
+      arriveAt: NEVER,
+      stepAt: NEVER,
+      moved: false,
     };
+  }
+
+  /** A dish served at `seat` (SB-T16, set-down at a customer): one bounce and the happy mood for a moment. */
+  cheer(seat: number) {
+    const s = this.spots[seat];
+    if (!s) return;
+    s.bounceAt = this.clock.now;
+    s.cheerUntil = this.clock.now + this.motion.seat.cheerMs;
+  }
+
+  /**
+   * Customers change over at `seat` (SB-T16-Q13, Q19): `leaver` goes out as an image of its own (it was eating, so
+   * happy); when `arrives`, the customer now in the seat comes from the doorway, and the next steps into the doorway.
+   */
+  changeOver(seat: number, leaver: Customer | null, arrives: boolean) {
+    const s = this.spots[seat];
+    if (!s) return;
+    const now = this.clock.now;
+    if (leaver) {
+      const img = addLook(this.scene, s.x, s.feet, customerFrame(animalOf(leaver.index, this.levelId), 'happy'))
+        .setScale(s.scale * ART_SCALE)
+        .setDepth(this.bodyDepth - 0.001);
+      this.leavers.push({ img, x: s.x, feet: s.feet, scale: s.scale, at: now });
+    }
+    if (arrives) {
+      s.arriveAt = now;
+      s.bounceAt = NEVER;
+      s.cheerUntil = NEVER;
+    }
   }
 
   /** No customers (Home, the board at rest): bodies, bubbles and the door badge hidden. */
@@ -201,6 +265,7 @@ export class CustomersView {
     const seats = sim.customers.seats;
     for (let s = 0; s < this.spots.length; s++) this.drawSpot(this.spots[s], seats[s] ?? null);
     this.drawSpot(this.door, sim.customers.door);
+    this.settled = true;
     // "+N" behind the door customer, "0" when the door customer is the last, nothing once the door is empty.
     const show = !!sim.customers.door;
     const behind = sim.customers.waiting - (show ? 1 : 0);
@@ -223,13 +288,18 @@ export class CustomersView {
   }
 
   private drawSpot(spot: Spot, c: Customer | null) {
+    const prev = spot.customer;
     spot.customer = c;
     spot.body.setVisible(!!c);
+    // A new customer in the doorway steps in (not at the level's opening).
+    if (spot.door && c && prev !== c && this.settled) spot.stepAt = this.clock.now;
     // The bubble is away while its customer eats.
     const order = c && c.state !== 'eating' ? c.order : null;
     let ticked = 0;
     if (order) for (let i = 0; i < order.length; i++) if (c!.delivered[i]) ticked |= 1 << i;
     if (order === spot.order && ticked === spot.ticked) return;
+    const sameOrder = order === spot.order;
+    const prevTicked = spot.ticked;
     spot.order = order;
     spot.ticked = ticked;
 
@@ -247,6 +317,7 @@ export class CustomersView {
     this.bake(TICK_KEY, TICK_BOX, drawTick);
     spot.bubble ??= addLook(this.scene, spot.bubbleX, by, key).setScale(ART_SCALE).setDepth(this.depth + 0.1);
     setLook(spot.bubble, key).setVisible(true);
+    spot.base.set(spot.bubble, { x: spot.bubbleX, y: by, s: ART_SCALE, a: 1 });
     const gap = SEATS.iconGap * k;
     for (let i = 0; i < n; i++) {
       const x = spot.bubbleX - ((n - 1) * gap) / 2 + i * gap;
@@ -255,17 +326,95 @@ export class CustomersView {
         spot.icons[i] = addLook(this.scene, x, by, plateKey(order[i])).setDepth(this.depth + 0.2);
         spot.ticks[i] = this.scene.add.image(0, 0, TICK_KEY).setOrigin(0).setScale(k / this.tex).setDepth(this.depth + 0.3);
       }
-      setLook(spot.icons[i], plateKey(order[i]))
-        .setPosition(x, by)
-        .setScale(((SEATS.iconR * k) / PLATE_R) * ART_SCALE)
-        .setAlpha(done ? 0.35 : 1)
-        .setVisible(true);
-      spot.ticks[i].setPosition(x + TICK_BOX.x * k, by + TICK_BOX.y * k).setVisible(done);
+      const iconS = ((SEATS.iconR * k) / PLATE_R) * ART_SCALE;
+      setLook(spot.icons[i], plateKey(order[i])).setPosition(x, by).setScale(iconS).setAlpha(done ? 0.35 : 1).setVisible(true);
+      spot.base.set(spot.icons[i], { x, y: by, s: iconS, a: done ? 0.35 : 1 });
+      const tick = spot.ticks[i];
+      // A tick that just appeared on the same order draws itself in (SB-T16, set-down at a customer).
+      const fresh = done && !(prevTicked & (1 << i)) && sameOrder && this.settled;
+      if (fresh) spot.tickAt[i] = this.clock.now;
+      else if (!done || !sameOrder) spot.tickAt[i] = NEVER;
+      const tx = x + TICK_BOX.x * k;
+      const ty = by + TICK_BOX.y * k;
+      tick.setPosition(tx, ty).setScale(k / this.tex).setVisible(done);
+      if (fresh && this.motion.seat.tick === 'draw') tick.setCrop(0, 0, 0, tick.height);
+      else if (!fresh) tick.setCrop();
+      spot.base.set(tick, { x: tx, y: ty, s: k / this.tex, a: 1 });
+    }
+    spot.moved = true;
+  }
+
+  /** Where a spot is drawn now: at rest, arriving from the door, stepping into the doorway (SB-T16-Q19). */
+  private placeOf(s: Spot, now: number): Place {
+    const rest: Place = { x: s.x, feet: s.feet, k: 1, alpha: 1, bk: 1 };
+    const m = this.motion.change;
+    if (s.door) {
+      const p = progress(now, s.stepAt, m.doorMs);
+      if (p >= 1) return rest;
+      if (m.style === 'pop') return { ...rest, k: Math.max(0.01, easeOutBack(p)), bk: Math.max(0.01, easeOutBack(p)) };
+      return { ...rest, x: s.x + 34 * (1 - easeOutQuad(p)), alpha: p };
+    }
+    const d = this.door;
+    const doorK = d.scale / s.scale;
+    if (m.style === 'pop') {
+      // The leaver shrinks first; the arrival pops in, its bubble just after.
+      const delay = m.outMs * 0.6;
+      const p = progress(now, s.arriveAt + delay, m.ms);
+      const pb = progress(now, s.arriveAt + delay + m.ms * 0.45, m.ms * 0.7);
+      if (p >= 1 && pb >= 1) return rest;
+      return { ...rest, k: Math.max(0.01, easeOutBack(p)), bk: Math.max(0.01, easeOutBack(pb)) };
+    }
+    const p = progress(now, s.arriveAt, m.ms);
+    if (p >= 1) return rest;
+    if (m.style === 'walk') {
+      const u = easeInOutSine(p);
+      return {
+        x: d.x + (s.x - d.x) * u,
+        feet: d.feet + (s.feet - d.feet) * u - m.hopH * Math.abs(Math.sin(2 * Math.PI * p)),
+        k: doorK + (1 - doorK) * u,
+        alpha: 1,
+        bk: 1,
+      };
+    }
+    const u = easeOutQuad(p);
+    return { x: d.x + (s.x - d.x) * u, feet: d.feet + (s.feet - d.feet) * u - m.hopH * hump(p), k: doorK + (1 - doorK) * u, alpha: 1, bk: 1 };
+  }
+
+  /** Put a spot's bubble parts where its transform says, each from its place at rest. */
+  private placeParts(s: Spot, t: Place) {
+    const bx = t.x + (s.bubbleX - s.x) * t.k;
+    const by = t.feet + (s.bubbleY - s.feet) * t.k;
+    for (const [img, b] of s.base) {
+      if (!img.visible) continue;
+      const x = t.x + (b.x - s.x) * t.k;
+      const y = t.feet + (b.y - s.feet) * t.k;
+      img.setPosition(bx + (x - bx) * t.bk, by + (y - by) * t.bk).setScale(b.s * t.k * t.bk).setAlpha(b.a * t.alpha);
     }
   }
 
-  /** Per-frame: each customer's look and mood, eating customers hop, the anger mark pulses. */
+  /** The leavers' way out (SB-T16-Q19): duck behind the counter, slide off, or shrink away. */
+  private renderLeavers(now: number) {
+    const m = this.motion.change;
+    for (let i = this.leavers.length - 1; i >= 0; i--) {
+      const l = this.leavers[i];
+      const p = progress(now, l.at, m.outMs);
+      if (p >= 1) {
+        l.img.destroy();
+        this.leavers.splice(i, 1);
+        continue;
+      }
+      if (m.style === 'walk') l.img.setPosition(l.x, l.feet + 150 * easeInQuad(p));
+      else if (m.style === 'hop') l.img.setPosition(l.x - 70 * easeInQuad(p), l.feet).setAlpha(1 - p);
+      else l.img.setScale(l.scale * ART_SCALE * Math.max(0.01, 1 - easeInQuad(p)));
+    }
+  }
+
+  /** Per-frame: each customer's look and mood, eating customers hop, the anger mark pulses; SB-T16's motion. */
   render(time: number) {
+    const now = this.clock.now;
+    this.renderLeavers(now);
+    const seat = this.motion.seat;
+    const idle = this.motion.idle;
     for (let i = 0; i < this.all.length; i++) {
       const s = this.all[i];
       const c = s.customer;
@@ -275,15 +424,55 @@ export class CustomersView {
       }
       const seated = i < this.spots.length;
       const eating = c.state === 'eating';
-      const mood: CustomerMood = eating ? 'happy' : seated && this.warning ? 'annoyed' : 'waiting';
+      const cheering = now < s.cheerUntil;
+      const mood: CustomerMood = eating || cheering ? 'happy' : seated && this.warning ? 'annoyed' : 'waiting';
       setLook(s.body, customerFrame(animalOf(c.index, this.levelId), mood));
+      const t = this.placeOf(s, now);
       const hop = eating ? Math.abs(Math.sin(time / 110)) * 0.08 : 0;
-      s.body.setScale(s.scale * (1 - hop * 0.5) * ART_SCALE, s.scale * (1 + hop) * ART_SCALE);
+      const bounce = seat.bounce * hump(progress(now, s.bounceAt, seat.bounceMs));
+      // Breathing at rest (SB-T16-Q10): each spot on its own period and phase, so no two customers breathe in step.
+      const breathe = idle.breathe * Math.sin((2 * Math.PI * now) / (idle.breatheMs * (1 + idle.spread * (i % 3))) + i * idle.phaseStep);
+      const k = s.scale * t.k * ART_SCALE;
+      s.body
+        .setPosition(t.x, t.feet)
+        .setScale(k * (1 - hop * 0.5 - bounce * 0.5 - breathe * 0.5), k * (1 + hop + bounce + breathe))
+        .setAlpha(t.alpha);
+      const moving = t.x !== s.x || t.feet !== s.feet || t.k !== 1 || t.alpha !== 1 || t.bk !== 1;
+      if (moving || s.moved) {
+        this.placeParts(s, t);
+        s.moved = moving;
+      }
+      // Ticks drawing in, left to right (or popping in).
+      for (let d = 0; d < s.ticks.length; d++) {
+        const at = s.tickAt[d] ?? NEVER;
+        if (at === NEVER) continue;
+        const tick = s.ticks[d];
+        const p = progress(now, at, seat.tickMs);
+        if (seat.tick === 'draw') tick.setCrop(0, 0, tick.width * easeOutQuad(p), tick.height);
+        else {
+          // Popped about its middle: the tick's origin is its top-left, so the position moves with the scale (scaled
+          // about the origin, it grew out of the icon's corner, seen frozen in chat 3).
+          const b = s.base.get(tick);
+          if (b) {
+            const bx = t.x + (s.bubbleX - s.x) * t.k;
+            const by = t.feet + (s.bubbleY - s.feet) * t.k;
+            const x = bx + (t.x + (b.x - s.x) * t.k - bx) * t.bk;
+            const y = by + (t.feet + (b.y - s.feet) * t.k - by) * t.bk;
+            const full = b.s * t.k * t.bk;
+            const f = Math.max(0.01, easeOutBack(p));
+            tick.setScale(full * f).setPosition(x + ((1 - f) * tick.width * full) / 2, y + ((1 - f) * tick.height * full) / 2);
+          }
+        }
+        if (p >= 1) {
+          s.tickAt[d] = NEVER;
+          tick.setCrop();
+        }
+      }
       const angry = mood === 'annoyed';
       s.anger.setVisible(angry);
       if (angry) {
         const pulse = 1 + 0.18 * Math.abs(Math.sin(time / 150));
-        s.anger.setPosition(s.x + ANGER.dx * s.scale, s.feet + ANGER.dy * s.scale).setScale(pulse / this.tex);
+        s.anger.setPosition(t.x + ANGER.dx * s.scale * t.k, t.feet + ANGER.dy * s.scale * t.k).setScale(pulse * ART_SCALE);
       }
     }
   }

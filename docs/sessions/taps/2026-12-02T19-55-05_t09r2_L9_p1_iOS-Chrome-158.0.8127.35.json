@@ -1,0 +1,32 @@
+{
+  "kind": "taps",
+  "round": "t09r2",
+  "level": "L9",
+  "stackLook": "peek",
+  "failForm": "B",
+  "ab": "A",
+  "browser": "iOS-Chrome-158.0.8127.35",
+  "viewport": {
+    "w": 390,
+    "h": 675,
+    "dpr": 3
+  },
+  "play": 1,
+  "startedAt": "2026-12-02T19:53:24.595Z",
+  "end": "left",
+  "endTick": 0,
+  "endMs": 98822,
+  "pausedMs": 189,
+  "taps": [
+    {
+      "tick": 0,
+      "ms": 1776,
+      "slot": -1,
+      "dish": null,
+      "result": "miss",
+      "x": 261,
+      "y": 679,
+      "touch": true
+    }
+  ]
+}

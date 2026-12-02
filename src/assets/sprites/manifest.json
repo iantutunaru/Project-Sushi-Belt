@@ -3,14 +3,14 @@
  "quality": 90,
  "sheets": {
   "art1": {
-   "frames": 52,
+   "frames": 61,
    "size": "2048x2048",
-   "bytes": 652830
+   "bytes": 693832
   },
   "art2": {
-   "frames": 27,
+   "frames": 30,
    "size": "2048x1024",
-   "bytes": 264370
+   "bytes": 303684
   },
   "board": {
    "frames": 7,
@@ -19,7 +19,7 @@
   }
  },
  "inputs": {
-  "script": "d209c7fd2e2f2e27",
+  "script": "87e57645c40f06bc",
   "art/pipeline/t17_kit.py": "46544194d859791c",
   "art/pipeline/t17_pop.py": "bf94106f0ab64066",
   "art/sprites/sbt03/california.png": "20ee8f4639b680e7",
@@ -91,6 +91,12 @@
   "art/sprites/t17/kit_panel.png": "f7cbb4fdf843e219",
   "art/sprites/t17/kit_round.png": "16cbb768c574ed95",
   "art/sprites/t17/logo.png": "dca4f67f8ebe4632",
-  "art/sprites/t17/tray_hole.png": "c0610eda4e8754c8"
+  "art/sprites/t17/tray_hole.png": "c0610eda4e8754c8",
+  "art/sprites/t19/anger_mark.png": "17aa2026088e5e7b",
+  "art/sprites/t19/frost_cracked.png": "d49104008f39b288",
+  "art/sprites/t19/frost_whole.png": "5b6f08a21ff9726a",
+  "art/sprites/t19/pair_board.png": "9d262c74bdd1e6d5",
+  "art/sprites/t19/strike_star.png": "e066ccdc8b1456fb",
+  "art/sprites/t19/strike_star_lost.png": "0fcab2bc53ac4247"
  }
 }

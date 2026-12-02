@@ -7,6 +7,7 @@
 import type * as Phaser from 'phaser';
 import { DECOR_SLOTS, type DecorSlot } from '../meta/economy';
 import { addLook, ART_SCALE, artScale, BACKDROP, BOARD_LAYERS, CURTAIN_PLAIN, decorFrame, setLook } from './art';
+import type { Motion } from '../fx/motion';
 import { drawEmptySlot } from './decorLook';
 import { BOARD_DEPTH, COLOURS, DECOR_LAYOUT, WALL_FOOT } from './layout';
 import { bakeTexture, type Box } from './sketch';
@@ -43,8 +44,9 @@ export function decorCopies(slot: DecorSlot): Copy[] {
   }
 }
 
+// The lanterns and their cord hang in front of the wall picture (SB-T21-Q1: the second lantern was hidden behind it).
 const SLOT_DEPTH: Record<DecorSlot, number> = {
-  lantern: BOARD_DEPTH.wallDecor,
+  lantern: BOARD_DEPTH.wallDecor + 0.02,
   wallArt: BOARD_DEPTH.wallDecor,
   plant: BOARD_DEPTH.plants,
   sign: BOARD_DEPTH.runner,
@@ -76,7 +78,7 @@ export class DecorView {
       g.lineStyle(1.4, COLOURS.ink, 1);
       for (const x of lantern.xs) g.lineBetween(x, cord.y, x, lantern.top + 1);
     });
-    this.cord = scene.add.image(cord.x0, cord.y - 2, CORD_KEY).setOrigin(0).setScale(1 / tex).setDepth(BOARD_DEPTH.wallDecor - 0.01).setVisible(false);
+    this.cord = scene.add.image(cord.x0, cord.y - 2, CORD_KEY).setOrigin(0).setScale(1 / tex).setDepth(BOARD_DEPTH.wallDecor + 0.01).setVisible(false);
     if (home) {
       this.g = scene.add.graphics().setDepth(BOARD_DEPTH.plants + 0.05);
       for (const slot of DECOR_SLOTS)
@@ -93,6 +95,32 @@ export class DecorView {
   set(placed: Record<DecorSlot, string | null>) {
     this.placed = { ...placed };
     this.draw(0);
+  }
+
+  /**
+   * SB-T16 (Done when 5): an item just placed in this slot drops into it and settles; returns where each copy lands, for
+   * the burst.
+   */
+  landed(slot: DecorSlot, m: Motion['home']): { x: number; y: number }[] {
+    const imgs = this.items.get(slot) ?? [];
+    const copies = decorCopies(slot);
+    const id = this.placed[slot] ?? (slot === 'curtain' ? CURTAIN_PLAIN : null);
+    if (!id) return [];
+    const s = artScale(id === CURTAIN_PLAIN ? id : decorFrame(id));
+    return imgs.map((img, i) => {
+      // The rest place from the layout, not the image: a drop still running would leave it mid-way (the fresh read).
+      const y = copies[i].y;
+      this.scene.tweens.killTweensOf(img);
+      img.setScale(s).setY(y - m.drop).setAlpha(0);
+      this.scene.tweens.chain({
+        targets: img,
+        tweens: [
+          { y, alpha: 1, duration: m.dropMs, ease: 'Quad.easeIn' },
+          { scaleY: s * (1 - m.settle), duration: m.settleMs, yoyo: true, ease: 'Quad.easeOut' },
+        ],
+      });
+      return { x: img.x, y };
+    });
   }
 
   /** Pulse one slot (the first purchase), or none. */

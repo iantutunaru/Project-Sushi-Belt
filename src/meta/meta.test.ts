@@ -143,6 +143,21 @@ describe('save (Done when 5)', () => {
     expect(p.placed.sign).toBeNull();
   });
 
+  it('the Motion switch starts from the device setting and is kept in the save (SB-T16-Q8)', () => {
+    expect(freshProgress(1).settings.motion).toBe(true);
+    expect(freshProgress(1, false).settings.motion).toBe(false);
+    const store = new MemStore();
+    expect(loadProgress(store, 1, isLevel, false).progress.settings.motion).toBe(false);
+    // A save from before the switch takes the device's setting; a saved choice wins over it.
+    store.setItem(SAVE_KEY, JSON.stringify({ v: SAVE_VERSION, progress: { level: 1, settings: { sound: false, music: true, haptics: true } } }));
+    expect(loadProgress(store, 1, isLevel, false).progress.settings.motion).toBe(false);
+    expect(loadProgress(store, 1, isLevel, true).progress.settings.motion).toBe(true);
+    const p = freshProgress(1, true);
+    p.settings.motion = false;
+    saveProgress(store, p);
+    expect(loadProgress(store, 1, isLevel, true).progress.settings.motion).toBe(false);
+  });
+
   it('reset removes the save', () => {
     const store = new MemStore();
     saveProgress(store, freshProgress(1));

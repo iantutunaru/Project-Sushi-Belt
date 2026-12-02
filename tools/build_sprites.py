@@ -23,7 +23,7 @@ the bubbles at their sizes, the 9 icons (art1), the flat runners for the shop (a
 t17_kit and t17_pop (nine, bubble, recolour, the bar's darkening), tracked as inputs.
 """
 import argparse, hashlib, io, json, os, sys
-from PIL import Image, ImageChops, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 T10, SBT03 = os.path.join(ROOT, "art", "sprites", "t10"), os.path.join(ROOT, "art", "sprites", "sbt03")
@@ -74,12 +74,19 @@ BACKDROP = (540, 172)  # the strip on the back wall, its foot on the floor (src/
 used = {}
 
 
+T19 = os.path.join(ROOT, "art", "sprites", "t19")
+# SB-T19 (Q4 to Q6): the anger mark, the linked pair's board and the frost, which were drawn in code. Design px.
+MARK_W = 40  # the sticker's larger side (SB-T19-Q7: 52 ran into the next order bubble; the code-drawn mark was about 25)
+PAIR_BOARD = (140, 78)  # layout.ts PAIR.boardW, boardH
+FROST_W = 96  # (PLATE_R + 4) * 2, the code-drawn frost's width; flattened to the plate's ellipse
+STAR_D = 92  # SB-T19-Q8: the strike star's larger side at the Win panel's size (src/view/art.ts STAR_D); the bar shows it at 28
+
+
 def master(name):
     p = os.path.join(T10, name + ".png")
-    if not os.path.exists(p):
-        p = os.path.join(SBT03, name + ".png")
-    if not os.path.exists(p):
-        p = os.path.join(T17, name + ".png")
+    for folder in (SBT03, T17, T19):
+        if not os.path.exists(p):
+            p = os.path.join(folder, name + ".png")
     used[os.path.relpath(p, ROOT).replace("\\", "/")] = p
     return Image.open(p).convert("RGBA")
 
@@ -298,6 +305,30 @@ def frames():
     bd.paste(bd.crop((px(32), 0, px(58), h)), (px(6), 0))
     bd.paste(bd.crop((px(32), 0, px(38), h)), (0, 0))
     f["backdrop"] = (1, bd.convert("RGBA"), (0, 0))
+    # SB-T19. The anger mark on art1: every seated customer is annoyed while the chef's countdown runs, which level 1
+    # can reach (an idle player loses on every level). Its white sticker edge, no shadow (as the code-drawn mark).
+    mark = fit(master("anger_mark"), px(MARK_W))
+    f["anger"] = (1, mark, (mark.width / 2, mark.height / 2))
+    # The strike stars (Q8), kept and lost (art/pipeline/t19_stars.py: the gold shift, the lost grey from the same
+    # picture), on art1 (the top bar shows them on level 1), with the hard shadow as the code-drawn ones; pivot centre.
+    for key, name in (("star", "strike_star"), ("starLost", "strike_star_lost")):
+        star = fit(master(name), px(STAR_D))
+        f[key] = (1, *frame(star, (star.width / 2, star.height / 2)))
+    # The pair's board (Q5) at PAIR.boardW x boardH with the hard shadow, pivot on the board's centre; art2, as linked
+    # pairs come after level 1 (SB-T14-Q1).
+    board = trim(master("pair_board")).resize((px(PAIR_BOARD[0]), px(PAIR_BOARD[1])), Image.LANCZOS)
+    f["pairBoard"] = (2, *frame(board, (board.width / 2, board.height / 2)))
+    # The frost (Q6; SB-T21-Q2), see-through (art/pipeline/t19_cut.py, ice at 0.85 over the dish, the rim clear), flattened to the plate
+    # disc's ellipse (its height against its width). Both steps share one shape (the cracked step was clipped to the
+    # whole one's); no shadow; pivot the centre. art2: frozen plates come after level 1 (SB-T14-Q2). Keys as
+    # src/view/art.ts frostFrame: 2 whole, 1 cracked.
+    disc = fit(fill_plate(DISHES["california"][2], FILL), px(PLATE_D))
+    fw, fh = px(FROST_W), px(FROST_W * disc.height / disc.width)
+    whole = master("frost_whole")
+    box = whole.getchannel("A").getbbox()  # one box for both steps, so the cracked one lies exactly on the whole
+    for steps, im in ((2, whole), (1, master("frost_cracked"))):
+        im = im.crop(box).resize((fw, fh), Image.LANCZOS)
+        f[f"frost:{steps}"] = (2, im, (fw / 2, fh / 2))
     return f
 
 
@@ -335,11 +366,11 @@ KIT_RECOLOUR = {"go": 0x2F8F4E, "main": 0x4F67A8}
 KIT_ROUND = {"main": 0x4F67A8, "danger": 0xD8342C, "off": 0x8A8F9C}
 ICONS = ["pause", "home", "shop", "collection", "settings", "close", "restart", "play", "ad"]
 # The order bubbles (src/view/CustomersView.ts bubbleShape: w = n 38 k + 14 k, h 50 k, the tail 12 k under it), the
-# chef's (src/view/layout.ts CHEF: 92 x 72, the tail 14 under it).
+# chef's (src/view/layout.ts CHEF: 133 x 104, the tail 20 under it; SB-T19-Q10, was 92 x 72 and 14).
 BUBBLE_ICON_GAP, BUBBLE_BODY_H, BUBBLE_TAIL = 38, 50, 12
 BUBBLE_MIN_W = 62  # SB-T17-Q63: a one-dish bubble at 52 x 50 read tall; the body is never narrower than this
 DOOR_K = 0.65
-CHEF_BUBBLE = (92, 72, 14)
+CHEF_BUBBLE = (133, 104, 20)
 
 
 def pipeline():
@@ -433,6 +464,57 @@ def kit_frames():
     return f
 
 
+# SB-T16: the effects' particle pieces, drawn here (no master): white, tinted in the game (a burst in a plate's colour,
+# gold, confetti colours), with an ink edge where a paper piece has one, so they read as the stickers' paper. On art1,
+# so a burst batches with the plates (one texture per batch on phones, SB-T16 facts). Design px; pivot the centre.
+FX = {
+    "fx:bit": ("rect", 12, 8, 1.4),       # a paper bit of the order burst
+    "fx:confetti": ("rect", 7, 14, 1.2),  # the win's confetti
+    "fx:spark": ("star", 22, 22, 1.4),    # the deluxe burst's gold sparks, the stars' stamp
+    "fx:puff": ("puff", 26, 26, 0),       # the soft puff where a plate leaves the belt
+    "fx:ring": ("ring", 44, 44, 3.0),     # a ripple round a landing
+    "fx:dot": ("dot", 12, 12, 0),         # a plain round bit
+}
+
+
+def fx_frames():
+    """name -> (group, image, pivot px): the particle pieces, drawn at 4x and scaled down for smooth edges."""
+    f = {}
+    ss = 4
+    for name, (kind, w, h, edge) in FX.items():
+        W, H = px(w) * ss, px(h) * ss
+        im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        e = max(1, round(edge * DENSITY * ss))
+        if kind == "rect":
+            d.rounded_rectangle((0, 0, W - 1, H - 1), radius=min(W, H) // 4, fill=INK + (255,))
+            d.rounded_rectangle((e, e, W - 1 - e, H - 1 - e), radius=max(1, min(W, H) // 4 - e), fill=(255, 255, 255, 255))
+        elif kind == "star":
+            import math
+            cx, cy = W / 2, H / 2
+            def pts(r, k):
+                out = []
+                for i in range(8):
+                    a = -math.pi / 2 + i * math.pi / 4
+                    rr = r if i % 2 == 0 else r * k
+                    out.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
+                return out
+            d.polygon(pts(W / 2 - 1, 0.42), fill=INK + (255,))
+            d.polygon(pts(W / 2 - 1 - e * 1.6, 0.36), fill=(255, 255, 255, 255))
+        elif kind == "puff":
+            # A soft disc: white, alpha falling off from the middle.
+            for r in range(W // 2, 0, -1):
+                a = round(255 * (1 - (r / (W / 2)) ** 2) ** 0.8)
+                d.ellipse((W / 2 - r, H / 2 - r, W / 2 + r, H / 2 + r), fill=(255, 255, 255, a))
+        elif kind == "ring":
+            d.ellipse((0, 0, W - 1, H - 1), outline=(255, 255, 255, 255), width=e)
+        elif kind == "dot":
+            d.ellipse((0, 0, W - 1, H - 1), fill=(255, 255, 255, 255))
+        im = im.resize((W // ss, H // ss), Image.LANCZOS)
+        f[name] = (1, im, (im.width / 2, im.height / 2))
+    return f
+
+
 def skyline(items, order, width):
     """Each frame goes where the top of what is already placed under it is lowest (then leftmost)."""
     sky = [PAD] * width  # the lowest free y in every column
@@ -480,6 +562,7 @@ def inputs_hash():
 def build():
     fr = frames()
     fr.update(kit_frames())
+    fr.update(fx_frames())
     for n, (im, pv) in board_frames().items():
         fr[n] = ("board", im, pv)
     os.makedirs(OUT, exist_ok=True)

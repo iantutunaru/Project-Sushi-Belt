@@ -1,6 +1,6 @@
 # SB-T11 Portal fit and release check
 
-**Model:** Opus, high effort. **Size:** 1 to 2 chats (a second one if the first-play test brings fixes).
+**Model:** Opus, high effort. **Size:** 3 chats (SB-T20-Q14; was 1 to 2).
 **Depends on:** SB-T09 (the game complete: art, juice, audio). **Settles:** criteria 5, 6, 7 and 12 to 14 measured
 on the finished game; criterion 1 tested with two first-time players; all 15 criteria listed with their evidence
 before the page is made.
@@ -16,7 +16,13 @@ leave a table of the 15 acceptance criteria (`docs/brief.md`) with evidence for 
   difference.
 - Frame tests so far (SB-T04): the cross-origin host page (`spikes/host/`, the servers in `.claude/launch.json`),
   a draft itch.io upload; pause on `visibilitychange`, `blur` and scroll-out under half, resume only on a tap.
-  Music did not exist then.
+  Music did not exist then. Since SB-T09 (round 2, `docs/sessions/SB-T09-r2.md`): on the bare page, with music, the
+  pause after the Home Screen, a lock and a tab switch is silent and the sound comes back after the tap, in iPhone
+  Chrome and Safari; a loop that loads during a pause waits for the resume (`tools/sound_check.mjs` row 5). Not yet
+  tried inside the itch.io frame.
+- Changed after SB-T09's round, not yet seen on the phone (SB-T21): the lanterns in front of the wall picture, and the
+  frozen plate's new frost (the dish frozen, the coloured rim clear, SB-T21-Q2); a phone row on a level with ice
+  (level 9) looks at both.
 - Targets (SB-Q13): under 3 MB on the wire to the first level, under 5 MB in total. Criterion 5: loads in about
   15 s or less on a mid-range phone. Criterion 13: playable within about 3 s.
 - The user's phone is an iPhone 13, faster than mid-range. Whether an Android phone can be borrowed was not
@@ -76,11 +82,16 @@ leave a table of the 15 acceptance criteria (`docs/brief.md`) with evidence for 
 
 Rounds: at most two in a chat (ticket rule 8); the phone checks are one round, the first-play test the other.
 
+Chats (SB-T20-Q14): chat 1, the facts check, the questions, the analytics audit, the A/B switch, size and load,
+the release check and the phone round's checklist; chat 2, after the phone round and the draft upload: their
+results, the fixes and the first-play test's script; chat 3, after the two players: the findings fixed, the
+criteria table, the fresh read and the close. Each long step of the user's ends its chat (rule 8).
+
 ## Decisions
 
 | Id | Decision |
 |---|---|
 
-## Run log
-
 ## Handoff
+
+## Run log

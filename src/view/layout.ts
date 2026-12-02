@@ -29,14 +29,6 @@ export const COLOURS = {
   /** The tap hint's pulsing ring. */
   hint: 0xffe066,
   /** A strike marker kept, and one lost (SB-T07-Q24). */
-  star: 0xf6c13b,
-  starLost: 0x8a8f9c,
-  /** The linked pair's wooden board (SB-T14-Q1; placeholder, rules section 8: drawn in code). */
-  board: 0xa8743f,
-  boardGrain: 0x7a5028,
-  /** Frost over a frozen plate (SB-T14-Q2). */
-  ice: 0xc4e8f7,
-  iceEdge: 0x4f9fcf,
 };
 
 /** A linked pair on the belt (SB-T14-Q1): two smaller plates side by side along the belt, on one board. */
@@ -119,15 +111,19 @@ export const HIT_R = 64;
  * (src/view/world.ts CHEF_SCREEN): x, his centre y and his scale; `bubbleY` is the waiting plate's speech bubble over
  * his head; the countdown on a small placard on the station's front edge (SB-T17-Q14).
  */
+/** The chef's bubble (SB-T19-Q10, was 92 x 72 with a 14 px tail): body w x h and the tail under it; tools/build_sprites.py CHEF_BUBBLE. */
+const CHEF_BUBBLE = { w: 133, h: 104, tail: 20 };
 export const CHEF = {
   x: CHEF_SCREEN.x,
   y: CHEF_SCREEN.centreY,
   s: CHEF_SCREEN.s,
   w: 110,
   h: 150,
-  bubbleY: CHEF_SCREEN.headY - 72 / 2 - 6,
-  bubbleW: 92,
-  bubbleH: 72,
+  // The bubble's body centre: its tail's tip 8 px into the hat, as at SB-T17's size.
+  bubbleY: CHEF_SCREEN.headY - CHEF_BUBBLE.h / 2 - CHEF_BUBBLE.tail + 8,
+  bubbleW: CHEF_BUBBLE.w,
+  bubbleH: CHEF_BUBBLE.h,
+  bubbleTail: CHEF_BUBBLE.tail,
   count: { x: COUNTDOWN_SCREEN.x, y: COUNTDOWN_SCREEN.y, w: 38, h: 36 },
 };
 

@@ -2,15 +2,16 @@
 // (thin ink lines, SB-T17-Q6: images of one baked line, each stretched between its two projected ends) and the plates
 // riding on it, each projected from the world and scaled by its depth (src/view/world.ts). Also finds the plate under
 // a tap; the tap area scales with the plate (SB-T17-Q8).
-import type * as Phaser from 'phaser';
+import * as Phaser from 'phaser';
 import type { Sim } from '../core/sim';
 import type { Plate } from '../core/types';
-import { ART_SCALE, plateKey } from './art';
+import { easeInQuad, FxClock, hump, progress } from '../fx/clock';
+import { MOTION, type Motion } from '../fx/motion';
+import { ART_SCALE, frostFrame, PAIR_BOARD, plateKey } from './art';
 import { BOARD_DEPTH, CHEF, COLOURS, depthAt, HIT_R, PAIR } from './layout';
 import { bakeTexture } from './sketch';
 import { KeyedSprites } from './sprites';
 import { stackOffsetY } from './stackLook';
-import { BOARD_KEY, BOARD_ORIGIN, frostKey } from './textures';
 import { BAND, BELT_H, beltScreen, beltWorld, project, type ScreenPoint } from './world';
 
 const SLATS = 36;
@@ -36,11 +37,15 @@ export class BeltView {
   private shakes = new Map<number, number>();
   /** Plate id -> time the chef set it down away from the hatch. */
   private slides = new Map<number, number>();
+  /** Plate id -> the effects' clock when the chef set it down at the hatch (SB-T16, the chef's drop). */
+  private drops = new Map<number, number>();
   private spilled = false;
 
   constructor(
     private scene: Phaser.Scene,
     private tex: number,
+    private motion: Motion = MOTION,
+    private clock: FxClock = new FxClock(),
   ) {
     bakeTexture(scene, SLAT_KEY, { x: -SLAT_LEN / 2, y: -1.5, w: SLAT_LEN, h: 3 }, tex, (g) => {
       g.lineStyle(1.3, COLOURS.ink, 0.35);
@@ -62,6 +67,26 @@ export class BeltView {
   /** The chef set this plate into a spot away from the hatch: draw it moving from his hands to its spot. */
   slide(plateId: number) {
     this.slides.set(plateId, this.scene.time.now);
+  }
+
+  /** The chef set this plate down at the hatch (SB-T16-Q12): it drops onto the belt and settles. */
+  dropIn(plateId: number) {
+    this.drops.set(plateId, this.clock.now);
+  }
+
+  /** The chef's drop: how far above its spot a plate is drawn now (design px at scale 1), and its squash. */
+  private dropOf(plateId: number, now: number): { dy: number; q: number } {
+    const at = this.drops.get(plateId);
+    if (at === undefined) return { dy: 0, q: 0 };
+    const m = this.motion.chef;
+    // The fall takes the first 60% of the time, the squash the rest.
+    const fall = progress(now, at, m.ms * 0.6);
+    const settle = progress(now, at + m.ms * 0.6, m.ms * 0.4);
+    if (settle >= 1) {
+      this.drops.delete(plateId);
+      return { dy: 0, q: 0 };
+    }
+    return { dy: m.drop * (1 - easeInQuad(fall)), q: fall >= 1 ? m.squash * hump(settle) : 0 };
   }
 
   /** Where to draw a spot's plate: its spot, or on the way there from the chef's hands while he sets it down. */
@@ -99,11 +124,19 @@ export class BeltView {
     this.plates.clear();
   }
 
-  /** A strike (SB-T07-Q26): the plates pushed off the chef's spot tumble off the belt and fade. */
+  /**
+   * A strike (SB-T07-Q26): the plates pushed off the chef's spot tumble off the belt and fade; SB-T16 (Done when 4):
+   * they flash white first, for `strike.flashMs`.
+   */
   drop(fallen: readonly Plate[]) {
     const imgs = fallen.flatMap((p) => [this.plates.detach(p.id), this.plates.detach(boardId(p.id)), this.plates.detach(frostId(p.id))]);
+    const flashMs = this.motion.strike.flashMs;
     for (const img of imgs) {
       if (!img) continue;
+      if (flashMs > 0) {
+        img.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
+        this.scene.time.delayedCall(flashMs, () => img.active && img.clearTint().setTintMode(Phaser.TintModes.MULTIPLY));
+      }
       this.scene.tweens.add({
         targets: img,
         y: img.y + 140 + Math.random() * 60,
@@ -165,6 +198,10 @@ export class BeltView {
       const depth = depthAt(p.depth);
       const until = this.shakes.get(plate.id) ?? 0;
       const dx = until > now ? Math.sin(now / 22) * 7 * k * ((until - now) / SHAKE_MS) : 0;
+      const drop = this.dropOf(plate.id, this.clock.now);
+      const dy = -drop.dy * k;
+      const sx = 1 + drop.q;
+      const sy = 1 - drop.q * 0.5;
       if (plate.pair) {
         // A linked pair (SB-T14-Q1): one board along the belt, a smaller plate at each end.
         const a = beltScreen(f - 0.002);
@@ -173,17 +210,17 @@ export class BeltView {
         const ux = Math.cos(ang);
         const uy = Math.sin(ang);
         this.plates
-          .get(boardId(plate.id), BOARD_KEY, BOARD_ORIGIN)
-          .setPosition(p.x + dx, p.y)
+          .get(boardId(plate.id), PAIR_BOARD)
+          .setPosition(p.x + dx, p.y + dy)
           .setRotation(ang)
-          .setScale(k / this.tex)
+          .setScale(k * ART_SCALE * sx, k * ART_SCALE * sy)
           .setDepth(depth - 0.0005);
         [plate, plate.pair].forEach((pl, i) => {
           const side = i === 0 ? -1 : 1;
           this.plates
             .get(pl.id, plateKey(pl.dish))
-            .setPosition(p.x + dx + ux * side * PAIR.dx * k, p.y + uy * side * PAIR.dx * k)
-            .setScale(PAIR.scale * k * ART_SCALE)
+            .setPosition(p.x + dx + ux * side * PAIR.dx * k, p.y + dy + uy * side * PAIR.dx * k)
+            .setScale(PAIR.scale * k * ART_SCALE * sx, PAIR.scale * k * ART_SCALE * sy)
             .setDepth(depth);
         });
         continue;
@@ -196,16 +233,16 @@ export class BeltView {
         // Deeper plates sit further back.
         this.plates
           .get(pl.id, plateKey(pl.dish))
-          .setPosition(p.x + dx, p.y + stackOffsetY(size, d) * k)
-          .setScale(k * ART_SCALE)
+          .setPosition(p.x + dx, p.y + dy + stackOffsetY(size, d) * k)
+          .setScale(k * ART_SCALE * sx, k * ART_SCALE * sy)
           .setDepth(depth - d * 0.0001);
       }
       if (plate.frost) {
-        // Frost (SB-T14-Q2, Q17) over the top plate, thinner after the first of its two steps.
+        // Frost (SB-T14-Q2, Q17) over the top plate (which rises in a stack), cracked after the first of its two steps.
         this.plates
-          .get(frostId(plate.id), frostKey(sim.frostSteps(plate.frost)))
-          .setPosition(p.x + dx, p.y)
-          .setScale(k / this.tex)
+          .get(frostId(plate.id), frostFrame(sim.frostSteps(plate.frost)))
+          .setPosition(p.x + dx, p.y + dy + stackOffsetY(size, 0) * k)
+          .setScale(k * ART_SCALE * sx, k * ART_SCALE * sy)
           .setDepth(depth + 0.0001);
       }
     }

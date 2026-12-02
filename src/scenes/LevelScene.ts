@@ -6,34 +6,26 @@ import type { LevelLog } from '../analytics/levelLog';
 import { TapRecorder, type TapFile, type TapFileMeta } from '../analytics/tapFile';
 import type { SimEvent } from '../core/events';
 import type { LevelDef } from '../core/level';
-import { Sim } from '../core/sim';
+import type { Sim } from '../core/sim';
 import { TUNING, type Tuning } from '../core/tuning';
 import { LEVELS } from '../data/levels';
 import type { AdPlacement, Meta } from '../meta/Meta';
+import { motionFor } from '../fx/motion';
 import { probe } from '../platform/frameProbe';
 import { BoardBanner, NewDishCard } from '../screens/LevelCards';
 import { FailPanel, WinPanel } from '../screens/ResultPanels';
 import { AdScreen, PauseMenu } from '../screens/Sheets';
 import { coinImage, topBar } from '../ui/kit';
 import { setDeluxe } from '../view/art';
-import { BeltView } from '../view/BeltView';
-import { BoardView } from '../view/BoardView';
-import { ChefView } from '../view/ChefView';
-import { CustomersView } from '../view/CustomersView';
-import { DecorView } from '../view/DecorView';
-import { FlightsView } from '../view/FlightsView';
-import { HintView } from '../view/HintView';
-import { HudView } from '../view/HudView';
-import { BOARD_DEPTH, HUD } from '../view/layout';
-import { makeTextures } from '../view/textures';
-import { TrayView } from '../view/TrayView';
+import { HUD } from '../view/layout';
+import { gameAudio } from '../audio/GameAudio';
+import type { Haptics } from '../audio/haptics';
+import { SoundFx } from '../audio/SoundFx';
 import { whenArt2 } from './artGate';
-import { fitCamera, textureScale } from './camera';
+import { Board, DEPTH } from './board';
+import { fadeIn, fitCamera, leave, textureScale } from './camera';
 import type { HomeSceneData } from './HomeScene';
 
-/** Draw order, back to front: the floor colour, the board (src/view/layout.ts BOARD_DEPTH, the plates and the chef by
- * their depth), then the overlays: the chef's bubble, the order bubbles, flights, the top bar, the screens. */
-const DEPTH = { wall: 0, chef: 39, customers: 40, flights: 50, hud: 60, hintHand: 70, banner: 90, panel: 100, coins: 150 };
 /** Pause before a panel shows, so the last bite or the spill can be seen. */
 const PANEL_DELAY_MS = { won: 900, failed: 900 };
 /** Coins that fly from the Win panel to the top bar (SB-T08-Q13). */
@@ -69,19 +61,12 @@ export class LevelScene extends Phaser.Scene {
   private meta!: Meta;
   private dpr = 1;
   private tex = 1;
-  private belt!: BeltView;
-  private tray!: TrayView;
-  private customers!: CustomersView;
-  private chef!: ChefView;
-  private flights!: FlightsView;
-  private hud!: HudView;
-  private hint!: HintView;
-  private decor!: DecorView;
+  /** The board's views, the Sim, the effects (SB-T16). */
+  private board!: Board;
   private banners: BoardBanner[] = [];
   /** Screens over the board: taps on the board are ignored while one is open, and the Sim stands still. */
   private blockers = 0;
   private offer: Offer | null = null;
-  private dirty = true;
   private level!: LevelDef;
   private logo = false;
   private setup: LevelSetup = {};
@@ -93,6 +78,10 @@ export class LevelScene extends Phaser.Scene {
   private plays = 0;
   /** Coins shown in the top bar while coins fly to it. */
   private shownCoins = 0;
+  /** The Win panel on screen (a tap off its buttons lands the coins at once, SB-T16-Q9). */
+  private winPanel: WinPanel | null = null;
+  /** The level's sounds and haptics (SB-T09), when the game has its audio (not in a test). */
+  private soundFx: SoundFx | null = null;
 
   constructor() {
     super('level');
@@ -108,30 +97,34 @@ export class LevelScene extends Phaser.Scene {
     this.blockers = 0;
     this.banners = [];
     this.offer = null;
-    this.dirty = true;
+    this.winPanel = null;
   }
 
   create() {
     const { tex, meta } = this;
-    makeTextures(this, tex);
     setDeluxe(meta.deluxe);
     topBar(this, DEPTH.hud - 1);
 
     const { levelLog, round } = this.setup;
-    this.sim = new Sim(this.level, { ...TUNING, ...this.setup.tuning });
-    new BoardView(this);
-    this.decor = new DecorView(this, tex, meta.progress.placed);
-    this.belt = new BeltView(this, tex);
-    this.chef = new ChefView(this, tex, DEPTH.chef);
-    this.tray = new TrayView(this, this.level.traySlots);
-    this.customers = new CustomersView(this, tex, DEPTH.customers, BOARD_DEPTH.customers, this.level.seats, this.level.customers.map((o) => o.length));
-    this.flights = new FlightsView(this, DEPTH.flights);
+    this.board = new Board(this, {
+      level: this.level,
+      tuning: { ...TUNING, ...this.setup.tuning },
+      tex,
+      // The Motion switch (SB-T16-Q8): off thins the bursts and drops the shakes, the confetti and the idle motion.
+      motion: motionFor(meta.progress.settings.motion),
+      placed: meta.progress.placed,
+      hud: { coins: meta.coins, onPause: () => this.openPause() },
+    });
+    this.sim = this.board.sim;
     this.shownCoins = meta.coins;
-    this.hud = new HudView(this, tex, DEPTH.hud, this.level.id, this.sim.tuning.strikes, this.sim.belt.spots, meta.coins, () => this.openPause());
-    this.hint = new HintView(this, tex, DEPTH.hintHand);
     this.sim.on((e) => this.onEvent(e));
+    // SB-T09: the sounds and haptics listen like the effects; the level loop plays (from the start after a win or fail).
+    const audio = gameAudio(this);
+    const haptics = this.game.registry.get('haptics') as Haptics | undefined;
+    this.soundFx = audio && haptics ? new SoundFx(this.sim, audio, haptics) : null;
+    audio?.music('level');
     levelLog?.attach(this.sim);
-    this.hint.onShown(() => levelLog?.hintShown(this.level.id));
+    this.board.hint!.onShown(() => levelLog?.hintShown(this.level.id));
     this.shownAt = this.now();
     this.shownWall = performance.now();
     this.plays++;
@@ -149,6 +142,7 @@ export class LevelScene extends Phaser.Scene {
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.onPointer(p));
     fitCamera(this, this.dpr);
+    fadeIn(this);
   }
 
   /** Design pixels -> CSS pixels in the page (for the headless check). */
@@ -162,11 +156,11 @@ export class LevelScene extends Phaser.Scene {
     const w = this.cameras.main.getWorldPoint(p.x, p.y);
     // The top bar is not part of the board (the Pause button lives there).
     if (w.y < HUD.h) return;
-    const slot = this.belt.nearestSlot(this.sim, w.x, w.y);
+    const slot = this.board.views.belt.nearestSlot(this.sim, w.x, w.y);
     const tick = this.sim.tick;
     const dish = slot >= 0 ? (this.sim.belt.slots[slot]?.dish ?? null) : null;
     const result = slot >= 0 ? this.sim.tap(slot) : 'miss';
-    if (slot >= 0) this.hint.tapped();
+    if (slot >= 0) this.board.hint!.tapped();
     this.recorder?.tap({ tick, ms: Math.round(this.now() - this.shownAt), slot, dish, result, x: Math.round(w.x), y: Math.round(w.y), touch: p.wasTouch });
   }
 
@@ -190,7 +184,6 @@ export class LevelScene extends Phaser.Scene {
   }
 
   private onEvent(e: SimEvent) {
-    this.dirty = true;
     probe.note(e.type);
     switch (e.type) {
       case 'started':
@@ -202,25 +195,23 @@ export class LevelScene extends Phaser.Scene {
         }
         break;
       case 'tapRefused':
-        this.belt.shake(e.plate.id);
+        this.board.views.belt.shake(e.plate.id);
         break;
       case 'plateAdded':
-        if (e.slid) this.belt.slide(e.plate.id);
+        if (e.slid) this.board.views.belt.slide(e.plate.id);
         break;
       case 'strike':
-        // SB-T07-Q26: the plates fall, a star flies to the chef, a shake smaller than the fail's.
-        this.belt.drop(e.fallen);
-        this.hud.strike(e.left);
-        this.cameras.main.shake(260, 0.006);
+        // SB-T07-Q26: the plates fall, a star flies to the chef; the shake is WarningFx's (SB-T16).
+        this.board.views.belt.drop(e.fallen);
+        this.board.hud!.strike(e.left);
         break;
       case 'failed':
         this.finishRecording('failed');
-        this.belt.spill();
-        this.cameras.main.shake(450, 0.012);
+        this.board.views.belt.spill();
         this.time.delayedCall(PANEL_DELAY_MS.failed, () => this.showFail());
         break;
       case 'continued':
-        this.belt.restore();
+        this.board.views.belt.restore();
         break;
       case 'won':
         this.finishRecording('won');
@@ -240,10 +231,11 @@ export class LevelScene extends Phaser.Scene {
         this.blockers--;
       },
       // A round play left from Pause is sent as it stands (SB-T14 round 1's restarts sent nothing).
-      restart: () => {
-        this.leftPage();
-        this.scene.restart({ level: this.level } satisfies LevelSceneData);
-      },
+      restart: () =>
+        leave(this, () => {
+          this.leftPage();
+          this.scene.restart({ level: this.level } satisfies LevelSceneData);
+        }),
       home: () => {
         this.leftPage();
         this.goHome();
@@ -268,8 +260,9 @@ export class LevelScene extends Phaser.Scene {
           this.flyCoins(panel.coinPoint, paid);
         }),
       home: () => this.goHome(),
-    });
+    }, this.board.motion.win);
     panel.home.setDot(!!this.meta.affordable);
+    this.winPanel = panel;
     this.flyCoins(panel.coinPoint, paid);
   }
 
@@ -279,8 +272,8 @@ export class LevelScene extends Phaser.Scene {
    */
   private next() {
     whenArt2(this, () => {
-      this.closeOffer();
       if (this.meta.detourDue) {
+        this.closeOffer();
         this.meta.markGuided();
         this.goHome({ guide: true });
         return;
@@ -289,19 +282,33 @@ export class LevelScene extends Phaser.Scene {
         this.goHome();
         return;
       }
-      this.meta.enterLevel();
-      this.scene.restart({ level: this.meta.levelToPlay } satisfies LevelSceneData);
+      leave(this, () => {
+        this.closeOffer();
+        this.meta.enterLevel();
+        this.scene.restart({ level: this.meta.levelToPlay } satisfies LevelSceneData);
+      });
     });
   }
 
   /** Coins fly from the panel to the top bar's counter, which counts up as they land (SB-T08-Q13). */
   private flyCoins(from: { x: number; y: number }, amount: number) {
-    const to = this.hud.coinTarget;
+    const to = this.board.hud!.coinTarget;
     const n = Math.min(COIN_FLIGHT.count, Math.max(1, amount));
     const target = this.shownCoins + amount;
+    const pulse = this.board.motion.win;
     for (let i = 0; i < n; i++) {
       const g = coinImage(this, from.x, from.y, 16).setDepth(DEPTH.coins);
-      this.tweens.add({
+      let landed = false;
+      const land = () => {
+        if (landed) return;
+        landed = true;
+        g.destroy();
+        this.shownCoins = i === n - 1 ? target : Math.min(target, this.shownCoins + Math.ceil(amount / n));
+        this.board.hud!.setCoins(this.shownCoins);
+        this.board.hud!.pulseCoins(pulse.coinPulse, pulse.coinPulseMs);
+        gameAudio(this)?.play('coin');
+      };
+      const tween = this.tweens.add({
         targets: g,
         x: to.x,
         y: to.y,
@@ -309,12 +316,9 @@ export class LevelScene extends Phaser.Scene {
         delay: i * COIN_FLIGHT.gapMs,
         duration: COIN_FLIGHT.ms,
         ease: 'Cubic.easeIn',
-        onComplete: () => {
-          g.destroy();
-          this.shownCoins = i === n - 1 ? target : Math.min(target, this.shownCoins + Math.ceil(amount / n));
-          this.hud.setCoins(this.shownCoins);
-        },
+        onComplete: land,
       });
+      this.winPanel?.track(tween, land);
     }
   }
 
@@ -323,11 +327,12 @@ export class LevelScene extends Phaser.Scene {
   private showFail() {
     this.offer = { placement: 'continue', done: false };
     const panel = new FailPanel(this, this.tex, DEPTH.panel, this.sim.canContinue, {
-      retry: () => {
-        this.closeOffer();
-        this.setup.levelLog?.retry(this.level.id);
-        this.scene.restart({ level: this.level } satisfies LevelSceneData);
-      },
+      retry: () =>
+        leave(this, () => {
+          this.closeOffer();
+          this.setup.levelLog?.retry(this.level.id);
+          this.scene.restart({ level: this.level } satisfies LevelSceneData);
+        }),
       continue: () =>
         this.rewarded('continue', () => {
           panel.destroy();
@@ -364,32 +369,23 @@ export class LevelScene extends Phaser.Scene {
 
   /** Home, once the second art group is in (SB-T15-Q4). */
   private goHome(data: HomeSceneData = {}) {
-    whenArt2(this, () => {
-      this.closeOffer();
-      this.meta.leaveLevel();
-      this.scene.start('home', data);
-    });
+    whenArt2(this, () =>
+      leave(this, () => {
+        this.closeOffer();
+        this.meta.leaveLevel();
+        this.scene.start('home', data);
+      }),
+    );
   }
 
   update(time: number, delta: number) {
     // The frame probe's parts (SB-T18, a round only): the rules core, the redraw after a core event, the views.
     let at = probe.now();
-    if (this.blockers === 0) this.sim.advance(delta);
+    this.board.advance(delta, this.blockers === 0);
+    this.soundFx?.frame();
     at = probe.lap('sim', at);
-    if (this.dirty) {
-      this.dirty = false;
-      this.customers.refresh(this.sim);
-      this.hud.refresh(this.sim);
-      at = probe.lap('refresh', at);
-    }
-    this.belt.render(this.sim);
-    this.tray.render(this.sim);
-    this.flights.render(this.sim);
-    this.chef.render(this.sim, time);
-    this.customers.render(time);
-    this.hud.render(time);
-    this.hint.render(this.sim, time);
-    this.decor.render(time);
+    if (this.board.refresh()) at = probe.lap('refresh', at);
+    this.board.render(time);
     probe.lap('views', at);
   }
 }

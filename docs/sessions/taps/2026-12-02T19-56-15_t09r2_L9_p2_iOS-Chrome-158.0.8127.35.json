@@ -1,0 +1,72 @@
+{
+  "kind": "taps",
+  "round": "t09r2",
+  "level": "L9",
+  "stackLook": "peek",
+  "failForm": "B",
+  "ab": "A",
+  "browser": "iOS-Chrome-158.0.8127.35",
+  "viewport": {
+    "w": 390,
+    "h": 675,
+    "dpr": 3
+  },
+  "play": 2,
+  "startedAt": "2026-12-02T19:56:04.861Z",
+  "end": "left",
+  "endTick": 302,
+  "endMs": 6880,
+  "pausedMs": 2717,
+  "taps": [
+    {
+      "tick": 0,
+      "ms": 667,
+      "slot": -1,
+      "dish": null,
+      "result": "miss",
+      "x": 319,
+      "y": 531,
+      "touch": true
+    },
+    {
+      "tick": 0,
+      "ms": 833,
+      "slot": -1,
+      "dish": null,
+      "result": "miss",
+      "x": 311,
+      "y": 546,
+      "touch": true
+    },
+    {
+      "tick": 0,
+      "ms": 1100,
+      "slot": -1,
+      "dish": null,
+      "result": "miss",
+      "x": 314,
+      "y": 576,
+      "touch": true
+    },
+    {
+      "tick": 0,
+      "ms": 1469,
+      "slot": 3,
+      "dish": "salmonAvocado",
+      "result": "seat",
+      "x": 419,
+      "y": 419,
+      "touch": true
+    },
+    {
+      "tick": 198,
+      "ms": 4879,
+      "slot": 2,
+      "dish": "philadelphia",
+      "result": "seat",
+      "x": 434,
+      "y": 450,
+      "touch": true
+    }
+  ]
+}

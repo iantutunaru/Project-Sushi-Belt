@@ -18,6 +18,9 @@ into main on the user's OK; the user pushes).
 - The evaluation of SB-T01 to SB-T06 behind SB-Q23 (chat sizes, redone look decisions, the fail rule found
   without bite only after the core loop was built): `docs/decisions/process.md` and
   `docs/research/difficulty-probe.md`.
+- The evaluation of SB-T15 to SB-T19 (`closed/SB-T20-speed-check-cleanup.md`: why the chats ran slower and the
+  tickets over their sizes, in numbers; SB-T20-Q3, Q4, Q7, Q10, Q12 to Q15) and its note in the index: the chat
+  scripts run again, the larger chats judged, the first request's 85 to 92k looked into.
 - "Done" for the project (`AGENTS.md`): all 15 criteria met within one working week, the page live, the README
   showing the hours and the AI cost.
 
@@ -43,6 +46,6 @@ into main on the user's OK; the user pushes).
 | Id | Decision |
 |---|---|
 
-## Run log
-
 ## Handoff
+
+## Run log
