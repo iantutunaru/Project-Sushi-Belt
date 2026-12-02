@@ -26,7 +26,7 @@ end); R5 may spend coins; R9 turns the ringer off (turn it back on after).
 | R7 | Open the [level 9 link again](http://192.168.10.18:4173/?level=9&round=t09r2) and start playing so the music runs. Then, one at a time, each followed by coming back to the game: **(a)** swipe up to the iPhone's Home Screen, wait 5 s, open Chrome again; **(b)** lock the phone with the side button, wait 5 s, unlock; **(c)** open a new tab in Chrome, wait 5 s, switch back to the game's tab. Each time the game shows "tap to continue": listen before you tap, then tap and play on. If the level ends on the way, tap **Retry** (the music starts again) and go on | For (a), (b) and (c): silent while it showed "tap to continue", and music and sounds back after the tap? |
 | R8 | **Safari:** open Safari and type `192.168.10.18:4173/?level=9&round=t09r2` in its address bar. Play level 9 for a while (music and sounds as in R2), then do R7's (a), (b) and (c) in Safari (for (c), Safari's tab button) | Sounds and music heard in Safari? (a), (b), (c) silent while paused and back after the tap? |
 | R9 | Back in Chrome: flip the iPhone's **ringer switch to silent**, open the [level 9 link again](http://192.168.10.18:4173/?level=9&round=t09r2) and tap a few plates. (Silent is the expected and wanted result: a game in a feed stays quiet when the phone is on silent.) Then flip the ringer back on | Silent with the ringer off? |
-| R10 | On the **PC**, in Chrome, with the speakers on: open [level 9 on the PC](http://localhost:4173/?level=9&round=t09r2) and play it to the win; tap the round **house** button on the Win panel; on Home, open Settings and switch Sound and Music off and back on. Then open level 9 on the PC again, click one plate and nothing more until the level fails (about 26 s), click **Continue (watch ad)**, close the pretend ad after its 5 s and listen | Anything different from the phone? After Continue, did the level music start again from its beginning? |
+| R10 | On the **PC**, in Chrome, with the speakers on: open [level 9 on the PC](http://localhost:4173/?level=9&round=t09r2) and play it to the win; tap the round **house** button on the Win panel; on Home, open Settings and switch Sound and Music off and back on. Then open level 9 on the PC again, click one plate and nothing more until the level fails (about 26 s), click the orange **Continue** button (its small video icon means a pretend ad), click **Close** on the pretend ad after its 5 s and listen | Anything different from the phone? After Continue, did the level music start again from its beginning? |
 | R11 | Anywhere | Anything odd? |
 
 Reply in one line, for example: `R1 smooth · R2 none · R3 yes · R4 yes, smooth · R5 yes · R6 yes · R7 a yes b yes c yes · R8 yes, a b c yes · R9 silent · R10 same, yes · R11 none`.
@@ -56,3 +56,10 @@ once, Sound off silencing the close, the reload opening level 9 with all three o
 again), the frozen plate from the start, the loops 60.000 s and 57.143 s, the status line, both links. It could not
 tell: anything heard on the iPhone (the seams, Safari's unlock, the ringer, a pause after the Home Screen or a lock):
 this round.
+**Second run** (rows R1, R3, R4, R5, R7, R8, R10 and commit `ce7f4d5`): 1 finding, fixed: R10 named the button
+"Continue (watch ad)", where it reads "Continue" with a video icon (`src/screens/ResultPanels.ts`), and the ad's button
+"Close". Holding: a touch on the chef leaves level 9 waiting and wakes the sound, also after three more; R3's times with
+the iced plate first (knock 0 s, ticks from 4 s, crashes 10 and 18 s, crack 12 s, tinkle 24 s, fail 26 s); the logo opens
+nothing; R5's Place and the price buttons, the bell on a placed or bought item; Retry starts the level music again;
+nothing plays during the pretend ad and the level music starts from its beginning after Close. It could not tell:
+whether touching the chef keeps the iPhone's Auto-Lock off (the phone's setting), and everything heard on the phone.
