@@ -135,20 +135,43 @@ close: one chat opened with the connectors this project does not use switched of
 
 ## Handoff
 
-Closed 2026-12-02 after 2 chats. Nothing is open in this ticket. What it left for others:
+Closed 2026-12-02 after 2 chats. Nothing is open in this ticket's own work. Left for others:
 
 - **The 2-minute hook** (Q3, Q11): the brief above, for a chat the user starts in agent-setup.
-- **The stage close** (SB-T13): the note of 2026-12-02 in `docs/tickets/README.md` (the chat scripts run again, the
-  larger chats judged, what fills a chat's first request).
+- **The stage close** (SB-T13): the note of 2026-12-02 in `docs/tickets/README.md`.
 - **SB-T16's chat 5 and SB-T09's chat 1** are the first two chats at the larger size (Q4): each writes its fresh
   read's findings and how many were true into its run log.
-- **Rules that are not this project's alone** (rules 1, 3, 5, 8 and 9 of `docs/tickets/README.md`,
-  `tools/handoff_size.py`): candidates for agent-setup with `setup-promote`, on the user's word.
 - `tools/usage.mjs` still warns about two chats with no ticket id (93f5e022, 03c2e3e6); not this ticket's.
+
+### Open: the promotion to agent-setup
+
+The user typed `/setup-promote` when chat 2 stood at 333k, past the quiet zone, so only the skill's steps 0 and 1
+ran. Nothing is changed in the setup. Step 0 (2026-12-02): `repo-state` said `main`, fetched, no uncommitted
+changes. Step 1, what goes where (the wording here is the project's; step 3 writes it for any project):
+
+| From | The change | Goes to |
+|---|---|---|
+| Rule 9 | Every wait loop and network script carries its own time limit and says so when it stops; a long run's output is not piped through `tail` or `head` | `global/rules.md`, "Long runs" (SU-T22-Q3) |
+| Rule 5, Q10 | A hand-over is at most 6,000 characters and there is one, above the run log, replacing the one before; a continuing chat reads to its end | `global/rules.md`, "Budget" (beside SU-Q344), and `template/code/docs/tickets/README.md` rule 5 with its ticket template |
+| `tools/handoff_size.py` | The script that holds the limit | Not placed yet: `tools/setup_tools.py` or the template; the next chat looks at how the setup ships scripts to a project |
+| Rule 1, Q15 | A chat that starts a ticket checks the ticket's facts against the code before its first question round | `template/code/docs/tickets/README.md` rule 1, or `profiles/code.md` "Tickets" |
+| Rules 2 and 3, Q12 | Work that comes up mid-ticket goes to the backlog with its cost in chats; found bugs and stale facts go to the index | `template/code/docs/tickets/README.md` (the template names a backlog only for games: `template/entries/game-design.md`) |
+| Rule 8, Q13 | A look, a layout or a sound is decided only on something seen or heard, also for a later ticket | `profiles/code.md`, "Visual picks together" |
+| Rule 8, Q14 | A step of the user's over about 45 minutes ends the chat; the hand-over is written before it is handed over | `global/rules.md`, "Budget", or the `guided-session` skill |
+| `docs/sessions.md`, Q7 | The round-checker's second run rechecks only the fixed rows and their siblings | `global/skills/guided-session/` |
+
+Stays in the project: the chat size (Q4, set for this project only), the sizes of SB-T09 to SB-T13 (Q14), the
+script lists, the Commons search's limit. Not decided: the five `chat_*.py` scripts (`tools/chat_log.py` now finds
+any checkout's transcripts), which could go to the setup like `usage.mjs` came from another project.
+
+For the next chat's first round: one pull request or several (a change to `global/rules*.md` and `profiles/`
+waits for everyone's yes, a skill fix for one approver); the branch name; whether the measuring scripts go too.
+The numbers behind each rule are in "The overrun look" and the Facts above. Step 5 afterwards: the project's
+`docs/tickets/README.md` keeps only what the shared files do not say.
 
 **Model:** Opus, high effort.
 
-`Read docs/tickets/SB-T16-motion-feedback.md and do it.`
+`/setup-promote the rules in the Handoff of docs/tickets/closed/SB-T20-speed-check-cleanup.md`
 
 ## Run log
 
