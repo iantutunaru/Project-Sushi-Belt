@@ -2,7 +2,8 @@
 
 Profile: code
 
-Sushi Belt (working title) is a portfolio game for a hybrid-casual publisher role: a 2D portrait
+Sushi Belt (the working title, kept in the docs; the game's name on screen, the README and the itch.io page is
+"Sushi Parade", SB-T17-Q50, Q51) is a portfolio game for a hybrid-casual publisher role: a 2D portrait
 conveyor-sort puzzle for the browser. Plates of sushi loop on a belt, and the player taps a plate to send it
 to the customer who wants that colour before the belt overflows. A light meta layer sits on top: coins
 unlock dishes and decorate the restaurant. It is built in HTML and TypeScript with AI-made art, and it must

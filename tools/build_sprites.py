@@ -67,7 +67,7 @@ CUSTOMER_H = 165  # SB-T15-Q1; full body since SB-T17-Q22
 CHEF_H = 150  # layout.ts CHEF.h
 COIN_D = 60
 PAW_H = 72
-LOGO_H = 120
+LOGO_W = 440  # SB-T17-Q53: the painted logo, at its first-visit width (Q55); Home draws it smaller
 BACKDROP = (540, 172)  # the strip on the back wall, its foot on the floor (src/view/world.ts WALL_FOOT_Y)
 
 used = {}
@@ -286,8 +286,6 @@ def frames():
     a = paw.getchannel("A")
     row = [x for x in range(paw.width) if a.getpixel((x, 2)) > 128] or [paw.width // 2]
     f["paw"] = (1, *frame(paw, ((row[0] + row[-1]) / 2, 0)))
-    logo = fit(master("logo_chef"), 10_000, px(LOGO_H))
-    f["logoChef"] = (1, *frame(logo, (logo.width / 2, logo.height / 2)))
     bd = master("backdrop").convert("RGB")
     w, h = px(BACKDROP[0]), px(BACKDROP[1])
     full_h = round(bd.height * w / bd.width)
@@ -316,6 +314,10 @@ def board_frames():
     used[os.path.relpath(p, ROOT).replace("\\", "/")] = p
     piv = json.load(open(p.replace(".png", ".json"), encoding="utf-8"))
     f["board:hole"] = (Image.open(p).convert("RGBA"), (piv["x"], piv["y"]))
+    # The logo (SB-T17-Q53) rides in this sheet at its density: art1 has no room left, and this sheet loads with art1
+    # (the logo shows before level 1's first tap, Q55). Pivot: its centre.
+    logo = fit(master("logo"), round(LOGO_W * BOARD_DENSITY), 10_000)
+    f["logo"] = (logo, (logo.width / 2, logo.height / 2))
     return f
 
 

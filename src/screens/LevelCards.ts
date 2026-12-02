@@ -1,18 +1,20 @@
-// What shows over a level before its first tap (rules section 7, SB-T08-Q9): the logo on a first visit, the HARD
+// What shows over a level before its first tap (rules section 7, SB-T08-Q9): the logo on a first visit (SB-T17-Q55), the HARD
 // banner on a Hard level (both fade on the first tap), and the new-dish card on a dish's first level (a tap closes
 // it; the board then still waits for the first tap on a plate).
 import type * as Phaser from 'phaser';
 import type { DishId } from '../core/types';
 import { DISHES } from '../data/dishes';
 import { kitText, Overlay, registerTap, sticker, TEXT_SIZE } from '../ui/kit';
-import { addLook, ART_SCALE, cardPlate, LOGO_CHEF } from '../view/art';
+import { addLook, ART_SCALE, artScale, cardPlate, LOGO } from '../view/art';
 import { Sketch } from '../view/sketch';
 import { COLOURS, DESIGN_H, DESIGN_W } from '../view/layout';
 
 const CX = DESIGN_W / 2;
 const FADE_MS = 260;
+/** The first-visit logo's centre: where the old plaque stood, over the station (SB-T17 chat 11 sheet). */
+const LOGO_Y = 465;
 
-/** A plaque over the frozen board that fades on the first tap: the logo, or the HARD banner. */
+/** Over the frozen board until the first tap, then it fades: the logo, or the HARD banner on its plaque. */
 export class BoardBanner {
   private root: Phaser.GameObjects.Container;
 
@@ -22,18 +24,14 @@ export class BoardBanner {
     depth: number,
     kind: 'logo' | 'hard',
   ) {
-    const plaque = new Sketch(scene, { x: CX - 220, y: 380, w: 470, h: 180 }, tex);
-    const g = plaque.g;
-    const parts: Phaser.GameObjects.GameObject[] = [plaque.image];
     if (kind === 'logo') {
-      // The lettering with the logo chef beside it (SB-T10-Q9), standing over the plaque's left end.
-      sticker(g, CX + 10, 470, 440, 140, 30, COLOURS.wall, 8);
-      parts.push(addLook(scene, CX - 170, 452, LOGO_CHEF).setScale(ART_SCALE));
-      parts.push(kitText(scene, tex, CX + 52, 462, 'Sushi Belt', TEXT_SIZE.logo + 12, '#cf2422', false).setStroke('#1b1d2a', 8));
-    } else {
-      sticker(g, CX, 470, 300, 100, 24, COLOURS.warn, 8);
-      parts.push(kitText(scene, tex, CX, 468, 'HARD', TEXT_SIZE.logo));
+      // The painted logo alone (SB-T17-Q53, Q55): the chef stands on the board right under it.
+      this.root = scene.add.container(0, 0, [addLook(scene, CX, LOGO_Y, LOGO).setScale(artScale(LOGO))]).setDepth(depth);
+      return;
     }
+    const plaque = new Sketch(scene, { x: CX - 220, y: 380, w: 470, h: 180 }, tex);
+    sticker(plaque.g, CX, 470, 300, 100, 24, COLOURS.warn, 8);
+    const parts: Phaser.GameObjects.GameObject[] = [plaque.image, kitText(scene, tex, CX, 468, 'HARD', TEXT_SIZE.logo)];
     plaque.commit();
     this.root = scene.add.container(0, 0, parts).setDepth(depth);
   }

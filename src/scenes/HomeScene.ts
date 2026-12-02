@@ -67,7 +67,7 @@ export class HomeScene extends Phaser.Scene {
     new CustomersView(this, tex, DEPTH.customers, BOARD_DEPTH.customers, 3).empty();
     this.decor = new DecorView(this, tex, meta.progress.placed, { onSlot: (s) => this.openSlot(s) });
 
-    kitText(this, tex, HOME.logo.x, HOME.logo.y, 'Sushi Belt', TEXT_SIZE.title, '#ffffff').setDepth(DEPTH.ui);
+    kitText(this, tex, HOME.logo.x, HOME.logo.y, 'Sushi Parade', TEXT_SIZE.title, '#ffffff').setDepth(DEPTH.ui);
     coinImage(this, HUD.coins.iconX, HUD.y, HUD.coins.r).setDepth(DEPTH.ui);
     this.coinText = kitText(this, tex, HUD.coins.textX, HUD.y, '', TEXT_SIZE.body).setOrigin(0, 0.5).setDepth(DEPTH.ui);
 

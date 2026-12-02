@@ -57,7 +57,8 @@ export type ChefMood = 'calm' | 'alarmed' | 'happy';
 
 export const COIN = 'coin';
 export const PAW = 'paw';
-export const LOGO_CHEF = 'logoChef';
+/** The painted logo, "Sushi Parade" (SB-T17-Q53), 440 design px wide at ART_SCALE. */
+export const LOGO = 'logo';
 export const BACKDROP = 'backdrop';
 export const UNKNOWN_PLATE = 'plate:unknown';
 export const plainPlate = (dish: DishId) => `plate:${dish}:plain`;
