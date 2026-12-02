@@ -52,4 +52,20 @@ bots'.
 
 ## Results
 
-(after the round)
+Round played 2026-12-02 on the iPhone (iOS Chrome 158), about 15:18 to 15:21 UTC, on the build of `506dd40`. Three page
+loads sent their files (`docs/sessions/{events,frames,taps}/2026-12-02T15-1*_t19r1_*`); the taps replayed with
+`tools/tap_detail.probe.ts`, the events read with `tools/pacing_read.mjs t19r1`.
+
+| Row | The user | The files |
+|---|---|---|
+| R1 (the pair's board on the belt) | "yes, all good" | Level 7 won in 43.8 s, no countdown. |
+| R2 (the chef's bubble, the pair in it) | "yes, all good": the size right, a pair seen on its board in the bubble | |
+| R3 (the Win panel's gold stars) | "yes" | |
+| R4 (the frost whole and cracked) | "yes, all good": the plate's colour readable in both steps | Level 9, first load: won in 45.8 s (one countdown of 1.4 s, ended by a tap). |
+| R5 (the anger mark in the countdown) | "yes, all good" | Level 9, second load: a countdown of 6.0 s, the full length, so it ran out (R6), then one of 0.5 s; won in 48.0 s. |
+| R6 (the star's flight, the grey star left) | "yes, all good" | As R5. |
+| R7 (the Win panel, gold and grey) | "yes, all good" | |
+| R8 | "all good" | Frame rate: after the first 10 s every window averages 60 (level 7's last, 2 s on the Win panel, 57.6); the first 10 s of each load lowest (level 7: 56 average, one second at 37 and one at 51; level 9: 59, its first second 51), the level opening. |
+
+**What it settles.** Done when 6 is met: the four art parts and the larger chef's bubble look right on the phone, the
+board in the bubble included; every row passed, nothing to fix.
