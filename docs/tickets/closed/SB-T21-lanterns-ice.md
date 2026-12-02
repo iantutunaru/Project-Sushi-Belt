@@ -1,6 +1,6 @@
 # SB-T21 Lanterns in front of the picture, the ice easier to see
 
-**Model:** Opus, high effort. **Size:** a part of a chat (pulled in by the user at the end of SB-T09's chat 2,
+**Model:** Opus, high effort. **Status:** done (2026-12-02). **Size:** a part of a chat (pulled in by the user at the end of SB-T09's chat 2,
 2026-12-02, from the backlog rows of SB-T09 round 2).
 **Depends on:** none. **Settles:** the user's two notes of SB-T09 round 2: "the lanterns should be in front of the
 painting" and "ice was hard to notice visually".
@@ -35,6 +35,7 @@ readable (pillar 1).
 | Id | Decision |
 |---|---|
 | SB-T21-Q1 | **The lanterns and their cord in front of the wall picture** (the user, SB-T09 round 2): lanterns at `wallDecor + 0.02`, the cord at `+ 0.01`, the picture at `wallDecor`. 2026-12-02. |
+| SB-T21-Q2 | **Frost C: the user's inverted fade, denser** (`docs/sessions/SB-T21-shots/ice-options.png`): ice 0.85 over the dish, whole to 0.35 of the frost's radius and gone by 0.62, so the dish looks frozen and the coloured rim is clear; colour-blind worst pair 14.1 whole, 14.2 cracked (today's 10.7). As recommended. Not taken: A (today: barely seen on the phone), B (ice 0.7, clear from 0.75: the dish easier to see, the frozen state quieter). Built with `t19_cut.py frost ... 0.85 0.35,0.62 invert` (new `invert` mode). 2026-12-02. |
 
 ## Run log
 
@@ -44,3 +45,11 @@ readable (pillar 1).
   inverted fade (ice 0.7, clear from 0.75 of the frost's radius), C denser (ice 0.85, clear from 0.62); colour-blind
   worst pair A 10.7, B 14.4, C 14.1 (whole). A first B and C were the frost at full strength everywhere (the fade was
   computed on a copy of the alpha channel and never written back): caught because the numbers did not move.
+- The pick (Q2, "I agree" with C): `t19_cut.py` gained `invert` (the old arguments still make SB-T19's pair byte for
+  byte, checked); the new masters match the sheet's C to within 1 of 255 in opacity (rounding); `tools/build_sprites.py`
+  changed only `art2.webp` and the manifest; `npm test` 137 (the art check included), typecheck, build. In the game
+  (`docs/sessions/SB-T21-shots/ice-in-game-before-after.png`, level 9 headless at phone size, top before, bottom
+  after): the plate reads frosted from the start, the cracks dark, the thaw a clear change. Not yet seen on the phone:
+  the next round that plays a level with ice (SB-T11's) looks at it. No fresh read: the code change is two depth
+  numbers and a script mode, checked by the shots and the byte-for-byte rebuild.
+

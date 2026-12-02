@@ -108,7 +108,7 @@ from everything else on the board.
 | Blocker | Looks | Rule |
 |---|---|---|
 | Linked pair (SB-T14-Q1) | two smaller plates side by side along the belt, on one wooden board | Travel in one belt spot and leave together. A tap sends each plate to a customer who needs it, else to the tray; the tap is refused unless both plates have a place, so a parked pair takes two tray slots. A pair is never stacked and carries no other blocker. |
-| Frozen plate (SB-T14-Q2, Q17) | a see-through ice glaze over the plate, clear in the middle, the dish and the plate's colour still readable; cracked halfway through the thaw (SB-T19-Q6) | Cannot be tapped until it has gone round the belt **1.5 times (tuning**, `Tuning.frostLaps`**)**, 24 s of play, melting in two equal steps; a tap before that is refused (shake). Only the top plate of a drop can be frozen. 1 or 2 a level (start value). |
+| Frozen plate (SB-T14-Q2, Q17) | a see-through ice glaze over the dish, the plate's coloured rim clear (SB-T21-Q2, the fade of SB-T19-Q6 inverted), so it reads as frozen and its colour stays readable; cracked halfway through the thaw (SB-T19-Q6) | Cannot be tapped until it has gone round the belt **1.5 times (tuning**, `Tuning.frostLaps`**)**, 24 s of play, melting in two equal steps; a tap before that is refused (shake). Only the top plate of a drop can be frozen. 1 or 2 a level (start value). |
 
 What the probe measured: six pairs lower the share of plays tapping everything wins by 7 to 11 points and the
 careful player's by 1 to 4 (the one blocker that rewards planning); frost lowers both about alike (a pressure dial).

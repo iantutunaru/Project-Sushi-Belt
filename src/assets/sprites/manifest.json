@@ -10,7 +10,7 @@
   "art2": {
    "frames": 30,
    "size": "2048x1024",
-   "bytes": 316854
+   "bytes": 303684
   },
   "board": {
    "frames": 7,
@@ -93,8 +93,8 @@
   "art/sprites/t17/logo.png": "dca4f67f8ebe4632",
   "art/sprites/t17/tray_hole.png": "c0610eda4e8754c8",
   "art/sprites/t19/anger_mark.png": "17aa2026088e5e7b",
-  "art/sprites/t19/frost_cracked.png": "372ecb689f926d2f",
-  "art/sprites/t19/frost_whole.png": "4623819018c66bcc",
+  "art/sprites/t19/frost_cracked.png": "d49104008f39b288",
+  "art/sprites/t19/frost_whole.png": "5b6f08a21ff9726a",
   "art/sprites/t19/pair_board.png": "9d262c74bdd1e6d5",
   "art/sprites/t19/strike_star.png": "e066ccdc8b1456fb",
   "art/sprites/t19/strike_star_lost.png": "0fcab2bc53ac4247"

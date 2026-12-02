@@ -3,7 +3,9 @@
   python art/pipeline/t19_cut.py edge <in_cut.png> <out.png>
       strips the white sticker edge (a flood from outside through light, unsaturated pixels, stopped by the ink line)
   python art/pipeline/t19_cut.py frost <whole_cut.png> <cracked_cut.png> <out_whole.png> <out_cracked.png> [base]
-                                       [r0,r1]   (the glaze's clear middle, see see_through)
+                                       [r0,r1] [invert]   (the glaze's clear middle, see see_through; `invert`, SB-T21-Q2:
+                                       the frost over the middle, clear from r1 out, the cracked step clipped to the
+                                       whole cut before its fade)
       T19_ERODE=<px> shrinks the shape instead of the flood (option A's ring has no closed ink line)
       the frost made see-through (SB-T16-Q24): edge stripped, ink and white highlights kept strong, the pale ice at
       `base` opacity; the cracked step clipped to the whole one's shape (the model fills the ring's empty middle), so
@@ -88,10 +90,12 @@ def erode_edge(im, n):
     return out
 
 
-def see_through(im, base, radial=None):
+def see_through(im, base, radial=None, invert=False):
     """Opacity from the pixel: the ink (dark) stays solid, white highlights strong, the pale ice at `base`. With
     `radial` (r0, r1), the user's idea for the glaze: clear in the middle, the frost fading in from r0 to r1 of the
-    radius (a smoothstep), so the dish shows whole and the rim carries the frost."""
+    radius (a smoothstep), so the dish shows whole and the rim carries the frost. `invert` (SB-T21-Q2, the user's idea
+    after SB-T09's round 2: the rim's frost hid the frost itself): the other way round, the frost whole up to r0 and
+    gone by r1, so the dish looks frozen and the plate's coloured rim stays clear."""
     im = im.copy()
     px = im.load()
     box = im.getchannel("A").getbbox()
@@ -106,6 +110,8 @@ def see_through(im, base, radial=None):
             if radial:
                 t = min(1.0, max(0.0, (((x - cx) ** 2 + (y - cy) ** 2) ** 0.5 / rr - radial[0]) / (radial[1] - radial[0])))
                 ramp = t * t * (3 - 2 * t)
+                if invert:
+                    ramp = 1.0 - ramp
             L = lum((r, g, b))
             if L < 120:
                 k = 1.0
@@ -198,8 +204,12 @@ if __name__ == "__main__":
         radial = tuple(float(v) for v in sys.argv[7].split(",")) if len(sys.argv) > 7 else None
         erode = int(os.environ.get("T19_ERODE", "0"))  # px; 0 = strip_edge's flood
         edge = (lambda im: erode_edge(im, erode)) if erode else strip_edge
-        whole = see_through(edge(Image.open(sys.argv[2]).convert("RGBA")), base, radial)
-        cracked = see_through(clip_to(edge(Image.open(sys.argv[3]).convert("RGBA")), whole), base, radial)
+        invert = len(sys.argv) > 8 and sys.argv[8] == "invert"
+        whole_cut = edge(Image.open(sys.argv[2]).convert("RGBA"))
+        whole = see_through(whole_cut, base, radial, invert)
+        # Inverted, the faded whole is clear at its rim, so the cracked step is clipped to the whole cut instead.
+        cracked = see_through(clip_to(edge(Image.open(sys.argv[3]).convert("RGBA")), whole_cut if invert else whole),
+                              base, radial, invert)
         whole.save(sys.argv[4])
         cracked.save(sys.argv[5])
         measure(whole, cracked)

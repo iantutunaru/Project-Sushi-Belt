@@ -10,10 +10,11 @@ ComfyUI (`art/pipeline/t19_jobs.py`; each `.workflow.json` is the graph that mad
   first: it writes the gitignored `art/work/t19/layout.json` the script reads):
 
       python art/pipeline/t19_cut.py frost art/work/t19/round1/frost_glaze__3_cut.png \
-          art/work/t19/round1/frost_glaze_cracked__3_cut.png frost_whole.png frost_cracked.png 0.7 0.35,0.85
+          art/work/t19/round1/frost_glaze_cracked__3_cut.png frost_whole.png frost_cracked.png 0.85 0.35,0.62 invert
 
-  Ice opacity 0.7, clear in the middle (a smoothstep from 0.35 to 0.85 of the radius); worst colour-blind view 10.7
-  whole, 14.4 cracked (bar 10).
+  SB-T21-Q2: ice opacity 0.85 over the dish, clear at the rim (the frost whole to 0.35 of the radius, gone by 0.62, a
+  smoothstep); worst colour-blind view 14.1 whole, 14.2 cracked (bar 10). Before (SB-T19-Q6): `0.7 0.35,0.85`, without
+  `invert`, clear in the middle (10.7 whole, 14.4 cracked); the same command still makes that pair byte for byte.
 
 - `strike_star.png`, `strike_star_lost.png` (Q9): the `stars` jobs' `star_puffy__0` (the coin as image 1), its gold
   pushed to the coin's by SB-T10's shift, and the same picture in the lost grey (`art/pipeline/t19_stars.py`):

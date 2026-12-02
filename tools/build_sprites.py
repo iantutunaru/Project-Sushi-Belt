@@ -318,7 +318,7 @@ def frames():
     # pairs come after level 1 (SB-T14-Q1).
     board = trim(master("pair_board")).resize((px(PAIR_BOARD[0]), px(PAIR_BOARD[1])), Image.LANCZOS)
     f["pairBoard"] = (2, *frame(board, (board.width / 2, board.height / 2)))
-    # The frost (Q6), see-through (art/pipeline/t19_cut.py, ice at 0.7, clear in the middle), flattened to the plate
+    # The frost (Q6; SB-T21-Q2), see-through (art/pipeline/t19_cut.py, ice at 0.85 over the dish, the rim clear), flattened to the plate
     # disc's ellipse (its height against its width). Both steps share one shape (the cracked step was clipped to the
     # whole one's); no shadow; pivot the centre. art2: frozen plates come after level 1 (SB-T14-Q2). Keys as
     # src/view/art.ts frostFrame: 2 whole, 1 cracked.
