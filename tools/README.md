@@ -65,7 +65,7 @@ every `tools/*.probe.ts` (`vitest.probe.config.ts`): a long batch, started in th
   part, by WebGL function, by trigger.
 - `ad_fps.py` (SB-T11 round 2): the frame rate inside each mock ad's last 5 s and the 3 s after its close, from a
   round's events files (`--round <name>` for all of a round's), with the density the page was drawn at.
-  `ad_dry_run.mjs`: that round's steps headless (level 1 won by the bot, x2, the ad closed, 11 s more), so a round
+  `ad_dry_run.mjs`: that round's steps headless (level 1 won by the bot, x2, the ad closed, 16 s more), so a round
   link's files can be read before the user plays.
 - `results_table.py` (SB-T04): the phone results table from `spikes/results/`.
 

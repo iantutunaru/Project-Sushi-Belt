@@ -1,5 +1,6 @@
 // SB-T11 round 2's steps, headless at iPhone size: level 1 played to the win by the greedy bot, the Win panel's x2
-// tapped, the mock ad waited out and closed, then 11 s more so the frame-rate window with the ad's seconds is sent.
+// tapped, the mock ad waited out and closed, then 16 s more so the frame-rate window with the ad's seconds is sent
+// (a window is logged up to 10 s after the close, and sent a second later).
 // With a `round=<name>` link the page sends its files to the PC as in a real round (docs/sessions/events/ and
 // frames/); `python tools/ad_fps.py --round <name>` then reads them. Proves a round's links before the user plays.
 // Usage: node tools/ad_dry_run.mjs <url> [chrome.exe]   (the ?test hook is added; time limit 90 s)
@@ -71,6 +72,6 @@ const phase = (await evaluate('__sb.state()')).phase;
 const canvas = await evaluate("(() => { const c = document.querySelector('canvas'); return c.width + 'x' + c.height + ' shown ' + Math.round(c.getBoundingClientRect().width) + 'x' + Math.round(c.getBoundingClientRect().height); })()");
 const x2 = phase === 'won' && (await tapButton('x2', 6000));
 const closed = x2 && (await tapButton('adClose', 9000));
-if (closed) await sleep(11000);
+if (closed) await sleep(16000);
 console.log(`level 1 ${phase}; canvas ${canvas}; x2 ${x2 ? 'tapped' : 'NOT TAPPED'}; ad ${closed ? 'closed' : 'NOT CLOSED'}`);
 finish(closed ? 0 : 1);

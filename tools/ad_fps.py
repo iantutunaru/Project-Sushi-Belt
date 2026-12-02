@@ -6,9 +6,9 @@
 The ad's own time is not logged, only its close (`ad_offer` with shown true), and its Close button shows 5 s after it
 opens (AD_SECONDS, src/screens/Sheets.ts): so the 5 s before each close are inside the ad for certain. The `fps`
 events hold the frames of each whole second of a window (src/platform/frameRate.ts); a full window (10 seconds)
-started 10 s before its event, a cut one where the window before it ended (or, after a pause, at about the
+started 10 s before its event, a cut one where the window before it ended (or, after a hidden page, at about the
 `session_start`; marked `~`). Printed per ad: the seconds that lie wholly inside its last 5 s, their average, and
-SB-T04's bar read on them (average at least 58, no second under 50); the 3 s after the close beside them. Per file:
+SB-T04's bar read on them (average at least 58, no second under 50); the 3 s after the close as numbers only. Per file:
 the canvas and the density it was drawn at (canvas width over page width) from the frames file of the same page load,
 and the levels' own seconds.
 """
@@ -56,7 +56,9 @@ def seconds_of(events):
             start, sure = at - timedelta(seconds=len(counts)), False
         for i, c in enumerate(counts):
             out.append((start + timedelta(seconds=i), start + timedelta(seconds=i + 1), c, d.get("scene", "?"), sure))
-        prev_end = at if len(counts) >= WINDOW_S else None
+        # The next window starts at the frame that cut this one (a full window, or a stall of over 0.5 s); after a
+        # hidden page the `session_end` that follows clears it.
+        prev_end = at
     return out
 
 
@@ -107,7 +109,7 @@ def read(path: str) -> int:
         after = inside(secs, close, close + timedelta(seconds=3))
         print(f"  ad {ads} ({e['data'].get('placement')}, closed {e['at'][11:19]})")
         print(f"    in the ad   {show([(s[2], s[4]) for s in during]):<20} {bar([s[2] for s in during])}")
-        print(f"    3 s after   {show([(s[2], s[4]) for s in after]):<20} {bar([s[2] for s in after])}")
+        print(f"    3 s after   {show([(s[2], s[4]) for s in after])}")
     if not ads:
         print("  no ad shown in this file")
     # The levels' own seconds, for the same file: from each level_start to its end.

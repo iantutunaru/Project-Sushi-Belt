@@ -13,14 +13,16 @@ this commit's code). iPhone on the home Wi-Fi, in **Chrome** (links tapped in th
 at the bottom left of the game reads `t11r2 · L1 · ...`. Read-only for the game's code; one write, yours to ignore:
 each win adds coins to the save of the 4173 test site (used only by rounds).
 
-**The same steps on every link:** level 1 opens. Play it to the win (about 4 s). On the Win panel tap the small
-**x2** button under **Next**. A dark screen counts down from 5: wait, then tap **Close**. Now **count slowly to
-ten** before you leave the page (the frame rate is sent in 10 s parcels, so the ad's parcel needs that time).
+**The same steps on every link:** level 1 opens. Before your first tap, look for a moment at the plates, the
+customers' order bubbles and the coin number at the top right (the level's clock starts at your first tap, so there
+is no hurry). Play the level to the win (about 4 s). On the Win panel tap the small **x2** button under **Next**. A
+dark screen counts down from 5: wait, then tap **Close**. Now **count slowly to fifteen** before you leave the page
+(the frame rate is sent in 10 s parcels, so the ad's parcel needs that time).
 
 | Row | Where | Bring back |
 |---|---|---|
 | R1 | Open [the 3x link](http://192.168.10.18:4173/?round=t11r2&level=1) (`192.168.10.18:4173/?round=t11r2&level=1`) and do the steps above | Did the dark ad screen with the countdown show? |
-| R2 | Open [the 2x link](http://192.168.10.18:4173/?round=t11r2&level=1&dpr=2) (`192.168.10.18:4173/?round=t11r2&level=1&dpr=2`) and do the same steps. Before you tap the first plate, look at the plates, the customers' order bubbles and the coin number at the top | Does anything look less sharp than on the 3x link (yes, no, cannot tell)? |
+| R2 | Open [the 2x link](http://192.168.10.18:4173/?round=t11r2&level=1&dpr=2) (`192.168.10.18:4173/?round=t11r2&level=1&dpr=2`) and do the same steps, with the same look before the first tap | Does anything look less sharp than on the 3x link (yes, no, cannot tell)? |
 | R3 | Open the 3x link again, the steps; then the 2x link again, the steps (a second reading of each, so one odd run cannot decide it) | Done? |
 | R4 | Anywhere | Anything odd? |
 
@@ -40,5 +42,15 @@ send.
   phone.
 - At 2x the whole game still plays: `node tools/play_check.mjs "http://localhost:4173/?dpr=2"` through every screen
   with real touches, every check true, no page error (a suite unchanged; taps land where they should at 2x).
+- Round check (round-checker), run 1: 4 findings, all true, all fixed. (1) "Count to ten" was at the limit: a parcel
+  is logged up to 10 s after Close and sent a second later (its dry run: sent 10.8 s after Close); now fifteen.
+  (2) R2 compared sharpness with a screen R1 never asked you to look at; the look is now in the shared steps.
+  (3) `ad_fps.py` lost an ad's seconds when a parcel cut by a stall came before the ad's: on a made-up file of that
+  shape it printed "no whole second inside" before the fix and `44,44,44,44`, "BELOW the bar" after it. (4) The "3 s
+  after" line no longer prints a verdict that could be read as the ad's. Held: the buttons and screens as the rows
+  name them (shots at 3x and 2x), version A on the 4173 site, the comparison (same site and save, every load cold,
+  the order 3x, 2x, 3x, 2x). Cannot tell: whether iOS Chrome sends a hidden tab's last parcel once Chrome itself is
+  in the background (the fifteen count makes it not matter); whether "No ads" was ever bought on the 4173 site
+  before SB-T14 (R1's question catches it).
 - `npm run typecheck` clean, `npm test` 137 passed. The game's code is unchanged since round 1's build (`git diff`
   of `src/` and `index.html` empty); this chat added two tools and docs.

@@ -14,7 +14,21 @@ publishes. The assistant publishes nothing (`AGENTS.md`, Safety).
 - itch.io: the rules in `docs/research/itchio-html5.md`; the option names and what the draft upload showed in
   `docs/sessions/SB-T04-r5.md` (on the iPhone the game fills the browser window; itch.io's fullscreen button does
   nothing there).
-- `tools/itch_zip.py` (`npm run zip:itch`) zips the spikes today, not the game.
+- `tools/itch_zip.py` (`npm run zip:itch`) zips the spikes; `python tools/itch_zip.py game`, after `npm run build`,
+  zips the game to `dist-itch/sushi-parade.zip` (SB-T11, used for the draft; not yet an npm script).
+- **From SB-T11** (`SB-T11-portal-release-check.md`):
+  - The draft project exists: `iantutunaru.itch.io/sushi-parade`, Draft, with the embed options SB-T11's
+    hand-over lists (SB-T11-Q4); SB-T12 fills it in and the user publishes it. Its secret link is never committed.
+  - **The save in Safari:** progress survives in Safari inside itch.io's frame after closing the tab and after
+    closing Safari (round t11r1, R6, iPhone 13). Not tested: Safari's 7-day rule, which deletes a site's storage
+    after seven days of Safari use without a visit (`docs/research/itchio-html5.md`), so the page text says progress
+    is kept in the browser and may be lost after a long break.
+  - **No watched first-play test** (SB-T11-Q7): the friends and family who get the final link are asked two
+    questions, written in SB-T11's Result; the page goes live without first-time players having been watched.
+  - The README's "what I would test next" draft: SB-T11's run log, chat 1 (the A/B on the Win panel's x2, SB-T11-Q2
+    and Q5; the next test, a mock paid continue).
+  - No Android phone was at hand (SB-T11-Q1): the user sends the published link to a tester with an Android phone
+    before a recruiter gets it; haptics are untested on a device.
 - Hours and cost: `metrics.md`, written by `npm run usage -- --write`.
 - Credits: the art credits list `art/references/CREDITS.md` (written by `tools/credits.py` from `photos.json`: the
   CC BY authors, the two food-icon packs, the CC0 sources as thanks; SB-T10); BiRefNet's licence (the cut-out
