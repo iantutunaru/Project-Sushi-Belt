@@ -14,7 +14,6 @@ line here (moved out of `AGENTS.md` by SB-T20-Q4). The scripts that make art are
 - `check_levels.probe.ts` (`npm run levels`, SB-T07 chat 5): every row of the level table through the checker, the
   next passing seed for a row that fails, the curve in numbers.
 - `build_size.mjs` (`npm run size`): the game's bytes (the game's since SB-T15, the spikes' before).
-- `handoff_size.py` (SB-T20-Q10): a ticket's sections by size; fails when the hand-over is over 6,000 characters.
 - `commons_search_check.py` (SB-T20-Q3): the time limit of `commons_search.py`, against a local server.
 
 ## Levels, bots and probes

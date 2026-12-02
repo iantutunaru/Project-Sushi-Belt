@@ -12,25 +12,20 @@ Status: `open` (dependencies not met), `ready` (can start), `active`, `held` (pa
 
 1. **Start.** Read the ticket and the decisions its dependencies logged. Every dependency is `done`, and no active
    ticket is still changing its output; if one is, the choice (start now and rework once, or wait) goes to the
-   user. Set the ticket `active` here. Before its first question round the chat checks the ticket's facts that
-   name code or files against the code and corrects them in the ticket (SB-T20-Q15).
+   user. Set the ticket `active` here. The check of the ticket's facts before the first question round: the code
+   profile, "Tickets" (SB-T20-Q15, SU-Q350).
 2. **Scope.** This ticket only. Anything else found (a bug, a stale fact, work another ticket needs) goes into
    this index as a note or a new ticket; an idea for a look or a feature goes to the backlog (rule 3).
 3. **Roadmap changes.** A chat may update later tickets' facts, dependencies and size, and split a ticket, logged
    in a decision. A change to what the user will see or has decided goes to the user first. A result that breaks
    the plan stops the chat there and goes to the user before any downstream work. **Work that comes up in the
-   middle of a ticket** (an idea from a round that no Done when names) goes to `docs/design/backlog.md` with its
-   cost in chats; it enters a ticket only when the user pulls it in, and the Size is raised then. What fails one of
-   the 15 criteria is fixed at once (SB-T20-Q12).
+   middle of a ticket** goes to `docs/design/backlog.md` (the code profile, "Tickets"); what fails one of the 15
+   criteria is fixed at once (SB-T20-Q12, SU-Q350).
 4. **Side by side.** Tickets that touch separate files may run at the same time, each in its own worktree, merged
    when it closes.
 5. **One source per fact.** The ticket file holds the full result and the run log; its row here holds the status
-   plus at most one short line with the ids; a hand-over lists only what is open, with links. A hand-over is at
-   most 6,000 characters (SB-T20-Q10): what a chat did and measured goes to the run log, what was decided to the
-   decisions table. `python tools/handoff_size.py <ticket file>` prints the ticket's section sizes and fails above
-   the limit; it is run before a chat's hand-over is committed. In the ticket file the hand-over sits above the
-   run log and replaces the one before it; a continuing chat reads from the top to the end of the hand-over, and
-   run log entries only where the hand-over points to them (SB-T20-Q15).
+   plus at most one short line with the ids. The hand-over (6,000 characters, above the run log, replacing the
+   one before, checked by the setup's `handoff-size`): the shared rules, "Budget" (SB-T20-Q10, Q15; SU-Q349).
 6. **Close.** Decisions under the ticket's own ids (`SB-Txx-Q1`, ...) in the ticket file or a decision log; the
    ticket `done` here; every ticket now `ready` marked; a one-line recommendation for the next. The Size column
    keeps the first estimate and the close writes the actual beside it ("1 chat; ran 2"). The run log gives each
@@ -42,16 +37,12 @@ Status: `open` (dependencies not met), `ready` (can start), `active`, `held` (pa
 8. **Rounds, looks and tuning (SB-Q23).** At most two play or judging rounds in a build chat; a third starts a new
    chat from the hand-over, and the Size counts it. The user's reference photos are on the table before any
    question about a look. A tuning number comes from a bot sweep set to the user's measured tap speed; a play
-   round only confirms it. A look, a layout or a sound is decided only on something seen or heard: a sheet at game
-   size (a rough mock-up is enough) or a page with play buttons, never on a description, also when the decision is
-   made for a later ticket (SB-T20-Q13). A step of the user's that takes over about 45 minutes (a phone round with
-   other people, a recording, an upload) ends the chat: the hand-over is written and committed before the step is
-   handed over, and a fresh chat reads the results. A Size counts a chat as one build step with its round, about
-   170k tokens of work at this project's chat size (SB-T20-Q4, Q14).
-9. **Waits (SB-T20-Q3).** Every wait loop and every script that asks the network carries a time limit of its own
-   and says so when it stops at it. A command or batch expected to take more than 2 minutes runs in the background
-   (the shared "Long runs" rule), never in the foreground with a longer timeout; its output is not piped through
-   `tail` or `head`, which hold it back until the end.
+   round only confirms it. A look, a layout or a sound is decided only on something seen or heard, at game size
+   (the code profile, "Visual picks together"; SB-T20-Q13, SU-Q350). A step of the user's over about 45 minutes
+   ends the chat (`guided-session`, section 2; SU-Q351). A Size counts a chat as one build step with its round,
+   about 170k tokens of work at this project's chat size (SB-T20-Q4, Q14).
+9. **Waits (SB-T20-Q3).** The shared "Long runs" rule: a time limit in every wait loop and network script, long
+   runs in the background, no `tail` or `head` on their output (SU-Q348).
 
 ## A ticket file
 
