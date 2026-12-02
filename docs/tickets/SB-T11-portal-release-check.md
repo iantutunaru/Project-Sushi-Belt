@@ -1,6 +1,6 @@
 # SB-T11 Portal fit and release check
 
-**Model:** Opus, high effort. **Size:** 1 to 2 chats (a second one if the first-play test brings fixes).
+**Model:** Opus, high effort. **Size:** 3 chats (SB-T20-Q14; was 1 to 2).
 **Depends on:** SB-T09 (the game complete: art, juice, audio). **Settles:** criteria 5, 6, 7 and 12 to 14 measured
 on the finished game; criterion 1 tested with two first-time players; all 15 criteria listed with their evidence
 before the page is made.
@@ -76,11 +76,16 @@ leave a table of the 15 acceptance criteria (`docs/brief.md`) with evidence for 
 
 Rounds: at most two in a chat (ticket rule 8); the phone checks are one round, the first-play test the other.
 
+Chats (SB-T20-Q14): chat 1, the facts check, the questions, the analytics audit, the A/B switch, size and load,
+the release check and the phone round's checklist; chat 2, after the phone round and the draft upload: their
+results, the fixes and the first-play test's script; chat 3, after the two players: the findings fixed, the
+criteria table, the fresh read and the close. Each long step of the user's ends its chat (rule 8).
+
 ## Decisions
 
 | Id | Decision |
 |---|---|
 
-## Run log
-
 ## Handoff
+
+## Run log

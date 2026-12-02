@@ -1,6 +1,6 @@
 # SB-T09 Audio and haptics
 
-**Model:** Opus, high effort. **Size:** 1 chat (was 1 to 2, before SB-T16 took the visual effects: SB-Q25).
+**Model:** Opus, high effort. **Size:** 2 chats (SB-T20-Q14; was 1, and 1 to 2 before SB-T16 took the visual effects: SB-Q25).
 **Depends on:** SB-T16 (the motion and its cue list), so each sound is cut to a finished motion. **Settles:** the
 heard and felt half of criterion 3: sound and music, haptics where a phone has them; the sound, music and haptics
 switches in Settings working.
@@ -66,11 +66,15 @@ and 2 music loops picked by the user from an option sheet, and haptics.
 
 Rounds: at most two in a chat (ticket rule 8).
 
+Chats (SB-T20-Q14): chat 1, the facts check, the questions, the listening page, the user's picks, the build and
+the phone round's checklist; chat 2, after the phone round: its results, the fixes, the fresh read and the close.
+The audio is picked on the listening page, never from a description (rule 8).
+
 ## Decisions
 
 | Id | Decision |
 |---|---|
 
-## Run log
-
 ## Handoff
+
+## Run log

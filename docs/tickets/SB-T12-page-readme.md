@@ -1,6 +1,6 @@
 # SB-T12 itch.io page and README
 
-**Model:** Opus, high effort. **Size:** 1 chat.
+**Model:** Opus, high effort. **Size:** 2 chats (SB-T20-Q14; was 1).
 **Depends on:** SB-T11 (the release check passed), SB-T05 (the usage tool). **Settles:** criteria 8 and 9: a
 store-style itch.io page, published by the user, and the README of the public repo.
 
@@ -63,11 +63,15 @@ publishes. The assistant publishes nothing (`AGENTS.md`, Safety).
 
 Rounds: at most two in a chat (ticket rule 8).
 
+Chats (SB-T20-Q14): chat 1, the facts check, the questions, the zip, the page kit, the README, the texts and the
+shot list; chat 2, after the user has recorded, uploaded and published: the live address, the live page measured,
+the close. The cover, the screenshots and the page's look are picked on a sheet, never from a description (rule 8).
+
 ## Decisions
 
 | Id | Decision |
 |---|---|
 
-## Run log
-
 ## Handoff
+
+## Run log

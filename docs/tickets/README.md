@@ -12,18 +12,24 @@ Status: `open` (dependencies not met), `ready` (can start), `active`, `held` (pa
 
 1. **Start.** Read the ticket and the decisions its dependencies logged. Every dependency is `done`, and no active
    ticket is still changing its output; if one is, the choice (start now and rework once, or wait) goes to the
-   user. Set the ticket `active` here.
+   user. Set the ticket `active` here. Before its first question round the chat checks the ticket's facts that
+   name code or files against the code and corrects them in the ticket (SB-T20-Q15).
 2. **Scope.** This ticket only. Anything else found goes into this index as a note or a new ticket.
 3. **Roadmap changes.** A chat may update later tickets' facts, dependencies and size, and split a ticket, logged
    in a decision. A change to what the user will see or has decided goes to the user first. A result that breaks
-   the plan stops the chat there and goes to the user before any downstream work.
+   the plan stops the chat there and goes to the user before any downstream work. **Work that comes up in the
+   middle of a ticket** (an idea from a round that no Done when names) goes to `docs/design/backlog.md` with its
+   cost in chats; it enters a ticket only when the user pulls it in, and the Size is raised then. What fails one of
+   the 15 criteria is fixed at once (SB-T20-Q12).
 4. **Side by side.** Tickets that touch separate files may run at the same time, each in its own worktree, merged
    when it closes.
 5. **One source per fact.** The ticket file holds the full result and the run log; its row here holds the status
    plus at most one short line with the ids; a hand-over lists only what is open, with links. A hand-over is at
    most 6,000 characters (SB-T20-Q10): what a chat did and measured goes to the run log, what was decided to the
    decisions table. `python tools/handoff_size.py <ticket file>` prints the ticket's section sizes and fails above
-   the limit; it is run before a chat's hand-over is committed.
+   the limit; it is run before a chat's hand-over is committed. In the ticket file the hand-over sits above the
+   run log and replaces the one before it; a continuing chat reads from the top to the end of the hand-over, and
+   run log entries only where the hand-over points to them (SB-T20-Q15).
 6. **Close.** Decisions under the ticket's own ids (`SB-Txx-Q1`, ...) in the ticket file or a decision log; the
    ticket `done` here; every ticket now `ready` marked; a one-line recommendation for the next. The Size column
    keeps the first estimate and the close writes the actual beside it ("1 chat; ran 2"). The run log gives each
@@ -35,7 +41,12 @@ Status: `open` (dependencies not met), `ready` (can start), `active`, `held` (pa
 8. **Rounds, looks and tuning (SB-Q23).** At most two play or judging rounds in a build chat; a third starts a new
    chat from the hand-over, and the Size counts it. The user's reference photos are on the table before any
    question about a look. A tuning number comes from a bot sweep set to the user's measured tap speed; a play
-   round only confirms it.
+   round only confirms it. A look, a layout or a sound is decided only on something seen or heard: a sheet at game
+   size (a rough mock-up is enough) or a page with play buttons, never on a description, also when the decision is
+   made for a later ticket (SB-T20-Q13). A step of the user's that takes over about 45 minutes (a phone round with
+   other people, a recording, an upload) ends the chat: the hand-over is written and committed before the step is
+   handed over, and a fresh chat reads the results. A Size counts a chat as one build step with its round, about
+   180k tokens of work at this project's chat size (SB-T20-Q4, Q14).
 9. **Waits (SB-T20-Q3).** Every wait loop and every script that asks the network carries a time limit of its own
    and says so when it stops at it. A command or batch expected to take more than 2 minutes runs in the background
    (the shared "Long runs" rule), never in the foreground with a longer timeout; its output is not piped through
@@ -56,8 +67,8 @@ because ... | Sonnet, medium effort>. **Size:** <n chats>.
 ## Decisions
 | Id | Decision |
 |---|---|
-## Run log
 ## Handoff
+## Run log
 ```
 
 ## Stage 1: the game week
@@ -85,9 +96,9 @@ changes no game code (SB-Q19).
 | [SB-T17](closed/SB-T17-board-ui-art.md) | Board and UI art: reference photos, the belt and the chef's island with depth (Blender model, woodblock style pass), the chef behind the island's wall, the counter and the UI kit as painted pieces, option sheets, into the game | SB-T15, SB-T18 | judge photos and the shape test; pick from two option sheets; judge every screen, then on the phone | Opus, high | 2 to 3 chats; ran 14 | done (2026-12-02; SB-T17-Q1 to Q68: the board in perspective as a Blender render, the painted kit, icons and logo "Sushi Parade", menus by one rule; the phone round passed, every level at SB-T04's bar; 1.6 MB in all) |
 | [SB-T16](SB-T16-motion-feedback.md) | Motion and visual feedback on the final look, every screen: a motion options page the user picks from, the tap, plates set down, customers changing over, the order burst, the win, blockers, buttons and panels, life at rest, a Motion switch, the frame rate held; ends with the cue list (`docs/research/juice-feedback.md`) | SB-T17 | pick on the motion options page; play on phone and PC, motion on and off | Opus, high | 4 chats | active (SB-T16-Q1 to Q30, SB-Q25; chats 1 to 3: the questions, the options page, the picks and tier 1; chat 4: tiers 2 and 3, the Motion switch, the cue list; chat 5: the phone round and the close) |
 | [SB-T19](closed/SB-T19-mark-board-frost-art.md) | Anger mark, the linked pair's board and the frost as art (local AI pipeline, reference photos, option sheets); runs before SB-T16's tier 2 (SB-T16-Q21 to Q24) | SB-T16's tier 1 | reference photos; pick from three option sheets; one look on the phone | Opus, high | 1 chat; ran 4 | done (SB-T19-Q1 to Q10: the mark, board, frost and strike stars as art, the chef's bubble larger; phone round all pass) |
-| [SB-T09](SB-T09-juice-audio.md) | Audio and haptics on SB-T16's cue list: audio option sheet, sounds and music, haptics, Settings switches (narrowed by SB-Q25) | SB-T16 | pick the audio; play with sound on the phone | Opus, high | 1 chat (was 1 to 2) | open |
-| [SB-T11](SB-T11-portal-release-check.md) | Portal fit and release check: frame pause and mute with music, load time and size (target SB-Q13), analytics audit, the A/B switch (SB-Q21), first-play test with two new people (SB-Q22), all 15 criteria with evidence | SB-T09 | bring two first-time players; phone checks; draft upload | Opus, high | 1 to 2 chats | open |
-| [SB-T12](SB-T12-page-readme.md) | itch.io page and README: zip, icon, 3 to 5 screenshots, 20 to 30 s video, A/B note, hours and cost, AI models, packs and licences | SB-T11, SB-T05 | record the video; upload, check and publish the page | Opus, high | 1 chat | open |
+| [SB-T09](SB-T09-juice-audio.md) | Audio and haptics on SB-T16's cue list: audio option sheet, sounds and music, haptics, Settings switches (narrowed by SB-Q25) | SB-T16 | pick the audio; play with sound on the phone | Opus, high | 2 chats (SB-T20-Q14; was 1, before that 1 to 2) | open |
+| [SB-T11](SB-T11-portal-release-check.md) | Portal fit and release check: frame pause and mute with music, load time and size (target SB-Q13), analytics audit, the A/B switch (SB-Q21), first-play test with two new people (SB-Q22), all 15 criteria with evidence | SB-T09 | bring two first-time players; phone checks; draft upload | Opus, high | 3 chats (SB-T20-Q14; was 1 to 2) | open |
+| [SB-T12](SB-T12-page-readme.md) | itch.io page and README: zip, icon, 3 to 5 screenshots, 20 to 30 s video, A/B note, hours and cost, AI models, packs and licences | SB-T11, SB-T05 | record the video; upload, check and publish the page | Opus, high | 2 chats (SB-T20-Q14; was 1) | open |
 | [SB-T13](SB-T13-stage-close.md) | Stage close (`stage-close` skill): retro, cleanup of `spikes/`, final hours and cost | SB-T12 | approve the retro | Opus, high | 1 chat | open |
 | [SB-T20](SB-T20-speed-check-cleanup.md) | Speed check and cleanup: why the chats ran slower, measured from the transcripts; leftovers cleared; larger chats, shorter hand-overs, no dead waits; why tickets overran and what changes for the four tickets left | none | two question rounds; a third in chat 2 | Fable, high (the question rounds re-evaluate how tickets are run) | 2 chats | active (SB-T20-Q1 to Q11; chat 1: the measurements, the decisions, the leftovers; chat 2: the file changes and the overrun look) |
 
