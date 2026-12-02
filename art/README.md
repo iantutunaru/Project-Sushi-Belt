@@ -36,3 +36,10 @@ The jobs need ComfyUI running on port 8188.
   `t19_sheet.py` (option sheets on the game's layers), `t19_stars.py` (the stars' gold shift, lost grey, option
   and reference sheets), `t19_bubble_sizes.mjs` (the chef's bubble at other sizes in the running game, headless)
   and `t19_bubble_sheet.py` (their sheet, SB-T19-Q10).
+- **SB-T09** (sound and music): `t09_music.py` (the ACE-Step 1.5 music takes through local ComfyUI, prompt and seed
+  beside each take), `t09_synth.py` (original effects made in Python: koto-like pluck, wood block, chime, pop, koto
+  runs), `t09_audio_info.py` (length, loudness and pitch direction of a file), `t09_loops.py` (a track cut into a
+  loop that restarts cleanly, and the ffmpeg encode), `t09_page.py` with `t09_page.html` (the listening page, served
+  at `/art/work/audio/page/` by the dev server). The downloaded packs live outside the repo, in
+  `E:\GameDev Assets\Audio` (`Kenney - <pack>`, `OpenGameArt - CC0 Music` with its `License.txt`); ffmpeg is
+  winget's `Gyan.FFmpeg.Essentials` (SB-T09-Q1).
