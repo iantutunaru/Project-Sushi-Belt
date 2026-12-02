@@ -6,7 +6,7 @@ heard and felt half of criterion 3: sound and music, haptics where a phone has t
 switches in Settings working.
 
 Narrowed on 2026-12-01 (SB-Q25): hit feedback, particles and camera shake moved to
-[SB-T16](SB-T16-motion-feedback.md). The file keeps its old name.
+[SB-T16](closed/SB-T16-motion-feedback.md). The file keeps its old name.
 
 ## Goal
 

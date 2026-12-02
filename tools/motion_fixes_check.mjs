@@ -2,6 +2,7 @@
 // line must fail there). Opens level 9 at iPhone size with the page's ?test hook and checks:
 //  - trayFlashesPerSec: TrayView.flash() called every 150 ms for 3 s; flashes started per second (bar: at most 3).
 //  - glintsPerSec: a tap refused for frost fed every 150 ms for 3 s; glints drawn per second (bar: at most 3).
+//  - thawGlints: a refused tap on a frozen plate, then its thaw 100 ms later; glints drawn (bar: 2, the thaw's always shows).
 //  - shardDepths: two frost cracks at belt spots of different depths in one tick; the depths of the emitters with live
 //    shards (bar: two different depths, one per plate).
 //  - inputDuringLeave: Pause, then Restart; the level scene's input right after the tap (bar: false), and once the level
@@ -32,6 +33,11 @@ let target;
 for (let i = 0; i < 50 && !target; i++) {
   await sleep(200);
   try { target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page'); } catch { /* not up */ }
+}
+if (!target) {
+  console.error('motion_fixes_check: Chrome did not start');
+  proc.kill();
+  process.exit(2);
 }
 const ws = new WebSocket(target.webSocketDebuggerUrl);
 await new Promise((r) => ws.addEventListener('open', r, { once: true }));
@@ -75,6 +81,16 @@ out.glintsPerSec = await evaluate(`new Promise((done) => { const b = ${B}; const
   const iv = setInterval(() => b.sim.emit({ type: 'tapRefused', tick: b.sim.tick, plate, slot: 0, why: 'frozen' }), 150);
   setTimeout(() => { clearInterval(iv); sc.sys.events.off('addedtoscene', on); done(n / 3); }, 3000); })`);
 
+// A refused tap on a frozen plate, then its thaw 100 ms later: both glints show (the thaw's says it is free now).
+out.thawGlints = await evaluate(`new Promise((done) => { const b = ${B}; const sc = b.scene; let n = 0;
+  const on = (go) => { if (go.frame && go.frame.name === 'fx:spark') n++; };
+  sc.sys.events.on('addedtoscene', on);
+  const plate = { id: 9904, dish: 0 };
+  b.sim.emit({ type: 'tapRefused', tick: b.sim.tick, plate, slot: 0, why: 'frozen' });
+  setTimeout(() => b.sim.emit({ type: 'frostMelted', tick: b.sim.tick, plate, slot: 0, stepsLeft: 0 }), 100);
+  // 700 ms: the thaw's shards (460 ms) are gone before the next line counts the emitters with live pieces.
+  setTimeout(() => { sc.sys.events.off('addedtoscene', on); done(n); }, 700); })`);
+
 /// Two frost cracks in one tick at belt spots of different depths: the depths of the emitters holding live pieces (no
 // other burst runs then: nothing has been tapped).
 out.shardDepths = await evaluate(`new Promise((done) => { const b = ${B}; const n = b.sim.level.beltSpots;
@@ -110,6 +126,7 @@ const depths = out.shardDepths ?? [];
 out.pass = {
   trayFlashes: out.trayFlashesPerSec <= 3,
   glints: out.glintsPerSec <= 3,
+  thawGlint: out.thawGlints === 2,
   shardDepths: depths.length === 2 && depths[0] !== depths[1],
   inputDuringLeave: out.inputDuringLeave === false && out.inputAfterRestart === true,
   flightAfterEnd: out.flightAfterEnd > 20,

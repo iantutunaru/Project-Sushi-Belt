@@ -9,7 +9,8 @@ import { beltScreen } from '../view/world';
 
 /** The puff's colour on the cream belt: a warm grey, like flour dust. */
 const PUFF_TINT = 0xb9a27f;
-/** Puffs alive at once, each at its own plate's depth: a puff lasts `puffMs` (280), taps come every 150 ms at most. */
+/** Puffs alive at once, each at its own plate's depth: a puff lasts `puffMs` (280), so taps up to one every 93 ms keep theirs
+ * (faster ones reuse the oldest emitter, whose last puff then moves to the new depth). */
 const PUFFS = 3;
 
 export class TapFx {

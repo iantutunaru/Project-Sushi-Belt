@@ -388,4 +388,4 @@ flash), now on the final looks.
 - On level 9 the one frozen plate is on the belt from the start, so the chef never holds a frozen plate there (level 15
   does, drops 23 and 24).
 
-**Start line for the next chat:** **Model:** Opus, high effort. `Read docs/tickets/SB-T16-motion-feedback.md and do it.`
+**Start line for the next chat:** **Model:** Opus, high effort. `Read docs/tickets/SB-T16-motion-feedback.md and do it.` (now in `closed/`)

@@ -65,21 +65,22 @@ export class FrostFx {
             this.rim = PLATE_R * p.s * 0.9;
             shards.next(depthAt(p.depth) + 0.0002).explode(m.shards, p.x, p.y);
           }
-          if (e.stepsLeft === 0) this.glint(e.plate.id, p);
+          if (e.stepsLeft === 0) this.glint(e.plate.id, p, false);
           return;
         }
         case 'tapRefused':
-          if (e.why === 'frozen') this.glint(e.plate.id, BeltView.slotPoint(ctx.sim, e.slot));
+          if (e.why === 'frozen') this.glint(e.plate.id, BeltView.slotPoint(ctx.sim, e.slot), true);
           return;
       }
     });
   }
 
   /** A white star grows, turns and fades on the plate's rim. */
-  private glint(plateId: number, p: ScreenPoint) {
+  private glint(plateId: number, p: ScreenPoint, refused: boolean) {
     const { scene, motion, clock } = this.ctx;
     // Taps repeated faster than that would flash it faster than three times a second (WCAG 2.3.1, Done when 7).
-    if (clock.now - (this.glints.get(plateId) ?? -Infinity) < motion.refused.gapMs) return;
+    // The thaw's glint always shows (it says the plate is free now), and a refused tap's waits after it as after another.
+    if (refused && clock.now - (this.glints.get(plateId) ?? -Infinity) < motion.refused.gapMs) return;
     this.glints.set(plateId, clock.now);
     const m = motion.frost;
     const k = p.s * ART_SCALE;
