@@ -102,13 +102,40 @@ P1 and P2 only practice separates them (spacing-030 against layout-136); the pic
 **Left out:** the top bar's empty left half on the new Homes (a question of its own, asked with this sheet); the other
 menus' recentring (after the pick, by the same rule); labels on the fail panel (no text, pillar 1).
 
-## Still to do (chat 12)
+**Picked (chat 12):** H2 (Q56), P3 (Q57, not the recommended P1), Settings to the top bar's left (Q58), the panels as
+wide as their widest row plus the margin (Q59).
 
-- Home's three layouts (Q54) and the win and fail panels (Q52) through `web-look`: entries loaded in chat 11 for them
-  (`rb.py show` again in chat 12 before citing): layout-192 modal with its own close, navigation-131 frequent things
-  close at hand, navigation-078 bar buttons one size and evenly spaced, navigation-079 one shared element ties a
-  bar's buttons, phone-021 tap size (44 pt guide, 24 px AA), layout-037 emphasis by difference, isolation and scale
-  (conflict line), layout-028 cues stronger than feels needed, colour-049 bright colour for things to act on,
-  layout-023 one large image as the focal point, spacing-016 margins are designed space.
-- `web-check` on each panel's screenshot after its layout: margins inside the painted border, alignment, gaps,
-  contrast, tap sizes.
+## Check: the menus after the picks (chat 12)
+
+Checked: the running game (dev server), headless at iPhone size (390 x 844 CSS, 3x), English, every screen of
+`tools/play_check.mjs` (`docs/design/sb-t17-screens-c12.png`). Stage: refinement. Depth: quick. The game draws to a
+canvas, so web-check's `measure.js` (DOM) does not apply: margins measured on the screenshots by
+`tools/panel_margins.py` (content's distance from the panel's edge, the corner button left out), sizes from the code.
+Loaded: titles of spacing; find modal, margin, contrast, align; entries read in full: spacing-002, spacing-008,
+spacing-011, spacing-012, spacing-018, layout-048, layout-056, layout-031, forms-019, accessibility-040,
+accessibility-055, plus the web-look entries above.
+Stops the visitor: nothing.
+
+Findings: none.
+
+Against a pick: the corner Home (Q57) reads as a modal's close (layout-192, practice), yet leaves for Home; chosen by the
+user over P1.
+
+Met:
+- spacing-012 (practice), spacing-018 (practice), layout-048 (practice): measured margins inside the panel's edge (the
+  brown line 12 design px in): win 44 top / 41 bottom / 43 left / 44 right; fail 39 / 40 / 43 / 44 (the cross's
+  strokes reach 9 px past its row); Pause 48 / 41 / 44 / 44; Settings 53 / 40 / 43 / 43 (the title's glyphs sit low
+  in their row). One gap between rows (26), one between list cells (12), every row centred (from the code).
+- spacing-008 (practice): list cells 12 apart, groups 26 (a little over twice, the books' example is three times).
+- forms-019, layout-031 (practices): one go button per panel, taller and green; the second action smaller and orange.
+- phone-021 (practice): the go buttons 52 CSS px high, round Home 46, Home's bar buttons 51, Level 72; the ad
+  buttons 38 high (over WCAG's 24, under the 44 guide).
+- accessibility-055 (practice): white captions with an ink stroke on the indigo bar (11:1, Q41).
+
+Cannot tell: the Shop's and Collection's margins: the paper's grain and the cells' light ground confuse the
+pixel mask (the script reads 29 to 37 there; by the code the cells sit 44 in); a look on the phone settles it.
+
+Does not apply: spacing-011 (no contents list), layout-056 (no implied edges), accessibility-040 (no small grey text).
+
+Not covered: PC width, the phone itself (the phone round), the ad sheet (a mock screen, not a menu), the HARD banner.
+

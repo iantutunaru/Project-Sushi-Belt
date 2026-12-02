@@ -33,6 +33,30 @@ export const BUTTON_H = { go: 72, main: 52 } as const;
 /** The label on a 52-high button. */
 export const BUTTON_TEXT = { main: 30 } as const;
 
+/**
+ * The menus' one rule (SB-T17-Q52): the same margin inside the panel on every side (`pad`, from the panel's edge: about
+ * 31 design px inside its brown line), the same gap between rows (`gap`), every row centred; the cells of one list sit
+ * `listGap` apart (one group). A round button on a panel's corner sits `corner` in from it, half over the border (Q57).
+ */
+export const MENU = { pad: 44, gap: 26, listGap: 12, corner: 14 } as const;
+/** A button row's height: the button and its lip (KIT.lip). */
+export const ROW_H = { go: BUTTON_H.go + 5, main: BUTTON_H.main + 5 } as const;
+
+/** Rows by height, top to bottom, round a centre line: each row's top and the panel's height (MENU's rule). */
+export function column(heights: readonly number[], centreY: number, pad: number = MENU.pad, gap: number = MENU.gap) {
+  const h = 2 * pad + heights.reduce((a, b) => a + b, 0) + gap * (heights.length - 1);
+  const tops: number[] = [];
+  let y = centreY - h / 2 + pad;
+  for (const rh of heights) {
+    tops.push(y);
+    y += rh + gap;
+  }
+  return { tops, h };
+}
+
+/** The centre of a round button on a panel's top-right corner (panel by its centre and size). */
+export const panelCorner = (x: number, y: number, w: number, h: number) => ({ x: x + w / 2 - MENU.corner, y: y - h / 2 + MENU.corner });
+
 export type IconKind = 'pause' | 'home' | 'shop' | 'collection' | 'settings' | 'close' | 'restart' | 'play' | 'ad' | 'coin';
 
 const SHADOW = 5;

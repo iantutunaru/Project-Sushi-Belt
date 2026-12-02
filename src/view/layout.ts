@@ -140,66 +140,22 @@ export const depthAt = (y: number) => 10 + (2500 - y) * 0.005;
 /** The far run's depth, for parts that must sit under every plate. */
 export const FAR_DEPTH = depthAt(CAM.yf + 60);
 
-/** The panel shown on win and fail. */
-export const PANEL = { x: 270, y: 500, w: 440, h: 420 };
+/** The panels shown on win and fail, by their centre; width and height follow their rows (SB-T17-Q57, Q59). */
+export const PANEL = { x: 270, y: 500 };
 
-/** Home's look (SB-T08-Q2, SB-T17): the board at rest with the Level button and three round buttons. */
-export interface HomeLayout {
-  level: { x: number; y: number; w: number; h: number };
-  round: { y: number; xs: readonly number[]; d: number; captionY: number };
-  /** The washi panel behind the menu (SB-T17-Q43), by its centre; null for none. */
-  panel: { x: number; y: number; w: number; h: number } | null;
-  /** The painted logo (SB-T17-Q53) by its centre and width; null keeps the name in the top bar. */
-  logo: { x: number; y: number; w: number } | null;
-  /** A bottom bar (the top bar's cloth turned over) under the round buttons, their captions white on it. */
-  bottomBar: { y: number; h: number } | null;
-}
-
-/** TEMPORARY (SB-T17 chat 12, Q54's option sheet): `?lay=1|2|3` picks a Home and panel layout; only the pick stays. */
-export const LAYOUT_PICK = (() => {
-  const v = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('lay');
-  return v === '1' || v === '2' || v === '3' ? Number(v) : 0;
-})();
-
-const BOTTOM_BAR = { y: 880, h: 80 };
-const BAR_ROUND = { y: 884, xs: [120, 270, 420], d: 70, captionY: 940 };
-const HOME_LAYOUTS: Record<number, HomeLayout> = {
-  // Today's: the washi panel over the station, the name in the top bar.
-  0: {
-    level: { x: 270, y: 600, w: 300, h: 100 },
-    round: { y: 735, xs: [178, 270, 362], d: 74, captionY: 790 },
-    panel: { x: 270, y: 675, w: 360, h: 300 },
-    logo: null,
-    bottomBar: null,
-  },
-  // 1: the logo big over the wall, Level over the station, a bottom bar.
-  1: {
-    level: { x: 270, y: 590, w: 320, h: 100 },
-    round: BAR_ROUND,
-    panel: null,
-    logo: { x: 270, y: 215, w: 420 },
-    bottomBar: BOTTOM_BAR,
-  },
-  // 2: the logo over the station, Level under it, a bottom bar; the wall and counter decor in view.
-  2: {
-    level: { x: 270, y: 705, w: 320, h: 100 },
-    round: BAR_ROUND,
-    panel: null,
-    logo: { x: 270, y: 478, w: 400 },
-    bottomBar: BOTTOM_BAR,
-  },
-  // 3: today's washi panel, lower, with the logo above it.
-  3: {
-    level: { x: 270, y: 650, w: 300, h: 100 },
-    round: { y: 785, xs: [178, 270, 362], d: 74, captionY: 840 },
-    panel: { x: 270, y: 725, w: 360, h: 300 },
-    logo: { x: 270, y: 452, w: 340 },
-    bottomBar: null,
-  },
+/**
+ * Home (SB-T08-Q2, SB-T17-Q56, Q58): the board at rest. The painted logo over the chef's station, the Level button under
+ * it; Shop and Collection in a bottom bar (the top bar's cloth turned over); Settings at the top bar's left, where the
+ * pause button stands in play; the coins at the right. The wall, the counter and every decor slot stay in view.
+ */
+export const HOME = {
+  /** The painted logo (SB-T17-Q53) by its centre and width. */
+  logo: { x: 270, y: 478, w: 400 },
+  level: { x: 270, y: 705, w: 320, h: 100 },
+  bottomBar: { y: 880, h: 80 },
+  /** Shop and Collection on the bottom bar, their captions white on it. */
+  round: { y: 884, xs: [170, 370], d: 70, captionY: 940 },
 };
-export const HOME: HomeLayout = HOME_LAYOUTS[LAYOUT_PICK];
-/** The name in Home's top bar when there is no painted logo. */
-export const HOME_TITLE = { x: 200, y: 40 };
 
 /** Fit the design into a window: scale and the top-left offset of the design area, in window pixels. */
 export function fitDesign(w: number, h: number) {

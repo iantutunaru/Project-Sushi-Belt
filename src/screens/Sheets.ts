@@ -1,13 +1,15 @@
 // Small overlays drawn with the kit: the Pause menu (rules section 7), the mock rewarded ad (rules section 6), and a
 // message sheet with buttons (the "no payment is taken" sheet, the reset confirm).
 import type * as Phaser from 'phaser';
-import { BUTTON_H, BUTTON_TEXT, Overlay, TEXT_SIZE, type ButtonRole } from '../ui/kit';
+import { BUTTON_H, BUTTON_TEXT, column, MENU, Overlay, ROW_H, TEXT_SIZE, type ButtonRole } from '../ui/kit';
 import { DESIGN_W } from '../view/layout';
 
 /** Draw order of overlays above the board's panels. */
 export const SHEET_DEPTH = { menu: 110, ad: 200, sheet: 300 };
 
 const CX = DESIGN_W / 2;
+/** The menus' centre line. */
+const CY = 480;
 
 /** The Pause menu: Resume, Restart, Home (SB-T08-Q12); no title, the icons and words carry it. */
 export class PauseMenu {
@@ -15,10 +17,13 @@ export class PauseMenu {
 
   constructor(scene: Phaser.Scene, tex: number, homeDot: boolean, actions: { resume: () => void; restart: () => void; home: () => void }) {
     const o = (this.overlay = new Overlay(scene, SHEET_DEPTH.menu, 0.5));
-    o.panel(tex, CX, 480, 380, 380);
-    o.button(tex, { id: 'resume', x: CX, y: 380, w: 290, h: BUTTON_H.go, label: 'Resume', icon: 'play', role: 'go', onTap: actions.resume });
-    o.button(tex, { id: 'restart', x: CX, y: 480, w: 250, h: BUTTON_H.main, label: 'Restart', icon: 'restart', textSize: BUTTON_TEXT.main, onTap: actions.restart });
-    o.button(tex, { id: 'pauseHome', x: CX, y: 575, w: 250, h: BUTTON_H.main, label: 'Home', icon: 'home', textSize: BUTTON_TEXT.main, onTap: actions.home }).setDot(homeDot);
+    // The menus' rule (SB-T17-Q52): as wide as Resume plus the margin a side.
+    const w = 290;
+    const { tops, h } = column([ROW_H.go, ROW_H.main, ROW_H.main], CY);
+    o.panel(tex, CX, CY, w + 2 * MENU.pad, h);
+    o.button(tex, { id: 'resume', x: CX, y: tops[0] + BUTTON_H.go / 2, w, h: BUTTON_H.go, label: 'Resume', icon: 'play', role: 'go', onTap: actions.resume });
+    o.button(tex, { id: 'restart', x: CX, y: tops[1] + BUTTON_H.main / 2, w: 250, h: BUTTON_H.main, label: 'Restart', icon: 'restart', textSize: BUTTON_TEXT.main, onTap: actions.restart });
+    o.button(tex, { id: 'pauseHome', x: CX, y: tops[2] + BUTTON_H.main / 2, w: 250, h: BUTTON_H.main, label: 'Home', icon: 'home', textSize: BUTTON_TEXT.main, onTap: actions.home }).setDot(homeDot);
   }
 
   destroy() {
@@ -79,13 +84,22 @@ export class MessageSheet {
 
   constructor(scene: Phaser.Scene, tex: number, message: string, buttons: SheetButton[]) {
     const o = (this.overlay = new Overlay(scene, SHEET_DEPTH.sheet, 0.55));
-    o.panel(tex, CX, 480, 440, 300);
-    o.text(tex, CX, 430, message, TEXT_SIZE.body, '#1b1d2a').setWordWrapWidth(380).setLineSpacing(4);
-    const w = buttons.length > 1 ? 170 : 220;
+    // The menus' rule (SB-T17-Q52): the text and the button row centred, the panel's height from them.
+    const pw = 440;
+    const inner = pw - 2 * MENU.pad;
+    const text = o.text(tex, CX, 0, message, TEXT_SIZE.body, '#1b1d2a').setWordWrapWidth(inner).setLineSpacing(4);
+    const rowH = buttons.some((b) => b.role === 'go') ? ROW_H.go : ROW_H.main;
+    const { tops, h } = column([text.height, rowH], CY);
+    o.panel(tex, CX, CY, pw, h);
+    text.setY(tops[0] + text.height / 2);
+    o.root.bringToTop(text);
+    const gap = 24;
+    const w = buttons.length > 1 ? (inner - gap) / 2 : 220;
     buttons.forEach((b, i) => {
-      const x = CX + (i - (buttons.length - 1) / 2) * (w + 24);
+      const x = CX + (i - (buttons.length - 1) / 2) * (w + gap);
       const role = b.role ?? 'main';
-      o.button(tex, { id: b.id, x, y: 550, w, h: role === 'go' ? BUTTON_H.go : BUTTON_H.main, label: b.label, role, textSize: role === 'go' ? undefined : BUTTON_TEXT.main, onTap: () => {
+      const bh = role === 'go' ? BUTTON_H.go : BUTTON_H.main;
+      o.button(tex, { id: b.id, x, y: tops[1] + bh / 2, w, h: bh, label: b.label, role, textSize: role === 'go' ? undefined : BUTTON_TEXT.main, onTap: () => {
         this.destroy();
         b.onTap();
       } });

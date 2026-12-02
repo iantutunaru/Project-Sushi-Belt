@@ -138,6 +138,10 @@ every plate stays the same size and in the same place, so the tap areas and the 
 | SB-T17-Q53 | **The logo: L6 of `docs/design/sb-t17-logo.png`** (`r2_base/L6gribbon__2`, FLUX.2 Klein base model without the LoRA, painted from text): glossy gold "SUSHI", "PARADE" on an indigo ribbon with seigaiha waves, a nigiri on the I. Bends logo-023 (practice, flat colour only) on the user's references (Q50). As recommended. Not taken: L1 gold on red, L2 red woodblock, L3 indigo noren, L4 arched over a belt, L5 gold on a noren. |
 | SB-T17-Q54 | **Home gets its own option sheet** with three layouts (the logo big over the wall with a bottom bar; the logo over the chef's station, the big Level button under it, a bottom bar, the wall and counter decor in view; today's panel with the logo on top), after the user's menu references (Monopoly Go, Subway Surfers, Candy Crush Soda and its map: a big logo, a big Play button, a bottom bar of labelled icons; screenshots of commercial games, not committed). Extends Q52 to Home. As recommended. Not taken: straight to layout 2; today's Home with the logo small in the bar. |
 | SB-T17-Q55 | **The first visit shows the new logo alone** over level 1 (no plaque, no chef beside it); the `logoChef` sprite leaves the sheets. As recommended. Not taken: the logo with the chef beside it. |
+| SB-T17-Q56 | **Home: H2 of `docs/design/sb-t17-menus.png`**: the painted logo 400 wide over the chef's station, the Level button under it, a bottom bar (the top bar's cloth turned over) with the round buttons and white captions; the wall, the counter and every decor slot in view (pillar 4). As recommended. Not taken: H1 the logo over the wall (covers the decor), H3 today's panel with the logo above. |
+| SB-T17-Q57 | **The win and fail panels: P3**: Home a round button on the panel's top-right corner, half over the border; Next (or Retry) first, the ad button centred under it; rows by the one rule (`column()`, 44 design px inside the panel's edge, 26 between rows, centred). Not taken: P1 the ad button and Home as a centred pair (recommended), P2 x2 on the coin line. |
+| SB-T17-Q58 | **Home's top bar: Settings moves to its left** as a round button where the pause button stands in play; the bottom bar keeps Shop and Collection; the coins stay right. As recommended. Not taken: the left left empty, the name kept beside the logo. |
+| SB-T17-Q59 | **The panels as wide as their widest row plus the same margin** (Q52 read literally): about 388 design px for the win and fail panels (the 300-wide main button plus 44 a side). As recommended. |
 
 ## Run log
 
@@ -434,7 +438,46 @@ every plate stays the same size and in the same place, so the tap areas and the 
     `E:\AI\ComfyUI_windows_portable` (run in the background).
   - Stopped at the quiet zone (250k), before the Home and panel sheets.
 
+- **Chat 12** (2026-12-02, Opus high).
+  - **Home and the panels on one option sheet** (Q52, Q54): `web-look` entries and each option's lines in
+    `docs/design/sb-t17-layout-check.md`; every option drawn by the game through a temporary `?lay=1|2|3` switch, shot by
+    `tools/play_check.mjs` (all pass), sheet `docs/design/sb-t17-menus.png` (`art/pipeline/t17_menus.py sheet`). Round:
+    Q56 to Q59; the switch is gone.
+  - **Into the game:** `HOME` in `src/view/layout.ts` (logo 400 wide at (270, 478), Level 320 x 100 at y 705, bottom bar
+    y 880 to 960 as the top bar's frame flipped, Shop and Collection at x 170 and 370, Settings at the pause button's
+    place); the menus' rule `MENU`, `column()`, `ROW_H`, `panelCorner()` in `src/ui/kit.ts`, used by the win and fail
+    panels (388 wide, Home on the corner), Pause (378), the message sheets (440, height from the text), Shop, Collection
+    and the slot sheet (500, cells 412 wide or two of 200), Settings (388; names right-aligned to the centre line, the
+    toggles after it) and the new-dish card (400, height from the plates). Collection's tabs centred (were 20 px off).
+  - **Bug found and fixed:** Shop's and Settings' titles were part of the rebuilt body, so a toggle or a purchase erased
+    them (today's c10/c11 Settings shots show no title); now drawn once (`MetaScreen.title`).
+  - **Checked:** typecheck clean, `npm test` 122 pass, `node tools/play_check.mjs` against the dev server (5173) passes
+    every screen, no errors [V]; margins measured on the shots by `tools/panel_margins.py`: win, fail, Pause, Settings 39 to
+    53 design px inside the panel's edge on every side [V]; web-check results in the check file (no findings). Every-screen
+    sheet `docs/design/sb-t17-screens-c12.png` (shots `art/work/t17/c12/shots/`, gitignored).
+  - Stopped at the quiet zone (250k), before the user judged the every-screen sheet.
+
 ## Handoff
+
+Chat 12 done: the user's notes after chat 10, all of them (Home H2, panels P3, every menu by one rule: Q56 to Q59, see
+the run log). No question is open. Left, in order:
+
+1. **The every-screen sheet for the user** (`docs/design/sb-t17-screens-c12.png`, 24 screens): judged as one style. Raise
+   with it: the order bubbles' overlap at seat 3 and the door, the one-dish bubble's tall shape, the buttons' lip reading
+   light, Home's empty board centre between the counter and the logo, and the corner Home (Q57) on a phone.
+2. **The short curtains** (Q23): plain, indigo and wave painted short (106 x 32), a small option sheet first.
+3. **The phone round** (a `guided-session` checklist through the round-checker); the Shop's and Collection's margins
+   are checked there (the pixel script cannot read them).
+4. **Measurements (Done when 6):** `npm run levels`, `node tools/play_check.mjs` against `npm run preview`,
+   `node tools/frame_trace.mjs` against SB-T15's numbers; `npm run size` again.
+5. **The README and itch.io text** use "Sushi Parade" (Q51); the tagline (content-047) is still unwritten.
+
+Gotchas (chat 12): the game is a canvas, so web-check's `measure.js` reads nothing: measure on screenshots
+(`tools/panel_margins.py`, panels by centre and size as the code computes them) and from the code. A `MetaScreen`'s
+`text()` belongs to the rebuilt body; anything that must survive a rebuild goes straight on the overlay. A Bash heredoc
+holding TypeScript with quotes broke again: write the script with the Write tool.
+
+**Model:** Opus, high effort. Start line: `Read docs/tickets/SB-T17-board-ui-art.md and do ticket SB-T17 (chat 13).`
 
 Chat 11 done: the name (Sushi Parade, Q50, Q51), the logo (L6, Q53) in the game on the first visit (Q55), see the run
 log. No question is open. Left, in order:

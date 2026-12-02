@@ -85,7 +85,10 @@ phase back to `ready`; the view puts the spilled plates back.
   `view/textures.ts` (`BOARD_KEY`, `frostKey`) and placed by `BeltView` and `ChefView`; sizes in `layout.ts` (`PAIR`).
 - **A screen:** a class in `screens/` drawn with `ui/kit.ts` (an `Overlay`, kit buttons with an id); never its own
   button. Home is a scene; Shop, Collection, Settings and the slot sheet are overlays over it, so a purchase shows
-  behind them at once. A rule it needs goes in `meta/` with a test, a change of progress through `Meta`.
+  behind them at once. A panel's rows are placed by the menus' one rule (SB-T17-Q52): `column()` and `MENU` in
+  `ui/kit.ts` (44 design px inside the panel's edge, 26 between rows, every row centred, list cells 12 apart), a round
+  button on its top-right corner by `panelCorner()`; the panel is as wide as its widest row plus the margin a side,
+  or 500 for a list. A rule it needs goes in `meta/` with a test, a change of progress through `Meta`.
 - **An item or a price:** a row in `meta/economy.ts`, then rerun `tools/price_table.probe.ts` and record the table
   in the ticket that changed it. A third decor option per slot is one row per slot and its master in
   `tools/build_sprites.py` (`DECOR`), then a sheet rebuild (below).

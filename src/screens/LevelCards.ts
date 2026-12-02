@@ -4,7 +4,7 @@
 import type * as Phaser from 'phaser';
 import type { DishId } from '../core/types';
 import { DISHES } from '../data/dishes';
-import { kitText, Overlay, registerTap, sticker, TEXT_SIZE } from '../ui/kit';
+import { column, kitText, Overlay, registerTap, sticker, TEXT_SIZE } from '../ui/kit';
 import { addLook, ART_SCALE, artScale, cardPlate, LOGO } from '../view/art';
 import { Sketch } from '../view/sketch';
 import { COLOURS, DESIGN_H, DESIGN_W } from '../view/layout';
@@ -49,14 +49,18 @@ export class NewDishCard {
 
   constructor(scene: Phaser.Scene, tex: number, depth: number, dishes: DishId[], onClose: () => void) {
     const o = (this.overlay = new Overlay(scene, depth, 0.5));
-    const h = 260 + dishes.length * 120;
+    // The menus' rule (SB-T17-Q52): the title, then each dish (its plate over its name) as a row, the panel round them.
+    const plates = dishes.map((d) => addLook(scene, CX, 0, cardPlate(d)).setOrigin(0.5).setScale(ART_SCALE));
+    const NAME_H = 32;
+    const NAME_GAP = 8;
+    const rows = [50, ...plates.map((p) => p.displayHeight + NAME_GAP + NAME_H)];
+    const { tops, h } = column(rows, 480);
     o.panel(tex, CX, 480, 400, h);
-    const top = 480 - h / 2;
-    o.text(tex, CX, top + 60, 'New dish', TEXT_SIZE.title, '#cf2422');
+    o.text(tex, CX, tops[0] + 25, 'New dish', TEXT_SIZE.title, '#cf2422');
     dishes.forEach((d, i) => {
-      const y = top + 175 + i * 120;
-      o.add(addLook(scene, CX, y - 10, cardPlate(d)).setScale(ART_SCALE));
-      o.text(tex, CX, y + 62, DISHES[d].name, TEXT_SIZE.body);
+      const p = plates[i];
+      o.add(p.setY(tops[i + 1] + p.displayHeight / 2));
+      o.text(tex, CX, tops[i + 1] + p.displayHeight + NAME_GAP + NAME_H / 2, DISHES[d].name, TEXT_SIZE.body);
     });
     const zone = o.add(scene.add.zone(CX, DESIGN_H / 2, DESIGN_W * 3, DESIGN_H * 3).setInteractive());
     let closed = false;
