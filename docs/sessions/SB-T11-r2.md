@@ -1,0 +1,44 @@
+# SB-T11 round 2: why the frame rate drops during the mock ad (~3 min)
+
+**Why.** Round 1's files show the game at 60 frames a second inside every level, but at a steady 44 to 46 while the
+mock ad is up, and back near 60 the second it closes. The game's own work per frame stays small through the drop, so
+the time is lost when the phone draws the picture. The likely cause is the number of pixels drawn: your iPhone's
+screen has 3 device pixels per point, and the ad puts two more see-through full-screen layers over the board. This
+round tests that with nothing changed in the game: the same steps on a link drawn at the full 3x and on a link drawn
+at 2x. If 2x holds 60 through the ad, the cause is found and the fix options come to you; if not, it is recorded as
+unknown and left (SB-T11-Q6). One target, one round.
+
+**Where to start.** The PC is on with this chat's server running: the game on port **4173** (the production build of
+this commit's code). iPhone on the home Wi-Fi, in **Chrome** (links tapped in the chat open in Chrome). The small line
+at the bottom left of the game reads `t11r2 · L1 · ...`. Read-only for the game's code; one write, yours to ignore:
+each win adds coins to the save of the 4173 test site (used only by rounds).
+
+**The same steps on every link:** level 1 opens. Play it to the win (about 4 s). On the Win panel tap the small
+**x2** button under **Next**. A dark screen counts down from 5: wait, then tap **Close**. Now **count slowly to
+ten** before you leave the page (the frame rate is sent in 10 s parcels, so the ad's parcel needs that time).
+
+| Row | Where | Bring back |
+|---|---|---|
+| R1 | Open [the 3x link](http://192.168.10.18:4173/?round=t11r2&level=1) (`192.168.10.18:4173/?round=t11r2&level=1`) and do the steps above | Did the dark ad screen with the countdown show? |
+| R2 | Open [the 2x link](http://192.168.10.18:4173/?round=t11r2&level=1&dpr=2) (`192.168.10.18:4173/?round=t11r2&level=1&dpr=2`) and do the same steps. Before you tap the first plate, look at the plates, the customers' order bubbles and the coin number at the top | Does anything look less sharp than on the 3x link (yes, no, cannot tell)? |
+| R3 | Open the 3x link again, the steps; then the 2x link again, the steps (a second reading of each, so one odd run cannot decide it) | Done? |
+| R4 | Anywhere | Anything odd? |
+
+Reply in one line, for example: `R1 yes · R2 no · R3 done · R4 none`. The frame rate comes from the files the links
+send.
+
+**Automatic (done before the round).** On the production build of this commit (`dist/`, port 4173):
+- `tools/ad_fps.py` (new: the seconds inside each ad's last 5 s, from the round's events file). Shown both ways: on
+  round 1's file it prints the ad's seconds `44,44,46,44`, average 44.5, "BELOW the bar" (the same seconds read by
+  hand from the file); on a copy of round 1's level 9 file with an ad close put into a 60-frame stretch it prints
+  `60,60,60,60`, "at the bar". It also prints the canvas size from the frames file of the same page load, which shows
+  whether a load ran at 3x (1170 wide) or 2x (780 wide).
+- Both links dry-run headless at iPhone size with the round's steps (`node tools/ad_dry_run.mjs`, round name
+  `t11dry`, its files removed after): level 1 won, x2 tapped, the ad closed on each; the files arrived with four whole
+  seconds inside each ad; the reader showed "drawn at 3x" (canvas 1170 wide) for the first link and "drawn at 2x"
+  (780 wide) for the second. The PC's own frame rate in those runs (170, its screen's rate) says nothing about the
+  phone.
+- At 2x the whole game still plays: `node tools/play_check.mjs "http://localhost:4173/?dpr=2"` through every screen
+  with real touches, every check true, no page error (a suite unchanged; taps land where they should at 2x).
+- `npm run typecheck` clean, `npm test` 137 passed. The game's code is unchanged since round 1's build (`git diff`
+  of `src/` and `index.html` empty); this chat added two tools and docs.

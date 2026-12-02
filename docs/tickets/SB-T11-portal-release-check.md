@@ -2,8 +2,8 @@
 
 **Model:** Opus, high effort. **Size:** 3 chats (SB-T20-Q14; was 1 to 2).
 **Depends on:** SB-T09 (the game complete: art, juice, audio). **Settles:** criteria 5, 6, 7 and 12 to 14 measured
-on the finished game; criterion 1 tested with two first-time players; all 15 criteria listed with their evidence
-before the page is made.
+on the finished game; all 15 criteria listed with their evidence before the page is made (criterion 1 without a
+first-play test, SB-T11-Q7).
 
 ## Goal
 
@@ -58,9 +58,10 @@ leave a table of the 15 acceptance criteria (`docs/brief.md`) with evidence for 
    whole-level run and the phone's heat are first measured and fixed in SB-T15 (SB-T14-Q18); here they are
    re-checked on the complete game.
 7. **Haptics** on an Android phone if one is at hand; otherwise stated as untested on a device.
-8. **First-play test:** two first-time players, about 5 minutes each, no help given. Watched: is the first right
-   tap made within about 5 s with no text (criterion 1); where they stall; what they say the game is. The logger
-   gives the times. Each finding is fixed here, or goes to the user as a new ticket if it changes a rule.
+8. **First-play test: not run (SB-T11-Q7).** Was: two first-time players, about 5 minutes each, no help given,
+   watched for the first right tap within about 5 s with no text (criterion 1), where they stall and what they say
+   the game is. Instead: two questions for the friends and family who get the final link (Result), and criterion 1
+   listed as not tested with first-time players.
 9. **Release check:** no debug UI; the test hook and the round-only link parameters show nothing in a normal
    run; no placeholder art; no errors in the console over a full play-through.
 10. **The criteria table** in this file: all 15, each with its evidence (a file, a measurement, a round) or what
@@ -77,10 +78,9 @@ leave a table of the 15 acceptance criteria (`docs/brief.md`) with evidence for 
 
 ## User steps
 
-- Bring two first-time players and watch them with the script.
-- The frame and load checks on the phone; the draft upload to itch.io.
+- The frame and load checks on the phone; the draft upload to itch.io. (No first-play test, SB-T11-Q7.)
 
-Rounds: at most two in a chat (ticket rule 8); the phone checks are one round, the first-play test the other.
+Rounds: at most two in a chat (ticket rule 8); the phone checks are one round, chat 2's probe (SB-T11-Q6) another.
 
 Chats (SB-T20-Q14): chat 1, the facts check, the questions, the analytics audit, the A/B switch, size and load,
 the release check and the phone round's checklist; chat 2, after the phone round and the draft upload: their
@@ -96,6 +96,8 @@ criteria table, the fresh read and the close. Each long step of the user's ends 
 | SB-T11-Q3 | **The two first-time players** play as soon as they get the itch.io link (the draft page); the script (chat 2) fits that. |
 | SB-T11-Q4 | **The draft upload is made by the assistant in the user's Chrome**, with the user's OK given in chat (AGENTS.md, Safety: "publish or upload anything" only with the user's OK): a new draft project "Sushi Parade" that SB-T12 fills in and publishes; kept a draft here. Not taken: a throwaway test project (a different address for the save test). |
 | SB-T11-Q5 | **B's look: B1**, the Win panel's two rows swapped size for size (x2 the big orange button, a blue "No thanks" the size of A's x2 under it, "Next" again once x2 is used), picked on `docs/design/sb-t11-ab-win.png`. Not taken: B2 (a smaller No thanks) and B3 (plain text): they also shrink the way on, so a change in x2 watches could not be told from players not finding Next. |
+| SB-T11-Q6 | **The frame-rate dips outside play get a short phone probe in chat 2** (round `docs/sessions/SB-T11-r2.md`): the same steps at the phone's full pixel density and at 2x (the `dpr` link parameter), read by `tools/ad_fps.py`. If 2x holds 60 through the mock ad, the cause is the number of pixels drawn and the fix options go to the user; if not, it is recorded as unknown and left. Not taken: record and leave now (it would not be known whether a weaker phone also dips inside a level). |
+| SB-T11-Q7 | **No watched first-play test in this ticket** (reopens SB-Q22 and Q3; Done when 8). Nobody can play in front of the user now; friends and family get the final itch.io link after SB-T12 publishes, with two short questions (this file, Result). The criteria table says criterion 1 was not tested with first-time players. Not taken: two players watched on the user's iPhone from the local server (exact times in the round files); one player watched. |
 
 ## Handoff
 
