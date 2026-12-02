@@ -10,7 +10,7 @@
   "art2": {
    "frames": 27,
    "size": "2048x1024",
-   "bytes": 266224
+   "bytes": 264370
   },
   "board": {
    "frames": 7,
@@ -19,7 +19,7 @@
   }
  },
  "inputs": {
-  "script": "1ddb92bbd0a21536",
+  "script": "27335ebebf1b90c3",
   "art/pipeline/t17_kit.py": "46544194d859791c",
   "art/pipeline/t17_pop.py": "bf94106f0ab64066",
   "art/sprites/sbt03/california.png": "20ee8f4639b680e7",
@@ -55,7 +55,6 @@
   "art/sprites/t10/decor_fuji_print.png": "14650a94e94ff111",
   "art/sprites/t10/decor_indigo_curtain.png": "6f6036f1d2e9a56d",
   "art/sprites/t10/decor_paper_lantern.png": "7b7ad45f4a56ed67",
-  "art/sprites/t10/decor_wave_curtain.png": "6d460c495866cc2c",
   "art/sprites/t10/decor_wave_print.png": "af0f2ba270108129",
   "art/sprites/t10/deluxe_dragon.png": "45023b45bb4923ad",
   "art/sprites/t10/deluxe_philadelphia.png": "904a0474bd5642fa",
@@ -69,8 +68,10 @@
   "art/sprites/t17/board/front.png": "1d34fcf2753b024e",
   "art/sprites/t17/board/runner0.png": "44aaf9cd89886bd2",
   "art/sprites/t17/board/runner1.png": "db9a15e5ba858c5c",
+  "art/sprites/t17/decor_indigo_curtain_short.png": "c1025b250daee75b",
   "art/sprites/t17/decor_indigo_runner.png": "bdf3c7c4e9a9fcb5",
   "art/sprites/t17/decor_red_runner.png": "e6f2a6804fc702f4",
+  "art/sprites/t17/decor_wave_curtain_short.png": "b6f960f48c8ac063",
   "art/sprites/t17/icon_ad.png": "826fdcea229e8bf4",
   "art/sprites/t17/icon_close.png": "7e89a34ea4b91367",
   "art/sprites/t17/icon_collection.png": "92845abc5be16080",

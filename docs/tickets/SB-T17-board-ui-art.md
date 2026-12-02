@@ -147,6 +147,10 @@ every plate stays the same size and in the same place, so the tap areas and the 
 | SB-T17-Q62 | **The door customer's bubble 16 design px right** of the door, so it clears seat 3's 3-dish bubble (measured from the layout: 11 px of overlap). As recommended. Not taken: seat 3's bubble moved left; leaving it. |
 | SB-T17-Q63 | **The one-dish bubble wider, about 62 design px** (was 52 x 50, reading tall), the icon unchanged. As recommended. Not taken: leaving it. |
 | SB-T17-Q64 | **The buttons' lip darker and warmer** (about 0x5a4a40 for `KIT.lipTint`, was 0x8c8c8c), shown before and after at game size before it goes in. As recommended. Not taken: leaving it. |
+| SB-T17-Q65 | **The plain curtain always in the doorway is white** (the user, on `docs/design/sb-t17-curtains.png`), painted short (106 x 32), its tries on a small sheet for the pick; replaces Q12's and Q23's "plain indigo" for the plain one (the shop's curtains still replace it). Not taken: plain__2, indigo with four panels (recommended), plain__1, __3, __4. |
+| SB-T17-Q66 | **The shop's Indigo curtain painted short: indigo__4** of `docs/design/sb-t17-curtains.png` (crisp white crest, even panels). As recommended. Not taken: indigo__1 to __3. |
+| SB-T17-Q67 | **The crest stays in the curtain's middle**, half or wholly behind the door bubble during play; on Home (no customers) the bought curtain shows whole. As recommended. Not taken: the crest painted again on the left panel. |
+| SB-T17-Q68 | **The shop's Wave curtain painted short: wave__1** (bold white waves on four panels, the only one that reads at 32 px). As recommended. Not taken: wave__2 to __4. |
 
 ## Run log
 
@@ -462,7 +466,53 @@ every plate stays the same size and in the same place, so the tap areas and the 
     sheet `docs/design/sb-t17-screens-c12.png` (shots `art/work/t17/c12/shots/`, gitignored).
   - Stopped at the quiet zone (250k), before the user judged the every-screen sheet.
 
+- **Chat 13** (2026-12-02, Opus high).
+  - **The play icon** (the user: the Resume icon reads skewed): both painted A seeds lean (today's master 15.7 degrees
+    off, corners up to 24 degrees from even, measured by `art/pipeline/t17_play.py`); 12 new paints with a stricter
+    prompt lean 28 to 37 degrees too (the LoRA). Option sheet `docs/design/sb-t17-play.png`; round Q60 to Q64 with the
+    every-screen sheet (`sb-t17-screens-c12.png`). S2 drawn (`icon_play.png`, `icon_play.md` says how; no graph).
+  - **Into the game:** `DOOR.bubbleDx` 16 (`CustomersView` spots carry `bubbleX`), `BUBBLE_MIN_W` 62 in
+    `tools/build_sprites.py`, `KIT.lipTint` 0x5a4a40. Before and after: `docs/design/sb-t17-c13-before-after.png`
+    (`art/pipeline/t17_c13_ba.py`).
+  - **The short curtains** (Q23): `art/pipeline/t17_curtains.py`, SB-T10's prompt and refs at 1056 x 320, 4 seeds each
+    (`docs/design/sb-t17-curtains.png`); round Q65 to Q68, then white tries (`sb-t17-curtains-white.png`). Found after
+    the picks: the model paints the curtain about 2:1 inside the canvas, so fitted to 106 x 32 it was squashed 1.7 times
+    (the crest an oval; the sheets showed it so). Fix: each pick stretched to the box's shape, the indigo crest redrawn
+    round in the start image, repainted at 0.35 (`repaint`; 0.5 also made). `sb-t17-curtains-final.png`. Indigo
+    `4_r35` and wave `1_r35` are the masters `decor_indigo_curtain_short.png`, `decor_wave_curtain_short.png`;
+    `DECOR` in `tools/build_sprites.py` uses them. The plain one (`CURTAIN_PLAIN`) is still the old indigo squashed:
+    the white pick is open.
+  - **Checked:** typecheck clean, `npm test` 122 pass (once a checker test timed out while ComfyUI and the play check
+    ran; alone and twice after in the full run it passed in 2.9 s), `build_sprites.py --check` clean, sheets 1175 KB,
+    `node tools/play_check.mjs` against the dev server (5173, this checkout; `preview_start` refused, the port taken)
+    passes every screen, no errors [V].
+  - `art/pipeline/t17_sheet.py` no longer imports: its `layout()` parses `src/view/layout.ts` as JSON and chat 12's
+    layout broke that, so `t17_icons.py sheet`/`final` fail too (not fixed; the new scripts use `t17_kit.font`).
+  - Stopped at the quiet zone (250k), with the white curtain's pick open.
+
 ## Handoff
+
+Chat 13 done: the play icon straight (Q60), the every-screen sheet judged one style (Q61), the door bubble, the one-dish
+bubble and the lip (Q62 to Q64), the indigo and wave curtains painted short in the game (Q66 to Q68), see the run log.
+Left, in order:
+
+1. **The white curtain's pick (Q65), the open question:** `docs/design/sb-t17-curtains-final.png`, white__1 to __4
+   (r35). My lean: white__2_r35 (two clear panels, ink outline keeps it off the cream wall; white__4 reads as a plain
+   strip). Then `python art/pipeline/t17_curtains.py masters white=<n>_r35` (writes `decor_white_curtain_short.png`), set
+   `CURTAIN_PLAIN` in `tools/build_sprites.py` to it (and its Q12 comment to Q65), rebuild, check.
+2. **The phone round** (a `guided-session` checklist through the round-checker): the corner Home (Q57), the Shop's and
+   Collection's margins, the new curtains and lip.
+3. **Measurements (Done when 6):** `npm run levels`, `node tools/play_check.mjs` against `npm run preview`,
+   `node tools/frame_trace.mjs` against SB-T15's numbers; `npm run size` again.
+4. **The README and itch.io text** use "Sushi Parade" (Q51); the tagline (content-047) is still unwritten.
+5. Optional: fix `art/pipeline/t17_sheet.py`'s layout parser (see the run log) if a sheet script needs it again.
+
+Gotchas (chat 13): FLUX.2 Klein with the LoRA tilts icon shapes and paints wide things narrower than the canvas: measure
+a painted shape before trusting its box. PIL's `ImageDraw.floodfill` fills nothing on an `L` image here; use RGB.
+`comfy_gen.py` copies each ref into ComfyUI's input, so a ref already there fails (pass a copy). A `cat >` with no input
+in a Bash chain hangs the call.
+
+**Model:** Opus, high effort. Start line: `Read docs/tickets/SB-T17-board-ui-art.md and do ticket SB-T17 (chat 14).`
 
 Chat 12 done: the user's notes after chat 10, all of them (Home H2, panels P3, every menu by one rule: Q56 to Q59, see
 the run log). No question is open. Left, in order:

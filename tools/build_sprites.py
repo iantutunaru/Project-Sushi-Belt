@@ -46,13 +46,14 @@ DISHES = {
 LEVEL1_DISHES = {"california", "salmonNigiri"}  # levels 1 and 2 (rules section 8): the first visit's dishes
 UNKNOWN_RIM = 0x3A3D4A
 # id: (master, w, h in design px; None keeps the master's shape). SB-T17-Q30 to Q32: lanterns 58 tall, the picture
-# 100 wide, plants 90 tall; Q23: the curtains short across the door frame (106 x 32; squashed from the shop's long
-# curtains until they are painted short). The runners (`decor:sign:*`, Q34) are on the board sheet.
+# 100 wide, plants 90 tall; Q23: the curtains short across the door frame (106 x 32), painted short in chat 13
+# (Q66, Q68; art/pipeline/t17_curtains.py). The runners (`decor:sign:*`, Q34) are on the board sheet.
 DECOR = {
     "decor:lantern:0": ("lantern", None, 58), "decor:lantern:1": ("decor_paper_lantern", None, 58),
     "decor:wallArt:0": ("decor_wave_print", 100, None), "decor:wallArt:1": ("decor_fuji_print", 100, None),
     "decor:plant:0": ("decor_bamboo_pot", None, 90), "decor:plant:1": ("decor_bonsai", None, 90),
-    "decor:curtain:0": ("decor_indigo_curtain", 106, 32), "decor:curtain:1": ("decor_wave_curtain", 106, 32),
+    "decor:curtain:0": ("decor_indigo_curtain_short", 106, 32),
+    "decor:curtain:1": ("decor_wave_curtain_short", 106, 32),
 }
 # SB-T17-Q12: a plain indigo curtain always hangs in the doorway; until a plain one is painted, the indigo master.
 CURTAIN_PLAIN = "decor_indigo_curtain"
@@ -269,7 +270,7 @@ def frames():
         f[f"chef:{mood}"] = (1, *frame(im, (im.width / 2, im.height / 2)))
     for item, (name, w, h) in DECOR.items():
         im = trim(master(name))
-        if w and h:  # squashed to the box (the short curtains)
+        if w and h:  # fitted to the box (the short curtains, painted at its shape)
             im = im.resize((px(w), px(h)), Image.LANCZOS)
         else:
             k = px(w) / im.width if w else px(h) / im.height
