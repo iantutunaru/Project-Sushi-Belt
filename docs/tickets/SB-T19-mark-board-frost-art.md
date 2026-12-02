@@ -134,6 +134,42 @@ measure's untinted path checked unchanged: chat 1's B cut re-measured gives 20.4
   Cuts in `art/work/t19/cut/` (`frostB70_*`, `frostC42_*`, `frostA74_*`, `frostB80_*`, `frostC76_*`, measures beside
   them).
 
+**Into the game** (Done when 3): masters in `art/sprites/t19/` with their graphs and the frost's `t19_cut.py` line
+(`README.md` there); `tools/build_sprites.py` frames `anger` (52 design px, the sticker's larger side, no shadow) on
+**art1**, `pairBoard` (140 x 78 with the hard shadow) and `frost:2`, `frost:1` (96 x 67.3, one crop box for both) on
+art2; no sheet grew (art1 2048 x 2048, art2 2048 x 1024). Code: `textures.ts` keeps the stars only; `CODE_TEXTURES`
+drops `frost:1`, `frost:2`, `board`, `anger`; the colours `board`, `boardGrain`, `ice`, `iceEdge` removed; names in
+`art.ts` (`ANGER_MARK`, `PAIR_BOARD`, `frostFrame`); `ChefView` makes its frost and board on first use and shows the
+board under a pair (Q2).
+
+**Facts corrected.** (1) The anger mark can show on level 1 (every seated customer is annoyed in the chef's countdown;
+the checker's bar makes an idle player lose on every level), so it is on art1, not art2 as the hand-over said; the
+board and frost are safe on art2 (levels after 1 open through `whenArt2`; pairs from 7, frost from 9,
+`levels.test.ts`). (2) The code-drawn mark was about 25 design px across (its arcs, computed), not 52: the picked mark
+at 52 is about twice as wide. The sheet the user picked from showed 52. (3) The frost sat on a stack's spot centre, not
+its top plate (true before this ticket too); now on the top plate, on the belt and in the bubble.
+
+**Checks.** `src/view/art.test.ts` gains the four frames, the mark in art1 and the old keys refused: passes, and fails
+3 of 4 on the files before the change. `npm test` 122 passed (one unexplained failure in one run after the last
+rebuild, its name not captured; five runs since all passed); `npm run typecheck` clean; `node tools/play_check.mjs` on
+the preview build (port 4175) all true, no placeholder, no errors; `npm run size`: art1 674 KB (+15.6), art2 317 KB
+(+52.5, behind play). Frozen frames at iPhone size (`tools/game_freeze.mjs`): level 9's countdown (the mark on three
+animals, the whole frost on a red stack), level 9 at the first `frostMelted` (the cracked step), level 7 (the board on
+the near run and on a side run, rotated); the red stays readable under both steps. Not seen: the board in the chef's
+bubble (no frozen frame caught the chef holding a pair). `tools/credits.py` rewrote `CREDITS.md` (41 CC BY, 26 free).
+
+**Fresh read** (`checker`, about 165k tokens): no correctness bug; 5 findings, all true: the mark's size against the
+comments (fixed the comments, the size goes to the user), `CustomersView`'s header (fixed), rules' AI sprite list
+(fixed), the ticket not yet describing the work (this entry), tooling (`t19_layout.probe.ts`'s stale `s` fixed;
+`t19_cut.py` needs the probe's gitignored `layout.json` first, noted in `art/sprites/t19/README.md`). Its three "cannot
+tell" items run: the frost masters are both 1024 x 1024, the sheets match the masters, the bubble's board not seen.
+
+**The user's question mid-chat:** "we probably should redraw the stars too?" (the strike stars: the top bar's three and
+the flying one, and the win and fail panels' stars; `textures.ts`, used by `HudView` and `ResultPanels`). Not asked as
+a round: the chat was past its quiet zone. Into the hand-over.
+
+Peak context of chat 2: about 265k. Helpers: one `checker`, about 165k tokens.
+
 ## Handoff
 
 ### Chat 1 hand-over (2026-12-02)
@@ -182,5 +218,44 @@ picks round.
 - `art/work/` is gitignored: the candidates and cuts are on this PC only; `t19_jobs.py` re-makes them (fixed seeds) and
   the `t19_cut.py` lines in the run log re-cut them.
 - Another chat's dev server may hold 5173; the phone round uses the preview build.
+
+**Start line for the next chat:** **Model:** Opus, high effort. `Read docs/tickets/SB-T19-mark-board-frost-art.md and do it.`
+
+### Chat 2 hand-over (2026-12-02)
+
+**Done:** denser frost options and the picks (Q4 mark B, Q5 board B, Q6 frost B at 0.7); the three in the game as
+sprites, the code-drawn versions removed; Done when 3, 4 (on frozen frames) and 5 met; the fresh read done and its
+true findings fixed. Commits `cd32026` to the chat's last. The preview server this chat started is stopped.
+
+**Left, in order:**
+1. **One question round** (`grilling`), both open now:
+   - **The mark's size.** The picked mark is 52 design px, about twice the old code-drawn one (about 25). Sheet:
+     `docs/design/sb-t19-sheet-mark-size.jpg` (52 now, 40, 30), made by a scratchpad script on `t19_sheet.mark_panel`;
+     look at it before showing it. Recommendation to weigh on the sheet and the level 9 frame: 40, the mark still
+     clear on the dark bear and tanuki but no longer reaching the next customer's bubble (it does at 52 in the frozen
+     countdown frame). A change is `MARK_W` in `tools/build_sprites.py` (and `t19_sheet.py`), then the build.
+   - **The stars (the user's question).** Recommendation: yes, in this ticket, before the phone round, so one phone
+     look covers all four: references (Commons, rule 8), 2 to 3 options on a sheet at game size in the top bar and on
+     the win panel, kept and lost; frames on **art1** (the top bar shows on level 1); `HudView` and `ResultPanels`
+     through `addLook`; `textures.ts` and `makeTextures` then go (check `HomeScene`, `LevelScene`, `motionLab` call
+     it). Not taking it: a ticket of its own after SB-T19, one more phone round. The other code-drawn parts (slat,
+     chef's glow, hint rings, order tick, meter, countdown placard, lantern cord, door pill) are not part of the
+     question unless the user brings them up.
+2. Done when 6, the phone round (`guided-session`, checklist through the `round-checker`, the preview build on
+   `preview-host`): level 7 (the board on the belt, and in the chef's bubble: not yet seen anywhere), level 9 (the
+   frost whole and cracked, on a stack's top plate), a countdown (the mark on every seated animal), and the stars if
+   added.
+3. Close: `AGENTS.md` "Where things are" gets SB-T19's scripts (`art/pipeline/t19_jobs.py`, `t19_cut.py`,
+   `t19_sheet.py`, `tools/t19_layout.probe.ts`, `art/sprites/t19/`); the index row; `git mv` to `closed/`.
+
+**Gotchas.**
+- `build_sprites.py`'s own hash is in the manifest: after any edit to it, even a comment, run the build or
+  `art.test.ts` fails.
+- One `npm test` run failed one test after the last rebuild and five reruns passed; its name was not captured. If it
+  comes back, keep the log (`npx vitest run > log`).
+- `t19_cut.py` and `t19_sheet.py` need `art/work/t19/layout.json`: `npx tsx tools/t19_layout.probe.ts` first.
+- `game_freeze.mjs` on `?test&level=N`: `overflowWarning` + `idle` gives the countdown, `frostMelted` + `play` the
+  cracked step; the chef holding a pair needs another moment (not found yet).
+- Another chat's dev server may hold 5173; this chat used `preview-4175`.
 
 **Start line for the next chat:** **Model:** Opus, high effort. `Read docs/tickets/SB-T19-mark-board-frost-art.md and do it.`

@@ -139,7 +139,7 @@ def assemble(title, note, panels, out):
 
 
 # --- the anger mark --------------------------------------------------------------------------------------------------
-MARK_W = 52  # design px across the strokes (today's mark: 4 * 13 = 52)
+MARK_W = 52  # design px, the sticker's larger side (the code-drawn mark was about 25 across, not 52)
 
 
 def mark_panel(mark, animals, moods):

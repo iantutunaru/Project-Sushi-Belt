@@ -2,7 +2,7 @@
 // Each customer is an animal, a full-body frame standing on its feet behind the counter, whose layer hides the lower
 // half (SB-T15-Q1, SB-T17-Q22); the door customer full body in the doorway (SB-T17-Q23). Its animal fixed by its place in the
 // queue; moods (SB-T10-Q5): happy while eating, annoyed on every seated customer while the chef's countdown runs
-// (SB-T15-Q2) with the anger mark drawn in code beside the head (SB-T10-Q21), else waiting.
+// (SB-T15-Q2) with the anger mark beside the head (SB-T10-Q21; a sprite since SB-T19-Q4), else waiting.
 //
 // Nothing here renders into a texture during play (SB-T18): on the iPhone each such render costs about 1.2 ms of
 // script, and redrawing every bubble on every core event (about 12 renders) was the game's frame stall. The bubbles

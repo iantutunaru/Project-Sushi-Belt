@@ -76,7 +76,7 @@ used = {}
 
 T19 = os.path.join(ROOT, "art", "sprites", "t19")
 # SB-T19 (Q4 to Q6): the anger mark, the linked pair's board and the frost, which were drawn in code. Design px.
-MARK_W = 52  # the sticker's larger side, as on SB-T19's sheet (today's strokes: 4 * 13)
+MARK_W = 52  # the sticker's larger side, as on SB-T19's sheet (the code-drawn mark was about 25 across: 2x now)
 PAIR_BOARD = (140, 78)  # layout.ts PAIR.boardW, boardH
 FROST_W = 96  # (PLATE_R + 4) * 2, the code-drawn frost's width; flattened to the plate's ellipse
 

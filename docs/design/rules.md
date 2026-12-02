@@ -262,7 +262,7 @@ Characters are full body; how they show at the seats is SB-T15's question (SB-T1
 **AI sprites:** the six dishes and their six deluxe versions (Crispy California first), one round plate (its rim
 tinted in code with the dish's plate colour, SB-T10-Q7), the chef and the customers in their moods, the cloche (made, unused since the Lid was dropped, SB-T14-Q4), the
 hint's hand (the chef's paw), the coin, the restaurant backdrop with empty decor slots, decor items (5 slots, 2
-options each, SB-T08-Q3, SB-T10-Q19), the app icon (the chef's face over a plate), the sprite beside the logo (SB-T10-Q6, Q9).
+options each, SB-T08-Q3, SB-T10-Q19), the app icon (the chef's face over a plate), the sprite beside the logo (SB-T10-Q6, Q9); the anger mark, the linked pair's board and the frost in two steps (SB-T19-Q4 to Q6).
 **SB-T03's check made 10:** the 6 dishes, 1 plain plate, 1 customer, 1 lantern, 1 deluxe dish (Crispy California)
 (Q27).
 

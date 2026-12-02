@@ -23,7 +23,7 @@ test('t19 layout', () => {
     pair: PAIR,
     plateR: PLATE_R,
     heldScale: 0.62, // src/view/ChefView.ts HELD_SCALE
-    anger: { dx: 46, dy: -159, s: 13 }, // src/view/CustomersView.ts ANGER
+    anger: { dx: 46, dy: -159 }, // src/view/CustomersView.ts ANGER
     boardTop: BOARD_TOP,
     wallFoot: WALL_FOOT_Y,
   };
