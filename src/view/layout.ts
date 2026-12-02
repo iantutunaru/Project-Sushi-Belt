@@ -117,9 +117,11 @@ export const CHEF = {
   s: CHEF_SCREEN.s,
   w: 110,
   h: 150,
-  bubbleY: CHEF_SCREEN.headY - 72 / 2 - 6,
-  bubbleW: 92,
-  bubbleH: 72,
+  // The bubble's body centre; its tail's tip 8 px into the hat, as at SB-T17's 92 x 72 (SB-T19-Q10: 133 x 104, tail 20).
+  bubbleY: CHEF_SCREEN.headY - 104 / 2 - 20 + 8,
+  bubbleW: 133,
+  bubbleH: 104,
+  bubbleTail: 20,
   count: { x: COUNTDOWN_SCREEN.x, y: COUNTDOWN_SCREEN.y, w: 38, h: 36 },
 };
 

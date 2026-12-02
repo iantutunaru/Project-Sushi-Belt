@@ -366,11 +366,11 @@ KIT_RECOLOUR = {"go": 0x2F8F4E, "main": 0x4F67A8}
 KIT_ROUND = {"main": 0x4F67A8, "danger": 0xD8342C, "off": 0x8A8F9C}
 ICONS = ["pause", "home", "shop", "collection", "settings", "close", "restart", "play", "ad"]
 # The order bubbles (src/view/CustomersView.ts bubbleShape: w = n 38 k + 14 k, h 50 k, the tail 12 k under it), the
-# chef's (src/view/layout.ts CHEF: 92 x 72, the tail 14 under it).
+# chef's (src/view/layout.ts CHEF: 133 x 104, the tail 20 under it; SB-T19-Q10, was 92 x 72 and 14).
 BUBBLE_ICON_GAP, BUBBLE_BODY_H, BUBBLE_TAIL = 38, 50, 12
 BUBBLE_MIN_W = 62  # SB-T17-Q63: a one-dish bubble at 52 x 50 read tall; the body is never narrower than this
 DOOR_K = 0.65
-CHEF_BUBBLE = (92, 72, 14)
+CHEF_BUBBLE = (133, 104, 20)
 
 
 def pipeline():

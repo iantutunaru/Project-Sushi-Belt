@@ -13,8 +13,8 @@ import { bakeTexture } from './sketch';
 import { stackOffsetY } from './stackLook';
 import { CHEF_W } from './world';
 
-/** The plate in the chef's bubble, against a plate on the belt. */
-const HELD_SCALE = 0.62;
+/** The plate in the chef's bubble, against a plate on the belt (SB-T19-Q10: 0.81 in the larger bubble, was 0.62). */
+const HELD_SCALE = 0.81;
 const GLOW_KEY = 'chefGlow';
 const COUNT_KEY = 'chefCount';
 /** The painted bubble (SB-T17-Q37), placed by its body's centre; tinted red in the countdown. */

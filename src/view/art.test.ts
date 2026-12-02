@@ -8,6 +8,7 @@ import { DECOR } from '../meta/economy';
 import art1 from '../assets/sprites/art1.json';
 import manifest from '../assets/sprites/manifest.json';
 import { allowedTexture, ANGER_MARK, ANIMALS, artFrames, BACKDROP, cardPlate, chefFrame, COIN, customerFrame, decorFrame, deluxePlate, frostFrame, LOGO, PAIR_BOARD, PAW, plainPlate, STAR_D, STRIKE_STAR, STRIKE_STAR_LOST, UNKNOWN_PLATE } from './art';
+import { CHEF } from './layout';
 
 const ROOT = resolve(__dirname, '../..');
 
@@ -58,6 +59,15 @@ describe('sprite sheets', () => {
     const d = art1.meta.density;
     const f = (art1.frames as Record<string, { frame: { w: number; h: number } }>)[STRIKE_STAR].frame;
     expect(Math.abs(Math.max(f.w, f.h) - Math.round(5 * d) - STAR_D * d)).toBeLessThanOrEqual(1);
+  });
+
+  // The chef's bubble is sized in two places (layout.ts CHEF, build_sprites.py CHEF_BUBBLE): the built frame must be
+  // the body and its tail at the size the code places it by (SB-T19-Q10).
+  it("built the chef's bubble at the size the code places it by", () => {
+    const d = art1.meta.density;
+    const f = (art1.frames as Record<string, { frame: { w: number; h: number } }>)['kit:bubble:chef'].frame;
+    expect(Math.abs(f.w - CHEF.bubbleW * d)).toBeLessThanOrEqual(1);
+    expect(Math.abs(f.h - (CHEF.bubbleH + CHEF.bubbleTail) * d)).toBeLessThanOrEqual(1);
   });
 
   it('let the placeholder check pass the sheets and the code-drawn style parts only', () => {

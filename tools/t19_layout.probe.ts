@@ -22,7 +22,7 @@ test('t19 layout', () => {
     chef: CHEF,
     pair: PAIR,
     plateR: PLATE_R,
-    heldScale: 0.62, // src/view/ChefView.ts HELD_SCALE
+    heldScale: 0.81, // src/view/ChefView.ts HELD_SCALE (SB-T19-Q10, was 0.62)
     anger: { dx: 46, dy: -159 }, // src/view/CustomersView.ts ANGER
     boardTop: BOARD_TOP,
     wallFoot: WALL_FOOT_Y,
