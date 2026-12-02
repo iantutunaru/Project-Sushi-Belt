@@ -11,8 +11,8 @@ import { BeltView } from '../view/BeltView';
 import { BoardView } from '../view/BoardView';
 import { CustomersView } from '../view/CustomersView';
 import { decorCopies, DecorView } from '../view/DecorView';
-import { BOARD_DEPTH, COLOURS, DESIGN_H, DESIGN_W, HOME, HUD } from '../view/layout';
-import { addLook, addSlice, ART_SCALE, PAW, setDeluxe } from '../view/art';
+import { BOARD_DEPTH, COLOURS, DESIGN_H, DESIGN_W, HOME, HOME_TITLE, HUD } from '../view/layout';
+import { addLook, addSlice, ART_SCALE, artScale, LOGO, PAW, setDeluxe } from '../view/art';
 import { makeTextures } from '../view/textures';
 import { TrayView } from '../view/TrayView';
 import { whenArt2 } from './artGate';
@@ -57,8 +57,11 @@ export class HomeScene extends Phaser.Scene {
     this.add.rectangle(0, 0, DESIGN_W, DESIGN_H, COLOURS.floor).setOrigin(0).setDepth(DEPTH.wall);
     topBar(this, DEPTH.ui - 1);
     // SB-T17-Q43 (H1): the menu on the washi panel, the restaurant in full colour round it.
-    const { panel } = HOME;
-    addSlice(this, panel.x, panel.y, KIT.panel, panel.w, panel.h, KIT.panelCorner).setDepth(DEPTH.ui - 0.5);
+    const { panel, logo, bottomBar } = HOME;
+    if (panel) addSlice(this, panel.x, panel.y, KIT.panel, panel.w, panel.h, KIT.panelCorner).setDepth(DEPTH.ui - 0.5);
+    if (logo) addLook(this, logo.x, logo.y, LOGO).setScale((artScale(LOGO) * logo.w) / 440).setDepth(DEPTH.ui - 0.5);
+    // The top bar's cloth turned over, so its light edge faces the board (one shared element for the row, navigation-079).
+    if (bottomBar) addLook(this, DESIGN_W / 2, bottomBar.y + bottomBar.h / 2, KIT.bar).setOrigin(0.5).setFlipY(true).setDisplaySize(DESIGN_W, bottomBar.h).setDepth(DEPTH.ui - 0.5);
 
     new BoardView(this);
     new BeltView(this, tex);
@@ -67,7 +70,7 @@ export class HomeScene extends Phaser.Scene {
     new CustomersView(this, tex, DEPTH.customers, BOARD_DEPTH.customers, 3).empty();
     this.decor = new DecorView(this, tex, meta.progress.placed, { onSlot: (s) => this.openSlot(s) });
 
-    kitText(this, tex, HOME.logo.x, HOME.logo.y, 'Sushi Parade', TEXT_SIZE.title, '#ffffff').setDepth(DEPTH.ui);
+    if (!logo) kitText(this, tex, HOME_TITLE.x, HOME_TITLE.y, 'Sushi Parade', TEXT_SIZE.title, '#ffffff').setDepth(DEPTH.ui);
     coinImage(this, HUD.coins.iconX, HUD.y, HUD.coins.r).setDepth(DEPTH.ui);
     this.coinText = kitText(this, tex, HUD.coins.textX, HUD.y, '', TEXT_SIZE.body).setOrigin(0, 0.5).setDepth(DEPTH.ui);
 
@@ -92,7 +95,8 @@ export class HomeScene extends Phaser.Scene {
     rounds.forEach(([id, caption, onTap], i) => {
       const b = kitButton(this, tex, { id, x: round.xs[i], y: round.y, w: round.d, h: round.d, round: true, icon: id, depth: DEPTH.ui, onTap });
       if (id === 'collection') this.collection = b;
-      kitText(this, tex, round.xs[i], round.captionY, caption, TEXT_SIZE.small, '#1b1d2a', false).setDepth(DEPTH.ui);
+      const onBar = !!bottomBar;
+      kitText(this, tex, round.xs[i], round.captionY, caption, TEXT_SIZE.small, onBar ? '#ffffff' : '#1b1d2a', onBar).setDepth(DEPTH.ui);
     });
 
     const off = meta.onChange(() => this.refresh());
