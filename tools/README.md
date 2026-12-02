@@ -39,6 +39,8 @@ every `tools/*.probe.ts` (`vitest.probe.config.ts`): a long batch, started in th
 - `table_draft.probe.ts` (SB-T14): the curve table on fresh bot runs; a reworked row is tried in `table_rows.ts`
   first. `fresh_reroll.probe.ts`: re-rolls a row until a seed passes the checker and its fresh numbers.
 - `price_table.probe.ts` (SB-T08): coins earned level by level against every price.
+- `idle_fail_times.probe.ts` (SB-T09 round 2): one tap then none on a level (`SB_LEVEL`, `SB_FIRST=frozen`): when the
+  countdown, the strikes and the fail come, for a checklist row.
 - `probe_gen.ts` (the probes' level specs on the game's generator), `dig_bots.ts` (the probes' bots).
 
 ## A round's files

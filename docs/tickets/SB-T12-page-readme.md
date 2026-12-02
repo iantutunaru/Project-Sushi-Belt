@@ -18,8 +18,13 @@ publishes. The assistant publishes nothing (`AGENTS.md`, Safety).
 - Hours and cost: `metrics.md`, written by `npm run usage -- --write`.
 - Credits: the art credits list `art/references/CREDITS.md` (written by `tools/credits.py` from `photos.json`: the
   CC BY authors, the two food-icon packs, the CC0 sources as thanks; SB-T10); BiRefNet's licence (the cut-out
-  model) is not yet recorded in `docs/research/model-licences.md`; the audio credits from
-  SB-T09; the AI models and their licences (`docs/research/model-licences.md`, SB-Q11).
+  model) is not yet recorded in `docs/research/model-licences.md`; the audio credits: `art/audio/CREDITS.md`
+  (SB-T09-Q7: Kenney's CC0 packs, the sounds made for the game, the two loops made with ACE-Step 1.5, MIT; ACE-Step
+  is not yet in `model-licences.md` either, its licence is in `docs/research/audio-sources.md`); the AI models and
+  their licences (`docs/research/model-licences.md`, SB-Q11).
+- Sound (SB-T09 Done when 4): the README says there are no haptics on the iPhone (iOS browsers have no vibration,
+  SB-T04); where a browser can vibrate, a served dish buzzes briefly and the countdown's start buzzes twice, with
+  Haptics on in Settings. The music loads after the first level's download (SB-Q13).
 - From earlier tickets: the path to about 100 levels (SB-T14: `closed/SB-T14-blockers-levels.md`, Result chat 2,
   item 8; still holds after chat 4), the "what I would test next" text and whether
   saves survive on Safari (SB-T11), the app icon (SB-T10), the logo (SB-T17-Q53).
