@@ -216,6 +216,35 @@ centres, 27.9 and 91.8 px); `t19_stars.py`'s "code-drawn" label and its crop num
 
 Peak context of chat 3: about 275k. Helpers: one `checker`, about 80k tokens.
 
+Chat 4, 2026-12-02, Opus 5.5 high (header matches). One other chat wrote in the main checkout in the 30 minutes before
+it; its preview server holds 4174 and serves `dist/`, so this chat builds into `dist-alt/` (gitignored) and serves it
+on 4175 (`preview-alt` in `.claude/launch.json`). Note: `npm run size` measures `dist/` only, so the size here is the
+sheet's own bytes.
+
+**The board in the chef's bubble, first seen** (`art/pipeline/t19_bubble_sizes.mjs` freezes the level when the bubble
+shows a state; bot play on level 7): the board at the held scale was 86.8 design px in a 92 px bubble and covered the
+bubble's outline at both sides (`docs/sessions/SB-T19-shots/l7-chef-bubble-pair.png`). The user then asked for a larger
+bubble (Q10).
+
+**The bubble sizes sheet** (`docs/design/sb-t19-sheet-chef-bubble.jpg`, `art/pipeline/t19_bubble_sheet.py`): the running
+game with the bubble scaled about its tail's tip and its plates by less, so the board keeps about 10 design px each side.
+Honest for the build because `bubble_frame` sizes the outline and corners by the bubble's height, so a larger bubble
+built for real is today's scaled. Not caught: a frozen plate in the chef's hand (about 9 minutes of bot and idle play on
+level 9, three tries).
+
+**Into the game** (Q10, commit `506dd40`): `CHEF` 133 x 104, tail 20, the tail's tip kept 8 px into the hat;
+`HELD_SCALE` 0.81; `CHEF_BUBBLE` in the build. A new `art.test.ts` test ties the built frame to `CHEF`: with the new
+numbers on the old sheet it fails (with the stale-sheet test), after the build 6 of 6 pass. `npm test` 124 passed,
+typecheck clean, `play_check` on 4175 all true, no placeholder, no errors. art1 689,952 to 693,832 bytes (+3.9 KB); art2
+unchanged (316,854). Frames from the build: the pair in the bubble and the countdown, the bubble at the sheet's B place
+(centre y 549.5 against the sheet's 549.0).
+
+**The phone round's checklist** (`docs/sessions/SB-T19-r1.md`), through the `round-checker` twice: 9 findings, all true,
+all fixed (level 9 has one frozen plate, on the belt from the start, its steps 12 s and 24 s after the first tap, so the
+chef can never hold a frozen plate there; level 7 is won with no strike, so the grey star comes after a strike on level
+9; Continue leaves 1 star; the pair in the bubble once or twice a play, 1 to 4 s). The frozen plate in the bubble seen
+headless on level 15 instead (`docs/sessions/SB-T19-shots/l15-chef-bubble-frost.png`).
+
 ## Handoff
 
 ### Chat 1 hand-over (2026-12-02)
