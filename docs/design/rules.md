@@ -108,7 +108,7 @@ from everything else on the board.
 | Blocker | Looks | Rule |
 |---|---|---|
 | Linked pair (SB-T14-Q1) | two smaller plates side by side along the belt, on one wooden board | Travel in one belt spot and leave together. A tap sends each plate to a customer who needs it, else to the tray; the tap is refused unless both plates have a place, so a parked pair takes two tray slots. A pair is never stacked and carries no other blocker. |
-| Frozen plate (SB-T14-Q2, Q17) | an ice ring with crystals over the plate's rim, the dish still readable; fainter halfway through the thaw | Cannot be tapped until it has gone round the belt **1.5 times (tuning**, `Tuning.frostLaps`**)**, 24 s of play, melting in two equal steps; a tap before that is refused (shake). Only the top plate of a drop can be frozen. 1 or 2 a level (start value). |
+| Frozen plate (SB-T14-Q2, Q17) | a see-through ice glaze over the plate, clear in the middle, the dish and the plate's colour still readable; cracked halfway through the thaw (SB-T19-Q6) | Cannot be tapped until it has gone round the belt **1.5 times (tuning**, `Tuning.frostLaps`**)**, 24 s of play, melting in two equal steps; a tap before that is refused (shake). Only the top plate of a drop can be frozen. 1 or 2 a level (start value). |
 
 What the probe measured: six pairs lower the share of plays tapping everything wins by 7 to 11 points and the
 careful player's by 1 to 4 (the one blocker that rewards planning); frost lowers both about alike (a pressure dial).
@@ -256,7 +256,7 @@ woodblock-sticker style, each drawn from a photo of the real animal. The chef is
 and cap (SB-T10-Q15); the customers are five animals: cat, tanuki, fox, rabbit, bear (SB-T10-Q14), each in a
 kimono, yukata, jinbei or happi coat kept away from the six plate hues. Each character has three moods, one sprite
 each: customers *waiting* (the base sprite), *happy* (a dish arrives, eating), *annoyed* (made for the Impatient blocker's ring,
-dropped by SB-T14-Q3; its use is open for SB-T15), shown with an anger mark drawn in code beside the head (SB-T10-Q16, Q21); the chef *calm*, *alarmed* (the hatch countdown), *happy* (the win).
+dropped by SB-T14-Q3; its use is open for SB-T15), shown with an anger mark beside the head (SB-T10-Q16, Q21; a sprite since SB-T19-Q4, the red strokes with the white sticker edge); the chef *calm*, *alarmed* (the hatch countdown), *happy* (the win).
 Characters are full body; how they show at the seats is SB-T15's question (SB-T10-Q12).
 
 **AI sprites:** the six dishes and their six deluxe versions (Crispy California first), one round plate (its rim
@@ -267,8 +267,8 @@ options each, SB-T08-Q3, SB-T10-Q19), the app icon (the chef's face over a plate
 (Q27).
 
 **Drawn in code** in the same style (ink outline, white cut edge, hard shadow): the belt, panels, buttons, the
-fill meter, the tray, the order bubbles (Q27), the frost, the linked pair's board, the "new dish"
-card around the dish sprite, the anger mark beside an annoyed customer's head (SB-T10-Q21); the logo's lettering is the game's font (SB-T10-Q6, Q9).
+fill meter, the tray, the order bubbles (Q27), the "new dish"
+card around the dish sprite; the frost, the linked pair's board and the anger mark were drawn in code until SB-T19 made them sprites (Q4 to Q6); the logo's lettering is the game's font (SB-T10-Q6, Q9).
 
 **Art sources** (Q35, Q36): the style LoRA's seed set mixes the two food-icon packs (used with the authors'
 permission, per the user; pack files never in git), CC0 Japanese references (`art/references/SOURCES.md`) and

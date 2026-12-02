@@ -7,12 +7,11 @@ import type { Sim } from '../core/sim';
 import type { Plate } from '../core/types';
 import { easeInQuad, FxClock, hump, progress } from '../fx/clock';
 import { MOTION, type Motion } from '../fx/motion';
-import { ART_SCALE, plateKey } from './art';
+import { ART_SCALE, frostFrame, PAIR_BOARD, plateKey } from './art';
 import { BOARD_DEPTH, CHEF, COLOURS, depthAt, HIT_R, PAIR } from './layout';
 import { bakeTexture } from './sketch';
 import { KeyedSprites } from './sprites';
 import { stackOffsetY } from './stackLook';
-import { BOARD_KEY, BOARD_ORIGIN, frostKey } from './textures';
 import { BAND, BELT_H, beltScreen, beltWorld, project, type ScreenPoint } from './world';
 
 const SLATS = 36;
@@ -203,10 +202,10 @@ export class BeltView {
         const ux = Math.cos(ang);
         const uy = Math.sin(ang);
         this.plates
-          .get(boardId(plate.id), BOARD_KEY, BOARD_ORIGIN)
+          .get(boardId(plate.id), PAIR_BOARD)
           .setPosition(p.x + dx, p.y + dy)
           .setRotation(ang)
-          .setScale((k / this.tex) * sx, (k / this.tex) * sy)
+          .setScale(k * ART_SCALE * sx, k * ART_SCALE * sy)
           .setDepth(depth - 0.0005);
         [plate, plate.pair].forEach((pl, i) => {
           const side = i === 0 ? -1 : 1;
@@ -231,11 +230,11 @@ export class BeltView {
           .setDepth(depth - d * 0.0001);
       }
       if (plate.frost) {
-        // Frost (SB-T14-Q2, Q17) over the top plate, thinner after the first of its two steps.
+        // Frost (SB-T14-Q2, Q17) over the top plate (which rises in a stack), cracked after the first of its two steps.
         this.plates
-          .get(frostId(plate.id), frostKey(sim.frostSteps(plate.frost)))
-          .setPosition(p.x + dx, p.y + dy)
-          .setScale((k / this.tex) * sx, (k / this.tex) * sy)
+          .get(frostId(plate.id), frostFrame(sim.frostSteps(plate.frost)))
+          .setPosition(p.x + dx, p.y + dy + stackOffsetY(size, 0) * k)
+          .setScale(k * ART_SCALE * sx, k * ART_SCALE * sy)
           .setDepth(depth + 0.0001);
       }
     }

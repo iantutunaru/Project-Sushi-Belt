@@ -67,6 +67,13 @@ export const deluxePlate = (dish: DishId) => `plate:${dish}:deluxe`;
 export const cardPlate = (dish: DishId) => `card:${dish}`;
 export const customerFrame = (animal: Animal, mood: CustomerMood) => `cust:${animal}:${mood}`;
 export const chefFrame = (mood: ChefMood) => `chef:${mood}`;
+/** The anger mark beside an annoyed customer's head (SB-T19-Q4), placed by its centre; in art1 (level 1's countdown). */
+export const ANGER_MARK = 'anger';
+/** The linked pair's board (SB-T14-Q1, SB-T19-Q5), PAIR.boardW x boardH, placed by the board's centre; in art2. */
+export const PAIR_BOARD = 'pairBoard';
+/** Frost over a frozen plate by melting steps left (SB-T14-Q2, Q17; SB-T19-Q6): 2 whole, 1 cracked; flattened to the
+ * plate's ellipse, placed by its centre; in art2. */
+export const frostFrame = (steps: number) => `frost:${Math.min(2, Math.max(1, steps))}`;
 /** A decor item's frame is its id (`decor:<slot>:<option>`, src/meta/economy.ts). */
 export const decorFrame = (id: string) => id;
 /** A decor item's picture in the shop: its frame, except the runners, shown flat (`shop:sign:<option>`, SB-T17-Q34). */
@@ -132,10 +139,10 @@ const COIN_D = 60;
 export const coinScale = (r: number) => ((2 * r) / COIN_D) * ART_SCALE;
 
 /** Every texture key the game draws in code (src/view/textures.ts) or Phaser makes; anything else must be art. */
-export const CODE_TEXTURES: readonly string[] = ['star', 'starLost', 'frost:1', 'frost:2', 'board', '__DEFAULT', '__WHITE', '__NORMAL',
-  // Code-drawn shapes baked into textures (src/view/sketch.ts): the slat, the anger mark, the chef's glow, the hint's rings,
-  // the order bubbles' tick, the top bar's meter.
-  'slat', 'anger', 'chefGlow', 'hintDisc', 'hintRing', 'tick', 'meter:on', 'meter:warn', 'meter:off', 'meter:frame',
+export const CODE_TEXTURES: readonly string[] = ['star', 'starLost', '__DEFAULT', '__WHITE', '__NORMAL',
+  // Code-drawn shapes baked into textures (src/view/sketch.ts): the slat, the chef's glow, the hint's rings, the order
+  // bubbles' tick, the top bar's meter.
+  'slat', 'chefGlow', 'hintDisc', 'hintRing', 'tick', 'meter:on', 'meter:warn', 'meter:off', 'meter:frame',
   // SB-T17: the countdown's placard, the lanterns' cord.
   'chefCount', 'decorCord'];
 /** Baked by size: a Sketch, the door badge's pill by its width. */

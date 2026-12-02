@@ -1,21 +1,21 @@
 {
   "game": {
     "static": {
-      "raw": 2452118,
-      "gzip": 1348488,
-      "brotli": 1273184,
+      "raw": 2466942,
+      "gzip": 1363716,
+      "brotli": 1288561,
       "files": [
         {
           "file": "index.html",
           "raw": 509,
-          "gzip": 312,
-          "brotli": 202
+          "gzip": 313,
+          "brotli": 205
         },
         {
-          "file": "assets/game-C8r1EoND.js",
+          "file": "assets/game-COBcZGWt.js",
           "raw": 48478,
-          "gzip": 17851,
-          "brotli": 16095
+          "gzip": 17854,
+          "brotli": 16104
         },
         {
           "file": "assets/game-BvKmL1hJ.css",
@@ -30,16 +30,16 @@
           "brotli": 10676
         },
         {
-          "file": "assets/board-BRWWUPPI.js",
-          "raw": 1447079,
-          "gzip": 378196,
-          "brotli": 304528
+          "file": "assets/board-CBlEP241.js",
+          "raw": 1446321,
+          "gzip": 377807,
+          "brotli": 304311
         },
         {
-          "file": "assets/art1-xFEAjFbr.webp",
-          "raw": 658868,
-          "gzip": 658034,
-          "brotli": 658873
+          "file": "assets/art1-GM5u0RdR.webp",
+          "raw": 674450,
+          "gzip": 673647,
+          "brotli": 674455
         },
         {
           "file": "assets/board-Dr_D_ZnO.webp",
@@ -50,21 +50,21 @@
       ]
     },
     "dynamic": {
-      "raw": 270766,
-      "gzip": 264924,
-      "brotli": 264334,
+      "raw": 323255,
+      "gzip": 317480,
+      "brotli": 319333,
       "files": [
         {
-          "file": "assets/motionLab-bUCl3EQ-.js",
-          "raw": 6396,
-          "gzip": 2823,
-          "brotli": 2477
+          "file": "assets/motionLab-sy6NyxSP.js",
+          "raw": 6401,
+          "gzip": 2821,
+          "brotli": 2474
         },
         {
-          "file": "assets/art2-xvG324X7.webp",
-          "raw": 264370,
-          "gzip": 262101,
-          "brotli": 261857
+          "file": "assets/art2-qpGrtwIG.webp",
+          "raw": 316854,
+          "gzip": 314659,
+          "brotli": 316859
         }
       ]
     }

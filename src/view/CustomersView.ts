@@ -21,15 +21,14 @@ import type { Customer, DishId } from '../core/types';
 import { easeInOutSine, easeInQuad, easeOutBack, easeOutQuad, FxClock, hump, progress } from '../fx/clock';
 import { MOTION, type Motion } from '../fx/motion';
 import { kitText, TEXT_SIZE } from '../ui/kit';
-import { addLook, animalOf, ART_SCALE, customerFrame, plateKey, setLook, type CustomerMood } from './art';
+import { addLook, ANGER_MARK, animalOf, ART_SCALE, customerFrame, plateKey, setLook, type CustomerMood } from './art';
 import { COLOURS, DOOR, DOOR_BADGE, PLATE_R, SEATS } from './layout';
 import { bakeTexture, type Box } from './sketch';
 
-/** The anger mark beside the head: offset from the feet (the frame's pivot) at scale 1, and its size. */
-const ANGER = { dx: 46, dy: -159, s: 13 };
+/** The anger mark beside the head (SB-T19-Q4, an art frame placed by its centre): offset from the feet at scale 1. */
+const ANGER = { dx: 46, dy: -159 };
 /** Where a plate lands at a seat: this far above the feet. */
 const SEAT_POINT_DY = 130;
-const ANGER_KEY = 'anger';
 /** The painted bubble for an order of `n` dishes, at a seat or at the door (the door customer is smaller); placed by
  * its body's centre (tools/build_sprites.py `kit_frames`: body n 38 k + 14 k by 50 k, the tail 12 k under it). */
 const bubbleKey = (door: boolean, n: number) => `kit:bubble:${door ? 'door' : 'seat'}:${n}`;
@@ -96,21 +95,6 @@ interface Leaver {
 
 const NEVER = -1e9;
 
-/** The anger mark (SB-T10-Q21): four red curved strokes round a centre, ink edged, the same on every animal. */
-function drawAnger(g: Phaser.GameObjects.Graphics, s: number) {
-  g.clear();
-  // Each stroke bows in towards the centre and leaves it open, as the mark is drawn in manga.
-  for (const [w, colour] of [[s * 0.4, COLOURS.ink], [s * 0.2, COLOURS.warn]] as const) {
-    g.lineStyle(w, colour, 1);
-    for (let i = 0; i < 4; i++) {
-      const a = (i * Math.PI) / 2 + Math.PI / 4;
-      g.beginPath();
-      g.arc(Math.cos(a) * s * 1.25, Math.sin(a) * s * 1.25, s * 0.8, a + Math.PI - 0.62, a + Math.PI + 0.62);
-      g.strokePath();
-    }
-  }
-}
-
 function drawTick(g: Phaser.GameObjects.Graphics) {
   const r = TICK_R;
   g.lineStyle(5, COLOURS.tick, 1);
@@ -159,7 +143,6 @@ export class CustomersView {
     private motion: Motion = MOTION,
     private clock: FxClock = new FxClock(),
   ) {
-    bakeTexture(scene, ANGER_KEY, { x: -2 * ANGER.s - 4, y: -2 * ANGER.s - 4, w: 4 * ANGER.s + 8, h: 4 * ANGER.s + 8 }, tex, (g) => drawAnger(g, ANGER.s));
     if (orderSizes.length) this.bake(TICK_KEY, TICK_BOX, drawTick);
     for (let s = 0; s < seats; s++) this.spots.push(this.makeSpot(SEATS.xs[s], SEATS.feet, SEATS.xs[s], SEATS.bubbleY, 1, false));
     this.door = this.makeSpot(DOOR.x, DOOR.feet, DOOR.x + DOOR.bubbleDx, DOOR.bubbleY, DOOR.faceScale, true);
@@ -216,7 +199,7 @@ export class CustomersView {
       scale,
       door,
       body: addLook(this.scene, x, feet, customerFrame('cat', 'waiting')).setScale(scale * ART_SCALE).setDepth(this.bodyDepth).setVisible(false),
-      anger: this.scene.add.image(0, 0, ANGER_KEY).setDepth(this.bodyDepth + 0.01).setVisible(false),
+      anger: addLook(this.scene, 0, 0, ANGER_MARK).setDepth(this.bodyDepth + 0.01).setVisible(false),
       bubble: null,
       icons: [],
       ticks: [],
@@ -486,7 +469,7 @@ export class CustomersView {
       s.anger.setVisible(angry);
       if (angry) {
         const pulse = 1 + 0.18 * Math.abs(Math.sin(time / 150));
-        s.anger.setPosition(t.x + ANGER.dx * s.scale * t.k, t.feet + ANGER.dy * s.scale * t.k).setScale(pulse / this.tex);
+        s.anger.setPosition(t.x + ANGER.dx * s.scale * t.k, t.feet + ANGER.dy * s.scale * t.k).setScale(pulse * ART_SCALE);
       }
     }
   }

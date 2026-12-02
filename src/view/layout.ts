@@ -31,12 +31,6 @@ export const COLOURS = {
   /** A strike marker kept, and one lost (SB-T07-Q24). */
   star: 0xf6c13b,
   starLost: 0x8a8f9c,
-  /** The linked pair's wooden board (SB-T14-Q1; placeholder, rules section 8: drawn in code). */
-  board: 0xa8743f,
-  boardGrain: 0x7a5028,
-  /** Frost over a frozen plate (SB-T14-Q2). */
-  ice: 0xc4e8f7,
-  iceEdge: 0x4f9fcf,
 };
 
 /** A linked pair on the belt (SB-T14-Q1): two smaller plates side by side along the belt, on one board. */

@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { DISH_IDS } from '../data/dishes';
 import { DECOR } from '../meta/economy';
 import manifest from '../assets/sprites/manifest.json';
-import { allowedTexture, ANIMALS, artFrames, BACKDROP, cardPlate, chefFrame, COIN, customerFrame, decorFrame, deluxePlate, LOGO, PAW, plainPlate, UNKNOWN_PLATE } from './art';
+import { allowedTexture, ANGER_MARK, ANIMALS, artFrames, BACKDROP, cardPlate, chefFrame, COIN, customerFrame, decorFrame, deluxePlate, frostFrame, LOGO, PAIR_BOARD, PAW, plainPlate, UNKNOWN_PLATE } from './art';
 
 const ROOT = resolve(__dirname, '../..');
 
@@ -34,18 +34,25 @@ describe('sprite sheets', () => {
       PAW,
       LOGO,
       BACKDROP,
+      ANGER_MARK,
+      PAIR_BOARD,
+      frostFrame(1),
+      frostFrame(2),
     ];
     expect(names.filter((n) => !artFrames().has(n))).toEqual([]);
   });
 
-  it('put level 1 and 2 plates, the cast and the board in the first group', () => {
-    const first = [plainPlate('california'), plainPlate('salmonNigiri'), customerFrame('bear', 'annoyed'), chefFrame('happy'), COIN, PAW, BACKDROP];
+  // The anger mark too (SB-T19): every seated customer is annoyed in the chef's countdown, which level 1 can reach.
+  it('put level 1 and 2 plates, the cast, the anger mark and the board in the first group', () => {
+    const first = [plainPlate('california'), plainPlate('salmonNigiri'), customerFrame('bear', 'annoyed'), chefFrame('happy'), COIN, PAW, BACKDROP, ANGER_MARK];
     expect(first.filter((n) => artFrames().get(n) !== 'art1')).toEqual([]);
   });
 
   it('let the placeholder check pass the sheets and the code-drawn style parts only', () => {
-    expect(['art1', 'art2', 'star', 'starLost', 'frost:1', 'frost:2', 'board', 'sketch:12', 'slat', 'hintRing'].every(allowedTexture)).toBe(true);
+    expect(['art1', 'art2', 'star', 'starLost', 'sketch:12', 'slat', 'hintRing'].every(allowedTexture)).toBe(true);
     // The placeholders SB-T15 removed (src/view/textures.ts before it).
     expect(['plate:california', 'plate:california:plain', 'plate:unknown', 'face', 'chef', 'hand', 'sketch:', 'sketch:x', '__MISSING'].some(allowedTexture)).toBe(false);
+    // The looks SB-T19 made art: their old code-drawn texture keys.
+    expect(['frost:1', 'frost:2', 'board', 'anger'].some(allowedTexture)).toBe(false);
   });
 });

@@ -74,12 +74,18 @@ BACKDROP = (540, 172)  # the strip on the back wall, its foot on the floor (src/
 used = {}
 
 
+T19 = os.path.join(ROOT, "art", "sprites", "t19")
+# SB-T19 (Q4 to Q6): the anger mark, the linked pair's board and the frost, which were drawn in code. Design px.
+MARK_W = 52  # the sticker's larger side, as on SB-T19's sheet (today's strokes: 4 * 13)
+PAIR_BOARD = (140, 78)  # layout.ts PAIR.boardW, boardH
+FROST_W = 96  # (PLATE_R + 4) * 2, the code-drawn frost's width; flattened to the plate's ellipse
+
+
 def master(name):
     p = os.path.join(T10, name + ".png")
-    if not os.path.exists(p):
-        p = os.path.join(SBT03, name + ".png")
-    if not os.path.exists(p):
-        p = os.path.join(T17, name + ".png")
+    for folder in (SBT03, T17, T19):
+        if not os.path.exists(p):
+            p = os.path.join(folder, name + ".png")
     used[os.path.relpath(p, ROOT).replace("\\", "/")] = p
     return Image.open(p).convert("RGBA")
 
@@ -298,6 +304,25 @@ def frames():
     bd.paste(bd.crop((px(32), 0, px(58), h)), (px(6), 0))
     bd.paste(bd.crop((px(32), 0, px(38), h)), (0, 0))
     f["backdrop"] = (1, bd.convert("RGBA"), (0, 0))
+    # SB-T19. The anger mark on art1: every seated customer is annoyed while the chef's countdown runs, which level 1
+    # can reach (an idle player loses on every level). Its white sticker edge, no shadow (as the code-drawn mark).
+    mark = fit(master("anger_mark"), px(MARK_W))
+    f["anger"] = (1, mark, (mark.width / 2, mark.height / 2))
+    # The pair's board (Q5) at PAIR.boardW x boardH with the hard shadow, pivot on the board's centre; art2, as linked
+    # pairs come after level 1 (SB-T14-Q1).
+    board = trim(master("pair_board")).resize((px(PAIR_BOARD[0]), px(PAIR_BOARD[1])), Image.LANCZOS)
+    f["pairBoard"] = (2, *frame(board, (board.width / 2, board.height / 2)))
+    # The frost (Q6), see-through (art/pipeline/t19_cut.py, ice at 0.7, clear in the middle), flattened to the plate
+    # disc's ellipse (its height against its width). Both steps share one shape (the cracked step was clipped to the
+    # whole one's); no shadow; pivot the centre. art2: frozen plates come after level 1 (SB-T14-Q2). Keys as
+    # src/view/art.ts frostFrame: 2 whole, 1 cracked.
+    disc = fit(fill_plate(DISHES["california"][2], FILL), px(PLATE_D))
+    fw, fh = px(FROST_W), px(FROST_W * disc.height / disc.width)
+    whole = master("frost_whole")
+    box = whole.getchannel("A").getbbox()  # one box for both steps, so the cracked one lies exactly on the whole
+    for steps, im in ((2, whole), (1, master("frost_cracked"))):
+        im = im.crop(box).resize((fw, fh), Image.LANCZOS)
+        f[f"frost:{steps}"] = (2, im, (fw / 2, fh / 2))
     return f
 
 

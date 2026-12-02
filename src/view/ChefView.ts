@@ -7,11 +7,10 @@
 // The bubble, the held plates and the "!" sit at an overlay depth, so the station's front never covers them.
 import type * as Phaser from 'phaser';
 import type { Sim } from '../core/sim';
-import { addLook, ART_SCALE, chefFrame, plateKey, setLook, type ChefMood } from './art';
+import { addLook, ART_SCALE, chefFrame, frostFrame, PAIR_BOARD, plateKey, setLook, type ChefMood } from './art';
 import { CHEF, COLOURS, depthAt, PAIR } from './layout';
 import { bakeTexture } from './sketch';
 import { stackOffsetY } from './stackLook';
-import { frostKey } from './textures';
 import { CHEF_W } from './world';
 
 /** The plate in the chef's bubble, against a plate on the belt. */
@@ -44,8 +43,14 @@ export class ChefView {
   private plate: Phaser.GameObjects.Image;
   /** The plate under the one in hand, when the chef holds a stack (SB-T07). */
   private plateUnder: Phaser.GameObjects.Image;
-  /** Frost on the plate in hand (SB-T14-Q2). */
-  private frost: Phaser.GameObjects.Image;
+  /**
+   * Frost on the plate in hand (SB-T14-Q2) and the board under a pair in hand (SB-T19-Q2): art2 frames, made when first
+   * shown (level 1 may start before art2 is in, and has neither).
+   */
+  private frost: Phaser.GameObjects.Image | null = null;
+  private board: Phaser.GameObjects.Image | null = null;
+  private depth: number;
+  private scene: Phaser.Scene;
   private bang: Phaser.GameObjects.Text;
   private count: Phaser.GameObjects.Text;
   private placard: Phaser.GameObjects.Image;
@@ -56,6 +61,8 @@ export class ChefView {
     tex: number,
     depth: number,
   ) {
+    this.scene = scene;
+    this.depth = depth;
     const body = depthAt(CHEF_W.y);
     const gw = CHEF.w + 52;
     const gh = CHEF.h + 40;
@@ -75,7 +82,6 @@ export class ChefView {
         .setVisible(false);
     this.plateUnder = held(0.29);
     this.plate = held(0.3);
-    this.frost = scene.add.image(CHEF.x, CHEF.bubbleY, frostKey(2)).setScale(HELD_SCALE / tex).setDepth(depth + 0.31).setVisible(false);
     const text = (size: number) => ({
       fontFamily: 'system-ui, sans-serif',
       fontSize: `${size}px`,
@@ -92,6 +98,16 @@ export class ChefView {
     // On the station's front edge, over the front layer (body + 0.001).
     this.placard = scene.add.image(CHEF.count.x, CHEF.count.y, COUNT_KEY).setScale(1 / tex).setDepth(body + 0.002).setVisible(false);
     this.count = scene.add.text(CHEF.count.x, CHEF.count.y, '', { ...text(26), strokeThickness: 5 }).setOrigin(0.5).setDepth(body + 0.003);
+  }
+
+  /** An art2 image in the bubble, made the first time it shows; hidden (if made) when `on` is false. */
+  private inBubble(img: Phaser.GameObjects.Image | null, on: boolean, key: string, z: number, x: number, y = CHEF.bubbleY) {
+    if (!on) {
+      img?.setVisible(false);
+      return img;
+    }
+    img ??= addLook(this.scene, x, y, key).setScale(HELD_SCALE * ART_SCALE).setDepth(this.depth + z);
+    return img.setVisible(true).setPosition(x, y);
   }
 
   private showBubble(x: number, warn: boolean) {
@@ -114,7 +130,8 @@ export class ChefView {
       this.bubble.setVisible(false);
       this.plate.setVisible(false);
       this.plateUnder.setVisible(false);
-      this.frost.setVisible(false);
+      this.frost?.setVisible(false);
+      this.board?.setVisible(false);
       this.bang.setVisible(false);
       this.count.setText('');
       this.placard.setVisible(false);
@@ -133,15 +150,18 @@ export class ChefView {
     };
     show(this.plate, 0);
     const top = stack[stack.length - 1];
+    // A linked pair (SB-T14-Q1): the two plates side by side in the bubble, on their board as on the belt (SB-T19-Q2).
+    this.board = this.inBubble(this.board, !!top.pair, PAIR_BOARD, 0.28, CHEF.x + dx);
     if (top.pair) {
-      // A linked pair (SB-T14-Q1): the two plates side by side in the bubble.
       const s = HELD_SCALE * PAIR.scale;
       const off = PAIR.dx * HELD_SCALE;
       this.plate.setScale(s * ART_SCALE).setX(CHEF.x + dx - off);
       setLook(this.plateUnder, plateKey(top.pair.dish)).setVisible(true).setScale(s * ART_SCALE).setPosition(CHEF.x + dx + off, CHEF.bubbleY).setDepth(this.plate.depth);
     } else if (stack.length > 1) show(this.plateUnder, 1);
     else this.plateUnder.setVisible(false);
-    this.frost.setVisible(!!top.frost).setPosition(CHEF.x + dx, CHEF.bubbleY);
+    // A plate in hand has not lapped yet: always the whole frost; on the top plate, which rises in a stack.
+    const topY = CHEF.bubbleY + (top.pair ? 0 : stackOffsetY(Math.min(stack.length, 2), 0) * HELD_SCALE);
+    this.frost = this.inBubble(this.frost, !!top.frost, frostFrame(2), 0.31, CHEF.x + dx, topY);
     this.bang.setVisible(overflow).setPosition(CHEF.x + dx + CHEF.bubbleW / 2, CHEF.bubbleY - CHEF.bubbleH / 2);
     if (overflow) {
       const pulse = 0.35 + 0.3 * Math.abs(Math.sin(time / 120));
