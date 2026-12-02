@@ -1,0 +1,104 @@
+{
+  "kind": "events",
+  "round": "t11r2",
+  "browser": "iOS-Chrome-158.0.8127.35",
+  "loadedAt": "2026-12-02T22:19:00.469Z",
+  "events": [
+    {
+      "name": "session_start",
+      "at": "2026-12-02T22:19:00.469Z",
+      "ab": "A"
+    },
+    {
+      "name": "level_start",
+      "at": "2026-12-02T22:19:01.093Z",
+      "ab": "A",
+      "data": {
+        "level": 1,
+        "attempt": 1
+      }
+    },
+    {
+      "name": "first_tap",
+      "at": "2026-12-02T22:19:01.919Z",
+      "ab": "A",
+      "data": {
+        "ms": 1736
+      }
+    },
+    {
+      "name": "level_complete",
+      "at": "2026-12-02T22:19:05.478Z",
+      "ab": "A",
+      "data": {
+        "level": 1,
+        "seconds": 3.4,
+        "attempts": 1
+      }
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-02T22:19:10.849Z",
+      "ab": "A",
+      "data": {
+        "s": "50,60,60,60,60,60,60,60,60,60",
+        "avg": 59.09,
+        "long34": 5,
+        "maxGap": 106,
+        "scene": "level",
+        "touches": 12,
+        "inputMax": 17,
+        "longTouch": 1,
+        "longSlow": 2,
+        "stepAvg": 3.02,
+        "stepMax": 49
+      }
+    },
+    {
+      "name": "ad_offer",
+      "at": "2026-12-02T22:19:15.886Z",
+      "ab": "A",
+      "data": {
+        "placement": "x2",
+        "shown": true,
+        "watched": true
+      }
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-02T22:19:20.862Z",
+      "ab": "A",
+      "data": {
+        "s": "60,60,60,60,60,60,60,60,60,60",
+        "avg": 60.02,
+        "long34": 0,
+        "maxGap": 30,
+        "scene": "level",
+        "touches": 2,
+        "inputMax": 3,
+        "longTouch": 0,
+        "longSlow": 0,
+        "stepAvg": 4.22,
+        "stepMax": 14
+      }
+    },
+    {
+      "name": "fps",
+      "at": "2026-12-02T22:19:30.871Z",
+      "ab": "A",
+      "data": {
+        "s": "60,60,60,60,60,60,60,60,60,60",
+        "avg": 60.05,
+        "long34": 0,
+        "maxGap": 21,
+        "scene": "level",
+        "touches": 0,
+        "inputMax": 0,
+        "longTouch": 0,
+        "longSlow": 0,
+        "stepAvg": 4.35,
+        "stepMax": 7
+      }
+    }
+  ]
+}

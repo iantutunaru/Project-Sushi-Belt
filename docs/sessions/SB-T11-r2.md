@@ -60,3 +60,30 @@ send.
   "BELOW the bar" both times. The 3x link dry-run again with the 16 s wait: four seconds inside the ad.
 - `npm run typecheck` clean, `npm test` 137 passed. The game's code is unchanged since round 1's build (`git diff`
   of `src/` and `index.html` empty); this chat added two tools and docs.
+
+## Results
+
+The user's reply (2026-12-03): `R1 yes · R2 no · R3 done · R4 none`. Five page loads arrived (the 3x link three times,
+the 2x link twice), each with four whole seconds inside the ad (`python tools/ad_fps.py --round t11r2`; iPhone 13, iOS
+Chrome 158):
+
+| Load (UTC) | Drawn at | Canvas | Seconds inside the ad | Average | Level 1 in play |
+|---|---|---|---|---|---|
+| 22:16:25 | 3x | 1170 x 2025 | 44, 45, 45, 46 | 45.0 | 59.8 |
+| 22:16:56 | 3x | 1170 x 2025 | 44, 45, 46, 44 | 44.8 | 60.3 |
+| 22:17:32 | 2x | 780 x 1350 | 60, 60, 60, 60 | 60.0 | 60.0 |
+| 22:18:20 | 3x | 1170 x 2025 | 44, 46, 47, 44 | 45.2 | 60.0 |
+| 22:19:00 | 2x | 780 x 1350 | 60, 60, 60, 60 | 60.0 | 60.0 |
+
+- **Settled (SB-T11-Q6):** the dip during the mock ad comes from the number of pixels the phone draws. At the screen's
+  full 3x it is 45 frames a second in every load, round 1's included (44.5); at 2x it is 60 in both loads, and a 3x load
+  after a 2x load dips again, so it is not warm-up or order. No reading was marked "NOT SURE".
+- **R2:** nothing looked less sharp at 2x than at 3x (the plates, the order bubbles and the coin number on level 1,
+  before the first tap). Seen on level 1 only; Home, the Shop and the Collection were not looked at in this round.
+- **R1:** the ad showed, so "No ads" was never bought on the 4173 site.
+- Found while reading the result (code, not measured on the phone): the game asks the browser for a smoothed
+  drawing surface, since Phaser's `antialiasGL` is on unless a game turns it off
+  (`node_modules/phaser/src/core/Config.js`, line 362; `src/main.ts` does not set it). On a 3x screen that multiplies
+  the drawing work per pixel. Whether turning it off alone would hold 60 at 3x is unknown.
+- Still unknown: which part of the picture costs the most (the two see-through full-screen layers over the board, the
+  smoothing, or both); the frame rate on a phone weaker than the iPhone 13.
