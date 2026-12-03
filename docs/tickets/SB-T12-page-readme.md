@@ -139,7 +139,7 @@ the fresh read (the zip script changes) and the close. The cover, the screenshot
 | SB-T12-Q14 | **Reopened by the user (Q18): the cut below was made and rejected on viewing.** The video's cut: the six scenes in shot-list order, hard cuts, the game's own sound and music, no captions, a 2 s end card with the logo and "Play free in your browser"** (the user answered "Q13" in the round; read as this question, the only one not otherwise named). Not taken: no end card; a caption per scene. |
 | SB-T12-Q18 | **The trailer is redone after research; four chats** (the user, 2026-12-03, after watching chat 2's cut on the phone: "kind of insane with hard cuts and it's hard to understand what's going on"; "do some research first and then redo the trailer"). Q14 is open again; Q12 stands. Chat 3: the research, two or three cuts to watch, the pick, the round handed over. Chat 4, after the round: the live address, the first tap on the live page, the fresh read, the close (ticket rule 3). |
 | SB-T12-Q15 | **The page's tags, in this order:** Casual, Cute, Food, Animals, Touch-Friendly, Sorting, Singleplayer, 2D; Short and Colorful as spares if the page takes ten (each tag's page on itch.io read on 2026-12-03, 461 to 457,173 games). Genre: Puzzle. Whether the AI disclosure's own tags count toward the ten: not known. |
-| SB-T12-Q16 | **Release status Released; comments on; accessibility: Color-blind friendly and One button; average session A few minutes.** Color-blind friendly rests on rules section 2 (one colour and one silhouette per dish; worst pair 17.3 under simulation against a bar of 10). "Interactive tutorial" only if the code shows that levels 1 to 5 guide the first taps. The option names other than "In development" are from memory: the settings list marks them for the user to match on the edit page. |
+| SB-T12-Q16 | **Release status Released; comments on; accessibility: Color-blind friendly and One button; average session A few minutes.** ("Interactive tutorial" left out: only levels 1 and 2 have the ring and the hand, chat 2's round check.) Color-blind friendly rests on rules section 2 (one colour and one silhouette per dish; worst pair 17.3 under simulation against a bar of 10). "Interactive tutorial" only if the code shows that levels 1 to 5 guide the first taps. The option names other than "In development" are from memory: the settings list marks them for the user to match on the edit page. |
 | SB-T12-Q17 | **The README's author line:** "Built in N days by Ianis Tutunaru, with an AI coding agent writing the code and local AI models making the art and sound"; Credits name the user alone (design, direction, visual picks, playtesting); no contact links, as on the Frogxel README. |
 
 ## Handoff
@@ -171,8 +171,8 @@ game's code is unchanged since be020e2), the video tools (`tools/page_video.mjs`
    list is `CUT` in `tools/page_cut.py` (`--cut <file.json>` for a trial); dissolves and captions are not built yet.
    The length check (20 to 30 s) stays. Send each draft with `SendUserFile`; the user watches on the phone.
 4. **After the pick:** the README's GIF from the new cut; `page/README.md`, R2's row and the checklist's video
-   line; then the round check's findings on `docs/sessions/SB-T12-r1.md` (its "Automatic" section, last line) are
-   fixed, one more round check runs on what changed, and the round is handed to the user. That ends chat 3.
+   line; then one more round check runs on the rows the trailer changes (run 1's six findings are fixed, the checklist's
+   "Automatic" section), and the round is handed to the user. That ends chat 3.
 
 **Chat 4, after the round:** as chat 2 planned for chat 3: the round's results, the names the user saw into
 `page/settings.md`, the live address and the YouTube link into the README, Done when 7 off R9's screen recording,
@@ -268,9 +268,9 @@ the close (criteria 7, 8, 9, 11 in a Result section; criterion 9's link is not m
   links, none missing (3 missing on a made-up file, heading and anchor); no e-mail address or secret link in the
   tracked files (the search finds both in a test file); `npm test` 137 passed, `npm run typecheck` clean;
   `npm run zip:game` on 1193f38 passed (sha256 `a6274bac...71b0f6`); `node tools/play_check.mjs` on the preview of that build: every check true, no page error.
-- **Helper:** round-checker: run 1 on the round's checklist, started before the user's verdict; not reported when this was written.
+- **Helper:** round-checker: run 1 on the round's checklist: 153k tokens, 59 tool calls, 6.6 min; 6 findings, all 6 true and fixed in this chat (the x2 detour in R6 and R7, the old save on itch.io, the history search before the push, "Interactive tutorial" dropped, 45 photos and 2 icons, the YouTube description's address); its summary is in the checklist's Automatic section.
 - **The user's verdict on the video** (sent to the phone): rejected, Q18; the round was therefore not handed over.
 - **A wait that proved nothing:** the loop meant to wait for the round check watched its record file, which was
   empty and never written, and ended after 10 s; its result was not used.
 - **Not done in this chat:** the new trailer, the round (the user's), the live address, Done when 7, the fresh
-  read, the close. Peak context: about 355k tokens (the size hook said 351k at the user's verdict).
+  read, the close. Peak context: about 355k tokens (the size hook said 351k at the user's verdict and 360k at the round check's report; the chat was then summarized, so its true peak is not known).

@@ -54,14 +54,14 @@ Where a name comes from:
 | Average session | A few minutes | [itch] |
 | Languages | English | [memory] |
 | Inputs | Mouse, Touchscreen, Smartphone | [itch] |
-| Accessibility | Color-blind friendly, One button, Interactive tutorial | [itch] |
+| Accessibility | Color-blind friendly, One button | [itch] |
 | Multiplayer | none | [memory] |
 | Links: Source code | `https://github.com/iantutunaru/Project-Sushi-Belt` | [memory] |
 
-Why these three accessibility marks hold: every dish has its own plate colour and its own shape, and the six
+Why these two accessibility marks hold: every dish has its own plate colour and its own shape, and the six
 colours stay apart under the three colour-blind simulations (`docs/design/rules.md`, section 2); the whole game
-is played with single taps; levels 1 to 5 teach by play, with a ring under the plates to tap and a hand that
-shows the first tap (`src/view/HintView.ts`).
+is played with single taps. "Interactive tutorial" is left out (SB-T12-Q16): only levels 1 and 2 show the ring
+under the plates to tap and the hand (`src/data/levels.ts`); levels 3 to 5 teach without them.
 
 ## The theme ("Edit theme" on the page itself)
 
@@ -82,6 +82,6 @@ Picked as T1 on `docs/design/sb-t12-page-themes.png` (SB-T12-Q5). The names of t
 | Field | Value |
 |---|---|
 | Title | Sushi Parade: gameplay trailer |
-| Description | Serve every order before the sushi belt overflows. Play free in your browser: (the page's address, once it is public) |
+| Description | Serve every order before the sushi belt overflows. Play free in your browser: https://iantutunaru.itch.io/sushi-parade |
 | Visibility | Unlisted or Public, your choice; itch.io plays both |
 | Made for kids | No |

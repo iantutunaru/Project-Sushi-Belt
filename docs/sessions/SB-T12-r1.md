@@ -33,16 +33,25 @@ mark them as seen; if one reads differently, take the closest and say which in R
 |---|---|---|---|
 | R1 | The PC, this repo's folder | Read `README.md` and `page\page-text.md` once, top to bottom (in the app's file pane, or any Markdown preview). Look for the publisher's name, anything private, and any fact you know to be wrong. Three lines to check on purpose: "Built in 4 days by Ianis Tutunaru" with "the art and the music" (the sound effects are Kenney's and scripted, so the line says music, not sound); "nothing was bought" under Credits; the paragraph "The setup behind it" | `pass`, or each line to change |
 | R2 | The PC | Play `page\sushi-parade-trailer.mp4` with sound (it was also sent to you in the chat). It is 29 s: the first tap, an order, the frozen plate, the countdown, a win, a purchase, the end card. A white ring marks each tap, and one music track runs under all of it | `pass` if you would show it, or what to change |
-| R3 | GitHub | First push: run the command under this table. Then on `github.com/iantutunaru/Project-Sushi-Belt`: **Settings**, down to **Danger Zone**, **Change repository visibility**, **Public**. Open the repo's front page in a private window (not signed in) | `pass` if the README shows its banner, the moving GIF and three screenshots. The play link leads nowhere until R8: expected |
+| R3 | GitHub | First search the whole history for the publisher's name: run the two search commands under this table with the name in place of `NAME` (only you know it; do not send it to the chat). Both must print nothing. Then push: the third command. Then on `github.com/iantutunaru/Project-Sushi-Belt`: **Settings**, down to **Danger Zone**, **Change repository visibility**, **Public**. Open the repo's front page in a private window (not signed in) | `pass` if both searches printed nothing and the README shows its banner, the moving GIF and three screenshots. The play link leads nowhere until R8: expected. If a search prints a commit, stop before the push and say so |
 | R4 | YouTube | Upload `page\sushi-parade-trailer.mp4` with the title and description from `page\settings.md`, "YouTube"; not made for kids; Unlisted or Public | the video's link |
 | R5 | itch.io, Dashboard, **Sushi Parade**, **Edit game** | Fill the page from `page\settings.md`, top to bottom: delete the old upload and add `dist-itch\sushi-parade.zip`, the fields, the description from `page\page-text.md` with its two pictures, the cover, the five screenshots in order, the YouTube link from R4, the Metadata tab. **Save** with visibility still **Draft**. Then **View page**, **Edit theme**: the colours, `banner.png` and `background-tile.png` from the settings list's theme table; save the theme | Any field whose name or options differed from the list, and one screenshot of the whole draft page, named `SB-T12-r1-R5-page.png` |
-| R6 | The PC, the draft page | Click **Run game**. Play level 1 and level 2 with the sound on. Then reload the page and click **Run game** again | `pass` if the game played with sound and music, and after the reload it opened level 3 (the number beside the Pause button), not level 1 with the logo; else what happened |
-| R7 | The iPhone, the draft page (from your itch.io dashboard, or the edit page's **Secret URL**) | Tap **Run game**, play one level with the sound on (the ring switch on the side set to ring). Close the tab, open the page again, **Run game**. Then leave the game with the browser's back | `pass` if it played with sound, came back on the next level (the number beside the Pause button) instead of level 1 with the logo, and back returned to the page; else what happened |
+| R6 | The PC, the draft page | Click **Run game**. The game may open on a later level or on Home, from an earlier round's save: play on from there. Win two levels with the sound on. When the second Win panel shows, read the level number beside the Pause button and tap nothing on the panel (no Next, no x2). Reload the page and click **Run game** again | `pass` if the game played with sound and music, and after the reload it opened the level after the one you just won; else what happened |
+| R7 | The iPhone, the draft page (from your itch.io dashboard, or the edit page's **Secret URL**) | Tap **Run game**. It may open on level 2 or on Home with **Level 2**, the save of round t11r1: play on from there. Win one level with the sound on (the ring switch on the side set to ring). When the Win panel shows, read the level number beside the Pause button and tap nothing on the panel. Close the tab, open the page again, **Run game**. Then leave the game with the browser's back | `pass` if it played with sound, came back on the level after the one you just won, and back returned to the page; else what happened |
 | R8 | itch.io, the edit page | **Visibility & access**: **Public**, **Save**. In a private window on the PC open `https://iantutunaru.itch.io/sushi-parade` | `pass` if the page shows with its banner and colours, the trailer plays and **Run game** starts the game; and the address, if it differs |
-| R9 | The iPhone, a **private tab**, after R8 | Start a screen recording (Control Centre). Type `iantutunaru.itch.io/sushi-parade` into the private tab, tap **Run game**, and tap a plate as soon as you see one you can tap. Close the tab. Do the same once more in a new private tab. Stop the recording | the recording, named `SB-T12-r1-R9-first-tap.mp4` (the next chat reads the time from the load to your first tap off its frames, twice) |
+| R9 | The iPhone, a **private tab**, after R8 | Start a screen recording (Control Centre). Type `iantutunaru.itch.io/sushi-parade` into the private tab, tap **Run game**, and tap a plate as soon as you see one you can tap. Close the tab. Do the same once more in a new private tab (if the second one does not show the logo over level 1, say so). Stop the recording | the recording, named `SB-T12-r1-R9-first-tap.mp4` (the next chat reads the time from the load to your first tap off its frames, twice) |
 | R10 | Anywhere | | Anything odd |
 
-The push, in a terminal in the repo's folder:
+The two searches (every commit's changes, then every commit's message), then the push, in a terminal in the repo's
+folder:
+
+```powershell
+git log --all --oneline -i -G "NAME"
+```
+
+```powershell
+git log --all --oneline -i --grep="NAME"
+```
 
 ```powershell
 git push origin main
@@ -84,4 +93,20 @@ On commit 1193f38 (the game's code unchanged since SB-T11's close, be020e2):
   itch.io's own browse filters, read on 2026-12-03.
 - `npm test` 137 passed, `npm run typecheck` clean, `node tools/play_check.mjs` on the preview of this build:
   every check true, no failed check, no page error (exit 0).
-- **Round check:** run 1 was started in chat 2 and had not reported when this was written; its findings go here before the round is handed over.
+- **The history search of R3:** `git log --all --oneline -i -G "tanuki"` prints 17 commits and with a made-up word
+  none; `--grep="zip check"` prints commits and with a made-up word none.
+- **Round check (round-checker), run 1** (153k tokens, 59 tool calls, 6.6 min; the R6, R7 and R9 states walked
+  headless on the preview build): 6 findings, each checked here and fixed in chat 2. (1) R6 and R7: taking x2 on
+  level 2's Win panel and then Next goes to Home (the first purchase's detour, 45 coins), so a correct game would
+  have read as a fail: the rows now reload while the Win panel shows. (2) R7: itch.io keeps the save of round
+  t11r1 (level 2 in Safari), so the game does not open on level 1: the rows say so and judge from the level just
+  won. (3) R3: the push publishes the whole history while R1 reads two files: R3 now starts with a search of the
+  history for the publisher's name, run by the user. (4) `page/settings.md`: "Interactive tutorial" dropped, only
+  levels 1 and 2 have the ring and the hand (`src/data/levels.ts`), which SB-T12-Q16's condition does not cover.
+  (5) README: 47 references, 45 photos and 2 icons. (6) R4: the YouTube description now holds the page's address.
+  Cannot tell from here: GitHub's, YouTube's and itch.io's own screens and names (R3 to R5), whether "Edit theme"
+  shows on a draft, whether back leaves itch.io's full window on the iPhone (R7), whether two private tabs share
+  storage (R9: the second load would then not be a first visit). Confirmed: the zip byte for byte against `dist/`,
+  every picture's size, the video's scenes, marks, end card and sound in every second, every number in the README
+  and the page text against its source, no company named, no secret link or e-mail in the history. After the new
+  trailer one more round check runs on R2, R4 and what the trailer changes.

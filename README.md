@@ -96,7 +96,7 @@ no count of my own time outside the chats.
 | | Code | Art |
 | --- | --- | --- |
 | Made by | Claude Code (Opus 5.5; Fable 5.2 for a few of the harder chats) | FLUX.2 Klein 4B in ComfyUI on an RTX 4060 with 8 GB, with a style model (LoRA) trained for this game |
-| Starts from | a ticket and the [rules](docs/design/rules.md) | a reference photo of the real dish, animal or object for every sprite |
+| Starts from | a ticket and the [rules](docs/design/rules.md) | a reference picture for every sprite, nearly always a photo of the real dish, animal or object |
 | My part | answer the question round | pick from 2 to 4 options on a sheet at game size |
 | Checked by | tests, bots, the headless play-through, the phone round | plate colours measured under colour-blind simulation, every screen judged for one style, a look on the phone |
 | Ends in | TypeScript on Phaser in [src](src/README.md) | the masters with their ComfyUI graphs in [art/sprites](art/README.md), packed into sprite sheets by `tools/build_sprites.py` |
@@ -216,8 +216,8 @@ npm run zip:game   # the production build, zipped and played as itch.io serves i
   License).
 - **Sound:** effects from [Kenney](https://kenney.nl)'s CC0 packs and sounds made for this game; music made
   locally with ACE-Step 1.5. The full list: [art/audio/CREDITS.md](art/audio/CREDITS.md).
-- **Art:** every sprite was drawn by the image model from a reference photo. The 47 photos under a CC BY licence
-  are credited by author in [art/references/CREDITS.md](art/references/CREDITS.md), with thanks to the CC0
+- **Art:** every sprite was drawn by the image model from a reference picture. The 47 references under a CC BY
+  licence (45 photos and 2 icons) are credited by author in [art/references/CREDITS.md](art/references/CREDITS.md), with thanks to the CC0
   sources listed there.
 - **Asset packs:** nothing was bought. The style model's training set used 2 free food icon packs with their
   authors' permission, [Free Food Icon Pack](https://filwarka.itch.io/free-food-icon-pack) by Filwarka and
