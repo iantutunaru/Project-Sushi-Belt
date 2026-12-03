@@ -99,7 +99,7 @@ Note (SB-T14 round 1, R8, 2026-12-01): the iPhone heats up and the game runs bel
 
 Note (SB-T18 chat 2, 2026-12-01): `src/core/checker.test.ts`, "re-rolls with the next seed", runs for 2.8 to 6.4 s on the same code depending on what else the PC does, against a 5 s limit; it timed out in 3 of 6 runs while another chat's server ran. Not looked into; a longer limit for that test, or a smaller search in it, belongs to the next ticket that touches the checker.
 
-Next: the user records R9 of `docs/sessions/SB-T12-r1.md` (two first loads of the live page on the iPhone), then SB-T12's chat 6 (Opus at high effort) from the ticket's hand-over: the first tap measured, the fresh read's open findings, the final numbers and the close.
+Next: SB-T12's chat 6 (Opus at high effort) from the ticket's hand-over: the user's itch.io profile (a question round first), the trailer's thumbnail once YouTube has verified the user, the fresh read's open findings, the final numbers and the close.
 
 Note (SB-T11 chat 3, 2026-12-03): headless desktop Chrome 158 stopped sending a round's events and taps after about 64 KB sent on one page (about 100 s in; the status line `NOT SENT`), measured by round t11r4's round check; frames files over 60 KB, sent without `keepalive`, still arrived. The iPhone kept sending for 11 to 12 minutes on one page (rounds t17r1, t18r2). Cause not known (`src/platform/round.ts` sends with `keepalive: true`; the PC's handler answers each send). Matters only for a PC-browser round longer than about 100 s on one page; about half a chat.
 

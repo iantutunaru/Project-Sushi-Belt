@@ -160,15 +160,15 @@ Chat 5 done (2026-12-03): **everything is public.** The itch.io page (`https://i
 indexed: first result for its title, signed out), the repo (`https://github.com/iantutunaru/Project-Sushi-Belt`, a
 new repo with the rewritten history only, Q24), the trailer (`https://youtu.be/qg6dI57UkxM`, Public) and the
 user's YouTube channel (banner, About, links, the trailer on its Home tab; Q25 to Q29). The README has the
-trailer link and today's numbers. The ticket needs a sixth chat: R9 and five findings of the fresh read.
+trailer link and today's numbers. Done when 7 is measured (the run log, chat 5). The ticket needs a sixth chat:
+the user's itch.io profile (asked at the end of chat 5), four findings of the fresh read and the close.
 
 **Settled:** SB-T12-Q1 to Q30 (Q14 replaced by Q19). **Open:** nothing.
 
 **Waiting on the user:**
-- **R9** of `docs/sessions/SB-T12-r1.md`: the iPhone screen recording of two first loads of the live page,
-  `SB-T12-r1-R9-first-tap.mp4`. Chat 6 cannot close without it.
-- Optional: verify the phone number on YouTube (Studio asks for it at "Upload file" under Thumbnail), then
-  upload `page/youtube/trailer-thumbnail.jpg`; today the thumbnail is YouTube's own frame of the same scene (Q28).
+- YouTube's check of the user's phone number and selfie (started on 3 December, up to 24 hours). Once it has
+  passed, chat 6 uploads `page/youtube/trailer-thumbnail.jpg` (Studio, the video, Thumbnail, "Upload file");
+  until then the thumbnail is YouTube's own frame of the same scene (Q28).
 - When they like: delete `iantutunaru/Project-Sushi-Belt-old` (private, holds the old history with the name) and
   the backup bundle `E:\Documents\Claude\Games for CV\Sushi-Belt-history-before-rewrite-2026-12-03.bundle`.
 - Send the page's link to friends and family with the two questions at the end of `page/page-text.md`, and to
@@ -176,8 +176,12 @@ trailer link and today's numbers. The ticket needs a sixth chat: R9 and five fin
 
 **Left for chat 6, in this order:**
 
-1. **Done when 7:** the time from the load to the first tap, twice, off R9's recording
-   (`python tools/trailer_probe.py <recording> art/work/page/probe r9`).
+1. **The user's itch.io profile** (`https://iantutunaru.itch.io/`; asked for at the end of chat 5, past the
+   quiet zone, so no question was opened): today it shows a text ("Hi, I'm Ianis - a Unity/C# developer in
+   Cyprus..."), three projects (Sushi Parade first), a GitHub link, a banner and white default colours. A
+   question round first: what the text should say now, the look on a sheet (the game page's T1 is the
+   obvious candidate), the links (the YouTube channel is new). Account settings, Profile; the user's OK for
+   Chrome is asked again.
 2. **The fresh read's open findings** (all 16 are summed up in the run log, chat 5; the open ones in full here):
    - Finding 1, true, not fixed: `tools/page_video.mjs` prints `ok` for a clip whose scene never reached its
      moment (`until` only stops at its time limit, line 164; a missing button is only logged, line 170; `ok`, line
@@ -427,3 +431,17 @@ trailer link and today's numbers. The ticket needs a sixth chat: R9 and five fin
 - **Not done in this chat:** Done when 7 (R9 is the user's), finding 1 and the three unchecked ones, the local
   `git gc`, the close. Peak context: not known exactly; the size hook (330k) had not spoken when the hand-over was
   written.
+- **After the hand-over, the user's reply:** the channel, the page and the repo "all look good"; the phone number
+  added on YouTube, the selfie check pending (up to 24 hours); R9's recording in Downloads; "can we also update
+  my itch profile?" (to chat 6, the hand-over's step 1; the size hook said 331k).
+- **Done when 7, the live page's first tap** (R9: `SB-T12-r1-R9-first-tap.MP4`, 58.0 s, 1170 x 2532, 60 frames
+  a second, an iPhone in private tabs; `tools/trailer_probe.py` for the sheet, then a frame every 0.1 s around
+  the moments, `docs/sessions/SB-T12-shots/SB-T12-r1-R9-moments.png`; read to 0.1 s). Load 1 (the recording
+  starts on the open page): Run game tapped at 0.9 s, the game's first picture at 2.0 s, the first plate leaves
+  its ring at 5.7 s: **1.1 s from Run game to a board that can be tapped, 4.8 s to the user's first tap** (the
+  user looked at the board for about 3.5 s). Load 2 (a new private tab; the address entered at about 31.2 s,
+  the page shown at 32.0 to 32.2 s): Run game at 33.2 s, the first picture at 33.8 s, the plate leaves at
+  34.7 s: **0.6 s to the board, 1.5 s to the first tap; about 3.5 s from the address to the first tap.** Both
+  loads show the logo over level 1, so each was a first visit for the save; the second board came faster,
+  so the browser most likely still held the files [I, not measured]. The recording stays out of git: its
+  frames between the loads show the browser's own suggestions.

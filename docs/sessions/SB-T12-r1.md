@@ -144,4 +144,5 @@ upload the trailer and to publish the repo and the page.
 | R5 | done by the assistant in chat 4 |
 | R6, R7 | pass (the user) |
 | R8 | done by the assistant: Public; signed out the page answers with its title, banner, the trailer's player, Run game and five screenshots |
-| R9 | open: the user's recording, for chat 6 |
+| R9 | the recording received (58 s, two loads). From Run game to a board that can be tapped: 1.1 s and 0.6 s; to the user's first tap: 4.8 s and 1.5 s; both loads showed the logo over level 1. The moments: `SB-T12-shots/SB-T12-r1-R9-moments.png`; the numbers: SB-T12's run log, chat 5 |
+| R10 | "channel, page and repo all look good" |
