@@ -9,14 +9,18 @@
 //   Each scene gives <scene>.webm (as recorded), <scene>.mp4 (H.264 and AAC, by ffmpeg) and <scene>.taps.json.
 //
 // Needs the page's ?test hook and ffmpeg on the PATH. Env: SB_CHROME, SB_HEADED=1 (a visible window, where the
-// headless one draws too slowly), SB_SILENT=1 (Sound and Music off in the saved state: the clip must then fail),
+// headless one draws too slowly), SB_SILENT=1 (Sound and Music off in the saved state: the clip must then fail; the
+// scene `first` starts with no save, so it keeps its sound and passes),
 // SB_NOMUSIC=1 (the music files are never downloaded, so a clip holds the effects alone and the cut lays one
 // unbroken loop under them, tools/page_cut.py; a scene where a loop plays all the same fails) and SB_NOMUSIC=noblock
-// (the same demand without the block: every scene must then fail). The window is muted; the sound still reaches the
-// recording.
-// Time limit: 60 s a scene. Exit 1 when a scene's clip has no picture or no sound.
+// (the same demand without the block: every scene must then fail), SB_SHORT=1 (every `until` step gets 2 s: a scene
+// with one must then fail, since it never reaches its moment) and SB_SEND_LIMIT_MS (the time limit of a message to
+// Chrome, default 30000; 1 is its fail case). The window is muted; the sound still reaches the recording.
+// Time limits: 60 s a scene, 30 s a message to Chrome. Exit 1 when a scene's clip has no picture or no sound, or
+// when the scene did not reach its moment (an `until` that ran out, a button or plate that was not there, the 60 s);
+// exit 2 when Chrome or the game did not start.
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -25,6 +29,9 @@ if (!rawUrl || !outDir) throw new Error('usage: node tools/page_video.mjs <url> 
 const chrome = process.env.SB_CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const W = 360, H = 640, SCALE = 3;
 const LIMIT_MS = 60_000;
+const SEND_LIMIT_MS = Number(process.env.SB_SEND_LIMIT_MS ?? 30_000);
+/** SB_SHORT=1: every `until` step gets 2 s, the fail case of the check that a scene reached its moment. */
+const SHORT = !!process.env.SB_SHORT;
 /** SB_SILENT=1 starts a scene with Sound and Music off: the fail case of the sound check below. */
 const SILENT = !!process.env.SB_SILENT;
 /** SB_NOMUSIC: no loop may play in a clip; '1' also blocks the music files, 'noblock' is the fail case. */
@@ -73,6 +80,21 @@ const flags = [`--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, 
   '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'];
 if (!process.env.SB_HEADED) flags.unshift('--headless=new');
 const proc = spawn(chrome, [...flags, 'about:blank'], { stdio: 'ignore' });
+// However the run ends (a throw included), Chrome is stopped and its scratch profile removed. Chrome's helper
+// processes hold the profile's files for a moment after it dies, so the removal is tried for up to 5 s.
+process.on('exit', () => {
+  try {
+    if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(proc.pid), '/T', '/F'], { stdio: 'ignore', timeout: 10_000 });
+    else proc.kill();
+  } catch { /* already gone */ }
+  const nap = new Int32Array(new SharedArrayBuffer(4));
+  for (let i = 0; i < 25; i++) {
+    try { rmSync(profile, { recursive: true, force: true }); } catch { /* still held */ }
+    if (!existsSync(profile)) return;
+    Atomics.wait(nap, 0, 0, 200);
+  }
+  console.error(`could not remove ${profile} within 5 s`);
+});
 let target;
 for (let i = 0; i < 50 && !target; i++) {
   await sleep(200);
@@ -87,9 +109,15 @@ let id = 0;
 const pending = new Map();
 ws.addEventListener('message', (ev) => {
   const m = JSON.parse(ev.data);
-  if (m.id && pending.has(m.id)) { pending.get(m.id)(m.result ?? m.error); pending.delete(m.id); }
+  if (m.id && pending.has(m.id)) { const done = pending.get(m.id); pending.delete(m.id); done(m.result ?? m.error); }
 });
-const send = (method, params = {}) => new Promise((res) => { pending.set(++id, res); ws.send(JSON.stringify({ id, method, params })); });
+// Every message to Chrome has a time limit; a run that stops there says which message got no answer.
+const send = (method, params = {}) => new Promise((res, rej) => {
+  const n = ++id;
+  const timer = setTimeout(() => { pending.delete(n); rej(new Error(`Chrome did not answer ${method} within ${SEND_LIMIT_MS} ms`)); }, SEND_LIMIT_MS);
+  pending.set(n, (v) => { clearTimeout(timer); res(v); });
+  ws.send(JSON.stringify({ id: n, method, params }));
+});
 const evaluate = async (expr, awaitPromise = false) => (await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise })).result?.value;
 await send('Page.enable');
 await send('Runtime.enable');
@@ -147,9 +175,13 @@ for (const name of names) {
   scriptId = (await send('Page.addScriptToEvaluateOnNewDocument', { source: seed })).identifier;
   await evaluate('try { sessionStorage.clear(); } catch {}');
   await send('Page.navigate', { url });
-  for (let i = 0; i < 150 && !(await evaluate("!!window.__sb && __sb.state().scene !== 'boot'")); i++) await sleep(100);
+  let up = false;
+  for (let i = 0; i < 150 && !up; i++) { up = !!(await evaluate("!!window.__sb && __sb.state().scene !== 'boot'")); if (!up) await sleep(100); }
+  if (!up) { console.error(`the game did not start within 15 s at ${url}`); process.exit(2); }
   const mime = await evaluate(RECORDER);
   const taps = [];
+  /** What the scene did not reach: an `until` that ran out, a missing button or plate, the scene's time limit. */
+  const missed = [];
   let t0 = Date.now();
   const touch = async (p) => {
     taps.push({ t: +((Date.now() - t0) / 1000).toFixed(3), x: Math.round(p.x * SCALE), y: Math.round(p.y * SCALE) });
@@ -161,13 +193,13 @@ for (const name of names) {
   if (await evaluate("!!document.querySelector('.sb-pause.on')")) { await touch({ x: W / 2, y: H / 2 }); await sleep(300); }
   const botTap = async () => { const p = await evaluate('__sb.botTarget()'); if (p) await touch(p); return !!p; };
   for (const [kind, a, b] of sc.steps) {
-    if (left() <= 0) break;
+    if (left() <= 0) { missed.push(`the ${LIMIT_MS / 1000} s limit before step ${kind}`); break; }
     if (kind === 'wait' || kind === 'idle') await sleep(Math.min(a, left()));
-    else if (kind === 'tapPlate') { const p = await evaluate('__sb.anyPlate()'); if (p) await touch(p); }
+    else if (kind === 'tapPlate') { const p = await evaluate('__sb.anyPlate()'); if (p) await touch(p); else missed.push('no plate to tap'); }
     else if (kind === 'tap') {
       let t = null;
       for (let i = 0; i < 50 && !t?.enabled; i++) { t = (await evaluate('__sb.taps()'))[a]; if (!t?.enabled) await sleep(100); }
-      if (t?.enabled) await touch(t); else console.log(`  (no button ${a})`);
+      if (t?.enabled) await touch(t); else missed.push(`no button ${a}`);
     } else if (kind === 'play') {
       const end = Date.now() + Math.min(a, left());
       while (Date.now() < end) {
@@ -177,14 +209,17 @@ for (const name of names) {
         await sleep(sc.gap);
       }
     } else if (kind === 'until') {
-      const end = Date.now() + Math.min(b, left());
-      while (Date.now() < end) {
+      const end = Date.now() + Math.min(SHORT ? 2000 : b, left());
+      let reached = false;
+      while (Date.now() < end && !reached) {
         const st = await state();
-        if (a === 'won' && (st.phase === 'won' || st.phase === 'failed')) break;
-        if (a === 'warning' && st.warning !== null && st.warning !== undefined) break;
+        if (a === 'won' && st.phase === 'failed') break;
+        reached = a === 'won' ? st.phase === 'won' : st.warning !== null && st.warning !== undefined;
+        if (reached) break;
         if (a === 'won') await botTap();
         await sleep(a === 'won' ? sc.gap : 150);
       }
+      if (!reached) missed.push(`until ${a} not reached`);
     }
   }
   const loop = await evaluate('(() => { const a = __sb.audio(); return a.music ?? (a.loaded.length ? "loaded:" + a.loaded.join("+") : null); })()');
@@ -211,15 +246,13 @@ for (const name of names) {
   const sized = /width=(\d+)\s+height=(\d+)/.exec(probe.stdout);
   const hasSound = peak !== undefined && peak !== '-inf' && Number(peak) > -60;
   const musicOk = !NOMUSIC || loop === null;
-  const ok = frames > seconds * 20 && hasSound && conv.status === 0 && musicOk;
+  const ok = frames > seconds * 20 && hasSound && conv.status === 0 && musicOk && missed.length === 0;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${seconds.toFixed(1)} s, ${mime}, ${(size / 1e6).toFixed(1)} MB, ${sized ? sized[1] + ' x ' + sized[2] : '?'}, `
     + `${frames} frames (${(frames / seconds).toFixed(1)} a second), sound mean ${mean ?? 'none'} dB peak ${peak ?? 'none'} dB, loop ${loop ?? 'none'}, ${taps.length} taps`
-    + (conv.status === 0 ? '' : `, ffmpeg: ${conv.stderr?.slice(0, 200)}`));
+    + (conv.status === 0 ? '' : `, ffmpeg: ${conv.stderr?.slice(0, 200)}`)
+    + (missed.length ? `, missed: ${missed.join('; ')}` : ''));
   if (!ok) failed.push(name);
 }
 ws.close();
-proc.kill();
-await sleep(400);
-try { rmSync(profile, { recursive: true, force: true }); } catch { /* Chrome may hold files */ }
-if (failed.length) console.error(`no picture, no sound${NOMUSIC ? ' or a music loop' : ''}: ${failed.join(', ')}`);
+if (failed.length) console.error(`no picture, no sound${NOMUSIC ? ', a music loop' : ''} or a missed moment: ${failed.join(', ')}`);
 process.exit(failed.length ? 1 : 0);

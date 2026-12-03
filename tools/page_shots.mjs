@@ -10,10 +10,11 @@
 //
 // A level shot plays the level with the play check's greedy bot and stops when the board looks as `until` asks
 // (plates on the belt, a countdown, the Win panel); it says so when the moment never came and exits 1.
-// Needs the page's ?test hook. Env: SB_CHROME (path to chrome.exe), SB_SIZE (the window, default 360x640).
-// Time limit: 90 s a shot.
-import { spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+// Needs the page's ?test hook. Env: SB_CHROME (path to chrome.exe), SB_SIZE (the window, default 360x640),
+// SB_SEND_LIMIT_MS (the time limit of a message to Chrome, default 30000; 1 is its fail case).
+// Time limits: 90 s a shot, 30 s a message to Chrome. A game that does not start is a MISS with its reason, exit 1.
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -21,6 +22,7 @@ const [rawUrl, outDir, ...only] = process.argv.slice(2);
 if (!rawUrl || !outDir) throw new Error('usage: node tools/page_shots.mjs <url> <out-folder> [name ...]');
 const chrome = process.env.SB_CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const LIMIT_MS = 90_000;
+const SEND_LIMIT_MS = Number(process.env.SB_SEND_LIMIT_MS ?? 30_000);
 const [W, H] = (process.env.SB_SIZE ?? '360x640').split('x').map(Number);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -70,6 +72,21 @@ const port = 9338;
 const profile = mkdtempSync(join(tmpdir(), 'sbpage-'));
 const proc = spawn(chrome, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
   '--mute-audio', `--window-size=${W},${H}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+// However the run ends (a throw included), Chrome is stopped and its scratch profile removed. Chrome's helper
+// processes hold the profile's files for a moment after it dies, so the removal is tried for up to 5 s.
+process.on('exit', () => {
+  try {
+    if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(proc.pid), '/T', '/F'], { stdio: 'ignore', timeout: 10_000 });
+    else proc.kill();
+  } catch { /* already gone */ }
+  const nap = new Int32Array(new SharedArrayBuffer(4));
+  for (let i = 0; i < 25; i++) {
+    try { rmSync(profile, { recursive: true, force: true }); } catch { /* still held */ }
+    if (!existsSync(profile)) return;
+    Atomics.wait(nap, 0, 0, 200);
+  }
+  console.error(`could not remove ${profile} within 5 s`);
+});
 let target;
 for (let i = 0; i < 50 && !target; i++) {
   await sleep(200);
@@ -84,9 +101,15 @@ let id = 0;
 const pending = new Map();
 ws.addEventListener('message', (ev) => {
   const m = JSON.parse(ev.data);
-  if (m.id && pending.has(m.id)) { pending.get(m.id)(m.result ?? m.error); pending.delete(m.id); }
+  if (m.id && pending.has(m.id)) { const done = pending.get(m.id); pending.delete(m.id); done(m.result ?? m.error); }
 });
-const send = (method, params = {}) => new Promise((res) => { pending.set(++id, res); ws.send(JSON.stringify({ id, method, params })); });
+// Every message to Chrome has a time limit; a run that stops there says which message got no answer.
+const send = (method, params = {}) => new Promise((res, rej) => {
+  const n = ++id;
+  const timer = setTimeout(() => { pending.delete(n); rej(new Error(`Chrome did not answer ${method} within ${SEND_LIMIT_MS} ms`)); }, SEND_LIMIT_MS);
+  pending.set(n, (v) => { clearTimeout(timer); res(v); });
+  ws.send(JSON.stringify({ id: n, method, params }));
+});
 const evaluate = async (expr) => (await send('Runtime.evaluate', { expression: expr, returnByValue: true })).result?.value;
 await send('Page.enable');
 await send('Runtime.enable');
@@ -153,9 +176,10 @@ for (const s of wanted) {
       await waitFor(async () => !!(await evaluate('__sb.taps()')).next?.enabled, 8000);
       await sleep(1800);
     } else if (u.warning) {
-      await touch(await evaluate('__sb.anyPlate()'));
-      ok = await waitFor(async () => { const w = (await state()).warning; return w !== null && w !== undefined; }, LIMIT_MS);
-      why = ok ? '' : 'no countdown came';
+      const plate = await evaluate('__sb.anyPlate()');
+      if (plate) await touch(plate);
+      ok = !!plate && await waitFor(async () => { const w = (await state()).warning; return w !== null && w !== undefined; }, LIMIT_MS);
+      why = ok ? '' : plate ? 'no countdown came' : 'no plate to tap';
       await sleep(1500);
     } else {
       for (let i = 0; i < u.taps; i++) {
@@ -174,13 +198,10 @@ for (const s of wanted) {
   const r = await send('Page.captureScreenshot', { format: 'png' });
   const file = join(outDir, `${s.name}.png`);
   writeFileSync(file, Buffer.from(r.data, 'base64'));
-  const st = await state();
-  console.log(`${ok ? 'ok  ' : 'MISS'} ${s.name}  ${((Date.now() - t0) / 1000).toFixed(1)} s  scene ${st.scene}${st.levelId ? ' level ' + st.levelId : ''}${why ? '  (' + why + ')' : ''}`);
+  const st = (await state()) ?? {};
+  console.log(`${ok ? 'ok  ' : 'MISS'} ${s.name}  ${((Date.now() - t0) / 1000).toFixed(1)} s  scene ${st.scene ?? 'none'}${st.levelId ? ' level ' + st.levelId : ''}${why ? '  (' + why + ')' : ''}`);
   if (!ok) failed.push(s.name);
 }
 ws.close();
-proc.kill();
-await sleep(400);
-try { rmSync(profile, { recursive: true, force: true }); } catch { /* Chrome may hold files */ }
 if (failed.length) console.error(`not as asked: ${failed.join(', ')}`);
 process.exit(failed.length ? 1 : 0);

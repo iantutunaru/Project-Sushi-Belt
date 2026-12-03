@@ -8,16 +8,19 @@ Reads every game page the browse pages link to and prints, for the pages with a 
 share of its width (padding-bottom; 56.25 is 16:9) and, for a YouTube trailer, whether the video is wide or tall.
 YouTube's oEmbed answer gives the shape only when asked by the video's /shorts/ address: by its watch address a tall
 video also comes back as 200 x 113 (checked on two tall videos and two wide ones, 2026-12-03).
-Time limits: 20 s a request, 240 s in all, said when it stops there.
+Time limits: 20 s a request; 240 s in all, looked at before every browse page and every game page and said when
+it stops there, so a run ends at most two requests (40 s) past it.
+Env: SB_LIMIT_S, the limit in seconds (0 stops the run before its first request).
 """
 import json
+import os
 import re
 import sys
 import time
 import urllib.request
 
 T0 = time.time()
-LIMIT = 240
+LIMIT = float(os.environ.get("SB_LIMIT_S", 240))  # SB_LIMIT_S=0: the limit's own fail case, it stops before any request
 
 
 def get(url: str) -> str:
@@ -28,6 +31,9 @@ def get(url: str) -> str:
 
 games: list[str] = []
 for listing in sys.argv[1:]:
+    if time.time() - T0 > LIMIT:
+        print(f"stopped at the {LIMIT} s limit while reading the browse pages")
+        break
     try:
         html = get(listing)
     except OSError as e:
