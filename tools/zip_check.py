@@ -90,6 +90,9 @@ def main() -> int:
         except subprocess.TimeoutExpired:
             print(f"STOPPED at the time limit of {LIMIT_S} s: the play check did not finish")
             return 2
+        except FileNotFoundError:
+            print("could not run: `node` is not on the PATH")
+            return 2
         finally:
             server.shutdown()
         out = run.stdout

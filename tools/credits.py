@@ -32,8 +32,9 @@ def main():
     for e in sorted(by, key=lambda e: (e["subject"], e["file"])):
         L.append(f"- {e['subject'].replace('_', ' ')}: \"{title(e['page'])}\" by {e['author']}, {e['licence']}, "
                  f"Wikimedia Commons, {e['page']}")
-    L += ["", "## Food-icon packs (used in the style LoRA's training set, with the authors' permission per the user; "
-              "the files are not in this repo)", ""]
+    L += ["", "## Food-icon packs (look references; five icons of the first were reference images for the style "
+              "LoRA's training set, SOURCES.md; with the authors' permission per the user; the files are not in "
+              "this repo)", ""]
     L += [f"- {n} by {a}, {u}" for n, a, u in PACKS]
     L += ["", "## With thanks (CC0 or public domain, no credit required)", ""]
     for e in sorted(free, key=lambda e: (e["subject"], e["file"])):

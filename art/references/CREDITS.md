@@ -52,7 +52,7 @@ Written by `tools/credits.py` from `photos.json` and `SOURCES.md`; re-run it aft
 - wood counter: "2026-0120 Hiden bar.jpg" by Bobak Ha'Eri, CC BY 3.0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:2026-0120_Hiden_bar.jpg
 - wood counter: "Sushi Masa by Ki-setsu Interior Omakase Counter.jpg" by Bobby.Creations, CC BY 4.0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Sushi_Masa_by_Ki-setsu_Interior_Omakase_Counter.jpg
 
-## Food-icon packs (used in the style LoRA's training set, with the authors' permission per the user; the files are not in this repo)
+## Food-icon packs (look references; five icons of the first were reference images for the style LoRA's training set, SOURCES.md; with the authors' permission per the user; the files are not in this repo)
 
 - Free Food Icon Pack by Filwarka, https://filwarka.itch.io/free-food-icon-pack
 - 400+ Free Food Assets by YEET, https://2yeet.itch.io/foodassets

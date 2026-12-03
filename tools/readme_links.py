@@ -4,15 +4,34 @@
 
 Reads `](target)`, `href="target"` and `src="target"`. A target with a scheme (https:, mailto:) is listed, not
 fetched. A relative path must exist, seen from the file's folder; `#name` must be a heading of the file, in
-GitHub's form (lower case, spaces to hyphens, punctuation dropped); a link to this repo on github.com
+GitHub's form (lower case, spaces to hyphens, punctuation dropped); a path must match in upper and lower case
+too, as on GitHub; a link to this repo on github.com
 (`.../Project-Sushi-Belt#name`) is checked against the root README's headings. Exit 1 on any miss.
 """
+import os
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "github.com/iantutunaru/Project-Sushi-Belt"
+
+
+def exists_exact(path: Path) -> bool:
+    """True when the file is there under exactly this spelling. GitHub tells upper from lower case; Windows
+    does not, so `Path.exists` alone passes a link that gives a 404 on GitHub."""
+    if not path.exists():
+        return False
+    try:
+        rel = path.relative_to(ROOT)
+    except ValueError:
+        return True
+    here = ROOT
+    for part in rel.parts:
+        if part not in {p.name for p in here.iterdir()}:
+            return False
+        here = here / part
+    return True
 
 
 def slugs(md: str) -> set[str]:
@@ -46,8 +65,8 @@ def main() -> None:
                     missing.append(f"{f.name}: no heading {t}")
             else:
                 inside += 1
-                path = (f.parent / t.split("#", 1)[0]).resolve()
-                if not path.exists():
+                path = Path(os.path.normpath(f.absolute().parent / t.split("#", 1)[0]))
+                if not exists_exact(path):
                     missing.append(f"{f.name}: no file {t}")
     for line in missing:
         print("MISSING " + line)

@@ -21,13 +21,13 @@ restaurant to decorate.
 </p>
 
 <p align="center">
-  <b>20</b> levels · <b>21</b> tickets · <b>4</b> days · <b>64</b> AI chats · <b>$542</b> at API prices
+  <b>20</b> levels · <b>21</b> tickets · <b>4</b> days · <b>67</b> AI chats · <b>$593</b> at API prices
 </p>
 
 <p align="center">
   <a href="https://youtu.be/qg6dI57UkxM"><img src="page/gameplay.gif" width="216" alt="Six seconds of level 5: a paw taps five plates on the belt one after another, and served customers make way for new ones. The picture links to the trailer on YouTube."></a>
   <img src="page/readme/shot-2.jpg" width="216" alt="Level 9: three customers with their orders, the mouse chef inside the belt, a frozen plate among the plates.">
-  <img src="page/readme/shot-3.jpg" width="216" alt="Level 6: the belt is full, the chef counts down from five and the customers look annoyed.">
+  <img src="page/readme/shot-3.jpg" width="216" alt="Level 6: the belt is full, the chef's countdown shows 5 and the customers look annoyed.">
   <img src="page/readme/shot-5.jpg" width="216" alt="The collection's Decor tab: lanterns, prints, plants, runners and curtains with their prices in coins.">
 </p>
 
@@ -61,15 +61,15 @@ on my PC made the art and the 2 music loops.
 | | |
 | --- | --- |
 | Days | 4 |
-| Claude Code chats | 64 |
-| Cost at API prices (an estimate by ccusage, not a bill) | $542 in total; $27 a ticket on average over the 19 tickets with chats of their own |
+| Claude Code chats | 67 |
+| Cost at API prices (an estimate by ccusage, not a bill) | $593 in total; $30 a ticket on average over the 19 tickets with chats of their own |
 | Tickets | 21, each with its decisions and run log in [docs/tickets](docs/tickets/README.md) |
-| Commits | more than 220 |
-| Rounds I played on the phone and the PC | 30, each a checklist with its results in [docs/sessions](docs/sessions) |
+| Commits | more than 230 |
+| Rounds I played on the phone and the PC | 31, each a checklist with its results in [docs/sessions](docs/sessions) |
 | Automated tests | 137, plus a headless play-through of the built game |
 
-The hours, read with care: the chats add up to 69.1 hours from first prompt to last message. Of these the
-model worked 28.3 hours, tools ran 10.5 hours and 22.6 hours waited for me (answers, picks,
+The hours, read with care: the chats add up to 71.4 hours from first prompt to last message. Of these the
+model worked 29.7 hours, tools ran 11.1 hours and 22.9 hours waited for me (answers, picks,
 phone rounds). Chats that ran side by side count twice, so this is more than the hours on the clock. I kept
 no count of my own time outside the chats.
 
@@ -98,7 +98,7 @@ no count of my own time outside the chats.
 | Starts from | a ticket and the [rules](docs/design/rules.md) | a reference picture for every sprite, nearly always a photo of the real dish, animal or object |
 | My part | answer the question round | pick from 2 to 4 options on a sheet at game size |
 | Checked by | tests, bots, the headless play-through, the phone round | plate colours measured under colour-blind simulation, every screen judged for one style, a look on the phone |
-| Ends in | TypeScript on Phaser in [src](src/README.md) | the masters with their ComfyUI graphs in [art/sprites](art/README.md), packed into sprite sheets by `tools/build_sprites.py` |
+| Ends in | TypeScript on Phaser in [src](src/README.md) | the masters with their ComfyUI graphs in `art/sprites` ([art/README.md](art/README.md)), packed into sprite sheets by `tools/build_sprites.py` |
 | Speed | the chats in [metrics.md](metrics.md) | the style model trained in 68 minutes; 5.5 seconds an image; about 5 minutes a sprite with the picking |
 
 The board (the belt, the chef's island, the counter) is a Blender model rendered at the game's exact camera, so
@@ -112,7 +112,7 @@ synthesises koto plucks and wood blocks.
 | Claude Opus 5.5, Fable 5.2, Sonnet 5.5 and Haiku 5.5, in Claude Code | the code, the tools, the documents | a paid service |
 | FLUX.2 Klein 4B | every sprite | Apache 2.0 |
 | Qwen3 4B | FLUX.2 Klein's text encoder | Apache 2.0 |
-| `sb_woodblock_v1` | the style model, trained here on 20 images | my own; its training set is in the [art credits](art/references/CREDITS.md) |
+| `sb_woodblock_v1` | the style model, trained here on 20 images | my own; its training set is described in the [art sources](art/references/SOURCES.md) |
 | BiRefNet | cutting sprites out of their background | MIT |
 | ACE-Step 1.5 | the 2 music loops | MIT |
 
@@ -218,9 +218,11 @@ npm run zip:game   # the production build, zipped and played as itch.io serves i
 - **Art:** every sprite was drawn by the image model from a reference picture. The 47 references under a CC BY
   licence (45 photos and 2 icons) are credited by author in [art/references/CREDITS.md](art/references/CREDITS.md), with thanks to the CC0
   sources listed there.
-- **Asset packs:** nothing was bought. The style model's training set used 2 free food icon packs with their
-  authors' permission, [Free Food Icon Pack](https://filwarka.itch.io/free-food-icon-pack) by Filwarka and
-  [400+ Free Food Assets](https://2yeet.itch.io/foodassets) by YEET. Their files are not in this repo.
+- **Asset packs:** nothing was bought. Two free food icon packs were used with their authors' permission:
+  5 of the 20 images in the style model's training set were made with an icon of the
+  [Free Food Icon Pack](https://filwarka.itch.io/free-food-icon-pack) by Filwarka as the reference, and
+  [400+ Free Food Assets](https://2yeet.itch.io/foodassets) by YEET served as a look reference. Their files
+  are not in this repo.
 
 All rights reserved, Ianis Tutunaru. The code and the game are here to read and play, not to reuse. Third-party
 parts keep their own licences.

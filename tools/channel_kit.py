@@ -181,8 +181,11 @@ def thumbs() -> None:
     made = []
     for name, t in THUMB_TIMES.items():
         out = WORK / f"thumb-{name}.png"
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t}", "-i", str(TRAILER), "-frames:v", "1",
-                        "-vf", f"scale={THUMB[0]}:{THUMB[1]}", str(out)], check=True, timeout=120)
+        try:
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t}", "-i", str(TRAILER), "-frames:v", "1",
+                            "-vf", f"scale={THUMB[0]}:{THUMB[1]}", str(out)], check=True, timeout=120)
+        except subprocess.TimeoutExpired:
+            raise SystemExit("ffmpeg stopped at its 120 s limit")
         im = Image.open(out).convert("RGB")
         if im.size != THUMB:
             raise SystemExit(f"{out}: {im.size}, wanted {THUMB}")

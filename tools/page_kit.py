@@ -236,7 +236,9 @@ def readme_pictures(page: Path) -> None:
     """Small copies for the README: GitHub serves a picture whole, so the 1080 x 1920 PNGs would cost 8 MB."""
     out = page / "readme"
     out.mkdir(parents=True, exist_ok=True)
-    shots = sorted((page / "screenshots").glob("*.png"))
+    # Only the picked five, which were copied in by hand as `1-...png` to `5-...png` (SB-T12-Q2): a run of
+    # page_shots.mjs into this folder adds its twelve unnumbered candidates, which are not the page's.
+    shots = sorted((page / "screenshots").glob("[1-9]-*.png"))
     for i, f in enumerate(shots, 1):
         im = Image.open(f).convert("RGB")
         im.resize((432, round(im.height * 432 / im.width)), Image.LANCZOS).save(out / f"shot-{i}.jpg", quality=86, optimize=True)

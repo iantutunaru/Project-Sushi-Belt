@@ -69,7 +69,10 @@ NO_FILL = bool(os.environ.get("SB_NOFILL"))   # the fail case of the sound's len
 
 
 def run(args: list[str]) -> subprocess.CompletedProcess:
-    r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=LIMIT)
+    try:
+        r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=LIMIT)
+    except subprocess.TimeoutExpired:
+        sys.exit(f"{args[0]} stopped at its {LIMIT} s limit")
     if r.returncode != 0:
         sys.exit(f"{args[0]} failed:\n{r.stderr[-1500:]}")
     return r
@@ -200,6 +203,12 @@ def segment(clips: Path, tmp: Path, i: int, scene: str, a: float, b: float, mark
     """One part of a scene's clip with the paw and the rings drawn in, as a near-lossless file of the clip's own
     size; returns it and the times of the taps inside it."""
     src = clips / f"{scene}.mp4"
+    # A part asked for past its clip's end would freeze on the last frame under padded silence, and both
+    # length checks below would pass it (the fresh read's finding 2, SB-T12 chat 5).
+    clip_s = float(run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                        str(src)]).stdout.strip().strip(","))
+    if b > clip_s + 0.05:
+        sys.exit(f"{scene}: the part ends at {b:.2f} s, the clip lasts {clip_s:.2f} s")
     taps_all = json.loads((clips / f"{scene}.taps.json").read_text(encoding="utf-8"))["taps"]
     dur = b - a
     inside = [(t["t"] - a, float(t["x"]), float(t["y"])) for t in taps_all]        # in the part's own seconds
