@@ -1,0 +1,72 @@
+<!doctype html>
+<!-- SB-T12: a rough mock-up of the itch.io page in three colour themes, for the option sheet
+     docs/design/sb-t12-page-themes.png. The layout follows itch.io's game page (a banner in place of the title,
+     the game's frame, the text column with the screenshots beside it); the colours are the theme editor's fields
+     (BG, BG2, text, link, button). Open with ?shots=<folder url> so the pictures load; made into a picture by
+     headless Chrome: chrome --headless --screenshot=<out.png> --window-size=1830,1180 <this file's url>. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SB-T12 page themes</title>
+<style>
+  body { margin: 0; padding: 20px; background: #fafafa; font: 15px/1.45 Lato, "Segoe UI", sans-serif; display: flex; gap: 30px; }
+  .opt { width: 580px; }
+  .opt h2 { font: 600 20px "Segoe UI", sans-serif; margin: 0 0 4px; color: #1b1d2a; }
+  .opt p.fields { font: 13px "Segoe UI", sans-serif; margin: 0 0 10px; color: #444; height: 36px; }
+  .page { background: var(--bg); padding: 0 40px 30px; height: 1000px; overflow: hidden; }
+  .col { background: var(--bg2); color: var(--text); width: 500px; margin: 0 auto; min-height: 1000px; }
+  .banner { text-align: center; padding: 14px 0 6px; }
+  .banner img { height: 120px; }
+  .title { font: 700 30px Lato, "Segoe UI", sans-serif; padding: 22px 20px 10px; }
+  .frame { width: 203px; height: 360px; margin: 6px auto 12px; position: relative; background: #111; }
+  .frame img { width: 100%; height: 100%; display: block; filter: brightness(0.55); }
+  .frame .run { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--button); color: var(--buttonText); font-weight: 700; padding: 9px 16px; border-radius: 4px; white-space: nowrap; }
+  .body { display: flex; gap: 16px; padding: 4px 20px 20px; }
+  .text { flex: 1; }
+  .text a { color: var(--link); }
+  .text h3 { margin: 12px 0 2px; font-size: 16px; }
+  .text p { margin: 0 0 8px; }
+  .side { width: 130px; }
+  .side img { width: 130px; display: block; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<script>
+  const shots = new URLSearchParams(location.search).get('shots') || '../art/work/page/shots';
+  const logo = '../art/sprites/t17/logo.png';
+  const themes = [
+    { name: 'T1 Paper on indigo', fields: 'BG indigo #202d60 · BG2 paper #f3e8d0 · text #1b1d2a · link #b3261e · button green #2e8b3d · banner: the logo',
+      bg: '#202d60', bg2: '#f3e8d0', text: '#1b1d2a', link: '#b3261e', button: '#2e8b3d', buttonText: '#fff', banner: true },
+    { name: 'T2 Night', fields: 'BG ink #14172a · BG2 indigo #202d60 · text #f3e8d0 · link gold #f2b632 · button gold #f2b632 · banner: the logo',
+      bg: '#14172a', bg2: '#202d60', text: '#f3e8d0', link: '#f2b632', button: '#f2b632', buttonText: '#1b1d2a', banner: true },
+    { name: 'T3 itch.io default', fields: 'BG #eeeeee · BG2 white · text #222222 · link and button red #fa5c5c · the title as text',
+      bg: '#eeeeee', bg2: '#ffffff', text: '#222222', link: '#fa5c5c', button: '#fa5c5c', buttonText: '#fff', banner: false },
+  ];
+  for (const t of themes) {
+    const el = document.createElement('div');
+    el.className = 'opt';
+    el.innerHTML = `<h2>${t.name}</h2><p class="fields">${t.fields}</p>
+      <div class="page" style="--bg:${t.bg};--bg2:${t.bg2};--text:${t.text};--link:${t.link};--button:${t.button};--buttonText:${t.buttonText}">
+        <div class="col">
+          ${t.banner ? `<div class="banner"><img src="${logo}"></div>` : '<div class="title">Sushi Parade</div>'}
+          <div class="frame"><img src="${shots}/first-level.png"><div class="run">▶ Run game</div></div>
+          <div class="body">
+            <div class="text">
+              <p><b>Tap a plate to send it to the customer who ordered it, before the belt overflows.</b></p>
+              <p>A one-tap conveyor puzzle with 20 levels, a restaurant to decorate and a cast of hungry animals. Plays in the browser, on a phone or with a mouse.</p>
+              <h3>How to play</h3>
+              <p>Tap a plate on the belt. If a customer wants it, it flies to them; if not, it waits on the tray.</p>
+              <h3>How it was made</h3>
+              <p>Built in one week with AI tools. <a href="#">The repository</a> shows the whole process.</p>
+            </div>
+            <div class="side">
+              <img src="${shots}/play-level-8.png"><img src="${shots}/ice-level-9.png">
+            </div>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(el);
+  }
+</script>
+</body>
+</html>

@@ -1,21 +1,21 @@
 {
   "game": {
     "static": {
-      "raw": 2594326,
-      "gzip": 1466357,
-      "brotli": 1387794,
+      "raw": 2594457,
+      "gzip": 1466422,
+      "brotli": 1387600,
       "files": [
         {
           "file": "index.html",
           "raw": 509,
           "gzip": 314,
-          "brotli": 204
+          "brotli": 206
         },
         {
-          "file": "assets/game-D8U4b3ks.js",
-          "raw": 74409,
-          "gzip": 32226,
-          "brotli": 28425
+          "file": "assets/game-C6_ppZJW.js",
+          "raw": 74505,
+          "gzip": 32281,
+          "brotli": 28450
         },
         {
           "file": "assets/game-BvKmL1hJ.css",
@@ -72,10 +72,10 @@
           "brotli": 10676
         },
         {
-          "file": "assets/board-CIk5YH9D.js",
-          "raw": 1452854,
-          "gzip": 379970,
-          "brotli": 306293
+          "file": "assets/board-Dg5YENR0.js",
+          "raw": 1452889,
+          "gzip": 379980,
+          "brotli": 306072
         },
         {
           "file": "assets/art1-DkU1yxDK.webp",
@@ -93,13 +93,13 @@
     },
     "dynamic": {
       "raw": 1791513,
-      "gzip": 1756454,
+      "gzip": 1756453,
       "brotli": 1743003,
       "files": [
         {
-          "file": "assets/motionLab-Ctu0RCwH.js",
+          "file": "assets/motionLab-DXl4QE3X.js",
           "raw": 6385,
-          "gzip": 2813,
+          "gzip": 2812,
           "brotli": 2468
         },
         {

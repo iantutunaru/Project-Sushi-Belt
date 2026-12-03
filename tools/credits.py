@@ -26,7 +26,7 @@ def main():
     L = ["# Credits", "",
          "Written by `tools/credits.py` from `photos.json` and `SOURCES.md`; re-run it after a change there. The game's "
          "art is made locally with FLUX.2 Klein 4B (Apache 2.0), the project's own style LoRA and the BiRefNet cut-out "
-         "model (its licence still to be read for the README, SB-T12); "
+         "model (MIT, docs/research/model-licences.md); "
          "each sprite was drawn from a reference photo of the real object, listed here.", "",
          "## Reference photos that need credit (CC BY)", ""]
     for e in sorted(by, key=lambda e: (e["subject"], e["file"])):

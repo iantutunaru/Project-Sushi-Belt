@@ -17,6 +17,7 @@
     "typecheck": "tsc --noEmit",
     "size": "node tools/build_size.mjs game",
     "zip:itch": "python tools/itch_zip.py",
+    "zip:game": "vite build && python tools/itch_zip.py game && node tools/build_size.mjs game && python tools/zip_check.py",
     "usage": "node tools/usage.mjs"
   },
   "dependencies": {

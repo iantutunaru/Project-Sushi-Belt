@@ -105,6 +105,13 @@ every `tools/*.probe.ts` (`vitest.probe.config.ts`): a long batch, started in th
 
 - `itch_zip.py` (SB-T04): the itch.io zip; `python tools/itch_zip.py game` (SB-T11), after `npm run build`, the
   game's zip, `dist-itch/sushi-parade.zip`. `make_test_loop.py`: the test sound.
+- `npm run zip:game` (SB-T12): the build, the game's zip, the size report and `zip_check.py` in one command.
+  `zip_check.py`: itch.io's upload rules on the zip, then the zip unpacked into a nested folder as itch.io serves
+  it and played by the play check.
+- `page_shots.mjs` (SB-T12): the page kit's screenshots from a build at 1080 x 1920, each from a saved state (a
+  decorated restaurant, a later level, a countdown, the Win panel, Home and its panels).
+- `page_kit.py` (SB-T12): the candidate screenshots on one sheet, the cover and app icon options and their sheet.
+  `page_theme_mock.html`: the itch.io page in three colour themes, for the option sheet.
 
 ## Cost and chat times
 

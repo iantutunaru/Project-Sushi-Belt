@@ -15,7 +15,24 @@ publishes. The assistant publishes nothing (`AGENTS.md`, Safety).
   `docs/sessions/SB-T04-r5.md` (on the iPhone the game fills the browser window; itch.io's fullscreen button does
   nothing there).
 - `tools/itch_zip.py` (`npm run zip:itch`) zips the spikes; `python tools/itch_zip.py game`, after `npm run build`,
-  zips the game to `dist-itch/sushi-parade.zip` (SB-T11, used for the draft; not yet an npm script).
+  zips the game to `dist-itch/sushi-parade.zip` (SB-T11, used for the draft). Since chat 1: `npm run zip:game` builds,
+  zips, prints the sizes and plays the zip from a nested folder (`tools/zip_check.py`).
+- **Corrected by chat 1's facts check (2026-12-03):**
+  - `iantutunaru/ai-agent-setup`, the address the brief and criterion 9 name, does not exist. The setup repo is
+    `iantutunaru/Agent-Setup` (`gh repo view`, and the remote of the local clone); it is private, and so is this
+    repo (`iantutunaru/Project-Sushi-Belt`). Both must be public before a reviewer gets a link: the user's step.
+  - `metrics.md` was last written after SB-T06 (8 chats, $69.76). `npm run usage` on 2026-12-03: 63 chats, $523.77,
+    wall time 68.4 h (model 27.8, tools 10.4, user 22.5); two chats carry no ticket id (`93f5e022`, `03c2e3e6`).
+  - The draft's embed options are in SB-T11 chat 1's hand-over, which the closed ticket no longer holds
+    (`git show 2d6a402:docs/tickets/SB-T11-portal-release-check.md`): in page 405 x 720, Mobile friendly,
+    orientation Portrait, Fullscreen button, no auto-start, no SharedArrayBuffer; AI disclosure Yes (Graphics,
+    Sounds, Code); project id 5503853.
+  - There is no `README.md` at the repo's root yet. The app icon is `art/sprites/t10/app_icon.png` (a cut-out, no
+    ground); itch.io's edit page has no icon field, so the icon goes into the page's text and the README.
+  - BiRefNet's licence: MIT (`LICENSE` of `github.com/ZhengPeng7/BiRefNet` and the model card's `license: mit`,
+    both read 2026-12-03); now in `docs/research/model-licences.md` with ACE-Step 1.5 and the text encoder.
+  - The game's design is 540 x 960 (9:16): a taller window, such as an iPhone's 390 x 844, shows dark bands above
+    and below the board, so the kit's screenshots are taken at 360 x 640 at 3x (1080 x 1920).
 - **From SB-T11** (`closed/SB-T11-portal-release-check.md`):
   - The draft project exists: `iantutunaru.itch.io/sushi-parade`, Draft, with the embed options SB-T11's
     hand-over lists (SB-T11-Q4); SB-T12 fills it in and the user publishes it. Its secret link is never committed.
