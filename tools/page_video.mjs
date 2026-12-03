@@ -1,0 +1,213 @@
+// SB-T12 (Done when 3): gameplay clips for the page's video, recorded from a build by the game's own browser.
+// The page records itself: the game's canvas as the picture (canvas.captureStream) and the game's own sound,
+// taken from Phaser's master volume node, as the sound track (MediaRecorder), so the clip is what the build
+// draws and plays, at 1080 x 1920. A script plays each scene with real touch events at a person's pace; every
+// tap's time and place is written beside the clip, so a tap mark can be drawn over it when the video is cut.
+//
+//   node tools/page_video.mjs <url> <out-folder> [scene ...]
+//     e.g. npm run preview, then node tools/page_video.mjs http://localhost:4173/ art/work/page/video order
+//   Each scene gives <scene>.webm (as recorded), <scene>.mp4 (H.264 and AAC, by ffmpeg) and <scene>.taps.json.
+//
+// Needs the page's ?test hook and ffmpeg on the PATH. Env: SB_CHROME, SB_HEADED=1 (a visible window, where the
+// headless one draws too slowly), SB_SILENT=1 (Sound and Music off in the saved state: the clip must then fail). The window is muted; the sound still reaches the recording.
+// Time limit: 60 s a scene. Exit 1 when a scene's clip has no picture or no sound.
+import { spawn, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const [rawUrl, outDir, ...only] = process.argv.slice(2);
+if (!rawUrl || !outDir) throw new Error('usage: node tools/page_video.mjs <url> <out-folder> [scene ...]');
+const chrome = process.env.SB_CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const W = 360, H = 640, SCALE = 3;
+const LIMIT_MS = 60_000;
+/** SB_SILENT=1 starts a scene with Sound and Music off: the fail case of the sound check below. */
+const SILENT = !!process.env.SB_SILENT;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const DISHES = ['california', 'salmonNigiri', 'salmonAvocado', 'philadelphia', 'shrimpTempura', 'dragon'];
+const DECORATED = {
+  owned: ['decor:lantern:0', 'decor:wallArt:1', 'decor:plant:1', 'decor:sign:1', 'deluxe:california'],
+  placed: { lantern: 'decor:lantern:0', wallArt: 'decor:wallArt:1', plant: 'decor:plant:1', sign: 'decor:sign:1', curtain: null },
+};
+const STARTED = {
+  owned: ['decor:lantern:0', 'decor:wallArt:0'],
+  placed: { lantern: 'decor:lantern:0', wallArt: 'decor:wallArt:0', plant: null, sign: null, curtain: null },
+};
+const save = (level, coins, decor, inLevel) => ({
+  v: 1,
+  progress: {
+    level, finished: false, coins, ...decor,
+    settings: { sound: !SILENT, music: !SILENT, haptics: true, motion: true },
+    noAds: false, guided: true, inLevel, cardsSeen: DISHES,
+  },
+});
+
+// A scene: the saved state it starts from and its steps. Steps: ['wait', ms], ['play', ms] (the bot's plate every
+// `gap` ms), ['idle', ms] (no taps: the belt fills), ['until', 'won' | 'warning', maxMs] (play or idle until then),
+// ['tap', buttonId], ['tapPlate'] (any plate).
+const SCENES = {
+  first: { fresh: true, gap: 900, steps: [['wait', 2600], ['play', 7000]] },
+  order: { save: save(4, 60, STARTED, true), gap: 620, steps: [['wait', 600], ['play', 11000]] },
+  blocker: { save: save(9, 150, DECORATED, true), gap: 620, steps: [['wait', 600], ['play', 12000]] },
+  nearFail: { save: save(6, 90, DECORATED, true), gap: 420, steps: [['tapPlate'], ['until', 'warning', 40000], ['idle', 2500], ['play', 6000]] },
+  win: { save: save(3, 45, STARTED, true), gap: 520, steps: [['until', 'won', 50000], ['wait', 4500]] },
+  purchase: { save: save(9, 150, DECORATED, false), gap: 0, steps: [['wait', 1200], ['tap', 'collection'], ['wait', 900], ['tap', 'tabDecor'], ['wait', 900], ['tap', 'item:decor:curtain:0'], ['wait', 1500], ['tap', 'close'], ['wait', 2000]] },
+};
+const names = only.length ? only : Object.keys(SCENES);
+for (const n of names) if (!SCENES[n]) throw new Error(`no such scene: ${n} (there are: ${Object.keys(SCENES).join(', ')})`);
+
+const port = 9339;
+const profile = mkdtempSync(join(tmpdir(), 'sbvideo-'));
+const flags = [`--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--mute-audio', `--window-size=${W},${H}`,
+  '--no-first-run', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling',
+  '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'];
+if (!process.env.SB_HEADED) flags.unshift('--headless=new');
+const proc = spawn(chrome, [...flags, 'about:blank'], { stdio: 'ignore' });
+let target;
+for (let i = 0; i < 50 && !target; i++) {
+  await sleep(200);
+  try {
+    target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page');
+  } catch { /* not up yet */ }
+}
+if (!target) { console.error('Chrome did not start'); proc.kill(); process.exit(2); }
+const ws = new WebSocket(target.webSocketDebuggerUrl);
+await new Promise((r) => ws.addEventListener('open', r, { once: true }));
+let id = 0;
+const pending = new Map();
+ws.addEventListener('message', (ev) => {
+  const m = JSON.parse(ev.data);
+  if (m.id && pending.has(m.id)) { pending.get(m.id)(m.result ?? m.error); pending.delete(m.id); }
+});
+const send = (method, params = {}) => new Promise((res) => { pending.set(++id, res); ws.send(JSON.stringify({ id, method, params })); });
+const evaluate = async (expr, awaitPromise = false) => (await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise })).result?.value;
+await send('Page.enable');
+await send('Runtime.enable');
+await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: SCALE, mobile: true });
+await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+
+// The recorder, run inside the page once the game is up.
+const RECORDER = `(() => {
+  const game = __sb.game;
+  const stream = game.canvas.captureStream(60);
+  const snd = game.sound;
+  const out = snd.context.createMediaStreamDestination();
+  snd.masterVolumeNode.connect(out);
+  for (const t of out.stream.getAudioTracks()) stream.addTrack(t);
+  const types = ['video/webm;codecs=h264,opus', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus'];
+  const mimeType = types.find((t) => MediaRecorder.isTypeSupported(t));
+  const rec = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 16_000_000, audioBitsPerSecond: 192_000 });
+  const chunks = [];
+  rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+  window.__rec = {
+    mimeType, t0: performance.now(), bytes: null,
+    stop: () => new Promise((res) => {
+      rec.onstop = async () => {
+        window.__rec.bytes = new Uint8Array(await new Blob(chunks).arrayBuffer());
+        res(window.__rec.bytes.length);
+      };
+      rec.stop();
+    }),
+    // A piece of the recording as base64, for the tool to fetch it in parts.
+    part: (from, to) => {
+      let s = '';
+      const b = window.__rec.bytes.subarray(from, to);
+      for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+      return btoa(s);
+    },
+  };
+  rec.start(500);
+  return mimeType;
+})()`;
+
+const state = () => evaluate('__sb.state()');
+const url = rawUrl + (rawUrl.includes('?') ? '&' : '?') + 'test';
+mkdirSync(outDir, { recursive: true });
+let scriptId = null;
+const failed = [];
+for (const name of names) {
+  const sc = SCENES[name];
+  const started = Date.now();
+  const left = () => LIMIT_MS - (Date.now() - started);
+  if (scriptId) await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: scriptId });
+  const seed = sc.fresh
+    ? "try { if (!sessionStorage.getItem('sbShot')) { localStorage.clear(); sessionStorage.setItem('sbShot', '1'); } } catch {}"
+    : `try { localStorage.setItem('sb.save', ${JSON.stringify(JSON.stringify(sc.save))}); } catch {}`;
+  scriptId = (await send('Page.addScriptToEvaluateOnNewDocument', { source: seed })).identifier;
+  await evaluate('try { sessionStorage.clear(); } catch {}');
+  await send('Page.navigate', { url });
+  for (let i = 0; i < 150 && !(await evaluate("!!window.__sb && __sb.state().scene !== 'boot'")); i++) await sleep(100);
+  const mime = await evaluate(RECORDER);
+  const taps = [];
+  let t0 = Date.now();
+  const touch = async (p) => {
+    taps.push({ t: +((Date.now() - t0) / 1000).toFixed(3), x: Math.round(p.x * SCALE), y: Math.round(p.y * SCALE) });
+    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 1 }] });
+    await sleep(40);
+    await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  // The automatic pause's overlay (a page that starts without focus): one tap resumes, as a player's would.
+  if (await evaluate("!!document.querySelector('.sb-pause.on')")) { await touch({ x: W / 2, y: H / 2 }); await sleep(300); }
+  const botTap = async () => { const p = await evaluate('__sb.botTarget()'); if (p) await touch(p); return !!p; };
+  for (const [kind, a, b] of sc.steps) {
+    if (left() <= 0) break;
+    if (kind === 'wait' || kind === 'idle') await sleep(Math.min(a, left()));
+    else if (kind === 'tapPlate') { const p = await evaluate('__sb.anyPlate()'); if (p) await touch(p); }
+    else if (kind === 'tap') {
+      let t = null;
+      for (let i = 0; i < 50 && !t?.enabled; i++) { t = (await evaluate('__sb.taps()'))[a]; if (!t?.enabled) await sleep(100); }
+      if (t?.enabled) await touch(t); else console.log(`  (no button ${a})`);
+    } else if (kind === 'play') {
+      const end = Date.now() + Math.min(a, left());
+      while (Date.now() < end) {
+        const st = await state();
+        if (st.phase === 'won' || st.phase === 'failed') break;
+        await botTap();
+        await sleep(sc.gap);
+      }
+    } else if (kind === 'until') {
+      const end = Date.now() + Math.min(b, left());
+      while (Date.now() < end) {
+        const st = await state();
+        if (a === 'won' && (st.phase === 'won' || st.phase === 'failed')) break;
+        if (a === 'warning' && st.warning !== null && st.warning !== undefined) break;
+        if (a === 'won') await botTap();
+        await sleep(a === 'won' ? sc.gap : 150);
+      }
+    }
+  }
+  const size = await evaluate('__rec.stop()', true);
+  const seconds = (Date.now() - t0) / 1000;
+  const buf = Buffer.alloc(size);
+  const PART = 3_000_000;
+  for (let from = 0; from < size; from += PART) {
+    Buffer.from(await evaluate(`__rec.part(${from}, ${Math.min(size, from + PART)})`), 'base64').copy(buf, from);
+  }
+  const webm = join(outDir, `${name}.webm`);
+  const mp4 = join(outDir, `${name}.mp4`);
+  writeFileSync(webm, buf);
+  writeFileSync(join(outDir, `${name}.taps.json`), JSON.stringify({ scene: name, width: W * SCALE, height: H * SCALE, taps }, null, 1));
+  // To MP4 at a steady 60 frames a second; ffmpeg's report gives the frames and the loudness.
+  const conv = spawnSync('ffmpeg', ['-y', '-v', 'error', '-i', webm, '-r', '60', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18',
+    '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', mp4], { encoding: 'utf8', timeout: 120_000 });
+  const probe = spawnSync('ffprobe', ['-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries',
+    'stream=width,height,nb_read_frames,avg_frame_rate:format=duration', '-of', 'default=nw=1', webm], { encoding: 'utf8', timeout: 120_000 });
+  const loud = spawnSync('ffmpeg', ['-v', 'info', '-i', webm, '-vn', '-af', 'volumedetect', '-f', 'null', '-'], { encoding: 'utf8', timeout: 120_000 });
+  const frames = Number(/nb_read_frames=(\d+)/.exec(probe.stdout)?.[1] ?? 0);
+  const mean = /mean_volume: (-?[\d.]+|-inf) dB/.exec(loud.stderr)?.[1];
+  const peak = /max_volume: (-?[\d.]+|-inf) dB/.exec(loud.stderr)?.[1];
+  const sized = /width=(\d+)\s+height=(\d+)/.exec(probe.stdout);
+  const hasSound = peak !== undefined && peak !== '-inf' && Number(peak) > -60;
+  const ok = frames > seconds * 20 && hasSound && conv.status === 0;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${seconds.toFixed(1)} s, ${mime}, ${(size / 1e6).toFixed(1)} MB, ${sized ? sized[1] + ' x ' + sized[2] : '?'}, `
+    + `${frames} frames (${(frames / seconds).toFixed(1)} a second), sound mean ${mean ?? 'none'} dB peak ${peak ?? 'none'} dB, ${taps.length} taps`
+    + (conv.status === 0 ? '' : `, ffmpeg: ${conv.stderr?.slice(0, 200)}`));
+  if (!ok) failed.push(name);
+}
+ws.close();
+proc.kill();
+await sleep(400);
+try { rmSync(profile, { recursive: true, force: true }); } catch { /* Chrome may hold files */ }
+if (failed.length) console.error(`no picture or no sound: ${failed.join(', ')}`);
+process.exit(failed.length ? 1 : 0);

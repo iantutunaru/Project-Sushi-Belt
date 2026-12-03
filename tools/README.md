@@ -110,7 +110,10 @@ every `tools/*.probe.ts` (`vitest.probe.config.ts`): a long batch, started in th
   it and played by the play check.
 - `page_shots.mjs` (SB-T12): the page kit's screenshots from a build at 1080 x 1920, each from a saved state (a
   decorated restaurant, a later level, a countdown, the Win panel, Home and its panels).
-- `page_kit.py` (SB-T12): the candidate screenshots on one sheet, the cover and app icon options and their sheet.
+- `page_video.mjs` (SB-T12): gameplay clips recorded by the build itself in Chrome (the canvas and the game's own
+  sound), played by a script at 1080 x 1920; the taps' times and places beside each clip.
+- `page_kit.py` (SB-T12): the candidate screenshots on one sheet, the cover and app icon options and their sheet,
+  the page's banner, wave tile and cast strip.
   `page_theme_mock.html`: the itch.io page in three colour themes, for the option sheet.
 
 ## Cost and chat times

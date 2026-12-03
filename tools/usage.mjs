@@ -37,6 +37,9 @@ const LABELS = {
   f30433d3: 'setup',
   '5c7a374b': 'setup',
   cd792752: 'SB-T20',
+  // The replanning chats: Stage 1's tickets rewritten (SB-Q16 to Q24), SB-T16 planned (SB-Q25).
+  '93f5e022': 'plan',
+  '03c2e3e6': 'plan',
 };
 
 const write = process.argv.includes('--write');

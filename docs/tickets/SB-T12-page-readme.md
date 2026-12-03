@@ -1,6 +1,6 @@
 # SB-T12 itch.io page and README
 
-**Model:** Opus, high effort. **Size:** 2 chats (SB-T20-Q14; was 1).
+**Model:** Opus, high effort. **Size:** 2 chats (SB-T20-Q14; was 1); 3 planned since chat 1 (SB-T12-Q13).
 **Depends on:** SB-T11 (the release check passed), SB-T05 (the usage tool). **Settles:** criteria 8 and 9: a
 store-style itch.io page, published by the user, and the README of the public repo.
 
@@ -115,7 +115,7 @@ publishes. The assistant publishes nothing (`AGENTS.md`, Safety).
 
 Rounds: at most two in a chat (ticket rule 8).
 
-Chats (SB-T20-Q14): chat 1, the facts check, the questions, the zip, the page kit, the README, the texts and the
+Chats (SB-T20-Q14; since chat 1 three, SB-T12-Q13, the hand-over says what each holds): chat 1, the facts check, the questions, the zip, the page kit, the README, the texts and the
 shot list; chat 2, after the user has recorded, uploaded and published: the live address, the live page measured,
 the fresh read (the zip script changes) and the close. The cover, the screenshots and the page's look are picked on a sheet, never from a description (rule 8).
 
@@ -123,7 +123,115 @@ the fresh read (the zip script changes) and the close. The cover, the screenshot
 
 | Id | Decision |
 |---|---|
+| SB-T12-Q1 | **The tagline: "Serve every order before the sushi belt overflows."** (itch.io's short description, and under the README's title; rulebook content-047, a tagline says what it is in six to eight words). Not taken: "Tap the right plate before the belt overflows." (no sushi in it), "A one-tap sushi belt puzzle with hungry animals." (no goal). |
+| SB-T12-Q2 | **The page's five screenshots, in this order:** level 1 with the logo, the frozen plates (level 9), the countdown with annoyed customers (level 6), the Win panel with x2 (level 3), the decor collection; picked on `docs/design/sb-t12-shots.png` (1, 5, 7, 8, 12), the user's own set. The recommendation had a busy level 8 first; the Shop was left out, since its made-up prices could read as real purchases. |
+| SB-T12-Q3 | **The cover: A**, the logo and the chef beside a play screenshot as a tilted phone card (`docs/design/sb-t12-covers.png`). Not taken: B the cast, C the icon's chef: neither shows the game. |
+| SB-T12-Q4 | **The app icon on indigo (B).** itch.io has no icon field: the icon stands at the top of the page's text and in the README. |
+| SB-T12-Q5 | **The page's look: T1**, paper column on indigo with the wave tile behind, the banner picture in place of the title, a green button, the body font left as itch.io's (`docs/design/sb-t12-page-themes.png`, the phone-width sheet made after the user's three reference pages). Not taken: T2 night, T3 itch.io's default. |
+| SB-T12-Q6 | **The README's cost line: days, chats and dollars first** ("Built in N days: N AI chats, $N at API prices"), the hours as a table under it, since the tool's hours are chat time with the user's waits in them and side-by-side chats counted twice. The user kept no count of their own. |
+| SB-T12-Q7 | **No link to the setup repo: it stays private** ("a private library for me and my friends"). The README describes the setup instead (rules, profiles, skills, helpers), from what this repo's own files show. Criterion 9's link is therefore not met as written; the brief's address `iantutunaru/ai-agent-setup` never existed. |
+| SB-T12-Q8 | **The licence line as on the user's Frogxel repo:** all rights reserved, here to read and play, not to reuse; third-party parts keep their own licences. Not taken: MIT for the code. |
+| SB-T12-Q9 | **A short "Not tested yet" section in the README:** no first-time player watched, no Android phone, haptics never felt on a device, Safari's seven-day rule. |
+| SB-T12-Q10 | **The video goes to YouTube (the user uploads it); the link fills itch.io's trailer field and the README**, and the README gets a short GIF cut from it. The user asked whether the assistant can record it: a test clip recorded from the build decides that (Q12). |
+| SB-T12-Q11 | **No development log post on the page for now.** |
+| SB-T12-Q12 | **Open, for the user at the start of chat 2: who records the video.** The user asked whether the assistant can. It can: `tools/page_video.mjs` lets the build record its own picture and sound in Chrome, played by a script (test clip sent in chat 1: level 4, 11.8 s, 1080 x 1920, 52 frames a second, sound peak -7.1 dB). What a phone recording has and this has not: a person's hand and pace, and the phone itself. What this has: the exact shot list, no status bar, a new take after any change, no step of the user's. Recommendation: the script, with a tap mark drawn at every tap, if the user finds the clip good enough. |
+| SB-T12-Q13 | **Three chats, not two** (ticket rule 3): chat 1 went to the facts check, the user's eight reference pages, the question round, the zip check, the kit's pictures and the video test, and reached its planned size before the texts. Chat 2: the texts, the video, the upload checklist. Chat 3, after the user has published: the live address, the live page measured, the fresh read and the close. |
 
 ## Handoff
 
+Chat 1 done (2026-12-03). Chat 2 next: the texts, the video, the upload checklist. Nothing is published; the itch.io
+draft still holds the old build.
+
+**Settled:** SB-T12-Q1 to Q11 (Decisions). **Made and checked:** `npm run zip:game`; the kit's pictures in `page/`
+(`icon.png`, `cover.png`, `banner.png`, `background-tile.png`, `cast-strip.png`, `screenshots/1` to `5`);
+`metrics.md` rewritten (63 chats, $532.69, 68.8 h).
+
+**Left for chat 2, in this order:**
+
+1. **Ask Q12 first** (Decisions): who records the video; the user has the test clip. If the script records:
+   `node tools/page_video.mjs http://localhost:4173/ art/work/page/video` (the preview server running) records the six
+   scenes of Done when 3 (`first`, `order`, `blocker`, `nearFail`, `win`, `purchase`); only `order` has been run. Look
+   at a frame of each, cut them to 20 to 30 s in all with ffmpeg, draw a tap mark from each `<scene>.taps.json`, and
+   make the README's GIF. The video file stays out of git unless small; the user uploads it to YouTube (Q10). If the
+   user records: write the shot list as `page/video-shot-list.md` instead.
+2. **The page text**, `page/page-text.md`, about 200 words in the shape of the user's reference pages (Facts): the
+   tagline (Q1), a hook, how to play, the cast strip, "What is in it", "How it was made" (AI made the art, sound and
+   code; the repo's link), credits, the save note (kept in the browser, may be lost after a long break). With the
+   `web-text` skill: the reader's 44 rulebook entries are leads until `RB show` prints them here (the command is in
+   the run log). Check every claim against `docs/design/rules.md`: the mock-up's "you lose a star" and "three Hard
+   ones" (levels 10, 15, 20) were written from memory of the level table.
+3. **The settings list**, `page/settings.md`, by the edit page's own names (`docs/sessions/SB-T04-r5.md`, Results):
+   the draft's embed options (Facts), the theme T1 (Q5: BG #202d60 with `background-tile.png`, BG2 #f3e8d0, text
+   #1b1d2a, link #b3261e, button #2e8b3d, `banner.png` as the banner, the font left), the cover, the five
+   screenshots in order, the trailer link, Genre Puzzle, tags, Average session, Inputs (Mouse, Touchscreen,
+   Smartphone), the AI disclosure Yes (Graphics, Sounds, Code), no payments. "Color-blind friendly" only if
+   `tools/palette_check.py` and SB-T03's retune show it; not looked up yet.
+4. **The README** at the root, after the user's Frogxel README (Facts): `page/banner.png` linked to the page, the
+   title and tagline, the play link (the address is chat 3's; until then a marked gap), a row of links, the numbers
+   line (Q6), the screenshots, what is in the game, "Built with AI" (the numbers table from `metrics.md`; how a
+   ticket runs; the code workflow beside the art pipeline; every model with its licence from
+   `docs/research/model-licences.md` and `art/audio/CREDITS.md`; the setup described, not linked, Q7), what was
+   measured (SB-T11's criteria table), the path to 100 levels (SB-T14, Result chat 2, item 8), "What I would test
+   next" (SB-T11's Result), "Not tested yet" (Q9), where things are, run it locally, credits
+   (`art/references/CREDITS.md`, `art/audio/CREDITS.md`, Lilita One OFL, Phaser), bought packs not in git, the
+   licence line (Q8). The author's name as on Frogxel: the user reads it in Done when 5.
+5. **Every text through `writing-check`** (Done when 5), the two questions for friends and family (SB-T11's Result)
+   among them; then the user's read for the publisher's name and anything private.
+6. **The upload checklist** (Done when 6), a `guided-session` checklist with its round check: `npm run zip:game` on
+   the final commit, the upload over the draft's old build, the page filled in from `page/`, the checks on the phone
+   and the PC (loads, plays, sound, a save after a revisit, leaving the page), this repo made public, the video on
+   YouTube, publish. The user then publishes and pushes: that ends chat 2.
+
+**Chat 3, after publishing:** the live address into the README and the page text, time to the first tap on the
+iPhone from itch.io's own address (Done when 7), `npm run usage -- --write` once more, the fresh read
+(`git diff be020e2..HEAD`: the tools changed), the close.
+
+**Gotchas:**
+- The game's code is unchanged since SB-T11's close, so today's zip is the game of commit be020e2; build again on the
+  final commit anyway.
+- Screenshots and video are taken at 360 x 640 at 3x: at an iPhone's 390 x 844 the game shows dark bands.
+- `art/work/page/` (gitignored) holds the twelve candidate shots, the option pictures and the test clip; remake them
+  with `tools/page_shots.mjs`, `tools/page_kit.py` and `tools/page_video.mjs` if it is gone.
+- Headless Chrome recorded 52 to 54 frames a second; `SB_HEADED=1` records in a visible window, not tried.
+- `python -I` switches off `PYTHONUTF8`: add `-X utf8` when a script prints text that is not ASCII.
+- The preview server (4173) was stopped at the end of chat 1; start `preview` from `.claude/launch.json`.
+
+**Start line:** **Model:** Opus, high effort. `Read docs/tickets/SB-T12-page-readme.md and do it.`
+
 ## Run log
+
+### Chat 1 (2026-12-03, Fable 5.2, high effort)
+
+- **Model:** the header asks for Opus; the user asked for Fable in the first message. One other chat had written in
+  the checkout in the last 30 minutes (the start hook); the tree was clean, the last commit SB-T11's close.
+- **Facts check** before the round: the corrections are in Facts (the setup repo's address, `metrics.md`, the draft's
+  options, no README yet, the icon, BiRefNet, the game's shape). Licences read in the raw files:
+  `docs/research/model-licences.md`.
+- **The user's references:** five READMEs and three itch.io pages, each read in full (the raw README; the page's HTML
+  and a full-length capture at 390 px wide); what they share is in Facts.
+- **The zip (Done when 1):** `npm run zip:game`. `tools/zip_check.py` passed on today's build (every check of the play
+  check true from `html/1234567/`), failed on a zip with its files under `game/` (no `index.html` at the root, exit
+  1) and on one whose `index.html` asks by absolute path (the game never started, exit 1). Sizes: 2.594 MB raw (1.466
+  gzip) before the first level, 4.386 MB raw in all, against SB-Q13's 3 and 5; the zip 4.621 MB, 20 files.
+- **Screenshots:** `tools/page_shots.mjs`, twelve candidates, each `ok` by its own state check (the belt's count, a
+  countdown, the Win panel); not shown to fail (no scene missed its moment). Sheets:
+  `docs/design/sb-t12-shots.png`, `sb-t12-covers.png`, `sb-t12-page-themes.png` (redrawn at phone width after the
+  user's three pages).
+- **Question round:** Q1 to Q11, one round with the grilling skill; Q5 asked again on the new sheet. Q7's answer:
+  the setup repo stays private.
+- **The video test:** `tools/page_video.mjs order`: 11.8 s, H.264 in WebM from Chrome, 1080 x 1920, 614 frames (52.2 a
+  second), sound mean -24.0 dB, peak -7.1 dB; one frame looked at. The fail case: `SB_SILENT=1` (Sound and Music
+  off) gave peak -91.0 dB and exit 1.
+- **`metrics.md`** rewritten by `npm run usage -- --write`: 63 chats, $532.69, wall 68.8 h (model 28.0, tools 10.5,
+  user 22.6); the two replanning chats labelled `plan` in `tools/usage.mjs`.
+- **Helper:** reader (the rulebook's entries for the page text): 104.0k tokens, 7 calls, 1.5 min; 44 entries with
+  their statements, 14 looked at and left out. Not yet checked here: leads. Its command, for chat 2:
+  `python -I "C:/Users/Admin/.claude/skills/web-rulebook/rb.py" show content-003 content-010 content-011 content-013
+  content-014 content-015 content-017 content-019 content-020 content-021 content-022 content-033 content-034
+  content-035 content-046 content-047 content-062 content-064 content-066 content-069 content-070 content-071
+  content-073 content-078 content-082 content-091 content-092 content-113 content-114 content-116 content-119
+  content-171 content-180 content-216 content-251 navigation-020 navigation-088 navigation-090 navigation-091
+  navigation-096 type-056 type-220 persuasion-165 trust-009`. Only content-047 was printed in this chat.
+- **Not done in this chat** (its plan had them): the page text, the settings list, the README, the shot list or the
+  video, the writing check, the upload checklist. Peak context: about 350k tokens (the size hook said 339k at the
+  video test).
