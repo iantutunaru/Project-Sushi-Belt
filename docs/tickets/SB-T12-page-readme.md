@@ -1,6 +1,6 @@
 # SB-T12 itch.io page and README
 
-**Model:** Opus, high effort. **Size:** 2 chats (SB-T20-Q14; was 1); 3 planned since chat 1 (SB-T12-Q13).
+**Model:** Opus, high effort. **Size:** 2 chats (SB-T20-Q14; was 1); 3 planned since chat 1 (SB-T12-Q13), 4 since chat 2 (Q18).
 **Depends on:** SB-T11 (the release check passed), SB-T05 (the usage tool). **Settles:** criteria 8 and 9: a
 store-style itch.io page, published by the user, and the README of the public repo.
 
@@ -27,7 +27,7 @@ publishes. The assistant publishes nothing (`AGENTS.md`, Safety).
     (`git show 2d6a402:docs/tickets/SB-T11-portal-release-check.md`): in page 405 x 720, Mobile friendly,
     orientation Portrait, Fullscreen button, no auto-start, no SharedArrayBuffer; AI disclosure Yes (Graphics,
     Sounds, Code); project id 5503853.
-  - There is no `README.md` at the repo's root yet. The app icon is `art/sprites/t10/app_icon.png` (a cut-out, no
+  - There was no `README.md` at the repo's root (written in chat 2). The app icon is `art/sprites/t10/app_icon.png` (a cut-out, no
     ground); itch.io's edit page has no icon field, so the icon goes into the page's text and the README.
   - BiRefNet's licence: MIT (`LICENSE` of `github.com/ZhengPeng7/BiRefNet` and the model card's `license: mit`,
     both read 2026-12-03); now in `docs/research/model-licences.md` with ACE-Step 1.5 and the text encoder.
@@ -136,71 +136,64 @@ the fresh read (the zip script changes) and the close. The cover, the screenshot
 | SB-T12-Q11 | **No development log post on the page for now.** |
 | SB-T12-Q12 | **The script records the video, with a tap mark at every tap** (chat 2; asked in chat 1 as an open question). `tools/page_video.mjs` lets the build record its own picture and sound in Chrome, played by a script; the user judges the finished cut before it is uploaded. Not taken: the user records the phone's screen (a real hand and phone in the picture, 30 to 60 minutes of the user's time); it stays open if the cut reads as fake. |
 | SB-T12-Q13 | **Three chats, not two** (ticket rule 3): chat 1 went to the facts check, the user's eight reference pages, the question round, the zip check, the kit's pictures and the video test, and reached its planned size before the texts. Chat 2: the texts, the video, the upload checklist. Chat 3, after the user has published: the live address, the live page measured, the fresh read and the close. |
-| SB-T12-Q14 | **The video's cut: the six scenes in shot-list order, hard cuts, the game's own sound and music, no captions, a 2 s end card with the logo and "Play free in your browser"** (the user answered "Q13" in the round; read as this question, the only one not otherwise named). Not taken: no end card; a caption per scene. |
+| SB-T12-Q14 | **Reopened by the user (Q18): the cut below was made and rejected on viewing.** The video's cut: the six scenes in shot-list order, hard cuts, the game's own sound and music, no captions, a 2 s end card with the logo and "Play free in your browser"** (the user answered "Q13" in the round; read as this question, the only one not otherwise named). Not taken: no end card; a caption per scene. |
+| SB-T12-Q18 | **The trailer is redone after research; four chats** (the user, 2026-12-03, after watching chat 2's cut on the phone: "kind of insane with hard cuts and it's hard to understand what's going on"; "do some research first and then redo the trailer"). Q14 is open again; Q12 stands. Chat 3: the research, two or three cuts to watch, the pick, the round handed over. Chat 4, after the round: the live address, the first tap on the live page, the fresh read, the close (ticket rule 3). |
 | SB-T12-Q15 | **The page's tags, in this order:** Casual, Cute, Food, Animals, Touch-Friendly, Sorting, Singleplayer, 2D; Short and Colorful as spares if the page takes ten (each tag's page on itch.io read on 2026-12-03, 461 to 457,173 games). Genre: Puzzle. Whether the AI disclosure's own tags count toward the ten: not known. |
 | SB-T12-Q16 | **Release status Released; comments on; accessibility: Color-blind friendly and One button; average session A few minutes.** Color-blind friendly rests on rules section 2 (one colour and one silhouette per dish; worst pair 17.3 under simulation against a bar of 10). "Interactive tutorial" only if the code shows that levels 1 to 5 guide the first taps. The option names other than "In development" are from memory: the settings list marks them for the user to match on the edit page. |
 | SB-T12-Q17 | **The README's author line:** "Built in N days by Ianis Tutunaru, with an AI coding agent writing the code and local AI models making the art and sound"; Credits name the user alone (design, direction, visual picks, playtesting); no contact links, as on the Frogxel README. |
 
 ## Handoff
 
-Chat 1 done (2026-12-03). Chat 2 next: the texts, the video, the upload checklist. Nothing is published; the itch.io
-draft still holds the old build.
+Chat 2 done (2026-12-03). **The user watched the trailer and rejected it:** "kind of insane with hard cuts and it's
+hard to understand what's going on"; research first, then a new trailer (Q14 reopened, Q18). Chat 3: the trailer.
+The upload round (`docs/sessions/SB-T12-r1.md`) is written and **not handed over**; nothing is published.
 
-**Settled:** SB-T12-Q1 to Q11 (Decisions). **Made and checked:** `npm run zip:game`; the kit's pictures in `page/`
-(`icon.png`, `cover.png`, `banner.png`, `background-tile.png`, `cast-strip.png`, `screenshots/1` to `5`);
-`metrics.md` rewritten (63 chats, $532.69, 68.8 h).
+**Settled:** SB-T12-Q1 to Q13, Q15 to Q18; Q12 stands (the script records). **Open:** Q14, the video's cut.
+**Made and checked in chat 2:** `page/page-text.md`, `page/settings.md`, `README.md`, `page/readme/`,
+`page/gameplay.gif`, `metrics.md` (64 chats), the final zip (`dist-itch/sushi-parade.zip`, from commit 1193f38; the
+game's code is unchanged since be020e2), the video tools (`tools/page_video.mjs`, `tools/page_cut.py`).
 
-**Left for chat 2, in this order:**
+**Left for chat 3, in this order:**
 
-1. **Ask Q12 first** (Decisions): who records the video; the user has the test clip. If the script records:
-   `node tools/page_video.mjs http://localhost:4173/ art/work/page/video` (the preview server running) records the six
-   scenes of Done when 3 (`first`, `order`, `blocker`, `nearFail`, `win`, `purchase`); only `order` has been run. Look
-   at a frame of each, cut them to 20 to 30 s in all with ffmpeg, draw a tap mark from each `<scene>.taps.json`, and
-   make the README's GIF. The video file stays out of git unless small; the user uploads it to YouTube (Q10). If the
-   user records: write the shot list as `page/video-shot-list.md` instead.
-2. **The page text**, `page/page-text.md`, about 200 words in the shape of the user's reference pages (Facts): the
-   tagline (Q1), a hook, how to play, the cast strip, "What is in it", "How it was made" (AI made the art, sound and
-   code; the repo's link), credits, the save note (kept in the browser, may be lost after a long break). With the
-   `web-text` skill: the reader's 44 rulebook entries are leads until `RB show` prints them here (the command is in
-   the run log). Check every claim against `docs/design/rules.md`: the mock-up's "you lose a star" and "three Hard
-   ones" (levels 10, 15, 20) were written from memory of the level table.
-3. **The settings list**, `page/settings.md`, by the edit page's own names (`docs/sessions/SB-T04-r5.md`, Results):
-   the draft's embed options (Facts), the theme T1 (Q5: BG #202d60 with `background-tile.png`, BG2 #f3e8d0, text
-   #1b1d2a, link #b3261e, button #2e8b3d, `banner.png` as the banner, the font left), the cover, the five
-   screenshots in order, the trailer link, Genre Puzzle, tags, Average session, Inputs (Mouse, Touchscreen,
-   Smartphone), the AI disclosure Yes (Graphics, Sounds, Code), no payments. "Color-blind friendly" only if
-   `tools/palette_check.py` and SB-T03's retune show it; not looked up yet.
-4. **The README** at the root, after the user's Frogxel README (Facts): `page/banner.png` linked to the page, the
-   title and tagline, the play link (the address is chat 3's; until then a marked gap), a row of links, the numbers
-   line (Q6), the screenshots, what is in the game, "Built with AI" (the numbers table from `metrics.md`; how a
-   ticket runs; the code workflow beside the art pipeline; every model with its licence from
-   `docs/research/model-licences.md` and `art/audio/CREDITS.md`; the setup described, not linked, Q7), what was
-   measured (SB-T11's criteria table), the path to 100 levels (SB-T14, Result chat 2, item 8), "What I would test
-   next" (SB-T11's Result), "Not tested yet" (Q9), where things are, run it locally, credits
-   (`art/references/CREDITS.md`, `art/audio/CREDITS.md`, Lilita One OFL, Phaser), bought packs not in git, the
-   licence line (Q8). The author's name as on Frogxel: the user reads it in Done when 5.
-5. **Every text through `writing-check`** (Done when 5), the two questions for friends and family (SB-T11's Result)
-   among them; then the user's read for the publisher's name and anything private.
-6. **The upload checklist** (Done when 6), a `guided-session` checklist with its round check: `npm run zip:game` on
-   the final commit, the upload over the draft's old build, the page filled in from `page/`, the checks on the phone
-   and the PC (loads, plays, sound, a save after a revisit, leaving the page), this repo made public, the video on
-   YouTube, publish. The user then publishes and pushes: that ends chat 2.
+1. **Trailer research** (`docs/research/trailer.md`, every claim with its source and label). Done means this list
+   is read, nothing more: (a) the trailers of the user's three reference itch.io pages (Facts); (b) the store
+   videos of three to five conveyor-sort or hybrid-casual puzzle games, from the store page or the publisher's own
+   channel; (c) Apple's app preview and Google Play's promo video guidance; (d) itch.io's creator docs on the
+   trailer field; (e) the rulebook (`RB find video`, `RB find trailer`). For each video: length, number of cuts,
+   seconds a shot, words on screen, a hand or pointer, what the first 3 s show, sound. An item is looked into only
+   if its result could change the cut's structure, captions, pace or pointer. Keep a known-gaps list.
+2. **Why the first cut failed**, as hypotheses to test against the research [I, chat 2's]: six different boards in
+   27 s (levels 1, 4, 9, 6, 3 and Home), so the viewer reads a new board every 4 s; every scene starts mid-action;
+   no words say the goal; the bot taps every 0.5 to 0.7 s; the tap mark shows for 0.3 s.
+3. **Two or three cuts to watch**, then a question round on them (a look is decided on something seen): for
+   example one unbroken take of an early level from the first tap to the win at a slower pace, then one beat of a
+   blocker and one of the purchase. The tools: a scene's pace is `gap` in `SCENES` (`tools/page_video.mjs`), the cut
+   list is `CUT` in `tools/page_cut.py` (`--cut <file.json>` for a trial); dissolves and captions are not built yet.
+   The length check (20 to 30 s) stays. Send each draft with `SendUserFile`; the user watches on the phone.
+4. **After the pick:** the README's GIF from the new cut; `page/README.md`, R2's row and the checklist's video
+   line; then the round check's findings on `docs/sessions/SB-T12-r1.md` (its "Automatic" section, last line) are
+   fixed, one more round check runs on what changed, and the round is handed to the user. That ends chat 3.
 
-**Chat 3, after publishing:** the live address into the README and the page text, time to the first tap on the
-iPhone from itch.io's own address (Done when 7), `npm run usage -- --write` once more, the fresh read
-(`git diff be020e2..HEAD`: the tools changed), the close.
+**Chat 4, after the round:** as chat 2 planned for chat 3: the round's results, the names the user saw into
+`page/settings.md`, the live address and the YouTube link into the README, Done when 7 off R9's screen recording,
+`npm run usage -- --write` and the README's numbers, the fresh read (`git diff be020e2..HEAD` to the `checker`),
+the close (criteria 7, 8, 9, 11 in a Result section; criterion 9's link is not met as written, Q7).
 
 **Gotchas:**
-- The game's code is unchanged since SB-T11's close, so today's zip is the game of commit be020e2; build again on the
-  final commit anyway.
-- Screenshots and video are taken at 360 x 640 at 3x: at an iPhone's 390 x 844 the game shows dark bands.
-- `art/work/page/` (gitignored) holds the twelve candidate shots, the option pictures and the test clip; remake them
-  with `tools/page_shots.mjs`, `tools/page_kit.py` and `tools/page_video.mjs` if it is gone.
-- Headless Chrome recorded 52 to 54 frames a second; `SB_HEADED=1` records in a visible window, not tried.
-- `python -I` switches off `PYTHONUTF8`: add `-X utf8` when a script prints text that is not ASCII.
-- The preview server (4173) was stopped at the end of chat 1; start `preview` from `.claude/launch.json`.
+- R1 asks the user to confirm three README lines on purpose: "the art and the music" (Q17 said "art and sound";
+  the effects are Kenney's and scripted), "nothing was bought" (no purchase is recorded in the repo, which proves
+  nothing), the paragraph on the private setup.
+- The first cut's music was one level loop under all scenes; the clips are recorded with the music files blocked
+  (`SB_NOMUSIC=1`). Clips with each scene's own music: `art/work/page/video`.
+- `art/work/page/` is gitignored scratch (`video-nomusic/`, `cut-tmp/`). `page/sushi-parade-trailer.mp4` (not in
+  git) is still the rejected cut.
+- An https page cannot send to the PC: the live page's first tap comes from a screen recording (R9).
+- A wait on a helper needs a real signal: chat 2's loop watched an empty file and ended after 10 s.
+- The preview server (4173) is stopped at the end of chat 2; start `preview` from `.claude/launch.json` after
+  `npm run build`.
 
-**Start line:** **Model:** Opus, high effort. `Read docs/tickets/SB-T12-page-readme.md and do it.`
+**Start line:** **Model:** Opus, high effort (the user chose Fable for chats 1 and 2).
+`Read docs/tickets/SB-T12-page-readme.md and do it.`
 
 ## Run log
 
@@ -239,3 +232,45 @@ iPhone from itch.io's own address (Done when 7), `npm run usage -- --write` once
 - **Not done in this chat** (its plan had them): the page text, the settings list, the README, the shot list or the
   video, the writing check, the upload checklist. Peak context: about 350k tokens (the size hook said 339k at the
   video test).
+
+### Chat 2 (2026-12-03, Fable 5.2, high effort)
+
+- **Model:** the header asks for Opus; the user asked for Fable in the first message. Two other chats had written
+  in the checkout in the last 30 minutes (the start hook); the tree was clean, the last commit chat 1's.
+- **Question round** (one, with the grilling skill): Q12 and Q14 to Q17. The user's "Q13 - I agree" was read as Q14.
+  Looked up for it: each tag's page on itch.io, the two itch.io names in `docs/sessions/SB-T04-r5.md`, rules
+  section 2 for the colour-blind mark, the user's Frogxel README for the author line.
+- **The video (Done when 3):** the six scenes recorded twice by `tools/page_video.mjs`, each `ok`: with music (7.4
+  to 18.9 s, 50 to 57 frames a second, peak about -6 dB) and with the music files blocked (`SB_NOMUSIC=1`, `loop
+  none` in all six; `SB_NOMUSIC=noblock` on `purchase`: `loop home`, exit 1). The blocker scene now runs 16 s, to
+  the frost's crack at about 12.8 s. Cut points picked on strips of one and two frames a second. `tools/page_cut.py`:
+  29.1 s (4.2, 4.0, 4.2, 4.8, 5.0, 4.9 s and the 2 s card), 16 tap marks, 17.2 MB; a 35 s cut fails with exit 1. The
+  mark was redrawn once (too pale on the belt's cream). The GIF: 6 s of level 4, 300 px, 15 frames a second, 2.59 MB.
+  Why one loop under the cut: with hard cuts each scene's own music would jump every 4 to 5 s.
+- **The page text** (`web-text`): the reader's 44 entries printed here by `RB show`. Behind it: content-003, 010,
+  011, 013, 014, 015, 017, 019, 020, 021, 033, 034, 035, 046, 047, 062, 064, 066, 070, 071, 073, 078, 082, 091, 113,
+  114, 116, 171, 180, 216, 251, navigation-020, 088, 090, 091, 096, type-056, persuasion-165, trust-009. Bent:
+  type-220 (practice), no dash at all, the shared writing rule, ranges written with "to"; content-119 (practice),
+  the text does not say who the game is for, which the tags and the pictures carry. Does not apply: content-022
+  (the headings are plain labels, content-019), content-092. For the user: content-069, the proofread (R1).
+  About 230 words; every claim checked against `docs/design/rules.md` (the mock-up's "you lose a star" and "three
+  Hard ones" hold: three strikes, levels 10, 15, 20).
+- **The settings list:** the names read on the edit page, on itch.io's own pages and from memory are marked as
+  such; itch.io's browse page holds the accessibility, session and input names (read 2026-12-03); the release
+  status names were not found there.
+- **The README:** after the Frogxel README's order. Numbers from `metrics.md` (`npm run usage -- --write`: 64
+  chats, $542.34, wall 69.1 h: model 28.3, tools 10.5, user 22.6; 19 tickets, $27.43 a ticket), `git rev-list
+  --count` (220 before this chat), 30 round files, 137 tests. Corrected against SB-T11's table while writing: the
+  frame-rate row (Home 59.8, not 60) and the frame row (itch.io's frame beside the frame from another site).
+  Phaser's link goes to its GitHub repo (phaser.io answers curl with 403).
+- **Checks:** `check_text.py` 0 issues on the four texts (1 issue on a line with a dash); `audit_text.py` passive 6
+  to 7%, reading ease 71 to 84, the average sentence 10 to 12 words (lists and tables); `tools/readme_links.py` 29
+  links, none missing (3 missing on a made-up file, heading and anchor); no e-mail address or secret link in the
+  tracked files (the search finds both in a test file); `npm test` 137 passed, `npm run typecheck` clean;
+  `npm run zip:game` on 1193f38 passed (sha256 `a6274bac...71b0f6`); `node tools/play_check.mjs` on the preview of that build: every check true, no page error.
+- **Helper:** round-checker: run 1 on the round's checklist, started before the user's verdict; not reported when this was written.
+- **The user's verdict on the video** (sent to the phone): rejected, Q18; the round was therefore not handed over.
+- **A wait that proved nothing:** the loop meant to wait for the round check watched its record file, which was
+  empty and never written, and ended after 10 s; its result was not used.
+- **Not done in this chat:** the new trailer, the round (the user's), the live address, Done when 7, the fresh
+  read, the close. Peak context: about 355k tokens (the size hook said 351k at the user's verdict).
