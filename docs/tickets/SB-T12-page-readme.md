@@ -136,63 +136,59 @@ the fresh read (the zip script changes) and the close. The cover, the screenshot
 | SB-T12-Q11 | **No development log post on the page for now.** |
 | SB-T12-Q12 | **The script records the video, with a tap mark at every tap** (chat 2; asked in chat 1 as an open question). `tools/page_video.mjs` lets the build record its own picture and sound in Chrome, played by a script; the user judges the finished cut before it is uploaded. Not taken: the user records the phone's screen (a real hand and phone in the picture, 30 to 60 minutes of the user's time); it stays open if the cut reads as fake. |
 | SB-T12-Q13 | **Three chats, not two** (ticket rule 3): chat 1 went to the facts check, the user's eight reference pages, the question round, the zip check, the kit's pictures and the video test, and reached its planned size before the texts. Chat 2: the texts, the video, the upload checklist. Chat 3, after the user has published: the live address, the live page measured, the fresh read and the close. |
-| SB-T12-Q14 | **Reopened by the user (Q18): the cut below was made and rejected on viewing.** The video's cut: the six scenes in shot-list order, hard cuts, the game's own sound and music, no captions, a 2 s end card with the logo and "Play free in your browser"** (the user answered "Q13" in the round; read as this question, the only one not otherwise named). Not taken: no end card; a caption per scene. |
+| SB-T12-Q14 | **Replaced by Q19.** Reopened by the user (Q18): the cut below was made and rejected on viewing. The video's cut: the six scenes in shot-list order, hard cuts, the game's own sound and music, no captions, a 2 s end card with the logo and "Play free in your browser"** (the user answered "Q13" in the round; read as this question, the only one not otherwise named). Not taken: no end card; a caption per scene. |
 | SB-T12-Q18 | **The trailer is redone after research; four chats** (the user, 2026-12-03, after watching chat 2's cut on the phone: "kind of insane with hard cuts and it's hard to understand what's going on"; "do some research first and then redo the trailer"). Q14 is open again; Q12 stands. Chat 3: the research, two or three cuts to watch, the pick, the round handed over. Chat 4, after the round: the live address, the first tap on the live page, the fresh read, the close (ticket rule 3). |
 | SB-T12-Q15 | **The page's tags, in this order:** Casual, Cute, Food, Animals, Touch-Friendly, Sorting, Singleplayer, 2D; Short and Colorful as spares if the page takes ten (each tag's page on itch.io read on 2026-12-03, 461 to 457,173 games). Genre: Puzzle. Whether the AI disclosure's own tags count toward the ten: not known. |
 | SB-T12-Q16 | **Release status Released; comments on; accessibility: Color-blind friendly and One button; average session A few minutes.** ("Interactive tutorial" left out: only levels 1 and 2 have the ring and the hand, chat 2's round check.) Color-blind friendly rests on rules section 2 (one colour and one silhouette per dish; worst pair 17.3 under simulation against a bar of 10). "Interactive tutorial" only if the code shows that levels 1 to 5 guide the first taps. The option names other than "In development" are from memory: the settings list marks them for the user to match on the edit page. |
 | SB-T12-Q17 | **The README's author line:** "Built in N days by Ianis Tutunaru, with an AI coding agent writing the code and local AI models making the art and sound"; Credits name the user alone (design, direction, visual picks, playtesting); no contact links, as on the Frogxel README. |
+| SB-T12-Q19 | **The trailer's cut: three parts with a line each** (draft B of three watched on 2026-12-03; the user: "Agree with both"): level 5 played, "Tap a plate to serve the customer who ordered it"; the countdown on level 6, "Clear the belt before it overflows"; a curtain bought in the Collection, "Win coins and decorate your restaurant"; the parts joined by dissolves, the game's paw travelling from tap to tap at a tap every 1.2 s in the first part, the end card, one level loop under all of it; 24.4 s. Why: it is the only draft that shows the pressure and the coins and decor, which a reviewer for a hybrid-casual role looks for; each part stays 6.5 to 9 s and says what it shows. Not taken: A, level 5 in one unbroken take (how four of six store videos of the genre are made, `docs/research/trailer.md`; it shows neither the countdown nor the decor). The lines are drawn into the picture, which bends content-223 (practice): they cannot be switched off or translated. |
+| SB-T12-Q20 | **The trailer's frame: wide, 1920 x 1080**, the game's tall picture in the middle, the logo and the cast on the left, the part's line on the right. Why: itch.io's player is a 16:9 box and all 62 YouTube trailers found on 121 mobile game pages there are wide (`tools/itch_trailer_boxes.py`); the words stand beside the board, not over it. Not taken: C, tall 1080 x 1920 (it fills an upright phone in full screen; in the box it would stand between two bars). The game's picture is the same size in the box either way. The README's GIF stays tall. |
 
 ## Handoff
 
-Chat 2 done (2026-12-03). **The user watched the trailer and rejected it:** "kind of insane with hard cuts and it's
-hard to understand what's going on"; research first, then a new trailer (Q14 reopened, Q18). Chat 3: the trailer.
-The upload round (`docs/sessions/SB-T12-r1.md`) is written and **not handed over**; nothing is published.
+Chat 3 done (2026-12-03): the trailer is researched, redone and picked (Q19, Q20), and **the upload round
+(`docs/sessions/SB-T12-r1.md`) is handed to the user.** Nothing is published yet. Chat 4 starts when the user
+brings the round's reply.
 
-**Settled:** SB-T12-Q1 to Q13, Q15 to Q18; Q12 stands (the script records). **Open:** Q14, the video's cut.
-**Made and checked in chat 2:** `page/page-text.md`, `page/settings.md`, `README.md`, `page/readme/`,
-`page/gameplay.gif`, `metrics.md` (64 chats), the final zip (`dist-itch/sushi-parade.zip`, from commit 1193f38; the
-game's code is unchanged since be020e2), the video tools (`tools/page_video.mjs`, `tools/page_cut.py`).
+**Settled:** SB-T12-Q1 to Q20 (Q14 replaced by Q19). **Open:** nothing.
+**Made and checked in chat 3:** `docs/research/trailer.md`; `page/sushi-parade-trailer.mp4` (24.4 s, wide, not in
+git) and `page/gameplay.gif`; the cut tools (`tools/page_cut.py`, `tools/trailer_probe.py`,
+`tools/itch_trailer_boxes.py`, scene `take5` in `tools/page_video.mjs`); the checklist's R2, R4 and video line; the
+round check's second run (the checklist's "Automatic" section). The zip is still chat 2's
+(`dist-itch/sushi-parade.zip`, from commit 1193f38; the game's code is unchanged since be020e2).
 
-**Left for chat 3, in this order:**
+**Left for chat 4, in this order:**
 
-1. **Trailer research** (`docs/research/trailer.md`, every claim with its source and label). Done means this list
-   is read, nothing more: (a) the trailers of the user's three reference itch.io pages (Facts); (b) the store
-   videos of three to five conveyor-sort or hybrid-casual puzzle games, from the store page or the publisher's own
-   channel; (c) Apple's app preview and Google Play's promo video guidance; (d) itch.io's creator docs on the
-   trailer field; (e) the rulebook (`RB find video`, `RB find trailer`). For each video: length, number of cuts,
-   seconds a shot, words on screen, a hand or pointer, what the first 3 s show, sound. An item is looked into only
-   if its result could change the cut's structure, captions, pace or pointer. Keep a known-gaps list.
-2. **Why the first cut failed**, as hypotheses to test against the research [I, chat 2's]: six different boards in
-   27 s (levels 1, 4, 9, 6, 3 and Home), so the viewer reads a new board every 4 s; every scene starts mid-action;
-   no words say the goal; the bot taps every 0.5 to 0.7 s; the tap mark shows for 0.3 s.
-3. **Two or three cuts to watch**, then a question round on them (a look is decided on something seen): for
-   example one unbroken take of an early level from the first tap to the win at a slower pace, then one beat of a
-   blocker and one of the purchase. The tools: a scene's pace is `gap` in `SCENES` (`tools/page_video.mjs`), the cut
-   list is `CUT` in `tools/page_cut.py` (`--cut <file.json>` for a trial); dissolves and captions are not built yet.
-   The length check (20 to 30 s) stays. Send each draft with `SendUserFile`; the user watches on the phone.
-4. **After the pick:** the README's GIF from the new cut; `page/README.md`, R2's row and the checklist's video
-   line; then one more round check runs on the rows the trailer changes (run 1's six findings are fixed, the checklist's
-   "Automatic" section), and the round is handed to the user. That ends chat 3.
-
-**Chat 4, after the round:** as chat 2 planned for chat 3: the round's results, the names the user saw into
-`page/settings.md`, the live address and the YouTube link into the README, Done when 7 off R9's screen recording,
-`npm run usage -- --write` and the README's numbers, the fresh read (`git diff be020e2..HEAD` to the `checker`),
-the close (criteria 7, 8, 9, 11 in a Result section; criterion 9's link is not met as written, Q7).
+1. **The round's reply:** a failed row gets its fix first, then a second, shorter round (at most two rounds in a chat). The reply's
+   pictures and the recording go to `docs/sessions/` under the names the rows give.
+2. **The names the user saw** on the edit page into `page/settings.md` (R5), in place of the "from memory" marks.
+3. **The live address and the YouTube link** into `README.md` (the comment `<!-- VIDEO: ... -->` at line 27 marks
+   the place: the GIF links to the video or the page) and the link check again (`python tools/readme_links.py`).
+4. **Done when 7:** the time from the load to the first tap, twice, read off the frames of R9's screen recording
+   (`python tools/trailer_probe.py <recording> art/work/page/probe r9` gives a sheet of two frames a second; finer
+   steps with ffmpeg where needed).
+5. `npm run usage -- --write`, then the README's numbers line and its cost table from the new `metrics.md`.
+6. **The fresh read** (code profile): `git diff be020e2..HEAD` written to the scratch folder, to the `checker` with
+   this ticket; every finding checked against the code; the read's tokens and counts into the run log.
+7. **The close** by the ticket rules: a Result section (criteria 7, 8, 9 and 11; criterion 9's link to the setup
+   repo is not met as written, Q7), the index, the ticket moved to `closed/`, SB-T13 ready.
 
 **Gotchas:**
 - R1 asks the user to confirm three README lines on purpose: "the art and the music" (Q17 said "art and sound";
   the effects are Kenney's and scripted), "nothing was bought" (no purchase is recorded in the repo, which proves
   nothing), the paragraph on the private setup.
-- The first cut's music was one level loop under all scenes; the clips are recorded with the music files blocked
-  (`SB_NOMUSIC=1`). Clips with each scene's own music: `art/work/page/video`.
-- `art/work/page/` is gitignored scratch (`video-nomusic/`, `cut-tmp/`). `page/sushi-parade-trailer.mp4` (not in
-  git) is still the rejected cut.
 - An https page cannot send to the PC: the live page's first tap comes from a screen recording (R9).
-- A wait on a helper needs a real signal: chat 2's loop watched an empty file and ended after 10 s.
-- The preview server (4173) is stopped at the end of chat 2; start `preview` from `.claude/launch.json` after
+- `page_cut.py` without `--cut` makes the picked cut (`beats-wide`); `take-wide` and `take-tall` are the two drafts
+  not taken. The clips are in `art/work/page/video-nomusic` (gitignored scratch, as is `art/work/page/probe`).
+- A stream's own list misleads ffmpeg: `trailer_probe.py` reads an App Store preview's MP4 file, not its
+  `.m3u8` parts, and fails when a read stops short. YouTube's oEmbed tells a tall video only by its `/shorts/`
+  address.
+- On this PC, Python's `Path.write_text` turns line ends into CRLF and a Bash heredoc eats backslashes: edit
+  through `read_bytes` and `write_bytes`, with the script in a file.
+- The preview server (4173) is stopped at the end of chat 3; start `preview` from `.claude/launch.json` after
   `npm run build`.
 
-**Start line:** **Model:** Opus, high effort (the user chose Fable for chats 1 and 2).
+**Start line:** **Model:** Opus, high effort (the user chose Fable for chats 1 to 3).
 `Read docs/tickets/SB-T12-page-readme.md and do it.`
 
 ## Run log
@@ -274,3 +270,51 @@ the close (criteria 7, 8, 9, 11 in a Result section; criterion 9's link is not m
   empty and never written, and ended after 10 s; its result was not used.
 - **Not done in this chat:** the new trailer, the round (the user's), the live address, Done when 7, the fresh
   read, the close. Peak context: about 355k tokens (the size hook said 351k at the user's verdict and 360k at the round check's report; the chat was then summarized, so its true peak is not known).
+
+### Chat 3 (2026-12-03, Fable 5.2, high effort)
+
+- **Model:** the header asks for Opus; the user asked for Fable in the first message. One other chat had written in
+  the checkout in the last 30 minutes (the start hook); the tree was clean, the last commit chat 2's.
+- **The research** (`docs/research/trailer.md`, the hand-over's finite list): six App Store previews of five sort
+  puzzles measured from their streams by `tools/trailer_probe.py` (28 to 30 s each; four of six one unbroken take of
+  one level, five of six with a hand always on screen, none with words of its own, one end card, three silent);
+  Apple's and Google Play's video advice read on their pages; itch.io's trailer box is 16:9 and all 62 YouTube
+  trailers on 121 mobile game pages are wide (`tools/itch_trailer_boxes.py`); the three reference pages hold no
+  trailer to learn from (a 116 minute stream, a 60 s app video, none); the rulebook's entries (`RB find video` 29,
+  `RB find trailer` none). Chat 2's five hypotheses against it: the file's section 6.
+- **The probe's proofs:** on the rejected cut it finds the five cuts and the card (4.2, 8.2, 12.4, 17.2, 22.2, 27.1 s)
+  and three of the game's own panel changes; on an unbroken clip (`blocker.mp4`) none; a missing file exits 1.
+  **A wrong number went to the user first:** the first run read only 4 s of each stream and gave "0 to 1 cuts in
+  30 s", said in a progress note and corrected in the next; the probe now fails when a read stops short (it then
+  failed on all six until it read the MP4 file itself). The tall-or-wide test also passed its fail case at first
+  (YouTube's oEmbed answers 200 x 113 for a tall video by its watch address): by the `/shorts/` address two known
+  tall videos come back tall and two wide ones wide, and the 62 were read again.
+- **The cut tool** (`tools/page_cut.py`, rewritten): named cuts or a JSON file; parts joined by 0.4 s dissolves; a
+  wide or a tall frame; the game's paw (`art/sprites/t10/paw.png`) gliding from tap to tap and pressing, with the
+  ring; a caption a part; the end card; one loop under all. `take5` in `tools/page_video.mjs`: level 5 whole at a
+  tap every 1.2 s, recorded without music (`ok`, 18.4 s, 11 taps, loop none).
+- **Three drafts** sent to the user (`SendUserFile`): A one take, wide, 20.4 s; B three parts with a line each,
+  wide, 24.4 s; C the take, tall, 20.4 s; each `ok` by the tool. One round with the grilling skill: Q19 (B) and Q20
+  (wide), the user: "Agree with both".
+- **The final cut:** `python tools/page_cut.py art/work/page/video-nomusic page --gif`: 24.4 s, 1920 x 1080, 1,464
+  frames, sound mean -23.8 dB, peak -4.4 dB, 11.8 MB; the GIF 2.75 MB (level 5, six seconds, five taps). A 38 s cut
+  and an unknown cut name exit 1. Looked at: the probe's sheet of the whole (one hard cut, at 20.33 s, the
+  Collection closing), close frames of the paw before a tap, the ring, the three lines, the countdown, the curtain
+  bought, the end card.
+- **Texts:** the README's GIF alt text and comment, `page/README.md`, the checklist's note, R2, R4 and video line.
+  `check_text.py` 0 issues on the four texts; `tools/readme_links.py` 29 links, 0 missing. No game code changed:
+  `npm test` and the typecheck were not rerun.
+- **Helper:** round-checker, run 2 on what the trailer changes: 159k tokens, 54 tool calls, 9.1 min; 6 findings, 6
+  true, 6 fixed, none passed on or dropped. The first is a fault in the picked cut: a clip's sound track holds no
+  samples while the game is silent and `atrim,asetpts` closed the gaps up, so the effects ran ahead of the
+  picture and ended at 12.9 s of 24.4 (the three drafts the user watched had it; chat 2's rejected cut, made by the
+  same lines, most likely too [I, not measured]). Checked here on the parts (take5: 7.07 s of sound under 8.90 s of picture), fixed in
+  `segment()` (`aresample=async=1:first_pts=0,apad`), with a check of each part's sound length (unfilled: exit 1;
+  filled: passes) and the cut made again; a sound now rises 0.37 to 0.40 s after each of level 5's first five taps
+  and 0.13 to 0.16 s after the purchase's. R2 tells the user and asks them to listen. The rest: Q19 and Q20
+  logged, checks not shown to fail marked in the checklist, two stale lines, a file size. Its summary: the
+  checklist's Automatic section. Left to the user's eye: three logos at once in the dissolve into the end card.
+- **Not measured:** the store videos' tap pace; Mythic GME's cuts (a script in the hidden browser pane did not
+  finish); whether itch.io reshapes its box for a tall video. In the research file's Known gaps.
+- **Not done in this chat:** the round (the user's), the live address, Done when 7, the fresh read, the close. The
+  size hook said 331k tokens while the hand-over was written.

@@ -17,13 +17,15 @@ free in your browser"), and one unbroken level loop under all of it at the game'
 
 Writes <out>/<name>.mp4 (60 frames a second, H.264 and AAC; gitignored, the user uploads it to YouTube,
 SB-T12-Q10); --gif also writes <out>/gameplay.gif (the README's, GIF below).
-Exit 1 unless the video is 20 to 30 s long, of its frame's size, at 60 frames a second and has sound, and the GIF
-is under 5 MB. Needs ffmpeg and ffprobe on the PATH and Pillow. Each ffmpeg call has a 600 s limit.
+Exit 1 unless each part's sound is as long as its picture (SB_NOFILL=1 leaves the silent gaps of a clip's sound
+unfilled: every cut must then fail), the video is 20 to 30 s long, of its frame's size, at 60 frames a second and
+has sound, and the GIF is under 5 MB. Needs ffmpeg and ffprobe on the PATH and Pillow. Each ffmpeg call has a 600 s limit.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -63,6 +65,7 @@ MARK_S = (0.11, 0.30)   # a tap's ring: a disc until the first, a wider ring unt
 PAW_H = 300             # the paw's height in a clip's pixels
 PRESS_S = (0.04, 0.13)  # the paw is drawn pressed from this long before a tap to this long after
 LIMIT = 600
+NO_FILL = bool(os.environ.get("SB_NOFILL"))   # the fail case of the sound's length check: the gaps left unfilled
 
 
 def run(args: list[str]) -> subprocess.CompletedProcess:
@@ -222,11 +225,19 @@ def segment(clips: Path, tmp: Path, i: int, scene: str, a: float, b: float, mark
             f.append(f"[{last}][{n + 3}:v]overlay=x='{glide(keys, 1, px, dur)}':y='{glide(keys, 2, py, dur)}':eval=frame:enable='{on}'[p{n}]")
             last = f"p{n}"
     f.append(f"[{last}]trim=0:{dur:.3f},setpts=PTS-STARTPTS[v]")
-    f.append(f"[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d=0.03,afade=t=out:st={dur - 0.03:.3f}:d=0.03[a]")
+    # A clip's sound track has no samples while the game is silent. Unfilled, the trim closes those gaps up and
+    # every sound after one plays early (found by the round check: 7.1 s of sound under 8.9 s of picture).
+    fill = "" if NO_FILL else "aresample=async=1:first_pts=0,apad,"   # and silence after the track's end
+    f.append(f"[0:a]{fill}atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d=0.03,afade=t=out:st={dur - 0.03:.3f}:d=0.03[a]")
     out = tmp / f"seg{i}-{scene}.mkv"
     args += ["-filter_complex", ";".join(f), "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "fast", "-crf", "10",
              "-pix_fmt", "yuv420p", "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", str(out)]
     run(args)
+    sizes = run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "packet=size",
+                 "-of", "csv=p=0", str(out)]).stdout.split()
+    sound = sum(int(x.strip(",")) for x in sizes) / (48000 * 2 * 2)   # the samples written: 16 bit, two channels
+    if abs(sound - dur) > 0.1:
+        sys.exit(f"{scene}: the part's sound lasts {sound:.2f} s under {dur:.2f} s of picture")
     return out, [t[0] for t in inside]
 
 
@@ -295,7 +306,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("clips", type=Path)
     ap.add_argument("out", type=Path)
-    ap.add_argument("--cut", default="take-wide")
+    ap.add_argument("--cut", default="beats-wide")
     ap.add_argument("--name", default="sushi-parade-trailer")
     ap.add_argument("--gif", action="store_true")
     o = ap.parse_args()
