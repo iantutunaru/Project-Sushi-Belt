@@ -1,6 +1,6 @@
 # SB-T12 itch.io page and README
 
-**Model:** Opus, high effort. **Size:** 2 chats (SB-T20-Q14; was 1); 3 planned since chat 1 (SB-T12-Q13), 4 since chat 2 (Q18).
+**Model:** Opus, high effort. **Size:** 2 chats (SB-T20-Q14; was 1); 3 planned since chat 1 (SB-T12-Q13), 4 since chat 2 (Q18), 5 since chat 4 (the history rewrite, Q22).
 **Depends on:** SB-T11 (the release check passed), SB-T05 (the usage tool). **Settles:** criteria 8 and 9: a
 store-style itch.io page, published by the user, and the README of the public repo.
 
@@ -149,49 +149,58 @@ the fresh read (the zip script changes) and the close. The cover, the screenshot
 
 ## Handoff
 
-Chat 3 done (2026-12-03): the trailer is researched, redone and picked (Q19, Q20), and **the upload round
-(`docs/sessions/SB-T12-r1.md`) is handed to the user.** Nothing is published yet. Chat 4 starts when the user
-brings the round's reply.
+Chat 4 done (2026-12-03): the itch.io draft is filled in and saved, still a **Draft** (R5 is done; the user's OK
+to use their Chrome for the itch.io and GitHub pages). R3's search found the publisher's name in the history; the
+history was rewritten without it (Q22, Q23). The ticket needs a fifth chat. Nothing is public yet.
 
 **Settled:** SB-T12-Q1 to Q23 (Q14 replaced by Q19). **Open:** nothing.
-**Made and checked in chat 3:** `docs/research/trailer.md`; `page/sushi-parade-trailer.mp4` (24.4 s, wide, not in
-git) and `page/gameplay.gif`; the cut tools (`tools/page_cut.py`, `tools/trailer_probe.py`,
-`tools/itch_trailer_boxes.py`, scene `take5` in `tools/page_video.mjs`); the checklist's R2, R4 and video line; the
-round check's second run (the checklist's "Automatic" section). The zip is still chat 2's
-(`dist-itch/sushi-parade.zip`, from commit b8a89cc; the game's code is unchanged since 4b35c29).
 
-**Left for chat 4, in this order:**
+**Waiting on the user** (the round `docs/sessions/SB-T12-r1.md`; R5 no longer theirs):
+- `git push --force-with-lease origin main` (the rewritten history; GitHub still holds the old one).
+- R1 (read the README and page text), R2 (the trailer with sound), R4 (YouTube upload: not covered by the OK; the
+  assistant may do it only if the user says so), R6 and R7 (the save and reload checks on the draft, PC and iPhone).
 
-1. **The round's reply:** a failed row gets its fix first, then a second, shorter round (at most two rounds in a chat). The reply's
-   pictures and the recording go to `docs/sessions/` under the names the rows give.
-2. **The names the user saw** on the edit page into `page/settings.md` (R5), in place of the "from memory" marks.
-3. **The live address and the YouTube link** into `README.md` (the comment `<!-- VIDEO: ... -->` at line 27 marks
-   the place: the GIF links to the video or the page) and the link check again (`python tools/readme_links.py`).
-4. **Done when 7:** the time from the load to the first tap, twice, read off the frames of R9's screen recording
-   (`python tools/trailer_probe.py <recording> art/work/page/probe r9` gives a sheet of two frames a second; finer
-   steps with ffmpeg where needed).
-5. `npm run usage -- --write`, then the README's numbers line and its cost table from the new `metrics.md`.
-6. **The fresh read** (code profile): `git diff 4b35c29..HEAD` written to the scratch folder, to the `checker` with
-   this ticket; every finding checked against the code; the read's tokens and counts into the run log.
-7. **The close** by the ticket rules: a Result section (criteria 7, 8, 9 and 11; criterion 9's link to the setup
-   repo is not met as written, Q7), the index, the ticket moved to `closed/`, SB-T13 ready.
+**Left for chat 5, in this order:**
+
+1. **The reply:** a failed row gets its fix first. A text fix after the push is a normal commit and push.
+2. **Check the push:** `git fetch origin`, then `git rev-parse origin/main` equals `main`'s id at the push; then
+   the user runs R3's two searches once more with `origin/main` in place of `--all` (both print nothing). Chat 4
+   searched every spelling of the name: none in the rewritten history, all in the backup bundle.
+3. **GitHub public** (in Chrome, the OK given): Settings, Danger Zone, Change repository visibility, Public. Then
+   the repo's front page signed out (`curl -s` the page: banner, GIF, three screenshots in the HTML).
+4. **The YouTube link** into itch.io's "Gameplay video or trailer" field (Edit game) and into `README.md`, line
+   27 (`<!-- VIDEO: ... -->`: the GIF links to the video); `python tools/readme_links.py` again.
+5. **Publish** once R6 and R7 passed: Edit game, Visibility & access, Public, Save. R8: the page signed out
+   (`curl -s https://iantutunaru.itch.io/sushi-parade`: title, banner, the trailer's iframe). Then the user's R9.
+   "Built in under a week" (page text) holds while the page is published by 6 December 2026.
+6. **Done when 7:** the time from the load to the first tap, twice, off R9's screen recording
+   (`python tools/trailer_probe.py <recording> art/work/page/probe r9`).
+7. `npm run usage -- --write`; the README's numbers line and cost table from the new `metrics.md`.
+8. **The fresh read:** `git diff 4b35c29..HEAD` (4b35c29 is SB-T11's close, was be020e2 before the rewrite) to
+   the scratch folder, to the `checker` with this ticket; every finding checked; tokens and counts in the run log.
+9. **The close:** a Result section (criteria 7, 8, 9 and 11; criterion 9's setup-repo link not met as written, Q7),
+   the index, the ticket to `closed/`, SB-T13 ready.
 
 **Gotchas:**
-- R1 asks the user to confirm three README lines on purpose: "the art and the music" (Q17 said "art and sound";
-  the effects are Kenney's and scripted), "nothing was bought" (no purchase is recorded in the repo, which proves
-  nothing), the paragraph on the private setup.
-- An https page cannot send to the PC: the live page's first tap comes from a screen recording (R9).
-- `page_cut.py` without `--cut` makes the picked cut (`beats-wide`); `take-wide` and `take-tall` are the two drafts
-  not taken. The clips are in `art/work/page/video-nomusic` (gitignored scratch, as is `art/work/page/probe`).
-- A stream's own list misleads ffmpeg: `trailer_probe.py` reads an App Store preview's MP4 file, not its
-  `.m3u8` parts, and fails when a read stops short. YouTube's oEmbed tells a tall video only by its `/shorts/`
-  address.
-- On this PC, Python's `Path.write_text` turns line ends into CRLF and a Bash heredoc eats backslashes: edit
-  through `read_bytes` and `write_bytes`, with the script in a file.
-- The preview server (4173) is stopped at the end of chat 3; start `preview` from `.claude/launch.json` after
-  `npm run build`.
+- **The history was rewritten:** every commit id from 30 November on changed; old ids from chats 1 to 4 (in this
+  chat's memory or old notes) are dead. Old to new: `.git/filter-repo/commit-map` (local). The backup with the old
+  history, name included: `E:\Documents\Claude\Games for CV\Sushi-Belt-history-before-rewrite-2026-12-03.bundle`
+  (203 MB, outside the repo): never push, share or commit it; the user may delete it.
+- Until the force push, the local `origin/main` is the old history (with the name). After it: `git fetch origin`,
+  `git reflog expire --expire=now --all`, `git gc --prune=now`.
+- The name never goes into a file or commit, nor a search pattern that spells it: the user runs any search for it.
+- itch.io in Chrome: file inputs are made on click, so patch `HTMLInputElement.prototype.click` to keep the input,
+  move it into `body`, give it an `aria-label`, find it, then `file_upload`. The description box is Redactor 2:
+  `jQuery(textarea).redactor('code.set', html)` then `'code.sync'`. Tags and metadata boxes: type, Enter. Theme
+  colours: triple-click, type, Tab. Read every field back after a reload.
+- Found on the draft: Orientation was Default, Pricing "$0 or donate" (both fixed); a box "Statement of AI usage
+  (optional)" left empty; the theme's Screenshots "Auto" hides them when the game is embedded, so Sidebar (Q21).
+- `check_text.py` and `audit_text.py` are in `~/.claude/skills/writing-check/`, not `tools/`.
+- An https page cannot send to the PC: the live page's first tap comes from R9's recording.
+- On this PC, `Path.write_text` makes CRLF and a Bash heredoc eats backslashes: edit through `read_bytes` and
+  `write_bytes`, the script in a file.
 
-**Start line:** **Model:** Opus, high effort (the user chose Fable for chats 1 to 3).
+**Start line:** **Model:** Opus, high effort.
 `Read docs/tickets/SB-T12-page-readme.md and do it.`
 
 ## Run log
