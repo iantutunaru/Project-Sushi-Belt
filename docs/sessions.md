@@ -30,9 +30,10 @@ learns it; until then the skill's default holds.
   `docs/sessions/frames/`, one file per page load; the status line ends in `frames N` once the PC has taken lines.
   `python tools/frame_read.py <files>` prints where a slow step's time goes. (Round t18r1's `x=lean` and `x=batch`
   switches are gone since the fix.)
-- A round link sends a page's events when a play ends (SB-T17 round 1): what is done after the last play (Home,
-  Shop, a purchase) is not sent if a new address then replaces the page. A row that needs those events ends with
-  one more play on the same page.
+- A round link sends the page's event log within a second of each event (`src/main.ts`, `onLogged`; seen in SB-T11
+  rounds 4 and 5): what is done after the last play (Home, the Shop, a purchase) arrives too. Opening the Collection or
+  Settings logs nothing, so a row about them is shown done only by the user's reply. (SB-T17 round 1 found events sent
+  only when a play ended; that is no longer so.)
 - `node tools/board_shot.mjs <url> <out.png> [ticks]` (SB-T18): a level's opening board, the same on every run;
   `python tools/board_diff.py <before> <after> [<sheet>]` compares two of them pixel by pixel. For a change to how
   the board is drawn that must not change its look: shoot, change, build, shoot, compare.
