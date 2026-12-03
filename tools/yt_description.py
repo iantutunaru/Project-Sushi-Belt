@@ -1,0 +1,214 @@
+"""SB-T22: a YouTube video's description as a signed-out viewer gets it, and whether its links can be clicked.
+
+    python tools/yt_description.py <video id or watch address> [...]      one summary per video
+    python tools/yt_description.py --full <video id> [...]                the summary, then the whole text
+    python tools/yt_description.py --search "<words>" [...]               the first five videos YouTube's search gives
+
+Reads the watch page without cookies of an account (only YouTube's own "consent seen" cookie, which holds nothing
+of a person) and prints: the title, the channel, the views, the description's length in characters and lines, its
+first line, every web address in it with "clickable" or "plain text", its hashtags and its timestamps. A link is
+clickable when the page's own data holds a tap command over it (`commandRuns` in `attributedDescription`); an
+address YouTube prints as text has none.
+Exit code: 0 when every video was read, 1 when one was not (no such video, no description data, a request failed).
+Time limits: 20 s for each wait on a request's connection; 240 s in all, looked at before every request and said
+when the run stops there.
+Env: SB_LIMIT_S, the limit in seconds (0 stops the run before its first request).
+"""
+import json
+import os
+import re
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+T0 = time.time()
+LIMIT = float(os.environ.get("SB_LIMIT_S", 240))
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+      "Chrome/131.0 Safari/537.36")
+
+
+def get(url: str) -> str:
+    req = urllib.request.Request(
+        url, headers={"User-Agent": UA, "Accept-Language": "en", "Cookie": "SOCS=CAI; CONSENT=YES+1"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return r.read().decode("utf-8", "replace")
+
+
+def page_json(html: str, name: str) -> dict | None:
+    """The object the page assigns to `name`, cut out by counting braces outside strings."""
+    m = re.search(name + r"\s*=\s*\{", html)
+    if not m:
+        return None
+    start = m.end() - 1
+    depth = 0
+    in_str = False
+    esc = False
+    for i in range(start, len(html)):
+        c = html[i]
+        if in_str:
+            if esc:
+                esc = False
+            elif c == "\\":
+                esc = True
+            elif c == '"':
+                in_str = False
+        elif c == '"':
+            in_str = True
+        elif c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                try:
+                    return json.loads(html[start:i + 1])
+                except ValueError:
+                    return None
+    return None
+
+
+def find_key(node, key: str):
+    """The first value under `key`, anywhere in the tree."""
+    stack = [node]
+    while stack:
+        n = stack.pop()
+        if isinstance(n, dict):
+            if key in n:
+                return n[key]
+            stack.extend(n.values())
+        elif isinstance(n, list):
+            stack.extend(n)
+    return None
+
+
+def video_id(arg: str) -> str | None:
+    m = re.search(r"(?:v=|youtu\.be/|/shorts/|/embed/)([\w-]{11})", arg)
+    if m:
+        return m.group(1)
+    return arg if re.fullmatch(r"[\w-]{11}", arg) else None
+
+
+def utf16_index(text: str, char_index: int) -> int:
+    """YouTube counts a run's start in UTF-16 units; an emoji is two of them."""
+    return len(text[:char_index].encode("utf-16-le")) // 2
+
+
+def summary(vid: str, full: bool) -> bool:
+    try:
+        html = get(f"https://www.youtube.com/watch?v={vid}&hl=en")
+    except OSError as e:
+        print(f"{vid}: request failed, {e}")
+        return False
+    player = page_json(html, "ytInitialPlayerResponse") or {}
+    details = player.get("videoDetails")
+    if not details:
+        status = (player.get("playabilityStatus") or {}).get("reason", "no video data on the page")
+        print(f"{vid}: not read, {status}")
+        return False
+    text = details.get("shortDescription", "")
+    attributed = find_key(page_json(html, "ytInitialData") or {}, "attributedDescription")
+    if attributed is None and text:
+        print(f"{vid}: not read, the page holds no description data to tell links from text")
+        return False
+    taps = []  # (start, end, kind) in UTF-16 units
+    for run in (attributed or {}).get("commandRuns", []):
+        cmd = (run.get("onTap") or {}).get("innertubeCommand") or {}
+        kind = ("link" if "urlEndpoint" in cmd else "video" if "watchEndpoint" in cmd
+                else "page" if "browseEndpoint" in cmd else "other")
+        taps.append((run["startIndex"], run["startIndex"] + run["length"], kind))
+    # The addresses are read off the plain text. An outside link keeps its text in `content` and has a tap over
+    # it when it is clickable (read on _4atTIHrmrU, 2026-12-03); a link to a YouTube page or a social site may be
+    # redrawn as a chip, and then its text is gone from `content`.
+    urls = re.findall(r"https?://[^\s<>\"]+", text)
+    content = (attributed or {}).get("content", "")
+    lines = text.split("\n")
+    first = next((ln for ln in lines if ln.strip()), "")
+    print(f"== {vid}  {details.get('title')}  |  {details.get('author')}  |  {details.get('viewCount')} views")
+    print(f"   {len(text)} characters, {len(lines)} lines, {sum(1 for ln in lines if ln.strip())} with text")
+    print(f"   first line ({len(first)}): {first}")
+    for u in urls:
+        if u in content:
+            at = utf16_index(content, content.index(u))
+            mark = "clickable" if any(s <= at < e for s, e, _ in taps) else "plain text"
+        else:
+            mark = "redrawn by YouTube, not told apart"
+        print(f"   link: {u}  [{mark}]")
+    if not urls:
+        print("   link: none")
+    tags = re.findall(r"(?<!\w)#[^\s#]+", text)
+    print(f"   hashtags ({len(tags)}): {' '.join(tags)}")
+    stamps = re.findall(r"(?m)^\s*\(?(\d{1,2}:\d{2}(?::\d{2})?)", text)
+    print(f"   timestamps at a line's start ({len(stamps)}): {' '.join(stamps)}")
+    if full:
+        print("   ---- the text ----")
+        for ln in lines:
+            print("   | " + ln)
+        print("   ---- end ----")
+    return True
+
+
+def search(words: str) -> bool:
+    try:
+        html = get("https://www.youtube.com/results?hl=en&search_query=" + urllib.parse.quote_plus(words))
+    except OSError as e:
+        print(f"search '{words}': request failed, {e}")
+        return False
+    data = page_json(html, "ytInitialData")
+    if not data:
+        print(f"search '{words}': no result data on the page")
+        return False
+    found = []
+    stack = [data]
+    while stack:
+        n = stack.pop()
+        if isinstance(n, dict):
+            r = n.get("videoRenderer")
+            if isinstance(r, dict) and r.get("videoId"):
+                title = "".join(x.get("text", "") for x in (r.get("title") or {}).get("runs", []))
+                owner = "".join(x.get("text", "") for x in (r.get("ownerText") or {}).get("runs", []))
+                length = (r.get("lengthText") or {}).get("simpleText", "?")
+                views = (r.get("viewCountText") or {}).get("simpleText", "?")
+                found.append((r["videoId"], title, owner, length, views))
+            stack.extend(n.values())
+        elif isinstance(n, list):
+            stack.extend(reversed(n))
+    print(f"search '{words}': {len(found)} videos, the first five:")
+    for vid, title, owner, length, views in found[:5]:
+        print(f"   {vid}  {title}  |  {owner}  |  {length}  |  {views}")
+    return bool(found)
+
+
+def main() -> int:
+    args = sys.argv[1:]
+    if not args:
+        print(__doc__)
+        return 2
+    full = False
+    ok = True
+    i = 0
+    while i < len(args):
+        if time.time() - T0 >= LIMIT:
+            print(f"stopped at the {LIMIT} s limit before '{args[i]}'")
+            return 1
+        a = args[i]
+        if a == "--full":
+            full = True
+        elif a == "--search":
+            i += 1
+            if i >= len(args):
+                print("--search needs words")
+                return 2
+            ok = search(args[i]) and ok
+        else:
+            vid = video_id(a)
+            if not vid:
+                print(f"{a}: not a video id or a watch address")
+                ok = False
+            else:
+                ok = summary(vid, full) and ok
+        i += 1
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
