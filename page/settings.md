@@ -71,8 +71,8 @@ Picked as T1 on `docs/design/sb-t12-page-themes.png` (SB-T12-Q5). Filled and sav
 editor's own names are BG, BG 2, Text, Link, and under "More options..." Headers, Buttons, BG2 Alpha; the images
 Banner, Background, Embed BG.
 
-**Screenshots (LAYOUT):** "Auto" resolves to hidden on this page, since the game is embedded in it: the five
-screenshots do not show on the PC. The other choices are Sidebar and Hidden; open, see
+**Screenshots (LAYOUT): Sidebar** (SB-T12-Q21). "Auto" resolves to hidden on this page, since the game is
+embedded in it, so the five screenshots would not show on the PC; picked on
 `docs/design/sb-t12-shots-placement.png`.
 
 | Field | Value |

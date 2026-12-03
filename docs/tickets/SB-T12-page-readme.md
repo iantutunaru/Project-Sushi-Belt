@@ -143,6 +143,7 @@ the fresh read (the zip script changes) and the close. The cover, the screenshot
 | SB-T12-Q17 | **The README's author line:** "Built in N days by Ianis Tutunaru, with an AI coding agent writing the code and local AI models making the art and sound"; Credits name the user alone (design, direction, visual picks, playtesting); no contact links, as on the Frogxel README. |
 | SB-T12-Q19 | **The trailer's cut: three parts with a line each** (draft B of three watched on 2026-12-03; the user: "Agree with both"): level 5 played, "Tap a plate to serve the customer who ordered it"; the countdown on level 6, "Clear the belt before it overflows"; a curtain bought in the Collection, "Win coins and decorate your restaurant"; the parts joined by dissolves, the game's paw travelling from tap to tap at a tap every 1.2 s in the first part, the end card, one level loop under all of it; 24.4 s. Why: it is the only draft that shows the pressure and the coins and decor, which a reviewer for a hybrid-casual role looks for; each part stays 6.5 to 9 s and says what it shows. Not taken: A, level 5 in one unbroken take (how four of six store videos of the genre are made, `docs/research/trailer.md`; it shows neither the countdown nor the decor). The lines are drawn into the picture, which bends content-223 (practice): they cannot be switched off or translated. |
 | SB-T12-Q20 | **The trailer's frame: wide, 1920 x 1080**, the game's tall picture in the middle, the logo and the cast on the left, the part's line on the right. Why: itch.io's player is a 16:9 box and all 62 YouTube trailers found on 121 mobile game pages there are wide (`tools/itch_trailer_boxes.py`); the words stand beside the board, not over it. Not taken: C, tall 1080 x 1920 (it fills an upright phone in full screen; in the box it would stand between two bars). The game's picture is the same size in the box either way. The README's GIF stays tall. |
+| SB-T12-Q21 | **The page's screenshots in the Sidebar** (the theme's LAYOUT, Screenshots; chat 4, picked on `docs/design/sb-t12-shots-placement.png`, A). Why: with the game embedded, itch.io's "Auto" hides them on the PC, and a reviewer on a PC would see none; Sidebar shows all five, in order, beside the text. Not taken: B, Auto (hidden). Saved on the draft and read back after a reload. |
 
 ## Handoff
 
@@ -150,7 +151,7 @@ Chat 3 done (2026-12-03): the trailer is researched, redone and picked (Q19, Q20
 (`docs/sessions/SB-T12-r1.md`) is handed to the user.** Nothing is published yet. Chat 4 starts when the user
 brings the round's reply.
 
-**Settled:** SB-T12-Q1 to Q20 (Q14 replaced by Q19). **Open:** nothing.
+**Settled:** SB-T12-Q1 to Q21 (Q14 replaced by Q19). **Open:** nothing.
 **Made and checked in chat 3:** `docs/research/trailer.md`; `page/sushi-parade-trailer.mp4` (24.4 s, wide, not in
 git) and `page/gameplay.gif`; the cut tools (`tools/page_cut.py`, `tools/trailer_probe.py`,
 `tools/itch_trailer_boxes.py`, scene `take5` in `tools/page_video.mjs`); the checklist's R2, R4 and video line; the
@@ -334,7 +335,7 @@ round check's second run (the checklist's "Automatic" section). The zip is still
   [filled]. Not filled: the trailer (no YouTube link yet), "Statement of AI usage (optional)" (a box the list did
   not know; left empty).
 - **Found:** with the game embedded, the theme's Screenshots "Auto" hides the five screenshots on the PC. Sidebar
-  shows them beside the text; previewed, not saved: `docs/design/sb-t12-shots-placement.png`, for the user's pick.
+  shows them beside the text: `docs/design/sb-t12-shots-placement.png`; the user picked Sidebar (Q21), saved.
 - **Played on the draft (PC, Chrome):** Run game opened level 1 with the ring; one tap served the tanuki and the
   next customer sat down. Sound not judged (R6 stays the user's).
 - **GitHub:** still private, 10 commits not pushed. Not made public: R1's read and R3's search for the publisher's
