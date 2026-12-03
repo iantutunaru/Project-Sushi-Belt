@@ -96,7 +96,9 @@ embedded in it, so the five screenshots would not show on the PC; picked on
 | Category | Gaming |
 | Thumbnail | `youtube/trailer-thumbnail.jpg`, uploaded on 2026-12-03 after YouTube had verified the account (Studio, the video, Thumbnail, Options, "Upload file"; SB-T12-Q28) |
 
-**The description** (line two follows line one with no empty line, so a computer shows both before "more"):
+**The description** (line two follows line one with no empty line; measured signed out on 2026-12-03: in a window
+1,366 px wide both show whole before "more"; in one 1,024 px wide line one wraps and the play link loses its last two
+characters, "https://iantutunaru.itch.io/sushi-para"):
 
 ```
 Sushi Parade is a one-tap puzzle game on a sushi belt. Tap a plate and it flies to the customer who ordered it.
@@ -168,8 +170,8 @@ is set to recruiters only), and "Notify network" was off for every save.
 | Field | Value |
 |---|---|
 | Headline | as it was, the same line as the GitHub bio |
-| About | a new part in the second paragraph: "The newest is Sushi Parade, a one-tap sushi belt puzzle for phone browsers. It has 20 levels, and I designed and shipped it in under a week. AI models on my own PC made the art and the music. That is also how I made an endless runner [...]"; the last line: "My code is at github.com/iantutunaru, and four of the games play in the browser from the Featured links above." |
+| About | a new part in the second paragraph, after "That is how I made an endless runner [...] and listings.": "The newest is Sushi Parade, a one-tap sushi belt puzzle for phone browsers. It has 20 levels, and I designed and shipped it in under a week. AI models on my own PC made the art and the music."; the last line: "My code is at github.com/iantutunaru, and four of the games play in the browser from the Featured links above." |
 | Featured, first item | a link to `https://iantutunaru.itch.io/sushi-parade`; title "Sushi Parade: one-tap sushi belt puzzle, free in the browser"; description "Serve every order before the sushi belt overflows. 20 levels, built in under a week with AI." |
-| Projects, new entry | "Sushi Parade: one-tap sushi belt puzzle (browser game)", Nov 2026 to Dec 2026, associated with Independent Game Developer; skills Game Design, Level Design, Rapid Prototyping, Claude Code, AI Pair Programming / AI-Assisted Programming (Level Design is new on the profile: 31 skills, was 30); media: the trailer ("Sushi Parade: gameplay trailer") and the play link ("Sushi Parade: play it in the browser") |
+| Projects, new entry | "Sushi Parade: one-tap sushi belt puzzle (browser game)", Nov 2026 to Dec 2026, associated with the position Independent Game Developer (shown as "Independent projects"); skills Game Design, Level Design, Rapid Prototyping, Claude Code, AI Pair Programming / AI-Assisted Programming (Level Design is new on the profile: 31 skills, was 30); media: the trailer ("Sushi Parade: gameplay trailer") and the play link ("Sushi Parade: play it in the browser") |
 | Experience, Independent Game Developer | the first paragraph: "I design and build games. In the first three here I wrote the C# myself. In the last two an AI coding agent wrote the code."; a fifth item, "Sushi Parade (2026)" |
 | Contact info | as it was |

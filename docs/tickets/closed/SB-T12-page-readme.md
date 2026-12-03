@@ -204,7 +204,7 @@ last run) and bring the README's numbers line, cost table and hours sentence in 
 ports: the note in the tickets index.
 
 **Start line:** **Model:** Opus, high effort.
-`Read docs/tickets/SB-T22-profiles-trailer-text.md and do it.`
+`Read docs/tickets/closed/SB-T22-profiles-trailer-text.md and do it.`
 
 ## Run log
 

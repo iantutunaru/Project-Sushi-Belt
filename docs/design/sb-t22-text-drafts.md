@@ -59,9 +59,13 @@ It stays, the same line as the GitHub bio.
 
 ### About
 
+As set. The fresh read found that the first version's "That is also how I made an endless runner" came right
+after the sentence on the art models and so pointed at them; the user's own sentence "That is how I made" now
+stands before the new part.
+
 I make games. In Unity I write the C# myself. One of those games is a 2D shooter I built alone in 14 days. For a jam game I led a team of seven for 72 hours and wrote the enemy AI and the player attack.
 
-I also build with AI coding agents. In those projects I decide what gets built, test it and accept or reject the result, and the agent writes the code. The newest is Sushi Parade, a one-tap sushi belt puzzle for phone browsers. It has 20 levels, and I designed and shipped it in under a week. AI models on my own PC made the art and the music. That is also how I made an endless runner in Unity and a pipeline that turns property photos and title deeds into appraisals and listings. I built the shared rules that all my projects load the same way.
+I also build with AI coding agents. In those projects I decide what gets built, test it and accept or reject the result, and the agent writes the code. That is how I made an endless runner in Unity and a pipeline that turns property photos and title deeds into appraisals and listings. The newest is Sushi Parade, a one-tap sushi belt puzzle for phone browsers. It has 20 levels, and I designed and shipped it in under a week. AI models on my own PC made the art and the music. I built the shared rules that all my projects load the same way.
 
 I have a first-class BSc in Software Engineering from Swansea University. My day job is in a real estate office in Limassol, Cyprus.
 
@@ -76,9 +80,9 @@ Description: Serve every order before the sushi belt overflows. 20 levels, built
 ### Projects: a new entry
 
 Name: Sushi Parade: one-tap sushi belt puzzle (browser game)
-Dates: Nov 2026 to Dec 2026. Associated with: Independent projects.
+Dates: Nov 2026 to Dec 2026. Associated with: the position Independent Game Developer (the profile shows it as "Associated with Independent projects").
 Skills: Game Design, Level Design, Rapid Prototyping, Claude Code, AI Pair Programming / AI-Assisted Programming.
-Media: the play link and the trailer.
+Media, in the order LinkedIn shows them: the trailer ("Sushi Parade: gameplay trailer", with "24 seconds of play, from the first tap to the end card.") and the play link ("Sushi Parade: play it in the browser", with "Serve every order before the sushi belt overflows. Free, on a phone or a computer.").
 
 A one-tap puzzle for phone browsers, free on itch.io. Plates of sushi ride a belt, and a tap sends a plate to the customer who ordered it. When the belt is full the chef counts down, and a star is lost if no spot is free in time. It has 20 levels, coins, a collection and a restaurant to decorate.
 

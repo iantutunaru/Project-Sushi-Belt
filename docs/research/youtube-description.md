@@ -25,8 +25,14 @@ small games write. A further source is read only if it could change a draft.
 - On the phone web page (`m.youtube.com`, 375 px wide) the closed state shows no description text: the channel,
   the likes, the views, the age and "more". [V] https://m.youtube.com/watch?v=NXypG492LJE
 - The YouTube app's closed state: not measured (no app here). Known gap.
-- [I] So the first line carries what the game is, and the second, with no empty line between, the play link: on a
-  computer both show without a click, and a third line starts to show.
+- [I] So the first line carries what the game is, and the second, with no empty line between, the play link.
+- Measured on our trailer after the new description was saved (line one 111 characters, line two 96): in a window
+  1,366 px wide (the box 912 px) both lines show whole and the third shown line is the empty one; in a window
+  1,024 px wide (the box 616 px) line one wraps after "who", and the play link is on the third line without its
+  last two characters ("https://iantutunaru.itch.io/sushi-para", then "more"). 99 characters of line one fit
+  the 616 px box. [V] https://www.youtube.com/watch?v=qg6dI57UkxM
+- [I] A first line of 99 characters or fewer should leave the whole link on the second shown line at 1,024 px
+  as well; not measured.
 
 ## 2. Links
 
@@ -71,7 +77,8 @@ small games write. A further source is read only if it could change a draft.
   order, each chapter at least 10 seconds long. [V] https://support.google.com/youtube/answer/9884579
 - [I] Our trailer is 24 seconds long (`README.md`), so three chapters of 10 seconds do not fit: no chapters.
 - They are an advanced feature as well. [V] https://support.google.com/youtube/answer/9890437
-- None of the 11 trailers of section 7 has a timestamp. [V]
+- None of the 11 trailers of section 7 has a timestamp, at a line's start (the tool's count) or inside a line
+  (the 11 full texts read). [V]
 
 ## 5. Hashtags
 
@@ -122,7 +129,8 @@ What they share:
   on Steam now:"). [V]
 - **The pitch is one plain sentence:** "X is a [kind of] game where you [do what]" (inbento, Unpacking, Railbound,
   Sushi For Robots, Dorfromantik). The longer ones add one paragraph with a number of levels or puzzles. [V]
-- **Who made it** appears in two (Dorfromantik: the studio; Minami Lane: the music). [V]
+- **Who made it** appears in three (Dorfromantik: the studio; Minami Lane: the music; A Little to the Left: a
+  block about its publisher). [V]
 - **No hashtags, no chapters, no emoji lists** except the two with a shop list (Dorfromantik's hearts, A Little
   to the Left's arrows). [V]
 - [I] Our description today (118 characters: the tagline, then "Play free in your browser:" and the link) is as

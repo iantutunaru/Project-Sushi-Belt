@@ -137,9 +137,9 @@ every `tools/*.probe.ts` (`vitest.probe.config.ts`): a long batch, started in th
   in, at a computer's and a phone's width (`check` is the sheet check's fail case); `pick` copies the chosen
   banner to `page/itch-profile-banner.png`.
 - `yt_description.py` (SB-T22): a YouTube video's description as a signed-out viewer gets it: its length, first
-  line, hashtags, timestamps and every link with "clickable" or "plain text"; `--full` prints the text,
-  `--search "<words>"` the first five videos YouTube's search gives (240 s limit; exit 1 when a video was not
-  read). The read-back for the trailer's description (`docs/research/youtube-description.md`).
+  line, hashtags, a line's leading timestamps and every link with "clickable" or "plain text" (and "shown cut"
+  for a long address); `--full` prints the text, `--search "<words>"` the first five videos YouTube's search
+  gives (240 s limit; exit 1 when a video was not read or a search found nothing, 2 for a wrong call). The read-back for the trailer's description (`docs/research/youtube-description.md`).
 
 ## Cost and chat times
 

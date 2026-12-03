@@ -2,17 +2,22 @@
 
     python tools/yt_description.py <video id or watch address> [...]      one summary per video
     python tools/yt_description.py --full <video id> [...]                the summary, then the whole text
+                                                                          (--full anywhere among the arguments)
     python tools/yt_description.py --search "<words>" [...]               the first five videos YouTube's search gives
 
 Reads the watch page without cookies of an account (only YouTube's own "consent seen" cookie, which holds nothing
 of a person) and prints: the title, the channel, the views, the description's length in characters and lines, its
-first line, every web address in it with "clickable" or "plain text", its hashtags and its timestamps. A link is
+first line, every web address in it with "clickable" or "plain text", its hashtags and the timestamps that start
+a line (the ones chapters are made of). A link is
 clickable when the page's own data holds a tap command over it (`commandRuns` in `attributedDescription`); an
 address YouTube prints as text has none. YouTube shows a long address cut, as its start and three dots ("shown cut"):
-as plain text the viewer then cannot read the whole address.
-Exit code: 0 when every video was read, 1 when one was not (no such video, no description data, a request failed).
-Time limits: 20 s for each wait on a request's connection; 240 s in all, looked at before every request and said
-when the run stops there.
+as plain text the viewer then cannot read the whole address. An address that is in the page's data in neither
+form gets "redrawn by YouTube, not told apart".
+Exit code: 0 when every video was read and every search found a video; 1 when one was not read (no such video, no
+description data, a request failed), a search found nothing, an argument is no video, or the run stopped at its
+limit; 2 for no arguments, --search without words or an SB_LIMIT_S that is no number.
+Time limits: 20 s for each wait on a request's connection; 240 s in all, looked at before every request and after
+every piece of an answer, and said when the run stops there.
 Env: SB_LIMIT_S, the limit in seconds (0 stops the run before its first request).
 """
 import json
@@ -24,7 +29,11 @@ import urllib.parse
 import urllib.request
 
 T0 = time.time()
-LIMIT = float(os.environ.get("SB_LIMIT_S", 240))
+try:
+    LIMIT = float(os.environ.get("SB_LIMIT_S", 240))
+except ValueError:
+    print("SB_LIMIT_S is not a number of seconds")
+    sys.exit(2)
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
       "Chrome/131.0 Safari/537.36")
 
@@ -32,8 +41,16 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like
 def get(url: str) -> str:
     req = urllib.request.Request(
         url, headers={"User-Agent": UA, "Accept-Language": "en", "Cookie": "SOCS=CAI; CONSENT=YES+1"})
+    parts = []
     with urllib.request.urlopen(req, timeout=20) as r:
-        return r.read().decode("utf-8", "replace")
+        while True:
+            if time.time() - T0 >= LIMIT:  # an answer that comes in slow pieces cannot run past the limit
+                raise TimeoutError(f"stopped at the {LIMIT} s limit while reading an answer")
+            piece = r.read(1 << 16)
+            if not piece:
+                break
+            parts.append(piece)
+    return b"".join(parts).decode("utf-8", "replace")
 
 
 def page_json(html: str, name: str) -> dict | None:
@@ -69,7 +86,7 @@ def page_json(html: str, name: str) -> dict | None:
 
 
 def find_key(node, key: str):
-    """The first value under `key`, anywhere in the tree."""
+    """A value under `key`, anywhere in the tree (the one found first by a walk from the tree's end)."""
     stack = [node]
     while stack:
         n = stack.pop()
@@ -107,7 +124,9 @@ def summary(vid: str, full: bool) -> bool:
         print(f"{vid}: not read, {status}")
         return False
     text = details.get("shortDescription", "")
-    attributed = find_key(page_json(html, "ytInitialData") or {}, "attributedDescription")
+    # a watch page holds one description object, under videoSecondaryInfoRenderer (qg6dI57UkxM, NXypG492LJE)
+    secondary = find_key(page_json(html, "ytInitialData") or {}, "videoSecondaryInfoRenderer") or {}
+    attributed = secondary.get("attributedDescription")
     if attributed is None and text:
         print(f"{vid}: not read, the page holds no description data to tell links from text")
         return False
@@ -120,30 +139,35 @@ def summary(vid: str, full: bool) -> bool:
     # The addresses are read off the plain text. An outside link keeps its text in `content`, a long one cut
     # to its start and three dots, and has a tap over it when it is clickable (read on
     # _4atTIHrmrU and KuToi0omqeE, 2026-12-03). A link that is in `content` in neither form is not judged.
-    urls = re.findall(r"https?://[^\s<>\"]+", text)
+    urls = [u.rstrip(").,;:!?'") for u in re.findall(r"https?://[^\s<>\"]+", text)]
     content = (attributed or {}).get("content", "")
     lines = text.split("\n")
     first = next((ln for ln in lines if ln.strip()), "")
     print(f"== {vid}  {details.get('title')}  |  {details.get('author')}  |  {details.get('viewCount')} views")
     print(f"   {len(text)} characters, {len(lines)} lines, {sum(1 for ln in lines if ln.strip())} with text")
     print(f"   first line ({len(first)}): {first}")
+    pos = 0  # the addresses stand in `content` in the text's order: each is looked for after the one before
     for u in urls:
-        cut = None  # a long address is shown as its start and three dots (after 37 and after 42 characters seen)
-        for m in re.finditer(re.escape(u[:20]) + r"[^\s]*?\.\.\.", content):
+        whole = re.compile(re.escape(u) + r"(?![\w/-])").search(content, pos)
+        # a long address is shown as its start and three dots (after 37 and after 42 characters seen)
+        cut = None
+        for m in re.compile(re.escape(u[:20]) + r"[^\s]*?\.\.\.").finditer(content, pos):
             if u.startswith(m.group(0)[:-3]):
-                cut = m.group(0)
-        shown = u if u in content else cut
-        if shown is None:
+                cut = m
+                break
+        found = whole if whole and (cut is None or whole.start() <= cut.start()) else cut
+        if found is None:
             mark = "redrawn by YouTube, not told apart"
         else:
-            at = utf16_index(content, content.index(shown))
+            at = utf16_index(content, found.start())
             mark = "clickable" if any(s <= at < e for s, e, _ in taps) else "plain text"
-            if shown == cut:
-                mark += f", shown cut: {cut}"
+            if found is cut:
+                mark += f", shown cut: {cut.group(0)}"
+            pos = found.end()
         print(f"   link: {u}  [{mark}]")
     if not urls:
         print("   link: none")
-    tags = re.findall(r"(?<!\w)#[^\s#]+", text)
+    tags = re.findall(r"(?<![\w/&])#(?!\d+\b)\w+", text)  # not "#1", not the "#about" of an address
     print(f"   hashtags ({len(tags)}): {' '.join(tags)}")
     stamps = re.findall(r"(?m)^\s*\(?(\d{1,2}:\d{2}(?::\d{2})?)", text)
     print(f"   timestamps at a line's start ({len(stamps)}): {' '.join(stamps)}")
@@ -191,7 +215,7 @@ def main() -> int:
     if not args:
         print(__doc__)
         return 2
-    full = False
+    full = "--full" in args
     ok = True
     i = 0
     while i < len(args):
@@ -200,7 +224,7 @@ def main() -> int:
             return 1
         a = args[i]
         if a == "--full":
-            full = True
+            pass
         elif a == "--search":
             i += 1
             if i >= len(args):
