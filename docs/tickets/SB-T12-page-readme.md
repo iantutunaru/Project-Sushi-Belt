@@ -50,6 +50,18 @@ publishes. The assistant publishes nothing (`AGENTS.md`, Safety).
     run by link: the build does not split visitors itself; the next test, a mock paid continue).
   - No Android phone was at hand (SB-T11-Q1): the user sends the published link to a tester with an Android phone
     before a recruiter gets it; haptics are untested on a device.
+- **The user's reference pages and READMEs (given in chat 1, 2026-12-03), and what they share:**
+  - READMEs (`iantutunaru/Frogxel3D_HTML`, `Anuken/Mindustry`, `4ian/GDevelop`, `pixijs/pixijs`,
+    `mattpocock/skills`; each raw README read): a logo or banner picture first, one line saying what it is, the
+    play or install link at once, a row of links, a large picture, tables for "where things are", long parts
+    folded away, credits and licence last. Frogxel adds a line of numbers and a "Built with AI" section.
+  - itch.io pages at phone width (`the-balthazar.itch.io/sternly-worded-adventures`,
+    `jasonholtdigital.itch.io/mythic-gme-digital`, `shroomychrist-studios.itch.io/bloodmoney-requiem-android`;
+    each page's HTML and a phone-width capture read): a banner image in place of the text title, then the button,
+    the trailer, the screenshots as a strip, then the text; the theme in the game's own colours with a background
+    image; the body font left readable; a short description of 4 to 8 words; the two games' texts 217 and 239
+    words (a hook, two to four short paragraphs, a picture strip inside the text, a list of what is in it, a note
+    on what it needs); Genre, Tags, Average session, Inputs and Accessibility filled in.
 - Hours and cost: `metrics.md`, written by `npm run usage -- --write`.
 - Credits: the art credits list `art/references/CREDITS.md` (written by `tools/credits.py` from `photos.json`: the
   CC BY authors, the two food-icon packs, the CC0 sources as thanks; SB-T10); BiRefNet's licence (the cut-out

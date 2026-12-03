@@ -1,67 +1,69 @@
 <!doctype html>
-<!-- SB-T12: a rough mock-up of the itch.io page in three colour themes, for the option sheet
-     docs/design/sb-t12-page-themes.png. The layout follows itch.io's game page (a banner in place of the title,
-     the game's frame, the text column with the screenshots beside it); the colours are the theme editor's fields
-     (BG, BG2, text, link, button). Open with ?shots=<folder url> so the pictures load; made into a picture by
-     headless Chrome: chrome --headless --screenshot=<out.png> --window-size=1830,1180 <this file's url>. -->
+<!-- SB-T12: a rough mock-up of the itch.io page at phone width in three colour themes, for the option sheet
+     docs/design/sb-t12-page-themes.png. The order of the parts follows itch.io's phone layout as three live pages
+     show it (the ticket's run log, chat 1): a banner in place of the title, the Run game button, the trailer, the
+     screenshots as a strip, then the text. The colours are the theme editor's fields (BG, BG2, text, link, button,
+     background image). The pictures come from art/work/page/ (tools/page_shots.mjs, tools/page_kit.py page-art).
+     Made into a picture by headless Chrome:
+     chrome --headless --allow-file-access-from-files --screenshot=<out.png> --window-size=1330,1560 <this file's url> -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <title>SB-T12 page themes</title>
 <style>
-  body { margin: 0; padding: 20px; background: #fafafa; font: 15px/1.45 Lato, "Segoe UI", sans-serif; display: flex; gap: 30px; }
-  .opt { width: 580px; }
+  body { margin: 0; padding: 20px; background: #fafafa; font: 15px/1.45 Lato, "Segoe UI", sans-serif; display: flex; gap: 40px; }
+  .opt { width: 390px; }
   .opt h2 { font: 600 20px "Segoe UI", sans-serif; margin: 0 0 4px; color: #1b1d2a; }
-  .opt p.fields { font: 13px "Segoe UI", sans-serif; margin: 0 0 10px; color: #444; height: 36px; }
-  .page { background: var(--bg); padding: 0 40px 30px; height: 1000px; overflow: hidden; }
-  .col { background: var(--bg2); color: var(--text); width: 500px; margin: 0 auto; min-height: 1000px; }
-  .banner { text-align: center; padding: 14px 0 6px; }
-  .banner img { height: 120px; }
-  .title { font: 700 30px Lato, "Segoe UI", sans-serif; padding: 22px 20px 10px; }
-  .frame { width: 203px; height: 360px; margin: 6px auto 12px; position: relative; background: #111; }
-  .frame img { width: 100%; height: 100%; display: block; filter: brightness(0.55); }
-  .frame .run { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--button); color: var(--buttonText); font-weight: 700; padding: 9px 16px; border-radius: 4px; white-space: nowrap; }
-  .body { display: flex; gap: 16px; padding: 4px 20px 20px; }
-  .text { flex: 1; }
+  .opt p.fields { font: 13px "Segoe UI", sans-serif; margin: 0 0 10px; color: #444; height: 54px; }
+  .page { background: var(--bg) var(--bgimg, none); padding: 0 10px 20px; height: 1420px; overflow: hidden; }
+  .col { background: var(--bg2); color: var(--text); min-height: 1420px; }
+  .banner img { width: 100%; display: block; }
+  .title { font: 700 28px Lato, "Segoe UI", sans-serif; padding: 18px 16px 4px; }
+  .pad { padding: 12px 16px; }
+  .run { background: var(--button); color: var(--buttonText); font-weight: 700; padding: 9px 16px; border-radius: 4px; display: inline-block; }
+  .sub { opacity: 0.75; font-size: 14px; margin-left: 10px; }
+  .video { height: 207px; background: #111 center/cover; position: relative; }
+  .video::after { content: "▶"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #e62117; color: #fff; padding: 8px 22px; border-radius: 12px; font-size: 22px; }
+  .strip { display: flex; gap: 6px; overflow: hidden; margin-top: 6px; }
+  .strip img { height: 300px; display: block; }
   .text a { color: var(--link); }
-  .text h3 { margin: 12px 0 2px; font-size: 16px; }
+  .text h3 { margin: 14px 0 2px; font-size: 17px; }
   .text p { margin: 0 0 8px; }
-  .side { width: 130px; }
-  .side img { width: 130px; display: block; margin-bottom: 8px; }
+  .text ul { margin: 0 0 8px; padding-left: 22px; }
+  .text img.cast { width: 100%; display: block; margin: 6px 0; }
+  .text img.icon { width: 64px; float: left; margin: 2px 12px 4px 0; }
 </style>
 </head>
 <body>
 <script>
-  const shots = new URLSearchParams(location.search).get('shots') || '../art/work/page/shots';
-  const logo = '../art/sprites/t17/logo.png';
+  const work = '../art/work/page';
   const themes = [
-    { name: 'T1 Paper on indigo', fields: 'BG indigo #202d60 · BG2 paper #f3e8d0 · text #1b1d2a · link #b3261e · button green #2e8b3d · banner: the logo',
-      bg: '#202d60', bg2: '#f3e8d0', text: '#1b1d2a', link: '#b3261e', button: '#2e8b3d', buttonText: '#fff', banner: true },
-    { name: 'T2 Night', fields: 'BG ink #14172a · BG2 indigo #202d60 · text #f3e8d0 · link gold #f2b632 · button gold #f2b632 · banner: the logo',
-      bg: '#14172a', bg2: '#202d60', text: '#f3e8d0', link: '#f2b632', button: '#f2b632', buttonText: '#1b1d2a', banner: true },
-    { name: 'T3 itch.io default', fields: 'BG #eeeeee · BG2 white · text #222222 · link and button red #fa5c5c · the title as text',
-      bg: '#eeeeee', bg2: '#ffffff', text: '#222222', link: '#fa5c5c', button: '#fa5c5c', buttonText: '#fff', banner: false },
+    { name: 'T1 Paper on indigo waves', fields: 'BG indigo #202d60 with the wave tile as background image · BG2 paper #f3e8d0 · text #1b1d2a · link #b3261e · button green #2e8b3d · banner image in place of the title',
+      bg: '#202d60', bgimg: `url(${work}/art/background-tile.png)`, bg2: '#f3e8d0', text: '#1b1d2a', link: '#b3261e', button: '#2e8b3d', buttonText: '#fff', banner: true, icon: 'icon-B-indigo' },
+    { name: 'T2 Night', fields: 'BG ink #14172a · BG2 indigo #202d60 · text #f3e8d0 · link gold #f2b632 · button gold #f2b632 · banner image in place of the title',
+      bg: '#14172a', bg2: '#202d60', text: '#f3e8d0', link: '#f2b632', button: '#f2b632', buttonText: '#1b1d2a', banner: true, icon: 'icon-A-paper' },
+    { name: 'T3 itch.io default', fields: 'BG #eeeeee · BG2 white · text #222222 · link and button red #fa5c5c · the title as text, no banner, no background image',
+      bg: '#eeeeee', bg2: '#ffffff', text: '#222222', link: '#fa5c5c', button: '#fa5c5c', buttonText: '#fff', banner: false, icon: 'icon-B-indigo' },
   ];
   for (const t of themes) {
     const el = document.createElement('div');
     el.className = 'opt';
     el.innerHTML = `<h2>${t.name}</h2><p class="fields">${t.fields}</p>
-      <div class="page" style="--bg:${t.bg};--bg2:${t.bg2};--text:${t.text};--link:${t.link};--button:${t.button};--buttonText:${t.buttonText}">
+      <div class="page" style="--bg:${t.bg};${t.bgimg ? `--bgimg:${t.bgimg};` : ''}--bg2:${t.bg2};--text:${t.text};--link:${t.link};--button:${t.button};--buttonText:${t.buttonText}">
         <div class="col">
-          ${t.banner ? `<div class="banner"><img src="${logo}"></div>` : '<div class="title">Sushi Parade</div>'}
-          <div class="frame"><img src="${shots}/first-level.png"><div class="run">▶ Run game</div></div>
-          <div class="body">
-            <div class="text">
-              <p><b>Tap a plate to send it to the customer who ordered it, before the belt overflows.</b></p>
-              <p>A one-tap conveyor puzzle with 20 levels, a restaurant to decorate and a cast of hungry animals. Plays in the browser, on a phone or with a mouse.</p>
-              <h3>How to play</h3>
-              <p>Tap a plate on the belt. If a customer wants it, it flies to them; if not, it waits on the tray.</p>
-              <h3>How it was made</h3>
-              <p>Built in one week with AI tools. <a href="#">The repository</a> shows the whole process.</p>
-            </div>
-            <div class="side">
-              <img src="${shots}/play-level-8.png"><img src="${shots}/ice-level-9.png">
-            </div>
+          ${t.banner ? `<div class="banner"><img src="${work}/art/banner.png"></div>` : '<div class="title">Sushi Parade</div>'}
+          <div class="pad"><span class="run">▶ Run game</span><span class="sub">Play in your browser</span></div>
+          <div class="video" style="background-image:url(${work}/shots/countdown-level-6.png)"></div>
+          <div class="strip"><img src="${work}/shots/play-level-8.png"><img src="${work}/shots/ice-level-9.png"><img src="${work}/shots/win-level-3.png"></div>
+          <div class="pad text">
+            <img class="icon" src="${work}/covers/${t.icon}.png">
+            <p><b>Serve every order before the sushi belt overflows.</b></p>
+            <p>Plates of sushi ride the belt. Tap a plate and it flies to the customer who ordered it. Tap one nobody wants and it waits on your tray. Let the belt fill up and you lose a star.</p>
+            <img class="cast" src="${work}/art/cast-strip.png">
+            <h3>What is in it</h3>
+            <ul><li>20 levels, from a first tap to three Hard ones</li><li>Frozen plates and linked pairs to work around</li><li>A restaurant to decorate and deluxe dishes to collect</li><li>Sound, music and a cast of hungry animals</li></ul>
+            <h3>How it was made</h3>
+            <p>One person and AI tools, in under a week. <a href="#">The repository</a> shows every step.</p>
           </div>
         </div>
       </div>`;

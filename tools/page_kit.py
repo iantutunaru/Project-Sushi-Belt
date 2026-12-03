@@ -3,6 +3,9 @@
     python tools/page_kit.py shots-sheet <shots-folder> <out.png>   the candidate screenshots on one labelled sheet
     python tools/page_kit.py covers <shots-folder> <out-folder>     the cover options at itch.io's size (630 x 500)
     python tools/page_kit.py icons <out-folder>                     the app icon options, 512 x 512, rounded
+    python tools/page_kit.py page-art <out-folder>                  the page's own pictures: the banner that stands
+                                                                    in for the title (960 x 300), the wave tile
+                                                                    behind the page, the cast strip inside the text
     python tools/page_kit.py covers-sheet <covers-folder> <out.png> the covers at full size and at the size a listing
                                                                     shows (315 x 250), and the icons in that folder
                                                                     at 128 and 64 px, labelled
@@ -146,6 +149,56 @@ def icons(out: Path) -> None:
     print(f"wrote 2 icons to {out}")
 
 
+def wave_tile(r: int = 40, ground=INDIGO, line=(62, 80, 150)) -> Image.Image:
+    """One tile of the seigaiha wave pattern (the logo ribbon's): rows of fans of rings, each row shifted by half."""
+    scale = 4  # drawn large and scaled down, for smooth rings
+    w, h = 2 * r * scale, r * scale
+    canvas = Image.new("RGB", (w * 2, h * 4), ground)
+    d = ImageDraw.Draw(canvas)
+    rr = r * scale
+    # Later rows cover earlier ones, so each fan shows only its upper part.
+    for row in range(-1, 6):
+        cy = row * (h // 2) + h
+        for col in range(-1, 4):
+            cx = col * w + (w // 2 if row % 2 else 0)
+            for k, frac in enumerate((1.0, 0.72, 0.44)):
+                q = round(rr * frac)
+                d.ellipse((cx - q, cy - q, cx + q, cy + q), fill=ground, outline=line, width=3 * scale)
+    tile = canvas.crop((w // 2, h, w // 2 + w, h + h))
+    return tile.resize((2 * r, r), Image.LANCZOS)
+
+
+def tiled(tile: Image.Image, size: tuple[int, int]) -> Image.Image:
+    out = Image.new("RGB", size)
+    for y in range(0, size[1], tile.height):
+        for x in range(0, size[0], tile.width):
+            out.paste(tile, (x, y))
+    return out
+
+
+def page_art(out: Path) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    logo = Image.open(T17 / "logo.png").convert("RGBA")
+    logo = logo.crop(logo.getbbox())
+    tile = wave_tile()
+    tile.save(out / "background-tile.png")
+    # The banner: the logo between two customers on the wave ground.
+    bw, bh = 960, 300
+    banner = tiled(tile, (bw, bh)).convert("RGBA")
+    place(banner, shadowed(sprite(T10 / "cust_fox_happy.png", (210, 250)), 6, 110), 150, bh // 2 + 22)
+    place(banner, shadowed(sprite(T10 / "cust_tanuki_happy.png", (210, 250)), 6, 110), bw - 150, bh // 2 + 22)
+    place(banner, shadowed(fit(logo, (470, 270)), 8, 120), bw // 2, bh // 2)
+    banner.convert("RGB").save(out / "banner.png")
+    # The cast strip: the chef among the five customers, cut out, for a line inside the page's text.
+    names = ["cust_rabbit_happy", "cust_bear", "cust_cat_happy", "chef_mouse_happy", "cust_fox", "cust_tanuki_happy"]
+    cell = 150
+    strip = Image.new("RGBA", (cell * len(names), 180), (0, 0, 0, 0))
+    for i, n in enumerate(names):
+        place(strip, sprite(T10 / f"{n}.png", (140, 170)), i * cell + cell // 2, 90)
+    strip.save(out / "cast-strip.png")
+    print(f"wrote banner.png, background-tile.png and cast-strip.png to {out}")
+
+
 def covers_sheet(folder: Path, out: Path) -> None:
     files = sorted(folder.glob("cover-*.png"))
     pad, cap = 24, 40
@@ -184,6 +237,8 @@ def main() -> None:
         covers(Path(args[0]), Path(args[1]))
     elif cmd == "icons" and len(args) == 1:
         icons(Path(args[0]))
+    elif cmd == "page-art" and len(args) == 1:
+        page_art(Path(args[0]))
     elif cmd == "covers-sheet" and len(args) == 2:
         covers_sheet(Path(args[0]), Path(args[1]))
     else:
