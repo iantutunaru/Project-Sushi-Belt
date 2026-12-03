@@ -25,3 +25,6 @@ node_modules/
 dist/
 dist-itch/
 dist-alt/
+
+# SB-T12: the page video is uploaded to YouTube by the user, not kept in git (SB-T12-Q10)
+page/*.mp4

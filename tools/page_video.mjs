@@ -9,7 +9,11 @@
 //   Each scene gives <scene>.webm (as recorded), <scene>.mp4 (H.264 and AAC, by ffmpeg) and <scene>.taps.json.
 //
 // Needs the page's ?test hook and ffmpeg on the PATH. Env: SB_CHROME, SB_HEADED=1 (a visible window, where the
-// headless one draws too slowly), SB_SILENT=1 (Sound and Music off in the saved state: the clip must then fail). The window is muted; the sound still reaches the recording.
+// headless one draws too slowly), SB_SILENT=1 (Sound and Music off in the saved state: the clip must then fail),
+// SB_NOMUSIC=1 (the music files are never downloaded, so a clip holds the effects alone and the cut lays one
+// unbroken loop under them, tools/page_cut.py; a scene where a loop plays all the same fails) and SB_NOMUSIC=noblock
+// (the same demand without the block: every scene must then fail). The window is muted; the sound still reaches the
+// recording.
 // Time limit: 60 s a scene. Exit 1 when a scene's clip has no picture or no sound.
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -23,6 +27,8 @@ const W = 360, H = 640, SCALE = 3;
 const LIMIT_MS = 60_000;
 /** SB_SILENT=1 starts a scene with Sound and Music off: the fail case of the sound check below. */
 const SILENT = !!process.env.SB_SILENT;
+/** SB_NOMUSIC: no loop may play in a clip; '1' also blocks the music files, 'noblock' is the fail case. */
+const NOMUSIC = process.env.SB_NOMUSIC ?? '';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const DISHES = ['california', 'salmonNigiri', 'salmonAvocado', 'philadelphia', 'shrimpTempura', 'dragon'];
@@ -49,7 +55,7 @@ const save = (level, coins, decor, inLevel) => ({
 const SCENES = {
   first: { fresh: true, gap: 900, steps: [['wait', 2600], ['play', 7000]] },
   order: { save: save(4, 60, STARTED, true), gap: 620, steps: [['wait', 600], ['play', 11000]] },
-  blocker: { save: save(9, 150, DECORATED, true), gap: 620, steps: [['wait', 600], ['play', 12000]] },
+  blocker: { save: save(9, 150, DECORATED, true), gap: 620, steps: [['wait', 600], ['play', 16000]] },
   nearFail: { save: save(6, 90, DECORATED, true), gap: 420, steps: [['tapPlate'], ['until', 'warning', 40000], ['idle', 2500], ['play', 6000]] },
   win: { save: save(3, 45, STARTED, true), gap: 520, steps: [['until', 'won', 50000], ['wait', 4500]] },
   purchase: { save: save(9, 150, DECORATED, false), gap: 0, steps: [['wait', 1200], ['tap', 'collection'], ['wait', 900], ['tap', 'tabDecor'], ['wait', 900], ['tap', 'item:decor:curtain:0'], ['wait', 1500], ['tap', 'close'], ['wait', 2000]] },
@@ -84,6 +90,7 @@ const send = (method, params = {}) => new Promise((res) => { pending.set(++id, r
 const evaluate = async (expr, awaitPromise = false) => (await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise })).result?.value;
 await send('Page.enable');
 await send('Runtime.enable');
+if (NOMUSIC === '1') { await send('Network.enable'); await send('Network.setBlockedURLs', { urls: ['*music_*'] }); }
 await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: SCALE, mobile: true });
 await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
 
@@ -177,6 +184,7 @@ for (const name of names) {
       }
     }
   }
+  const loop = await evaluate('(() => { const a = __sb.audio(); return a.music ?? (a.loaded.length ? "loaded:" + a.loaded.join("+") : null); })()');
   const size = await evaluate('__rec.stop()', true);
   const seconds = (Date.now() - t0) / 1000;
   const buf = Buffer.alloc(size);
@@ -199,9 +207,10 @@ for (const name of names) {
   const peak = /max_volume: (-?[\d.]+|-inf) dB/.exec(loud.stderr)?.[1];
   const sized = /width=(\d+)\s+height=(\d+)/.exec(probe.stdout);
   const hasSound = peak !== undefined && peak !== '-inf' && Number(peak) > -60;
-  const ok = frames > seconds * 20 && hasSound && conv.status === 0;
+  const musicOk = !NOMUSIC || loop === null;
+  const ok = frames > seconds * 20 && hasSound && conv.status === 0 && musicOk;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${seconds.toFixed(1)} s, ${mime}, ${(size / 1e6).toFixed(1)} MB, ${sized ? sized[1] + ' x ' + sized[2] : '?'}, `
-    + `${frames} frames (${(frames / seconds).toFixed(1)} a second), sound mean ${mean ?? 'none'} dB peak ${peak ?? 'none'} dB, ${taps.length} taps`
+    + `${frames} frames (${(frames / seconds).toFixed(1)} a second), sound mean ${mean ?? 'none'} dB peak ${peak ?? 'none'} dB, loop ${loop ?? 'none'}, ${taps.length} taps`
     + (conv.status === 0 ? '' : `, ffmpeg: ${conv.stderr?.slice(0, 200)}`));
   if (!ok) failed.push(name);
 }
@@ -209,5 +218,5 @@ ws.close();
 proc.kill();
 await sleep(400);
 try { rmSync(profile, { recursive: true, force: true }); } catch { /* Chrome may hold files */ }
-if (failed.length) console.error(`no picture or no sound: ${failed.join(', ')}`);
+if (failed.length) console.error(`no picture, no sound${NOMUSIC ? ' or a music loop' : ''}: ${failed.join(', ')}`);
 process.exit(failed.length ? 1 : 0);

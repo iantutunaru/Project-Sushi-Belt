@@ -111,7 +111,11 @@ every `tools/*.probe.ts` (`vitest.probe.config.ts`): a long batch, started in th
 - `page_shots.mjs` (SB-T12): the page kit's screenshots from a build at 1080 x 1920, each from a saved state (a
   decorated restaurant, a later level, a countdown, the Win panel, Home and its panels).
 - `page_video.mjs` (SB-T12): gameplay clips recorded by the build itself in Chrome (the canvas and the game's own
-  sound), played by a script at 1080 x 1920; the taps' times and places beside each clip.
+  sound), played by a script at 1080 x 1920; the taps' times and places beside each clip. `SB_NOMUSIC=1` records
+  without the music loops, for the cut.
+- `page_cut.py` (SB-T12): the page's video cut from those clips (the six scenes, a mark at every tap, the end
+  card, one level loop under all of it), `page/sushi-parade-trailer.mp4`, and the README's `page/gameplay.gif`;
+  fails unless the video is 20 to 30 s, 1080 x 1920, with sound.
 - `page_kit.py` (SB-T12): the candidate screenshots on one sheet, the cover and app icon options and their sheet,
   the page's banner, wave tile and cast strip.
   `page_theme_mock.html`: the itch.io page in three colour themes, for the option sheet.
