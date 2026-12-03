@@ -130,3 +130,18 @@ On commit b8a89cc (the game's code unchanged since SB-T11's close, 4b35c29):
   ring; no black frame or jump at the dissolves; the music to the end without a gap or a click; the GIF (6.0 s,
   level 5, five taps). Cannot tell from here: whether you heard the sound's fault on the phone; the publisher's
   name (R3). The recut's sound was not checked by a second helper: R2 asks you to listen.
+
+## Results (2026-12-03)
+
+The user's reply, in SB-T12's chat 5: "all tests pass" (R1, R2, R6 and R7), with the OK for the assistant to
+upload the trailer and to publish the repo and the page.
+
+| Row | Result |
+|---|---|
+| R1, R2 | pass (the user) |
+| R3 | the user force-pushed the rewritten history (chat 4 had found the name by R3's search). GitHub still served the old commits, so the history went to a new repo, public since chat 5 (SB-T12-Q24) |
+| R4 | done by the assistant: `https://youtu.be/qg6dI57UkxM`, Public (SB-T12-Q26) |
+| R5 | done by the assistant in chat 4 |
+| R6, R7 | pass (the user) |
+| R8 | done by the assistant: Public; signed out the page answers with its title, banner, the trailer's player, Run game and five screenshots |
+| R9 | open: the user's recording, for chat 6 |

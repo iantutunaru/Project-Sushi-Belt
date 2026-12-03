@@ -1,6 +1,6 @@
 # SB-T12 itch.io page and README
 
-**Model:** Opus, high effort. **Size:** 2 chats (SB-T20-Q14; was 1); 3 planned since chat 1 (SB-T12-Q13), 4 since chat 2 (Q18), 5 since chat 4 (the history rewrite, Q22).
+**Model:** Opus, high effort. **Size:** 2 chats (SB-T20-Q14; was 1); 3 planned since chat 1 (SB-T12-Q13), 4 since chat 2 (Q18), 5 since chat 4 (the history rewrite, Q22), 6 since chat 5 (GitHub kept the old history, the YouTube channel pulled in by the user, the fresh read's findings; R9 is still the user's).
 **Depends on:** SB-T11 (the release check passed), SB-T05 (the usage tool). **Settles:** criteria 8 and 9: a
 store-style itch.io page, published by the user, and the README of the public repo.
 
@@ -65,9 +65,9 @@ publishes. The assistant publishes nothing (`AGENTS.md`, Safety).
 - Hours and cost: `metrics.md`, written by `npm run usage -- --write`.
 - Credits: the art credits list `art/references/CREDITS.md` (written by `tools/credits.py` from `photos.json`: the
   CC BY authors, the two food-icon packs, the CC0 sources as thanks; SB-T10); BiRefNet's licence (the cut-out
-  model) is not yet recorded in `docs/research/model-licences.md`; the audio credits: `art/audio/CREDITS.md`
+  model) is recorded in `docs/research/model-licences.md` since chat 1; the audio credits: `art/audio/CREDITS.md`
   (SB-T09-Q7: Kenney's CC0 packs, the sounds made for the game, the two loops made with ACE-Step 1.5, MIT; ACE-Step
-  is not yet in `model-licences.md` either, its licence is in `docs/research/audio-sources.md`); the AI models and
+  is in `model-licences.md` too since chat 1, its licence also in `docs/research/audio-sources.md`); the AI models and
   their licences (`docs/research/model-licences.md`, SB-Q11).
 - Sound (SB-T09 Done when 4): the README says there are no haptics on the iPhone (iOS browsers have no vibration,
   SB-T04); where a browser can vibrate, a served dish buzzes briefly and the countdown's start buzzes twice, with
@@ -140,65 +140,78 @@ the fresh read (the zip script changes) and the close. The cover, the screenshot
 | SB-T12-Q18 | **The trailer is redone after research; four chats** (the user, 2026-12-03, after watching chat 2's cut on the phone: "kind of insane with hard cuts and it's hard to understand what's going on"; "do some research first and then redo the trailer"). Q14 is open again; Q12 stands. Chat 3: the research, two or three cuts to watch, the pick, the round handed over. Chat 4, after the round: the live address, the first tap on the live page, the fresh read, the close (ticket rule 3). |
 | SB-T12-Q15 | **The page's tags, in this order:** Casual, Cute, Food, Animals, Touch-Friendly, Sorting, Singleplayer, 2D; Short and Colorful as spares if the page takes ten (each tag's page on itch.io read on 2026-12-03, 461 to 457,173 games). Genre: Puzzle. Whether the AI disclosure's own tags count toward the ten: not known. |
 | SB-T12-Q16 | **Release status Released; comments on; accessibility: Color-blind friendly and One button; average session A few minutes.** ("Interactive tutorial" left out: only levels 1 and 2 have the ring and the hand, chat 2's round check.) Color-blind friendly rests on rules section 2 (one colour and one silhouette per dish; worst pair 17.3 under simulation against a bar of 10). "Interactive tutorial" only if the code shows that levels 1 to 5 guide the first taps. The option names other than "In development" are from memory: the settings list marks them for the user to match on the edit page. |
-| SB-T12-Q17 | **The README's author line:** "Built in N days by Ianis Tutunaru, with an AI coding agent writing the code and local AI models making the art and sound"; Credits name the user alone (design, direction, visual picks, playtesting); no contact links, as on the Frogxel README. |
+| SB-T12-Q17 | **The README's author line:** "Built in N days by Ianis Tutunaru, with an AI coding agent writing the code and local AI models making the art and sound"; Credits name the user alone (design, direction, visual picks, playtesting); no contact links, as on the Frogxel README. The README says "the art and the music", not "sound": the sound effects are Kenney's and a script's (R1; the fresh read's finding 8). |
 | SB-T12-Q19 | **The trailer's cut: three parts with a line each** (draft B of three watched on 2026-12-03; the user: "Agree with both"): level 5 played, "Tap a plate to serve the customer who ordered it"; the countdown on level 6, "Clear the belt before it overflows"; a curtain bought in the Collection, "Win coins and decorate your restaurant"; the parts joined by dissolves, the game's paw travelling from tap to tap at a tap every 1.2 s in the first part, the end card, one level loop under all of it; 24.4 s. Why: it is the only draft that shows the pressure and the coins and decor, which a reviewer for a hybrid-casual role looks for; each part stays 6.5 to 9 s and says what it shows. Not taken: A, level 5 in one unbroken take (how four of six store videos of the genre are made, `docs/research/trailer.md`; it shows neither the countdown nor the decor). The lines are drawn into the picture, which bends content-223 (practice): they cannot be switched off or translated. |
 | SB-T12-Q20 | **The trailer's frame: wide, 1920 x 1080**, the game's tall picture in the middle, the logo and the cast on the left, the part's line on the right. Why: itch.io's player is a 16:9 box and all 62 YouTube trailers found on 121 mobile game pages there are wide (`tools/itch_trailer_boxes.py`); the words stand beside the board, not over it. Not taken: C, tall 1080 x 1920 (it fills an upright phone in full screen; in the box it would stand between two bars). The game's picture is the same size in the box either way. The README's GIF stays tall. |
 | SB-T12-Q21 | **The page's screenshots in the Sidebar** (the theme's LAYOUT, Screenshots; chat 4, picked on `docs/design/sb-t12-shots-placement.png`, A). Why: with the game embedded, itch.io's "Auto" hides them on the PC, and a reviewer on a PC would see none; Sidebar shows all five, in order, beside the text. Not taken: B, Auto (hidden). Saved on the draft and read back after a reload. |
 | SB-T12-Q22 | **The publisher's name is taken out of the whole history, which is rewritten** (chat 4). R3's search found it in two commits (30 Nov and 1 Dec; no commit message), in three lines of two research files that are still there: a link to the publisher's own blog post, a claim citing them, and their name in a list of five publishers. Every commit since 30 Nov is rewritten with `git-filter-repo` (MIT), the old history kept as a bundle outside the repo, the commit ids the docs quote updated in one commit, and the user force-pushes the private repo before making it public. Not taken: one fresh public commit (the commit trail is lost); today's files only (the old commits keep the name, against `AGENTS.md`, Safety). |
 | SB-T12-Q23 | **The three lines keep their findings, with the source withheld** (chat 4): the link becomes "a hybrid-casual publisher's blog post on difficulty in hybrid puzzles", noted as withheld under the naming rule; the list becomes "five hybrid-casual publishers". Not taken: dropping the claims that rest on that post (one of them is about 100 levels for a first release). |
+| SB-T12-Q24 | **The rewritten history goes to a new GitHub repo; the old one is renamed and stays private** (chat 5). After the user's force push GitHub still served the old commits: its Activity page listed the force push with the old tip, and both old research files came back from GitHub by that id. Made public like that, anyone could have opened them. The old repo is now `Project-Sushi-Belt-old` (private, nothing deleted; the user deletes it when they like), the new `Project-Sushi-Belt` holds only the rewritten history and is public under the same address. Not taken: deleting and recreating (cannot be undone), public as it was (the name reachable). The user's "publish Git" covered the assistant's push and the switch to Public in chat 5. |
+| SB-T12-Q25 | **The YouTube channel keeps the user's name, "Ianis Tutunaru"** (the user asked whether to pick another). The channel's job is the portfolio: the CV, the itch.io page and the README carry that name. A studio name is for an audience of players across several games; YouTube allows the change later. |
+| SB-T12-Q26 | **The trailer is Public and is the channel's trailer for new visitors** (the Home tab switched on, a "Channel trailer" section added). Not taken: Unlisted (the channel would stay empty). |
+| SB-T12-Q27 | **The channel banner: A, the game** (the logo between the fox and the tanuki, the rest of the cast on a computer's width; `docs/design/sb-t12-channel-banners.png`, `page/youtube/channel-banner.png`). YouTube prints the name under the banner, so B (name, line, logo) would say it twice; B's layout is for when a second game ships. Not taken: C, the cast alone. |
+| SB-T12-Q28 | **The trailer's thumbnail: 1, serving** (`docs/design/sb-t12-video-thumbs.png`). YouTube takes an uploaded thumbnail only from an account with a verified phone number ("To add custom thumbnails, verify your phone number"), which is the user's step; set instead: YouTube's own first frame, the same scene (the paw on a plate, the same line). The exact picked frame is `page/youtube/trailer-thumbnail.jpg`, for after the user verifies. Not taken: 2 the countdown, 3 the end card. |
+| SB-T12-Q29 | **The channel's About text and links as drafted**: two short paragraphs (who, how the games are built, Sushi Parade free in the browser); links "Play Sushi Parade" (the itch.io page) and "Source code" (the repo); no contact email. The text is in `page/settings.md`, "YouTube". |
+| SB-T12-Q30 | **The itch.io display name is "Ianis Tutunaru"** (was "Ianon"), so the page, the README and the CV carry one name; the address `iantutunaru.itch.io` stays. It signs all the user's itch.io projects. |
 
 ## Handoff
 
-Chat 4 done (2026-12-03): the itch.io draft is filled in and saved, still a **Draft** (R5 is done; the user's OK
-to use their Chrome for the itch.io and GitHub pages). R3's search found the publisher's name in the history; the
-history was rewritten without it (Q22, Q23). The ticket needs a fifth chat. Nothing is public yet.
+Chat 5 done (2026-12-03): **everything is public.** The itch.io page (`https://iantutunaru.itch.io/sushi-parade`,
+indexed: first result for its title, signed out), the repo (`https://github.com/iantutunaru/Project-Sushi-Belt`, a
+new repo with the rewritten history only, Q24), the trailer (`https://youtu.be/qg6dI57UkxM`, Public) and the
+user's YouTube channel (banner, About, links, the trailer on its Home tab; Q25 to Q29). The README has the
+trailer link and today's numbers. The ticket needs a sixth chat: R9 and five findings of the fresh read.
 
-**Settled:** SB-T12-Q1 to Q23 (Q14 replaced by Q19). **Open:** nothing.
+**Settled:** SB-T12-Q1 to Q30 (Q14 replaced by Q19). **Open:** nothing.
 
-**Waiting on the user** (the round `docs/sessions/SB-T12-r1.md`; R5 no longer theirs):
-- `git push --force-with-lease origin main` (the rewritten history; GitHub still holds the old one).
-- R1 (read the README and page text), R2 (the trailer with sound), R4 (YouTube upload: not covered by the OK; the
-  assistant may do it only if the user says so), R6 and R7 (the save and reload checks on the draft, PC and iPhone).
+**Waiting on the user:**
+- **R9** of `docs/sessions/SB-T12-r1.md`: the iPhone screen recording of two first loads of the live page,
+  `SB-T12-r1-R9-first-tap.mp4`. Chat 6 cannot close without it.
+- Optional: verify the phone number on YouTube (Studio asks for it at "Upload file" under Thumbnail), then
+  upload `page/youtube/trailer-thumbnail.jpg`; today the thumbnail is YouTube's own frame of the same scene (Q28).
+- When they like: delete `iantutunaru/Project-Sushi-Belt-old` (private, holds the old history with the name) and
+  the backup bundle `E:\Documents\Claude\Games for CV\Sushi-Belt-history-before-rewrite-2026-12-03.bundle`.
+- Send the page's link to friends and family with the two questions at the end of `page/page-text.md`, and to
+  a tester with an Android phone before a recruiter gets it (SB-T11-Q1, Q7).
 
-**Left for chat 5, in this order:**
+**Left for chat 6, in this order:**
 
-1. **The reply:** a failed row gets its fix first. A text fix after the push is a normal commit and push.
-2. **Check the push:** `git fetch origin`, then `git rev-parse origin/main` equals `main`'s id at the push; then
-   the user runs R3's two searches once more with `origin/main` in place of `--all` (both print nothing). Chat 4
-   searched every spelling of the name: none in the rewritten history, all in the backup bundle.
-3. **GitHub public** (in Chrome, the OK given): Settings, Danger Zone, Change repository visibility, Public. Then
-   the repo's front page signed out (`curl -s` the page: banner, GIF, three screenshots in the HTML).
-4. **The YouTube link** into itch.io's "Gameplay video or trailer" field (Edit game) and into `README.md`, line
-   27 (`<!-- VIDEO: ... -->`: the GIF links to the video); `python tools/readme_links.py` again.
-5. **Publish** once R6 and R7 passed: Edit game, Visibility & access, Public, Save. R8: the page signed out
-   (`curl -s https://iantutunaru.itch.io/sushi-parade`: title, banner, the trailer's iframe). Then the user's R9.
-   "Built in under a week" (page text) holds while the page is published by 6 December 2026.
-6. **Done when 7:** the time from the load to the first tap, twice, off R9's screen recording
+1. **Done when 7:** the time from the load to the first tap, twice, off R9's recording
    (`python tools/trailer_probe.py <recording> art/work/page/probe r9`).
-7. `npm run usage -- --write`; the README's numbers line and cost table from the new `metrics.md`.
-8. **The fresh read:** `git diff 4b35c29..HEAD` (4b35c29 is SB-T11's close, was be020e2 before the rewrite) to
-   the scratch folder, to the `checker` with this ticket; every finding checked; tokens and counts in the run log.
-9. **The close:** a Result section (criteria 7, 8, 9 and 11; criterion 9's setup-repo link not met as written, Q7),
-   the index, the ticket to `closed/`, SB-T13 ready.
+2. **The fresh read's open findings** (all 16 are summed up in the run log, chat 5; the open ones in full here):
+   - Finding 1, true, not fixed: `tools/page_video.mjs` prints `ok` for a clip whose scene never reached its
+     moment (`until` only stops at its time limit, line 164; a missing button is only logged, line 170; `ok`, line
+     214, does not ask). Fix: a scene fails when an `until` runs out or a button is missing. Pass case: `take5`
+     on the preview build; fail case: an `until 'won'` with a limit too short to win.
+   - Finding 9, a lead: `page_shots.mjs` and `page_video.mjs` leave headless Chrome running when they throw
+     (a null plate, a game that never boots); `send()` has no time limit; fixed ports 9338 and 9339.
+   - Findings 12 and 13, docstrings: `itch_trailer_boxes.py` says "240 s in all" but checks only between game
+     pages; `page_video.mjs` says `SB_SILENT=1` fails every clip, but the scene `first` starts fresh and keeps
+     its sound.
+   - Then a short second read by the `checker`: `git diff 12eca51..HEAD` (12eca51 is where the first read stood).
+3. `npm run usage -- --write`; the README's numbers line, cost table and hours sentence from the new `metrics.md`
+   (now 67 chats, $593, 71.4 h; chat 5 was still running when they were read).
+4. **Local cleanup:** `git reflog expire --expire=now --all`, `git gc --prune=now` (the old commits are still in
+   the local object store; nothing pushes them). The bundle is the backup.
+5. **The close:** a Result section (criteria 7, 8, 9 and 11; criterion 9's setup-repo link not met as written,
+   Q7), the index, the ticket to `closed/`, SB-T13 ready; the user pushes, or says the chat may.
 
 **Gotchas:**
-- **The history was rewritten:** every commit id from 30 November on changed; old ids from chats 1 to 4 (in this
-  chat's memory or old notes) are dead. Old to new: `.git/filter-repo/commit-map` (local). The backup with the old
-  history, name included: `E:\Documents\Claude\Games for CV\Sushi-Belt-history-before-rewrite-2026-12-03.bundle`
-  (203 MB, outside the repo): never push, share or commit it; the user may delete it.
-- Until the force push, the local `origin/main` is the old history (with the name). After it: `git fetch origin`,
-  `git reflog expire --expire=now --all`, `git gc --prune=now`.
-- The name never goes into a file or commit, nor a search pattern that spells it: the user runs any search for it.
-- itch.io in Chrome: file inputs are made on click, so patch `HTMLInputElement.prototype.click` to keep the input,
-  move it into `body`, give it an `aria-label`, find it, then `file_upload`. The description box is Redactor 2:
-  `jQuery(textarea).redactor('code.set', html)` then `'code.sync'`. Tags and metadata boxes: type, Enter. Theme
-  colours: triple-click, type, Tab. Read every field back after a reload.
-- Found on the draft: Orientation was Default, Pricing "$0 or donate" (both fixed); a box "Statement of AI usage
-  (optional)" left empty; the theme's Screenshots "Auto" hides them when the game is embedded, so Sidebar (Q21).
+- **Pushing:** the user's OK to push and publish ("publish Git and Itch") was given for chat 5. Chat 6 commits
+  and asks, or the user pushes. `main` tracks `origin/main` on the new repo.
+- The name never goes into a file or commit, nor a search pattern that spells it. Commit ids from before the
+  rewrite are dead (`.git/filter-repo/commit-map`).
+- **YouTube Studio in Chrome:** screenshots of the tab time out, so read the page by script. A file over 10 MB
+  goes in as two parts into two scratch inputs, joined in the page (`new File([a, b], ...)`, its sha256 checked)
+  and given to `input[name=Filedata]` with a `change` event. The Home tab's trailer: switch "Show Home Tab" on,
+  "Add section", "Channel trailer". An uploaded thumbnail needs the verified phone (Q28).
+- **itch.io in Chrome:** chat 4's tricks stand (file inputs made on click; the description is Redactor 2; read
+  every field back after a reload). itch.io's indexing rules: `https://itch.io/docs/creators/getting-indexed`
+  (the user's link; the publish date is fixed at 2026-12-03; devlog posts lift a page, Q11 declined one).
+- "Built in under a week" (page text) holds: published on 3 December 2026.
 - `check_text.py` and `audit_text.py` are in `~/.claude/skills/writing-check/`, not `tools/`.
-- An https page cannot send to the PC: the live page's first tap comes from R9's recording.
 - On this PC, `Path.write_text` makes CRLF and a Bash heredoc eats backslashes: edit through `read_bytes` and
-  `write_bytes`, the script in a file.
+  `write_bytes`, the script in a file. `Path.resolve()` hands back a file's real upper and lower case.
 
 **Start line:** **Model:** Opus, high effort.
 `Read docs/tickets/SB-T12-page-readme.md and do it.`
@@ -361,3 +374,56 @@ history was rewritten without it (Q22, Q23). The ticket needs a fifth chat. Noth
   mapped to the new ones from filter-repo's commit map (each a word that is the prefix of exactly one rewritten
   commit; a second run finds none left); `npm test` 137 passed, the typecheck clean. The remote `origin` was
   removed by the tool and added again; the user force-pushes.
+
+### Chat 5 (2026-12-03, Fable 5.2, high effort)
+
+- **Model:** the header asks for Opus; the user asked for Fable in the first message. One other chat had written in
+  the checkout in the last 30 minutes (the start hook); the tree was clean, the last commit chat 4's.
+- **The user's reply and OKs:** "all tests pass" (R1, R2, R6, R7; R3's push was the user's force push); "you have
+  my permission to upload the video to my YouTube channel and publish Git and Itch"; "can you also
+  beautify/finish setting up my YouTube channel?" (work pulled into the ticket by the user; the size raised to 6).
+- **The push checked:** GitHub's `main` was the rewritten 1862586, an ancestor of local `main`. **But GitHub still
+  served the old history:** its activity list showed the force push with the old tip be020e2, and the API gave
+  back that commit, the first rewritten one's old twin, and both old research files at the old tip (their blob
+  ids equal the local old ones, not the rewritten ones). GitHub's help page on removing data says Support only
+  helps where the data cannot be made harmless otherwise. Q24: the old repo renamed `Project-Sushi-Belt-old`
+  (private), a new `Project-Sushi-Belt` created (a new repo id), `main` pushed, then Public. Checked on the new
+  repo: its tip equals local `main`; its activity is one branch creation; the two old commit ids give "No commit
+  found" (422) by the API and 404 signed out, while a rewritten commit gives 200 and the old repo still finds the
+  old tip; signed out the front page shows the banner, the GIF, three screenshots, the play and trailer links;
+  the old repo's address gives 404 signed out.
+- **The trailer on YouTube** (`https://youtu.be/qg6dI57UkxM`): the 11.8 MB file went in as two parts joined in the
+  page, sent on only when its sha256 matched the file's; title and description from `page/settings.md`, not made
+  for kids, no paid promotion, "No" to the altered-content question (it asks about realistic footage), category
+  Gaming; Unlisted first, Public after Q26. Signed out, YouTube's oEmbed answers 200 with the title; a made-up id
+  400. The thumbnail: Q28 (the served picture equals YouTube's frame 1, difference 0.0; frames 2 and 3: 13.3, 18.4).
+- **The itch.io page published** with the trailer's address; read back after a reload. Signed out: 200, the title,
+  the banner, the trailer's iframe, Run game, five screenshots, no draft notice; a made-up address 404. The
+  display name changed (Q30). The user's link to itch.io's indexing page, read in this chat: the page meets its
+  conditions and is the first result for "Sushi Parade", signed out.
+- **The YouTube channel** (found: name, handle and picture set; no banner, description, links or videos):
+  `tools/channel_kit.py` drew three banners and three thumbnail frames and their sheets; the safe-area check
+  failed the first layout and fails its fail case (`check`: exit 1). One round with the grilling skill, Q24 to
+  Q30, all as recommended. Set and published: banner A, the About text, two links, the Home tab with the trailer.
+  Signed out the channel page holds the banner, the text, both links and the trailer's player.
+- **The README:** the trailer link (a text link and the GIF), the numbers from `npm run usage -- --write` (67
+  chats, $593.23, wall 71.4 h: model 29.7, tools 11.1, user 22.9; $30.11 a ticket), 232 commits, 31 rounds.
+- **Helper:** checker, the fresh read of `git diff 4b35c29..12eca51`: 164.4k tokens, 43 tool calls, 6.1 min; 16
+  findings, no publisher name anywhere. 12 true and fixed here: (2) `page_cut.py` passed a part that ends past
+  its clip; the helper expected a short picture, the run showed a frozen last frame under padded silence, so the
+  fix compares the part's end with the clip's length (9.0 to 19.5 s of an 18.3 s clip: exit 1; the page's cut
+  again: ok); (3) `page_kit.py readme` took every PNG in `page/screenshots` (now the five numbered; a stray PNG:
+  still 5) and `page/README.md` did not say the picks are copied by hand; (4) the README said the style model's
+  training set used two icon packs: `art/pipeline/seed_jobs.py` and `SOURCES.md` show five icons of one, the other
+  a look reference (README, `credits.py`, `CREDITS.md`); (5) `readme_links.py` passed a wrong-case path on
+  Windows (now MISSING, exit 1; the right one passes); (6) the alt text "counts down from five" against the
+  rule's 6; (7) 30 rounds, 31 files; (8) Q17's wording; (10) time limits ended in a traceback; (11) `zip_check.py`
+  without node (exit 2 now, run with node off the PATH); (14) the cut's fixed seconds, said in `page/README.md`;
+  (15) two stale lines in this ticket's facts; (16) a link's label. 1 true and left for chat 6: (1)
+  `page_video.mjs` prints `ok` without asking whether the scene reached its moment. 3 not checked here, left
+  for chat 6: (9), (12), (13). None dropped, none passed on to the user.
+- **Checks:** `npm test` 137 passed, the typecheck clean, `check_text.py` 0 issues on the README,
+  `readme_links.py` 29 links none missing, `zip_check.py` PASSED.
+- **Not done in this chat:** Done when 7 (R9 is the user's), finding 1 and the three unchecked ones, the local
+  `git gc`, the close. Peak context: not known exactly; the size hook (330k) had not spoken when the hand-over was
+  written.

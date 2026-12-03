@@ -39,14 +39,14 @@ Where a name comes from:
 | App store links | none (Steam, Apple App Store, Google Play, Amazon App Store, Windows Store) | [filled] |
 | Custom noun | empty | [filled] |
 | Community | Comments (the choices: Disabled, Comments, Discussion board) | [filled] |
-| Visibility & access | Draft until the checks in the checklist pass, then Public | [seen] |
+| Visibility & access | Public since 2026-12-03 (SB-T12 chat 5) | [filled] |
 
 ## Pictures and video
 
 | Field | File | Name from |
 |---|---|---|
 | Cover image | `cover.png` (630 x 500) | [itch] |
-| Gameplay video or trailer | the YouTube link of `sushi-parade-trailer.mp4` | [itch] |
+| Gameplay video or trailer | `https://www.youtube.com/watch?v=qg6dI57UkxM` | [filled] |
 | Screenshots, in this order | `screenshots/1-first-level.png`, `2-ice-level-9.png`, `3-countdown-level-6.png`, `4-win-level-3.png`, `5-collection-decor.png` | [itch] |
 
 ## Metadata (the tab "Metadata": its pages "Classification" and "External links")
@@ -91,5 +91,20 @@ embedded in it, so the five screenshots would not show on the PC; picked on
 |---|---|
 | Title | Sushi Parade: gameplay trailer |
 | Description | Serve every order before the sushi belt overflows. Play free in your browser: https://iantutunaru.itch.io/sushi-parade |
-| Visibility | Unlisted or Public, your choice; itch.io plays both |
+| Visibility | Public (SB-T12-Q26) |
 | Made for kids | No |
+| Category | Gaming |
+| Thumbnail | `youtube/trailer-thumbnail.jpg` once the account's phone number is verified; until then YouTube's own first frame, the same scene (SB-T12-Q28) |
+
+## The YouTube channel
+
+Set in YouTube Studio, Customization, on 2026-12-03 (SB-T12-Q25 to Q29).
+
+| Field | Value |
+|---|---|
+| Name, handle | Ianis Tutunaru, `@IanisTutunaru` (as they were) |
+| Banner image | `youtube/channel-banner.png` |
+| Description | I am Ianis Tutunaru. I design small games and build them with AI: a coding agent writes the code, and AI models on my own PC make the art and the music. (new paragraph) Sushi Parade is the first: a one-tap sushi belt puzzle with 20 levels. Serve every order before the belt overflows. It is free to play in your browser, on a phone or a computer. |
+| Links | Play Sushi Parade: `https://iantutunaru.itch.io/sushi-parade`; Source code: `https://github.com/iantutunaru/Project-Sushi-Belt` |
+| Contact email | none |
+| Home tab | shown; a "Channel trailer" section with the trailer |
