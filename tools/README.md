@@ -132,6 +132,10 @@ every `tools/*.probe.ts` (`vitest.probe.config.ts`): a long batch, started in th
 - `channel_kit.py` (SB-T12): the YouTube channel's banner options (2560 x 1440, every marked part inside the
   1546 x 423 box a phone shows; `check` is that check's fail case) and the trailer's thumbnail frames, a sheet
   of each; `pick` copies the chosen two to `page/youtube/`.
+- `profile_kit.py` (SB-T12): the itch.io profile's look: two banner options (1920 x 440) and the option sheet,
+  drawn by headless Chrome on the live profile page with each option's colours, layout, banner and text swapped
+  in, at a computer's and a phone's width (`check` is the sheet check's fail case); `pick` copies the chosen
+  banner to `page/itch-profile-banner.png`.
 
 ## Cost and chat times
 
