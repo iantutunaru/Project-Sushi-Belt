@@ -61,7 +61,8 @@ could not open the site past its main page); 8 Met food prints replaced them (SB
 
 ## Food-icon packs (not in git)
 
-Used as a look reference and in the LoRA seed set; the user states both authors allowed any use. The itch.io pages
+Used as a look reference; five icons of the Filwarka pack were also reference images for the LoRA seed set
+(below), none of the other pack's. The user states both authors allowed any use. The itch.io pages
 do not mention AI training. Originals in `E:\GameDev Assets\2D\Sprites\Items\Food`.
 
 | Pack | Author | Page | Page licence (read 2026-11-30) |

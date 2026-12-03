@@ -5,14 +5,16 @@
 // play-through first.
 //
 //   node tools/page_shots.mjs <url> <out-folder> [name ...]
-//     e.g. npm run preview, then node tools/page_shots.mjs http://localhost:4173/ page/screenshots
+//     e.g. npm run preview, then node tools/page_shots.mjs http://localhost:4173/ art/work/page/shots
+//     (a scratch folder, never page/screenshots: the page's five are picked from it and copied by hand)
 //   With names, only those shots; with none, every shot of SHOTS below.
 //
 // A level shot plays the level with the play check's greedy bot and stops when the board looks as `until` asks
 // (plates on the belt, a countdown, the Win panel); it says so when the moment never came and exits 1.
 // Needs the page's ?test hook. Env: SB_CHROME (path to chrome.exe), SB_SIZE (the window, default 360x640),
 // SB_SEND_LIMIT_MS (the time limit of a message to Chrome, default 30000; 1 is its fail case).
-// Time limits: 90 s a shot, 30 s a message to Chrome. A game that does not start is a MISS with its reason, exit 1.
+// Time limits: 90 s a shot, 30 s a message to Chrome. A game that does not start is a MISS with its reason, exit 1;
+// exit 2 when Chrome did not start.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -72,7 +74,9 @@ const port = 9338;
 const profile = mkdtempSync(join(tmpdir(), 'sbpage-'));
 const proc = spawn(chrome, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
   '--mute-audio', `--window-size=${W},${H}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
-// However the run ends (a throw included), Chrome is stopped and its scratch profile removed. Chrome's helper
+proc.on('error', (e) => { console.error(`Chrome did not start (${chrome}): ${e.message}`); process.exit(2); });
+process.on('SIGINT', () => process.exit(130));
+// When the run ends (a throw and Ctrl+C included), Chrome is stopped and its scratch profile removed. Chrome's helper
 // processes hold the profile's files for a moment after it dies, so the removal is tried for up to 5 s.
 process.on('exit', () => {
   try {
@@ -94,7 +98,7 @@ for (let i = 0; i < 50 && !target; i++) {
     target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page');
   } catch { /* not up yet */ }
 }
-if (!target) { console.error('Chrome did not start'); proc.kill(); process.exit(2); }
+if (!target) { console.error('Chrome did not start'); process.exit(2); }
 const ws = new WebSocket(target.webSocketDebuggerUrl);
 await new Promise((r) => ws.addEventListener('open', r, { once: true }));
 let id = 0;

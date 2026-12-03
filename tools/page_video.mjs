@@ -15,10 +15,12 @@
 // unbroken loop under them, tools/page_cut.py; a scene where a loop plays all the same fails) and SB_NOMUSIC=noblock
 // (the same demand without the block: every scene must then fail), SB_SHORT=1 (every `until` step gets 2 s: a scene
 // with one must then fail, since it never reaches its moment) and SB_SEND_LIMIT_MS (the time limit of a message to
-// Chrome, default 30000; 1 is its fail case). The window is muted; the sound still reaches the recording.
+// Chrome, default 30000; 1 is its fail case), SB_LIMIT_MS (a scene's time limit, default 60000; one shorter than the
+// scene is its fail case) and SB_POOR=1 (every saved state holds 0 coins: `purchase` must then fail, the curtain
+// is not bought). The window is muted; the sound still reaches the recording.
 // Time limits: 60 s a scene, 30 s a message to Chrome. Exit 1 when a scene's clip has no picture or no sound, or
-// when the scene did not reach its moment (an `until` that ran out, a button or plate that was not there, the 60 s);
-// exit 2 when Chrome or the game did not start.
+// when the scene did not reach its moment (an `until` or `owns` that ran out, a button or plate that was not there,
+// a step cut short by the 60 s); exit 2 when Chrome or the game did not start.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -28,10 +30,12 @@ const [rawUrl, outDir, ...only] = process.argv.slice(2);
 if (!rawUrl || !outDir) throw new Error('usage: node tools/page_video.mjs <url> <out-folder> [scene ...]');
 const chrome = process.env.SB_CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const W = 360, H = 640, SCALE = 3;
-const LIMIT_MS = 60_000;
+const LIMIT_MS = Number(process.env.SB_LIMIT_MS ?? 60_000);
 const SEND_LIMIT_MS = Number(process.env.SB_SEND_LIMIT_MS ?? 30_000);
 /** SB_SHORT=1: every `until` step gets 2 s, the fail case of the check that a scene reached its moment. */
 const SHORT = !!process.env.SB_SHORT;
+/** SB_POOR=1: 0 coins in every saved state, the fail case of the `owns` step. */
+const POOR = !!process.env.SB_POOR;
 /** SB_SILENT=1 starts a scene with Sound and Music off: the fail case of the sound check below. */
 const SILENT = !!process.env.SB_SILENT;
 /** SB_NOMUSIC: no loop may play in a clip; '1' also blocks the music files, 'noblock' is the fail case. */
@@ -50,7 +54,7 @@ const STARTED = {
 const save = (level, coins, decor, inLevel) => ({
   v: 1,
   progress: {
-    level, finished: false, coins, ...decor,
+    level, finished: false, coins: POOR ? 0 : coins, ...decor,
     settings: { sound: !SILENT, music: !SILENT, haptics: true, motion: true },
     noAds: false, guided: true, inLevel, cardsSeen: DISHES,
   },
@@ -58,7 +62,7 @@ const save = (level, coins, decor, inLevel) => ({
 
 // A scene: the saved state it starts from and its steps. Steps: ['wait', ms], ['play', ms] (the bot's plate every
 // `gap` ms), ['idle', ms] (no taps: the belt fills), ['until', 'won' | 'warning', maxMs] (play or idle until then),
-// ['tap', buttonId], ['tapPlate'] (any plate).
+// ['tap', buttonId], ['tapPlate'] (any plate), ['owns', itemId, maxMs] (wait until the save holds the item).
 const SCENES = {
   first: { fresh: true, gap: 900, steps: [['wait', 2600], ['play', 7000]] },
   order: { save: save(4, 60, STARTED, true), gap: 620, steps: [['wait', 600], ['play', 11000]] },
@@ -68,7 +72,7 @@ const SCENES = {
   // SB-T12-Q18: one unbroken take of a whole early level at a person's pace (a tap every 1.2 s, the user's own
   // is 1.0 s a look, SB-T14-Q16), from its first tap to the Win panel.
   take5: { save: save(5, 75, STARTED, true), gap: 1150, steps: [['wait', 1300], ['until', 'won', 45000], ['wait', 3500]] },
-  purchase: { save: save(9, 150, DECORATED, false), gap: 0, steps: [['wait', 1200], ['tap', 'collection'], ['wait', 900], ['tap', 'tabDecor'], ['wait', 900], ['tap', 'item:decor:curtain:0'], ['wait', 1500], ['tap', 'close'], ['wait', 2000]] },
+  purchase: { save: save(9, 150, DECORATED, false), gap: 0, steps: [['wait', 1200], ['tap', 'collection'], ['wait', 900], ['tap', 'tabDecor'], ['wait', 900], ['tap', 'item:decor:curtain:0'], ['owns', 'decor:curtain:0', 3000], ['wait', 1500], ['tap', 'close'], ['wait', 2000]] },
 };
 const names = only.length ? only : Object.keys(SCENES);
 for (const n of names) if (!SCENES[n]) throw new Error(`no such scene: ${n} (there are: ${Object.keys(SCENES).join(', ')})`);
@@ -80,7 +84,9 @@ const flags = [`--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, 
   '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'];
 if (!process.env.SB_HEADED) flags.unshift('--headless=new');
 const proc = spawn(chrome, [...flags, 'about:blank'], { stdio: 'ignore' });
-// However the run ends (a throw included), Chrome is stopped and its scratch profile removed. Chrome's helper
+proc.on('error', (e) => { console.error(`Chrome did not start (${chrome}): ${e.message}`); process.exit(2); });
+process.on('SIGINT', () => process.exit(130));
+// When the run ends (a throw and Ctrl+C included), Chrome is stopped and its scratch profile removed. Chrome's helper
 // processes hold the profile's files for a moment after it dies, so the removal is tried for up to 5 s.
 process.on('exit', () => {
   try {
@@ -102,7 +108,7 @@ for (let i = 0; i < 50 && !target; i++) {
     target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page');
   } catch { /* not up yet */ }
 }
-if (!target) { console.error('Chrome did not start'); proc.kill(); process.exit(2); }
+if (!target) { console.error('Chrome did not start'); process.exit(2); }
 const ws = new WebSocket(target.webSocketDebuggerUrl);
 await new Promise((r) => ws.addEventListener('open', r, { once: true }));
 let id = 0;
@@ -194,13 +200,20 @@ for (const name of names) {
   const botTap = async () => { const p = await evaluate('__sb.botTarget()'); if (p) await touch(p); return !!p; };
   for (const [kind, a, b] of sc.steps) {
     if (left() <= 0) { missed.push(`the ${LIMIT_MS / 1000} s limit before step ${kind}`); break; }
-    if (kind === 'wait' || kind === 'idle') await sleep(Math.min(a, left()));
+    if (kind === 'wait' || kind === 'idle') { if (a > left()) missed.push(`the ${LIMIT_MS / 1000} s limit cut a ${kind} short`); await sleep(Math.max(0, Math.min(a, left()))); }
     else if (kind === 'tapPlate') { const p = await evaluate('__sb.anyPlate()'); if (p) await touch(p); else missed.push('no plate to tap'); }
     else if (kind === 'tap') {
       let t = null;
       for (let i = 0; i < 50 && !t?.enabled; i++) { t = (await evaluate('__sb.taps()'))[a]; if (!t?.enabled) await sleep(100); }
       if (t?.enabled) await touch(t); else missed.push(`no button ${a}`);
+    } else if (kind === 'owns') {
+      const has = `(() => { try { return JSON.parse(localStorage.getItem('sb.save')).progress.owned.includes(${JSON.stringify(a)}); } catch { return false; } })()`;
+      const end = Date.now() + Math.min(b, left());
+      let owned = false;
+      while (!owned && Date.now() < end) { owned = !!(await evaluate(has)); if (!owned) await sleep(100); }
+      if (!owned) missed.push(`${a} not owned`);
     } else if (kind === 'play') {
+      if (a > left()) missed.push(`the ${LIMIT_MS / 1000} s limit cut a play short`);
       const end = Date.now() + Math.min(a, left());
       while (Date.now() < end) {
         const st = await state();
