@@ -8,8 +8,8 @@ Serve every order before the sushi belt overflows. Plates of sushi ride a convey
 to the customer who ordered it. A portrait puzzle for phone browsers with 20 levels, coins, a collection and a
 restaurant to decorate.
 
-<!-- chat 4: confirm the live address in this file's three play links -->
-**[Play it in your browser](https://iantutunaru.itch.io/sushi-parade)** (phone or computer, nothing to install)
+**[Play it in your browser](https://iantutunaru.itch.io/sushi-parade)** (phone or computer, nothing to install) ·
+[watch the 24 second trailer](https://youtu.be/qg6dI57UkxM)
 
 <p align="center">
   <a href="#built-with-ai">How it was built</a> ·
@@ -24,9 +24,8 @@ restaurant to decorate.
   <b>20</b> levels · <b>21</b> tickets · <b>4</b> days · <b>64</b> AI chats · <b>$542</b> at API prices
 </p>
 
-<!-- VIDEO: chat 4 puts the YouTube link of page/sushi-parade-trailer.mp4 here, on the GIF. -->
 <p align="center">
-  <a href="https://iantutunaru.itch.io/sushi-parade"><img src="page/gameplay.gif" width="216" alt="Six seconds of level 5: a paw taps five plates on the belt one after another, and served customers make way for new ones."></a>
+  <a href="https://youtu.be/qg6dI57UkxM"><img src="page/gameplay.gif" width="216" alt="Six seconds of level 5: a paw taps five plates on the belt one after another, and served customers make way for new ones. The picture links to the trailer on YouTube."></a>
   <img src="page/readme/shot-2.jpg" width="216" alt="Level 9: three customers with their orders, the mouse chef inside the belt, a frozen plate among the plates.">
   <img src="page/readme/shot-3.jpg" width="216" alt="Level 6: the belt is full, the chef counts down from five and the customers look annoyed.">
   <img src="page/readme/shot-5.jpg" width="216" alt="The collection's Decor tab: lanterns, prints, plants, runners and curtains with their prices in coins.">

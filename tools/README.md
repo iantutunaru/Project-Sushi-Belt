@@ -129,6 +129,9 @@ every `tools/*.probe.ts` (`vitest.probe.config.ts`): a long batch, started in th
 - `page_kit.py` (SB-T12): the candidate screenshots on one sheet, the cover and app icon options and their sheet,
   the page's banner, wave tile and cast strip; `readme`: the README's small copies of the screenshots and icon.
   `page_theme_mock.html`: the itch.io page in three colour themes, for the option sheet.
+- `channel_kit.py` (SB-T12): the YouTube channel's banner options (2560 x 1440, every marked part inside the
+  1546 x 423 box a phone shows; `check` is that check's fail case) and the trailer's thumbnail frames, a sheet
+  of each; `pick` copies the chosen two to `page/youtube/`.
 
 ## Cost and chat times
 
