@@ -494,4 +494,4 @@ ports: the note in the tickets index.
 - **Outside the ticket:** the capture tools' fixed ports (a note in the index); the user's two asks during the
   close, the GitHub and LinkedIn profiles and the trailer's description, written up as ticket SB-T22 (Q38).
 - **Peak context:** 312k at the usage run before the close's edits (`metrics.md`, row e7fc6527); the size hook
-  (330k) had not spoken.
+  (330k) spoke at 335k during the close's edits.
