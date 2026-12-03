@@ -37,3 +37,17 @@ Reply in one line, for example: `R1 no · R2 no · R3 no · R4 none`.
   the round (the session notes said events go out only when a play ends) fixed in `docs/sessions.md`.
 - `node tools/play_check.mjs` on this build, A and B: every check true, 35 events, no page error (chat 3, after the
   fresh read's fixes); `npm run typecheck` clean, `npm test` 137 passed.
+
+## Results
+
+The user's reply (2026-12-03): `R1 no · R2 no · R3 no · R4 none`. All rows pass. One page load reached the PC
+(`docs/sessions/events/2026-12-03T09-39-02_t11r5_*`, iPhone 13, iOS Chrome 158; the frames file's first line: 3x,
+canvas 1170 x 2025, smoothing 0):
+
+- **R1 shown done:** `shop_open` at 09:39:18.
+- **R1 to R3:** nothing jagged or less sharp in the Shop, the Collection's two tabs or Settings. With round 4, every
+  screen of the game has now been looked at on the shipped build (SB-T11-Q10 confirmed).
+- **Frame rate on Home and its panels** (one mixed figure, 70 s): average 59.8; every second 59 to 61 except two at 51,
+  the page's first second and the second the Shop opened (09:39:18, a frame of 153 ms: the panel built on the tap,
+  SB-T11-Q9, recorded and left).
+- **R4:** nothing odd.

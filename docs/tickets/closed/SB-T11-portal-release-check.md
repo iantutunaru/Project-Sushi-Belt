@@ -130,7 +130,7 @@ played (SB-T11-Q1, Q7).
 | 2 | A curve over 20 or more levels; fail, then retry in one tap | Met | `src/data/levels.ts` (20 rows, the last Hard); the curve in `docs/design/rules.md` section 5 and in numbers in `closed/SB-T14-blockers-levels.md` (33 to 46 s on levels 6 to 10, 45 to 63 s from 11); `npm run levels`; retry: `SB-T08-r1` R2 pass |
 | 3 | Juice: feedback, particles, sound and music, shake, haptics | Met; haptics untested on a device | `SB-T16-r2` R1 and R6 (the strength, the countdown and strike with its shake); `SB-T09-r2` R2 ("none" missing, late or too loud); haptics: none on the iPhone, no Android phone at hand (SB-T11-Q1) |
 | 4 | Title screen, settings, progress saved, no placeholder art, no debug UI | Met | Home is the title screen (rules section 7); `SB-T09-r2` R6 (Sound, Music, Haptics off at once and kept); the save: `SB-T08-r1` R7 and `SB-T11-r1` R6 (Safari inside itch.io's frame, after closing the tab and Safari; the 7-day rule untested); the release check (run log, chat 1) |
-| 5 | Loads in about 15 s on a mid-range phone; steady frame rate in portrait | Load: met on a stand-in. Frame rate: met on the iPhone 13, in levels and outside play (SB-T11-Q10); no weaker phone tried | Stand-in (headless Chrome, CPU 4x): 12.21 s on DevTools' Slow 4G preset (562.5 ms, 1.44 Mbps), 9.21 s on a lighter 150 ms, 1.6 Mbps (run log, chats 1 and 3). iPhone 13 on the shipped build (`SB-T11-r4`): level 9 whole level average 60.0, worst second 59; outside play, the Fail panel, the Win panel and the mock ad 60 in every second, about 4 s of Home 60 to 61. The same round with the old smoothing back on: the ad 45.5 (rounds `SB-T11-r2`, `r3`: 45.0 to 46.5) |
+| 5 | Loads in about 15 s on a mid-range phone; steady frame rate in portrait | Load: met on a stand-in. Frame rate: met on the iPhone 13, in levels and outside play (SB-T11-Q10); no weaker phone tried | Stand-in (headless Chrome, CPU 4x): 12.21 s on DevTools' Slow 4G preset (562.5 ms, 1.44 Mbps), 9.21 s on a lighter 150 ms, 1.6 Mbps (run log, chats 1 and 3). iPhone 13 on the shipped build (`SB-T11-r4`): level 9 whole level average 60.0, worst second 59; outside play, the Fail panel, the Win panel and the mock ad 60 in every second, Home and its panels 59.8 over 70 s (`SB-T11-r5`). The same round with the old smoothing back on: the ad 45.5 (rounds `SB-T11-r2`, `r3`: 45.0 to 46.5) |
 | 6 | Analytics events, local logging | Met | The play check's audit: every event of rules section 10 with its data, `session_end` on hide, the export; A and B all true, 35 events; shown to fail on five deliberate breaks (run log, chat 1). Not shown to fail: x2 watched, Continue watched, the export |
 | 7 | A "what I would test next" note | Text drafted; the README is SB-T12's | The A/B switch is built (SB-T11-Q2, Q5; rules section 10); the note's draft in the run log, chat 1 |
 | 8 | Store-style page | SB-T12 | |
@@ -140,53 +140,12 @@ played (SB-T11-Q1, Q7).
 | 12 | Runs in an iframe: pauses and mutes when hidden, resumes | Met (iPhone) | `SB-T11-r1` R4 (a cross-origin frame, Chrome and Safari), R5 and R7 (itch.io's frame) |
 | 13 | Playable within about 3 s, the first action on the first screen | Met on the iPhone on Wi-Fi | First tap 2,174 ms after a cold load, the player's reaction included (`SB-T11-r1` R1). The stand-in: 1.96 s with the CPU slowed 4x, 9.21 s with 150 ms and 1.6 Mbps as well, 12.21 s with DevTools' Slow 4G; the criterion does not say which network |
 | 14 | Total download under about 5 MB | Met | 4.386 MB raw, 3.271 MB on the wire in all, 1.485 MB to playable (run log, chat 1); comparable portal games 1.96 and 7.18 MB (`docs/research/portal-size.md`) |
-| 15 | One art style across every screen | Met | The every-screen sheet judged one style (SB-T17-Q61, `closed/SB-T17-board-ui-art.md`, Result 5); `SB-T17-r1` R1; the art added later seen on the phone: `SB-T19-r1`, `SB-T11-r1` R2 and R3. No every-screen sheet was judged after SB-T19 and SB-T21 |
+| 15 | One art style across every screen | Met | The every-screen sheet judged one style (SB-T17-Q61, `closed/SB-T17-board-ui-art.md`, Result 5); `SB-T17-r1` R1; the art added later seen on the phone: `SB-T19-r1`, `SB-T11-r1` R2 and R3. No every-screen sheet was judged after SB-T19 and SB-T21; every screen was looked at on the phone for edges on the shipped build (`SB-T11-r4`, `r5`) |
 
 ## Handoff
 
-Chat 2 done (2026-12-03): rounds 2 and 3 read, the fix built. Chat 3 next, the last.
-
-**Done in chat 2:** Q6 to Q10. Rounds 2 and 3 (`docs/sessions/SB-T11-r2.md`, `SB-T11-r3.md`) found why the frame rate
-dropped to 45 during the mock ad: the browser's smoothing of the drawing surface, a library default. The fix is built
-(Q10): smoothing off, the density unchanged; headless the game runs as before. No first-play test (Q7; Done when 8
-dropped). SB-T12's facts hold what this ticket learned. The criteria table and the two questions for friends and
-family are drafted in Result.
-
-**Left for chat 3:**
-1. **The confirming phone round** (`guided-session`, round r4, the target's third and last): on the fixed build, a
-   level played through (level 9; SB-T04's bar), the mock ad (60 expected; `python tools/ad_fps.py --round <name>`
-   prints each load's density and smoothing: 3x, smoothing OFF), and a look at every screen for edges (the Win and
-   Fail panels, Home with its dashed empty decoration spots, the Shop, the Collection, Settings). One `aa=1` load of
-   the ad beside it shows the 45 again, so the fix is shown both ways on the phone. Round 3 gave the 3x-off state one
-   load only.
-2. If the round passes, nothing more is built. Home's single long frames on a tap that opens a panel stay (Q9).
-3. Complete the criteria table (criterion 5 with the round's numbers) and move it out of "draft" (Done when 10).
-4. The fresh read of the whole diff (`git diff 0215739..HEAD`, the `checker` agent), then the close by ticket rule 6.
-   Tell SB-T12 that the itch.io draft still holds the build of commit 88d977a, older than the fix.
-
-**Gotchas:**
-- The draft's secret link is in chat 1's last message only. Never commit it: the repo is public. The project is
-  `iantutunaru.itch.io/sushi-parade`, id 5503853, Draft (edit page `itch.io/game/edit/5503853`); its embed options are
-  in SB-T12's facts and chat 1's run log.
-- A new build for itch.io: `npm run build`, `python tools/itch_zip.py game`, upload `dist-itch/sushi-parade.zip` on the
-  edit page. In Chrome the file input exists only after "Upload files" is clicked: chat 1 held the input's `click`
-  with a page script and gave it the file.
-- `src/core/checker.test.ts` "re-rolls" can time out while a browser runs the game on the PC; close the browser pane
-  and run no headless browser during `npm test`.
-- Chat 2's server (preview on 4173) was stopped when chat 2 ended. Start it from `.claude/launch.json` after
-  `npm run build`. The phone's 4173 site holds a save with version A, the lanterns
-  and the wave print bought, no "No ads".
-- A round's ad reading needs the user to wait fifteen seconds after the ad's Close (a parcel is logged up to 10 s
-  after it and sent a second later). `tools/ad_dry_run.mjs` plays a round link's ad steps headless first; two headless
-  runs at once write over each other's files and load the PC enough to change a screenshot comparison.
-- Round 3's fourth load (2x with smoothing off) never reached the PC and nobody knows why; three loads arrived. If a
-  load is missing in round r4, ask at once: the preview server keeps no request log.
-- Why smoothing costs so much under two full-screen see-through layers and nothing in a level is not known; only
-  the effect is measured.
-- Settings, Reset progress does not give a first visit (it saves `inLevel`); a first-visit timing needs empty storage
-  (a new port, or a private tab). `ab` is remembered per site: the 4178 site keeps B.
-
-**Start line:** **Model:** Opus, high effort. `Read docs/tickets/SB-T11-portal-release-check.md and do it.`
+None: the ticket is closed (2026-12-03). Next: SB-T12, from its file (its facts hold what this ticket learned, the
+itch.io draft's old build among them).
 
 ## Run log
 
@@ -284,3 +243,39 @@ family are drafted in Result.
   iPhone size: the default link reports smoothing off, `aa=1` on, `aa=0` off. The play check on the fixed build: every
   check true, 35 events, no page error; type check clean; `npm test` 137 passed. Not yet seen on the phone as the default: chat 3's
   round.
+
+### Chat 3 (2026-12-03, Opus 5.5, high effort)
+
+- Model and effort matched the header. The start hook reported one other chat writing in the checkout in the last 30
+  minutes; the tree was clean and the last commit was chat 2's.
+- **Round t11r4** (`docs/sessions/SB-T11-r4.md`): level 9 through with an idle fail first (the Fail panel 26.0 s after one
+  tap, headless), the Win panel, the mock ad, Home, and one `aa=1` load of the ad. Dry runs: `tools/ad_dry_run.mjs` on
+  the default and `aa=1` links (`ad_fps.py` printed smoothing OFF and on), a scratch walk of R1's path; play check all
+  true. Round check run 1 (round-checker, 132k tokens, 17 min): no row to fix; 2 findings, both true: the message's R1
+  wording (put back); headless desktop Chrome stops sending a round's files after about 64 KB on one page (cause not
+  known; a note in the tickets index).
+- **Round t11r4's results:** all rows passed by the reply. The ad 60 in every second as shipped, 45.5 with `aa=1`;
+  level 9 whole level 60.0, worst second 59. Criterion 5 completed, the criteria table out of draft.
+- **Fresh read** (checker, 145k tokens, 6.5 min, `git diff 0215739..HEAD` without the round data files): 12 findings,
+  11 true and 1 partly. Fixed: criterion 5's "Home and the panels" figure (it was a mixed minute; now the windows it
+  rests on); `load_check.mjs`'s profiles relabelled from Chrome's own source (`front_end/core/sdk/NetworkManager.ts`,
+  devtools-frontend, read 2026-12-03 [V]: DevTools' Slow 4G is 562.5 ms, 1.44 Mbps, called Fast 3G before May 2024),
+  so `slow4g` is now that preset and `target4g` the lighter 150 ms, 1.6 Mbps one, rerun at 11.81 and 9.36 s against
+  chat 1's 12.21 and 9.21; criteria 5 and 13 and round 1's file relabelled; round 4's idle-fail figure reworded (its 55
+  is the second in which the level opened); the stale chat plan and decision order; a play-check row for B's button
+  ("No thanks", then "Next" after x2; false with the relabel removed, true restored, A and B all true, 35 events); the
+  A/B note reworded (the build runs the test by link, it does not split visitors), moved into Result for SB-T12; the
+  dry-run tools stop with exit 2 when Chrome does not start (exit 1 before, shown with a program that is not Chrome);
+  `load_check`'s median says NOT SEEN instead of NaN and the version regex in the play check takes `ab=B` only (both
+  not shown to fail); two stale comments. Dropped: `WinLayout` repeating `AbVersion`, since `screens/` may not use
+  `analytics` (`src/README.md`, the layer map). Passed to the user: finding 1, below.
+- **Round 4's R3:** the files held no `shop_open` in rounds 3 and 4, though round 1's files hold one from the phone;
+  the user: "Looked at Home only". Rounds 3 and 4 corrected; the Shop, the Collection and Settings went to round 5 (the
+  target's fourth round, past the cap of three, by the user's choice of the offer).
+- **Round t11r5** (`docs/sessions/SB-T11-r5.md`): the three screens. Round check run 1 (round-checker, 95k tokens, 7
+  min): no finding; its note that `docs/sessions.md` said events go out only when a play ends was true (they go within a
+  second of each event, `src/main.ts`) and is fixed. Results: all rows pass, `shop_open` logged, Home and its panels
+  59.8 over 70 s.
+- Checks at the close: `npm run typecheck` clean, `npm test` 137 passed, the play check on the production build all
+  true for A and B.
+- Peak context: not measured by a tool; the chat was restarted once mid-way (a question interrupted, asked again).

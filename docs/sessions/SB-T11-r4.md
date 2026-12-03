@@ -82,7 +82,8 @@ files; iPhone 13, iOS Chrome 158, canvas 1170 x 2025, drawn at the screen's own 
   (`src/screens/MetaScreens.ts`, `src/meta/Meta.ts`), and round t11r1's files hold one from the phone, but neither of
   this round's pages has one. Link 1's page was hidden 22 s after the ad's Close (`session_end` 23:25:01), about 5 s
   after the count to fifteen, with about 4 s of Home logged. The Collection and Settings log nothing when opened.
-  What R3 covered is asked of the user (below).
+  The user's answer (2026-12-03): "Looked at Home only". So R3 covered Home; the Shop, the Collection and Settings
+  went to round 5 (`SB-T11-r5.md`), where they passed.
 - **R5:** nothing odd. Every status line sent (no `NOT SENT`).
 - Home's frames file holds 4 s of Home (59.7 a second, 2 long frames: SB-T11-Q9 stands).
 - Still unknown: the frame rate on a phone weaker than the iPhone 13.

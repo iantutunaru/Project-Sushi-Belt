@@ -120,7 +120,7 @@ run log below.
 
 **Model:** Opus, high effort.
 
-`Read docs/tickets/SB-T11-portal-release-check.md and do it.`
+`Read docs/tickets/SB-T11-portal-release-check.md and do it.` (now `closed/SB-T11-portal-release-check.md`)
 
 ## Run log
 

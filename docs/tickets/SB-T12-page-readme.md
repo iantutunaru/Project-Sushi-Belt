@@ -16,7 +16,7 @@ publishes. The assistant publishes nothing (`AGENTS.md`, Safety).
   nothing there).
 - `tools/itch_zip.py` (`npm run zip:itch`) zips the spikes; `python tools/itch_zip.py game`, after `npm run build`,
   zips the game to `dist-itch/sushi-parade.zip` (SB-T11, used for the draft; not yet an npm script).
-- **From SB-T11** (`SB-T11-portal-release-check.md`):
+- **From SB-T11** (`closed/SB-T11-portal-release-check.md`):
   - The draft project exists: `iantutunaru.itch.io/sushi-parade`, Draft, with the embed options SB-T11's
     hand-over lists (SB-T11-Q4); SB-T12 fills it in and the user publishes it. Its secret link is never committed.
   - **The draft holds an old build:** the zip of commit 88d977a, from before the smoothing fix (SB-T11-Q10: the game
