@@ -116,8 +116,10 @@ every `tools/*.probe.ts` (`vitest.probe.config.ts`): a long batch, started in th
 - `page_cut.py` (SB-T12): the page's video cut from those clips (the six scenes, a mark at every tap, the end
   card, one level loop under all of it), `page/sushi-parade-trailer.mp4`, and the README's `page/gameplay.gif`;
   fails unless the video is 20 to 30 s, 1080 x 1920, with sound.
+- `readme_links.py` (SB-T12): every link and picture in the README and the page texts that points into this repo
+  exists, and every `#heading` link has its heading.
 - `page_kit.py` (SB-T12): the candidate screenshots on one sheet, the cover and app icon options and their sheet,
-  the page's banner, wave tile and cast strip.
+  the page's banner, wave tile and cast strip; `readme`: the README's small copies of the screenshots and icon.
   `page_theme_mock.html`: the itch.io page in three colour themes, for the option sheet.
 
 ## Cost and chat times

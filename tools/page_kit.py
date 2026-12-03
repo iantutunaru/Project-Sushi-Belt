@@ -9,6 +9,9 @@
     python tools/page_kit.py covers-sheet <covers-folder> <out.png> the covers at full size and at the size a listing
                                                                     shows (315 x 250), and the icons in that folder
                                                                     at 128 and 64 px, labelled
+    python tools/page_kit.py readme <page-folder>                   the README's small copies of the page's five
+                                                                    screenshots (<page>/readme/shot-N.jpg, 432 px
+                                                                    wide) and of the icon (icon-160.png)
 
 The screenshots come from `node tools/page_shots.mjs`; the art from the masters in `art/sprites/`.
 """
@@ -229,6 +232,18 @@ def covers_sheet(folder: Path, out: Path) -> None:
     print(f"wrote {out} ({sheet.width} x {sheet.height})")
 
 
+def readme_pictures(page: Path) -> None:
+    """Small copies for the README: GitHub serves a picture whole, so the 1080 x 1920 PNGs would cost 8 MB."""
+    out = page / "readme"
+    out.mkdir(parents=True, exist_ok=True)
+    shots = sorted((page / "screenshots").glob("*.png"))
+    for i, f in enumerate(shots, 1):
+        im = Image.open(f).convert("RGB")
+        im.resize((432, round(im.height * 432 / im.width)), Image.LANCZOS).save(out / f"shot-{i}.jpg", quality=86, optimize=True)
+    Image.open(page / "icon.png").convert("RGBA").resize((160, 160), Image.LANCZOS).save(out / "icon-160.png")
+    print(f"wrote {len(shots)} screenshots and icon-160.png to {out}")
+
+
 def main() -> None:
     cmd, *args = sys.argv[1:] or [""]
     if cmd == "shots-sheet" and len(args) == 2:
@@ -241,6 +256,8 @@ def main() -> None:
         page_art(Path(args[0]))
     elif cmd == "covers-sheet" and len(args) == 2:
         covers_sheet(Path(args[0]), Path(args[1]))
+    elif cmd == "readme" and len(args) == 1:
+        readme_pictures(Path(args[0]))
     else:
         raise SystemExit(__doc__)
 

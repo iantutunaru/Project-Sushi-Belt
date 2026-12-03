@@ -13,5 +13,6 @@ the assistant.
 | `screenshots/1` to `5` | the five screenshots in the page's order, 1080 x 1920 (SB-T12-Q2) | `node tools/page_shots.mjs` |
 | `sushi-parade-trailer.mp4` | the gameplay video, 29 s, 1080 x 1920 (SB-T12-Q12, Q14); not in git, the user uploads it to YouTube (Q10) | `SB_NOMUSIC=1 node tools/page_video.mjs http://localhost:4173/ art/work/page/video-nomusic`, then `python tools/page_cut.py art/work/page/video-nomusic page` |
 | `gameplay.gif` | six seconds of level 4 for the README, 300 px wide | the same |
+| `readme/` | the README's small copies of the five screenshots (432 px wide) and of the icon | `python tools/page_kit.py readme page` |
 | `page-text.md` | the page's title, tagline and description, and the two questions for testers | written by hand (SB-T12) |
 | `settings.md` | every field of the itch.io edit page and its value, the theme, the YouTube fields | written by hand (SB-T12) |
