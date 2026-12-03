@@ -90,11 +90,28 @@ embedded in it, so the five screenshots would not show on the PC; picked on
 | Field | Value |
 |---|---|
 | Title | Sushi Parade: gameplay trailer |
-| Description | Serve every order before the sushi belt overflows. Play free in your browser: https://iantutunaru.itch.io/sushi-parade |
+| Description | set on 2026-12-03 (SB-T22-Q1), 581 characters, the text under this table; no hashtags, no chapters |
 | Visibility | Public (SB-T12-Q26) |
 | Made for kids | No |
 | Category | Gaming |
 | Thumbnail | `youtube/trailer-thumbnail.jpg`, uploaded on 2026-12-03 after YouTube had verified the account (Studio, the video, Thumbnail, Options, "Upload file"; SB-T12-Q28) |
+
+**The description** (line two follows line one with no empty line, so a computer shows both before "more"):
+
+```
+Sushi Parade is a one-tap puzzle game on a sushi belt. Tap a plate and it flies to the customer who ordered it.
+Play it free in your browser, on a phone or a computer: https://iantutunaru.itch.io/sushi-parade
+
+There are 20 levels, 6 dishes, a mouse chef and 5 animal customers. When the belt is full the chef counts down from 6, and you have to free a spot before he gets to zero.
+
+I made it in under a week with AI. A coding agent wrote the code, and AI models on my own PC made the art and the music.
+The code and my build notes: https://github.com/iantutunaru/Project-Sushi-Belt
+```
+
+Its links are plain text until YouTube enables the channel's advanced features (Studio, Settings, Channel, Feature
+eligibility: "Pending", a video verification in review on 2026-12-03). Until then the repo's address is shown cut
+("https://github.com/iantutunaru/Project-Sus..."); the play link is whole. The read-back:
+`python tools/yt_description.py --full qg6dI57UkxM` (`docs/research/youtube-description.md`).
 
 ## The YouTube channel
 
@@ -129,3 +146,30 @@ in "Edit theme" on the profile page itself.
 | Theme: Background | none |
 | Theme: Layout (My projects) | Grid (was Sidebar) |
 | Theme: B. Radius, the projects' order, Hide | as they were: Sushi Parade first, none hidden |
+
+## The GitHub profile
+
+`https://github.com/iantutunaru`, set on 2026-12-03 (SB-T22-Q2, Q3).
+
+| Field | Value |
+|---|---|
+| Bio | Game developer. I build games and tools with AI coding agents and write my own C# in Unity. Software engineer by degree (BSc, First Class). (as it was) |
+| URL (the website field) | `https://iantutunaru.itch.io` (was empty) |
+| Social accounts | the LinkedIn profile (as it was) |
+| Pinned, in this order | `Project-Sushi-Belt`, `Frogxel3D_HTML`, `property-listing-pipeline`, `2D-Space-Shooter`, `Mini-Jam-193-Hunters`, `frogxel` (`power-cut` gave way) |
+| Profile README (`iantutunaru/iantutunaru`, commit `51299d0`) | a new first item in the list "Built with an AI coding agent": Project-Sushi-Belt (a link to the repo): Sushi Parade, a one-tap sushi belt puzzle for phone browsers with 20 levels, built in under a week. The repo holds every ticket, decision and cost. Play it in the browser (the itch.io page) or watch the trailer (the YouTube link). |
+
+## The LinkedIn profile
+
+`https://www.linkedin.com/in/ianis-tutunaru/`, set on 2026-12-03 (SB-T22-Q4 to Q6). The full texts as set:
+`docs/design/sb-t22-text-drafts.md`, section 3. No text says the game was made for an application ("Open to work"
+is set to recruiters only), and "Notify network" was off for every save.
+
+| Field | Value |
+|---|---|
+| Headline | as it was, the same line as the GitHub bio |
+| About | a new part in the second paragraph: "The newest is Sushi Parade, a one-tap sushi belt puzzle for phone browsers. It has 20 levels, and I designed and shipped it in under a week. AI models on my own PC made the art and the music. That is also how I made an endless runner [...]"; the last line: "My code is at github.com/iantutunaru, and four of the games play in the browser from the Featured links above." |
+| Featured, first item | a link to `https://iantutunaru.itch.io/sushi-parade`; title "Sushi Parade: one-tap sushi belt puzzle, free in the browser"; description "Serve every order before the sushi belt overflows. 20 levels, built in under a week with AI." |
+| Projects, new entry | "Sushi Parade: one-tap sushi belt puzzle (browser game)", Nov 2026 to Dec 2026, associated with Independent Game Developer; skills Game Design, Level Design, Rapid Prototyping, Claude Code, AI Pair Programming / AI-Assisted Programming (Level Design is new on the profile: 31 skills, was 30); media: the trailer ("Sushi Parade: gameplay trailer") and the play link ("Sushi Parade: play it in the browser") |
+| Experience, Independent Game Developer | the first paragraph: "I design and build games. In the first three here I wrote the C# myself. In the last two an AI coding agent wrote the code."; a fifth item, "Sushi Parade (2026)" |
+| Contact info | as it was |

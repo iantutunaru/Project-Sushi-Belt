@@ -65,6 +65,13 @@ drafts and, on the user's OK for each change, sets the fields in the user's Chro
 
 | Id | Decision |
 |---|---|
+| SB-T22-Q1 | **The trailer's description: draft A, "the game first"** (581 characters; `docs/design/sb-t22-text-drafts.md`): line one says what the game is, line two is the play link with no empty line between (a computer shows three lines before "more", an empty line uses one), then the numbers, then who made it and how, with the repo link. No hashtags, no chapters (none of 11 comparable trailers uses either; a 24 s video cannot hold three chapters of 10 s); the title stays. Not taken: B, the link first and short (loses the chef's countdown and the first person); C, the maker first (the channel's About already says who). |
+| SB-T22-Q2 | **`Project-Sushi-Belt` is pinned first on GitHub and `power-cut` gives way**: the oldest pin (2018), the only one that is not a game, still linked in the profile README and in the LinkedIn education entry. The cost: no Java repo among the pins. |
+| SB-T22-Q3 | **The profile README keeps "I make games." first; Sushi Parade is the first item of "Built with an AI coding agent"**, with the play link and the trailer. The bio stays; the empty website field becomes `https://iantutunaru.itch.io`. Not taken: a "Newest" line above the intro (the pin already puts the game on top of the page). |
+| SB-T22-Q4 | **LinkedIn: About, Featured, Projects and the Experience entry change; the headline stays** (the same line as the GitHub bio). About's last line goes from "two of the games play in the browser from the Projects below" to "four ... from the Featured links above". No text says the game was made for an application: "Open to work" is set to recruiters only. |
+| SB-T22-Q5 | **The AI workflow on LinkedIn: "Claude Code, an AI coding agent" for the code, "image and music models on my own PC" for the art and the music**, as on the itch.io page. Not taken: no product names; every model by name. |
+| SB-T22-Q6 | **LinkedIn's Contact info stays as it is** (the Message button, the GitHub link); no email, as on the README, the channel and the itch.io profile. |
+| SB-T22-Q7 | **The assistant sets the picked fields in the user's Chrome** (the description in Studio, the pins and the website field, the LinkedIn sections) **and commits the README change to `iantutunaru/iantutunaru` on `main`** (the user's "yes please", 2026-12-03). The LinkedIn post draft is the user's to send or not. |
 
 ## Handoff
 

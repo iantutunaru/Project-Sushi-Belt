@@ -46,6 +46,13 @@ small games write. A further source is read only if it could change a draft.
   it in the page's data). [V] `python tools/yt_description.py qg6dI57UkxM`
 - Whether a link typed before the verification turns clickable when the access arrives, or the description has to
   be saved again: NOT FOUND. Read back after the review ends.
+- YouTube shows a long address cut, as its start and three dots: a clickable one still leads to the whole address
+  ("https://store.steampowered.com/app/21..." on `KuToi0omqeE`, with a tap command over it), a plain-text one
+  cannot be read whole. [V] After the new description was saved (SB-T22-Q1), read signed out: the play link (40
+  characters) is whole and plain text; the repo's address (49 characters) is plain text and shown as
+  "https://github.com/iantutunaru/Project-Sus...". [V] `python tools/yt_description.py qg6dI57UkxM`
+- [I] So until the review ends a viewer can copy the play link but not the repo's address; the channel's profile
+  links carry both and are clickable.
 - Links in a Short's description are never clickable. [V] https://support.google.com/youtube/answer/13748639 (our
   trailer is wide, 1280 x 720, and not a Short: `docs/research/trailer.md`)
 - Channel profile links are clickable without advanced features. [V] same page. Ours hold the play link and the
@@ -135,6 +142,8 @@ What they share:
 ## Known gaps
 
 - The YouTube app's closed description: not measured.
-- Whether the saved link turns clickable by itself once advanced features are enabled: read back after the review.
+- Whether the saved links turn clickable by themselves once advanced features are enabled: read back after the
+  review with `python tools/yt_description.py qg6dI57UkxM` (both links should say "clickable"); if they stay
+  plain text, save the description again in Studio.
 - What YouTube's search shows under a result (how much of the description): not measured; no draft would change,
   since line one already carries the name and the kind of game.

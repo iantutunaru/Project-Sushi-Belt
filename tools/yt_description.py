@@ -8,7 +8,8 @@ Reads the watch page without cookies of an account (only YouTube's own "consent 
 of a person) and prints: the title, the channel, the views, the description's length in characters and lines, its
 first line, every web address in it with "clickable" or "plain text", its hashtags and its timestamps. A link is
 clickable when the page's own data holds a tap command over it (`commandRuns` in `attributedDescription`); an
-address YouTube prints as text has none.
+address YouTube prints as text has none. YouTube shows a long address cut, as its start and three dots ("shown cut"):
+as plain text the viewer then cannot read the whole address.
 Exit code: 0 when every video was read, 1 when one was not (no such video, no description data, a request failed).
 Time limits: 20 s for each wait on a request's connection; 240 s in all, looked at before every request and said
 when the run stops there.
@@ -116,9 +117,9 @@ def summary(vid: str, full: bool) -> bool:
         kind = ("link" if "urlEndpoint" in cmd else "video" if "watchEndpoint" in cmd
                 else "page" if "browseEndpoint" in cmd else "other")
         taps.append((run["startIndex"], run["startIndex"] + run["length"], kind))
-    # The addresses are read off the plain text. An outside link keeps its text in `content` and has a tap over
-    # it when it is clickable (read on _4atTIHrmrU, 2026-12-03); a link to a YouTube page or a social site may be
-    # redrawn as a chip, and then its text is gone from `content`.
+    # The addresses are read off the plain text. An outside link keeps its text in `content`, a long one cut
+    # to its start and three dots, and has a tap over it when it is clickable (read on
+    # _4atTIHrmrU and KuToi0omqeE, 2026-12-03). A link that is in `content` in neither form is not judged.
     urls = re.findall(r"https?://[^\s<>\"]+", text)
     content = (attributed or {}).get("content", "")
     lines = text.split("\n")
@@ -127,11 +128,18 @@ def summary(vid: str, full: bool) -> bool:
     print(f"   {len(text)} characters, {len(lines)} lines, {sum(1 for ln in lines if ln.strip())} with text")
     print(f"   first line ({len(first)}): {first}")
     for u in urls:
-        if u in content:
-            at = utf16_index(content, content.index(u))
-            mark = "clickable" if any(s <= at < e for s, e, _ in taps) else "plain text"
-        else:
+        cut = None  # a long address is shown as its start and three dots (after 37 and after 42 characters seen)
+        for m in re.finditer(re.escape(u[:20]) + r"[^\s]*?\.\.\.", content):
+            if u.startswith(m.group(0)[:-3]):
+                cut = m.group(0)
+        shown = u if u in content else cut
+        if shown is None:
             mark = "redrawn by YouTube, not told apart"
+        else:
+            at = utf16_index(content, content.index(shown))
+            mark = "clickable" if any(s <= at < e for s, e, _ in taps) else "plain text"
+            if shown == cut:
+                mark += f", shown cut: {cut}"
         print(f"   link: {u}  [{mark}]")
     if not urls:
         print("   link: none")
