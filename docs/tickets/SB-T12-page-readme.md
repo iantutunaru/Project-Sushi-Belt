@@ -318,3 +318,24 @@ round check's second run (the checklist's "Automatic" section). The zip is still
   finish); whether itch.io reshapes its box for a tall video. In the research file's Known gaps.
 - **Not done in this chat:** the round (the user's), the live address, Done when 7, the fresh read, the close. The
   size hook said 331k tokens while the hand-over was written.
+
+### Chat 4 (2026-12-03, Opus 5.5, high effort)
+
+- **The user's OK:** "you have my permission to use my Chrome to do the itch and github pages". The round's
+  reply did not come first; the assistant filled the itch.io draft (R5) itself, in Chrome, and saved it as a Draft.
+- **The zip, rebuilt on c0bc42a:** `npm run zip:game`: 4.621 MB, 20 files, the play check from a nested folder
+  passed; the same 20 files byte for byte as chat 2's zip (only the zip's dates differ).
+- **The itch.io draft, filled and saved (still Draft):** the new zip uploaded and played in the browser (itch.io
+  dropped the old upload itself); tagline; Pricing No payments (the draft had "$0 or donate"); Orientation
+  Portrait (the draft had Default); genre Puzzle; the ten tags; the description from `page/page-text.md` with its
+  five headings, two pictures and two links; the cover; the five screenshots in order; Classification (inputs,
+  A few minutes, English, Color-blind friendly, One button); External links: Source code; the theme T1 (colours,
+  banner, background tile). Each field read back after a reload. The names seen: `page/settings.md`, marked
+  [filled]. Not filled: the trailer (no YouTube link yet), "Statement of AI usage (optional)" (a box the list did
+  not know; left empty).
+- **Found:** with the game embedded, the theme's Screenshots "Auto" hides the five screenshots on the PC. Sidebar
+  shows them beside the text; previewed, not saved: `docs/design/sb-t12-shots-placement.png`, for the user's pick.
+- **Played on the draft (PC, Chrome):** Run game opened level 1 with the ring; one tap served the tanuki and the
+  next customer sat down. Sound not judged (R6 stays the user's).
+- **GitHub:** still private, 10 commits not pushed. Not made public: R1's read and R3's search for the publisher's
+  name (only the user knows it) come first.
