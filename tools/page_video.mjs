@@ -58,6 +58,9 @@ const SCENES = {
   blocker: { save: save(9, 150, DECORATED, true), gap: 620, steps: [['wait', 600], ['play', 16000]] },
   nearFail: { save: save(6, 90, DECORATED, true), gap: 420, steps: [['tapPlate'], ['until', 'warning', 40000], ['idle', 2500], ['play', 6000]] },
   win: { save: save(3, 45, STARTED, true), gap: 520, steps: [['until', 'won', 50000], ['wait', 4500]] },
+  // SB-T12-Q18: one unbroken take of a whole early level at a person's pace (a tap every 1.2 s, the user's own
+  // is 1.0 s a look, SB-T14-Q16), from its first tap to the Win panel.
+  take5: { save: save(5, 75, STARTED, true), gap: 1150, steps: [['wait', 1300], ['until', 'won', 45000], ['wait', 3500]] },
   purchase: { save: save(9, 150, DECORATED, false), gap: 0, steps: [['wait', 1200], ['tap', 'collection'], ['wait', 900], ['tap', 'tabDecor'], ['wait', 900], ['tap', 'item:decor:curtain:0'], ['wait', 1500], ['tap', 'close'], ['wait', 2000]] },
 };
 const names = only.length ? only : Object.keys(SCENES);

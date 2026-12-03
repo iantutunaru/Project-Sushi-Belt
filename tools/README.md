@@ -112,10 +112,18 @@ every `tools/*.probe.ts` (`vitest.probe.config.ts`): a long batch, started in th
   decorated restaurant, a later level, a countdown, the Win panel, Home and its panels).
 - `page_video.mjs` (SB-T12): gameplay clips recorded by the build itself in Chrome (the canvas and the game's own
   sound), played by a script at 1080 x 1920; the taps' times and places beside each clip. `SB_NOMUSIC=1` records
-  without the music loops, for the cut.
-- `page_cut.py` (SB-T12): the page's video cut from those clips (the six scenes, a mark at every tap, the end
-  card, one level loop under all of it), `page/sushi-parade-trailer.mp4`, and the README's `page/gameplay.gif`;
-  fails unless the video is 20 to 30 s, 1080 x 1920, with sound.
+  without the music loops, for the cut. `take5`: a whole early level at a person's pace, from the first tap to the
+  Win panel (SB-T12-Q18).
+- `page_cut.py` (SB-T12): the page's video cut from those clips: a named cut (`--cut take-wide`, `take-tall`,
+  `beats-wide`) or a JSON file of parts, joined by dissolves, in a wide 1920 x 1080 frame (itch.io's trailer box) or
+  the game's tall one; the game's paw travels from tap to tap, a part may carry a caption, then the end card, one
+  level loop under all of it. `--name` names the file in `page/`, `--gif` also writes the README's
+  `page/gameplay.gif`; fails unless the video is 20 to 30 s, of its frame's size, with sound.
+- `trailer_probe.py` (SB-T12-Q18): what a video is made of: `python tools/trailer_probe.py <file or stream>
+  <out-folder> <name>` gives its length, hard cuts and loudness, and a sheet of two frames a second; fails when its
+  read stops short of the video's length (`docs/research/trailer.md`).
+- `itch_trailer_boxes.py` (SB-T12-Q18): the shape of the trailer box on the game pages of itch.io browse lists, and
+  whether each YouTube trailer is wide or tall (240 s limit).
 - `readme_links.py` (SB-T12): every link and picture in the README and the page texts that points into this repo
   exists, and every `#heading` link has its heading.
 - `page_kit.py` (SB-T12): the candidate screenshots on one sheet, the cover and app icon options and their sheet,
