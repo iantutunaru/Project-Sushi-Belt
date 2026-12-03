@@ -85,7 +85,8 @@ How to read it:
 | 2026-12-03 | bec822df | SB-T12 | fable-5-2, opus-5-5 | 18.22 | 5 | 147 | 204 | 367 | 154 | 33 | 25/3/5 |
 | 2026-12-03 | d0773758 | SB-T12 | fable-5-2, opus-5-5 | 17.18 | 2 | 146 | 203 | 355 | 165 | 50 | 32/17/1 |
 | 2026-12-03 | e28e2f75 | SB-T12 | opus-5-5 | 10.00 | 6 | 170 | 195 | 284 | 77 | 40 | 20/9/12 |
-| 2026-12-03 | 2ffde253 | SB-T12 | fable-5-2, opus-5-5 | 14.38 | 2 | 139 | 191 | 302 | 126 | 31 | 19/10/2 |
+| 2026-12-03 | 2ffde253 | SB-T12 | fable-5-2, opus-5-5 | 17.59 | 3 | 158 | 208 | 350 | 156 | 53 | 25/12/17 |
+| 2026-12-03 | e7fc6527 | SB-T12 | fable-5-2, opus-5-5 | 12.76 | 2 | 95 | 209 | 312 | 116 | 33 | 19/12/2 |
 
-67 chats, $593.23. Wall time 71.4 h: model 29.7 h, tools 11.1 h, user 22.9 h. 19 tickets: median 131 wall minutes, average $30.11 a ticket.
+68 chats, $609.20. Wall time 72.3 h: model 30.1 h, tools 11.4 h, user 23.2 h. 19 tickets: median 131 wall minutes, average $30.95 a ticket.
 <!-- usage:end -->

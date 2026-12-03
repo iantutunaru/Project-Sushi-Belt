@@ -1,7 +1,7 @@
 # SB-T13 Stage close
 
 **Model:** Opus, high effort. **Size:** 1 chat, a fresh one.
-**Depends on:** SB-T12 (the page live, the README written). **Settles:** Stage 1 closed: the retro, the cleanup,
+**Depends on:** SB-T12 (the page live, the README written), SB-T22 (the profiles and the trailer's description; SB-T12-Q38). **Settles:** Stage 1 closed: the retro, the cleanup,
 the final hours and cost, and what goes back to the project this game was made for.
 
 ## Goal

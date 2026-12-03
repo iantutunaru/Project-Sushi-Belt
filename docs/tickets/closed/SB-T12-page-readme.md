@@ -1,6 +1,6 @@
 # SB-T12 itch.io page and README
 
-**Model:** Opus, high effort. **Size:** 2 chats (SB-T20-Q14; was 1); 3 planned since chat 1 (SB-T12-Q13), 4 since chat 2 (Q18), 5 since chat 4 (the history rewrite, Q22), 6 since chat 5 (GitHub kept the old history, the YouTube channel pulled in by the user, the fresh read's findings; R9 is still the user's).
+**Model:** Opus, high effort. **Size:** 2 chats (SB-T20-Q14; was 1); 3 planned since chat 1 (SB-T12-Q13), 4 since chat 2 (Q18), 5 since chat 4 (the history rewrite, Q22), 6 since chat 5 (GitHub kept the old history, the YouTube channel pulled in by the user, the fresh read's findings; R9 is still the user's). **Ran 6.**
 **Depends on:** SB-T11 (the release check passed), SB-T05 (the usage tool). **Settles:** criteria 8 and 9: a
 store-style itch.io page, published by the user, and the README of the public repo.
 
@@ -153,72 +153,58 @@ the fresh read (the zip script changes) and the close. The cover, the screenshot
 | SB-T12-Q28 | **The trailer's thumbnail: 1, serving** (`docs/design/sb-t12-video-thumbs.png`). YouTube takes an uploaded thumbnail only from an account with a verified phone number ("To add custom thumbnails, verify your phone number"), which is the user's step; set instead: YouTube's own first frame, the same scene (the paw on a plate, the same line). The exact picked frame is `page/youtube/trailer-thumbnail.jpg`, for after the user verifies. Not taken: 2 the countdown, 3 the end card. |
 | SB-T12-Q29 | **The channel's About text and links as drafted**: two short paragraphs (who, how the games are built, Sushi Parade free in the browser); links "Play Sushi Parade" (the itch.io page) and "Source code" (the repo); no contact email. The text is in `page/settings.md`, "YouTube". |
 | SB-T12-Q30 | **The itch.io display name is "Ianis Tutunaru"** (was "Ianon"), so the page, the README and the CV carry one name; the address `iantutunaru.itch.io` stays. It signs all the user's itch.io projects. |
+| SB-T12-Q31 | **The itch.io profile's text as drafted in chat 6** (`page/settings.md`, "The itch.io profile"): who, how the games are built (Unity and C#, now the browser with AI), Sushi Parade as the newest, the tech line, the GitHub and YouTube links. It keeps the old text's facts (Cyprus, Unity, C#, Java) and drops its call for feedback and collabs. |
+| SB-T12-Q32 | **The profile's look: B, Paper** (`docs/design/sb-t12-profile-looks.png`): background `#f3e8d0`, text `#1b1d2a`, links `#b3261e`, the game page's reading colours. A profile has one background colour and no text column, so the game page's T1 cannot be copied. Not taken: A, Indigo (the two older games' dark covers sink into it); C, as it was (white, no banner). The editor also offers a background picture, which none of the seven profiles read before the round used; not used with Paper. |
+| SB-T12-Q33 | **The profile's banner: "maker-tall"**: the name, the line "Games built with AI", the Sushi Parade logo and three of the cast, with a free band on top. With a banner itch.io hides the name's heading, and on a phone its Follow button lies over a banner's top right (223 x 26 at 10 px, measured on a live profile), hence the name in the picture and the band. The user agreed to the recommendation, which kept the line "only if it is how you want the whole profile read"; read by the assistant as the line kept, as drawn on the sheet. Not taken: the same without the band; the game's logo and cast alone. |
+| SB-T12-Q34 | **The profile's layout: Grid** (was Sidebar): on a computer the three games stand in one row under the text. |
+| SB-T12-Q35 | **The profile's links: GitHub and YouTube, no contact email**, as on the README and the channel. Account settings have no YouTube field, so that link is in the text. |
+| SB-T12-Q36 | **The old history is deleted from this PC's git store** (`git reflog expire --expire=now --all`, `git gc --prune=now`), after `git bundle verify` passed on the backup bundle, now the only copy. |
+| SB-T12-Q37 | **The assistant pushes `main` once, after the close** (the user's OK in chat 6's round). |
+| SB-T12-Q38 | **The user's two asks at the end of chat 6 become ticket SB-T22**, which SB-T13 now waits for (ticket rule 3): the GitHub and LinkedIn profiles, and the trailer's YouTube description researched and rewritten ("it's very short right now and reads as AI"). Both came after the quiet zone's edge (312k at the last count), and the description needs research, drafts and the user's pick, so neither was squeezed into the close. |
+
+## Result
+
+Closed on 2026-12-03 (chat 6). Everything a reviewer sees is public and was checked signed out.
+
+- **Criterion 8, a store-style page: met.** `https://iantutunaru.itch.io/sushi-parade`: the icon in the text, the
+  cover, five screenshots, the 24 s trailer (`https://youtu.be/qg6dI57UkxM`), the theme T1; public since 3
+  December and the first result for its title. On the live page, from Run game to a board that can be tapped:
+  1.1 s and 0.6 s on the iPhone (Done when 7, the run log, chat 5).
+- **Criterion 9, the README: met but for one link.** Pitch, play link, trailer, how AI was used, the days, chats,
+  dollars and hours from `metrics.md`, each AI model with its licence, the art pipeline beside the code workflow,
+  the note on bought assets. Not met as written: the link to the setup repo, which stays private (Q7); the
+  README describes the setup instead.
+- **Criterion 7, "what I would test next": met**, in the README (the A/B on the Win panel's x2 and its metric;
+  next a mock paid continue; SB-T11's Result).
+- **Criterion 11, the path to about 100 levels: met**, in the README (SB-T14's Result).
+- **Pulled in by the user beyond the Done when:** the YouTube channel (Q25 to Q29), the itch.io profile (Q31 to
+  Q35), the history rewritten without the publisher's name and moved to a new repo (Q22 to Q24, Q36).
+- **Not tested, said in the README (Q9):** no first-time player watched, no Android phone, haptics on a device,
+  Safari's seven-day rule.
+- **The numbers at the close** (`npm run usage -- --write`, chat 6 still running): 68 chats, $609.20, 72.3 h of
+  chat time; this ticket: 6 chats against 2 planned (the trailer redone after research, the history rewrite, the
+  channel and the profile).
 
 ## Handoff
 
-Chat 5 done (2026-12-03): **everything is public.** The itch.io page (`https://iantutunaru.itch.io/sushi-parade`,
-indexed: first result for its title, signed out), the repo (`https://github.com/iantutunaru/Project-Sushi-Belt`, a
-new repo with the rewritten history only, Q24), the trailer (`https://youtu.be/qg6dI57UkxM`, Public) and the
-user's YouTube channel (banner, About, links, the trailer on its Home tab; Q25 to Q29). The README has the
-trailer link and today's numbers. Done when 7 is measured (the run log, chat 5). The ticket needs a sixth chat:
-the user's itch.io profile (asked at the end of chat 5), four findings of the fresh read and the close.
+Closed in chat 6 (2026-12-03). Nothing is left for a chat of this ticket.
 
-**Settled:** SB-T12-Q1 to Q30 (Q14 replaced by Q19). **Open:** nothing.
+**Waiting on the user (none of it blocks SB-T13):**
+- Send the page's link to friends and family with the two questions at the end of `page/page-text.md`, and to a
+  tester with an Android phone before a recruiter gets it (SB-T11-Q1, Q7).
+- When they like: delete `iantutunaru/Project-Sushi-Belt-old` (private, the old history) and the bundle
+  `E:\Documents\Claude\Games for CV\Sushi-Belt-history-before-rewrite-2026-12-03.bundle`, since Q36 the only
+  copy of the old history on this PC.
 
-**Waiting on the user:**
-- YouTube's check of the user's phone number and selfie (started on 3 December, up to 24 hours). Once it has
-  passed, chat 6 uploads `page/youtube/trailer-thumbnail.jpg` (Studio, the video, Thumbnail, "Upload file");
-  until then the thumbnail is YouTube's own frame of the same scene (Q28).
-- When they like: delete `iantutunaru/Project-Sushi-Belt-old` (private, holds the old history with the name) and
-  the backup bundle `E:\Documents\Claude\Games for CV\Sushi-Belt-history-before-rewrite-2026-12-03.bundle`.
-- Send the page's link to friends and family with the two questions at the end of `page/page-text.md`, and to
-  a tester with an Android phone before a recruiter gets it (SB-T11-Q1, Q7).
+**Asked by the user at the end of chat 6, now ticket SB-T22 (Q38):** the GitHub and LinkedIn profiles, and the
+trailer's YouTube description researched and rewritten. SB-T13 waits for it.
 
-**Left for chat 6, in this order:**
-
-1. **The user's itch.io profile** (`https://iantutunaru.itch.io/`; asked for at the end of chat 5, past the
-   quiet zone, so no question was opened): today it shows a text ("Hi, I'm Ianis - a Unity/C# developer in
-   Cyprus..."), three projects (Sushi Parade first), a GitHub link, a banner and white default colours. A
-   question round first: what the text should say now, the look on a sheet (the game page's T1 is the
-   obvious candidate), the links (the YouTube channel is new). Account settings, Profile; the user's OK for
-   Chrome is asked again.
-2. **The fresh read's open findings** (all 16 are summed up in the run log, chat 5; the open ones in full here):
-   - Finding 1, true, not fixed: `tools/page_video.mjs` prints `ok` for a clip whose scene never reached its
-     moment (`until` only stops at its time limit, line 164; a missing button is only logged, line 170; `ok`, line
-     214, does not ask). Fix: a scene fails when an `until` runs out or a button is missing. Pass case: `take5`
-     on the preview build; fail case: an `until 'won'` with a limit too short to win.
-   - Finding 9, a lead: `page_shots.mjs` and `page_video.mjs` leave headless Chrome running when they throw
-     (a null plate, a game that never boots); `send()` has no time limit; fixed ports 9338 and 9339.
-   - Findings 12 and 13, docstrings: `itch_trailer_boxes.py` says "240 s in all" but checks only between game
-     pages; `page_video.mjs` says `SB_SILENT=1` fails every clip, but the scene `first` starts fresh and keeps
-     its sound.
-   - Then a short second read by the `checker`: `git diff 12eca51..HEAD` (12eca51 is where the first read stood).
-3. `npm run usage -- --write`; the README's numbers line, cost table and hours sentence from the new `metrics.md`
-   (now 67 chats, $593, 71.4 h; chat 5 was still running when they were read).
-4. **Local cleanup:** `git reflog expire --expire=now --all`, `git gc --prune=now` (the old commits are still in
-   the local object store; nothing pushes them). The bundle is the backup.
-5. **The close:** a Result section (criteria 7, 8, 9 and 11; criterion 9's setup-repo link not met as written,
-   Q7), the index, the ticket to `closed/`, SB-T13 ready; the user pushes, or says the chat may.
-
-**Gotchas:**
-- **Pushing:** the user's OK to push and publish ("publish Git and Itch") was given for chat 5. Chat 6 commits
-  and asks, or the user pushes. `main` tracks `origin/main` on the new repo.
-- The name never goes into a file or commit, nor a search pattern that spells it. Commit ids from before the
-  rewrite are dead (`.git/filter-repo/commit-map`).
-- **YouTube Studio in Chrome:** screenshots of the tab time out, so read the page by script. A file over 10 MB
-  goes in as two parts into two scratch inputs, joined in the page (`new File([a, b], ...)`, its sha256 checked)
-  and given to `input[name=Filedata]` with a `change` event. The Home tab's trailer: switch "Show Home Tab" on,
-  "Add section", "Channel trailer". An uploaded thumbnail needs the verified phone (Q28).
-- **itch.io in Chrome:** chat 4's tricks stand (file inputs made on click; the description is Redactor 2; read
-  every field back after a reload). itch.io's indexing rules: `https://itch.io/docs/creators/getting-indexed`
-  (the user's link; the publish date is fixed at 2026-12-03; devlog posts lift a page, Q11 declined one).
-- "Built in under a week" (page text) holds: published on 3 December 2026.
-- `check_text.py` and `audit_text.py` are in `~/.claude/skills/writing-check/`, not `tools/`.
-- On this PC, `Path.write_text` makes CRLF and a Bash heredoc eats backslashes: edit through `read_bytes` and
-  `write_bytes`, the script in a file. `Path.resolve()` hands back a file's real upper and lower case.
+**For SB-T13:** run `npm run usage -- --write` again for the final numbers (chat 6 was still running at its
+last run) and bring the README's numbers line, cost table and hours sentence in line. The capture tools' fixed
+ports: the note in the tickets index.
 
 **Start line:** **Model:** Opus, high effort.
-`Read docs/tickets/SB-T12-page-readme.md and do it.`
+`Read docs/tickets/SB-T22-profiles-trailer-text.md and do it.`
 
 ## Run log
 
@@ -445,3 +431,67 @@ the user's itch.io profile (asked at the end of chat 5), four findings of the fr
   loads show the logo over level 1, so each was a first visit for the save; the second board came faster,
   so the browser most likely still held the files [I, not measured]. The recording stays out of git: its
   frames between the loads show the browser's own suggestions.
+
+### Chat 6 (2026-12-03, Fable 5.2, high effort)
+
+- **Model:** the header asks for Opus; the user asked for Fable in the first message. One other chat had written
+  in the checkout in the last 30 minutes (the start hook); the tree was clean, the last commit chat 5's.
+- **The itch.io profile as found:** the old text, a GitHub link, white default colours, the layout Sidebar and
+  no banner (chat 5's hand-over said it had one: the page's banner box was empty, height 0). What a profile's
+  theme can change, read off `static.itch.io/user.css` and seven public profiles before the round: one background
+  colour, text and link colours, the font, a banner shown whole at the window's width and at most its own size
+  (with one, the name's heading is hidden), the layout column or grid. The editor itself, read in Chrome after
+  the round, adds: a background picture, the banner's Size (Fixed width, Full width), the font's size, B. Radius,
+  and an order and a Hide for each project.
+- **The sheet** `docs/design/sb-t12-profile-looks.png` (`tools/profile_kit.py`): the live profile page with each
+  option's colours, layout, banner and text swapped in, drawn by headless Chrome at a computer's and a phone's
+  width. Its checks: pass (A 41% background and 339 link pixels, B 33% and 279, C 50% and 666); `check`, A's
+  page holds C's colours: exit 1; `check-blank`, B's frames show no page: 0% and 0, exit 1.
+- **One round with the grilling skill:** Q31 to Q37 and the OK for Chrome, all as recommended. The draft text:
+  `check_text.py` 0 issues.
+- **Set in the user's Chrome.** Account settings: the text through Redactor's `code.set` and then `code.sync`
+  (after `code.set` alone the form still held the old text); "Profile updated"; read back after a reload. The
+  theme editor is a React panel: the colours typed into their fields; the selects set through the native value
+  setter with a change event (a plain form fill was put back); the banner's file input caught at its `click()`
+  and given the file. After a banner is uploaded a Size select appears, so a select is found by its options,
+  not by its place: the first try set the wrong one, put right before saving. Saved; after a reload the page
+  has Grid, the banner at 1920 x 620, the three colours, no name heading. Signed out
+  (`curl`): the new page passes nine marks (colours, grid, banner and its picture, the new text, the YouTube
+  link, the old text gone); the page saved before the change fails all nine. The YouTube handle's address
+  answers 200, a made-up one 404.
+- **The thumbnail (Q28):** YouTube had verified the account: Studio took `page/youtube/trailer-thumbnail.jpg`
+  ("Changes saved"; the uploader sits behind the thumbnail's Options menu, its file input given the file
+  directly). From outside: the served 1280 x 720 picture differs from the pick by 0.8 (frame 2: 13.6, frame 3:
+  47.3; mean per channel at 320 x 180) and its ETag is a timestamp of the minute of the upload.
+- **The first read's open findings** (commit 2dfe5a2): (1) fixed: `page_video.mjs` fails a scene that never
+  reached its moment (`take5`, `purchase`: ok; `SB_SHORT=1`: "until won not reached", "until warning not
+  reached", exit 1). (9) measured, partly false: a crash leaves no Chrome here (13 processes during a run, 0
+  after), but it left the scratch profile folder (9 after 9 runs; 0 after the fix) and a traceback; both tools
+  now stop Chrome's tree and remove the profile at exit, say so when the game does not start (a dead address:
+  video exit 2, shots MISS exit 1) and give every message to Chrome a 30 s limit (`SB_SEND_LIMIT_MS=1`: "Chrome
+  did not answer Page.enable within 1 ms", exit 1). The fixed ports stay: the index's note. (12), (13) fixed:
+  the two docstrings; `itch_trailer_boxes.py` looks at its limit before the browse pages too (`SB_LIMIT_S=0`
+  stops before the first request).
+- **Helper:** checker, the second read of `git diff 12eca51..HEAD`: 114.8k tokens, 19 tool calls, 4.2 min; 11
+  findings, no publisher name anywhere. 9 true and fixed (commit 62492b2): (1) a wait or play cut short by the
+  scene's limit was no miss (`SB_LIMIT_MS=6000` on `purchase`: "the 6 s limit cut a wait short", exit 1); (2),
+  (3) the sheet's check could pass on frames that drew nothing, and the swaps did not ask whether they changed
+  anything (the checks above); (4) a Chrome that cannot be started ended in a traceback and exit 1
+  (`SB_CHROME=C:/nope.exe`: a line and exit 2, both tools); (5) `purchase` never asked whether the curtain was
+  bought (now the save must hold it; `SB_POOR=1`, 0 coins: "decor:curtain:0 not owned", exit 1); (6) the usage
+  example of `page_shots.mjs` named `page/screenshots`; (7) `art/references/SOURCES.md` said both packs were in
+  the seed set, against its own line 75; (8) `>=` and what the 20 s covers; (9) Ctrl+C skipped the cleanup. 1
+  true, replaced with this hand-over: (10) the hand-over's "a banner". 1 true and passed to the user: (11)
+  itch.io's Follow button over the banner on a phone, checked on a live profile, which became the banner
+  "maker-tall" (Q33). None dropped. The fixes are tools' checks with their fail cases run; no third read.
+- **The old commits (Q36):** the bundle verified ("records a complete history ... is okay"); before, an old
+  commit of `.git/filter-repo/commit-map` was found and 650 objects were unreachable; after, that commit is
+  not found, its rewritten twin is, 0 unreachable.
+- **Numbers:** `npm run usage -- --write`: 68 chats, $609.20, wall 72.3 h (model 30.1, tools 11.4, user 23.2),
+  $30.95 a ticket; the README's numbers line, cost table and hours sentence follow it.
+- **Checks:** `npm test` 137 passed, the typecheck clean; `check_text.py`, `readme_links.py` and `handoff-size`
+  as the closing commit's message gives them.
+- **Outside the ticket:** the capture tools' fixed ports (a note in the index); the user's two asks during the
+  close, the GitHub and LinkedIn profiles and the trailer's description, written up as ticket SB-T22 (Q38).
+- **Peak context:** 312k at the usage run before the close's edits (`metrics.md`, row e7fc6527); the size hook
+  (330k) had not spoken.

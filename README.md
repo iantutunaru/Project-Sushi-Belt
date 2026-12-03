@@ -21,7 +21,7 @@ restaurant to decorate.
 </p>
 
 <p align="center">
-  <b>20</b> levels · <b>21</b> tickets · <b>4</b> days · <b>67</b> AI chats · <b>$593</b> at API prices
+  <b>20</b> levels · <b>21</b> tickets · <b>4</b> days · <b>68</b> AI chats · <b>$609</b> at API prices
 </p>
 
 <p align="center">
@@ -61,15 +61,15 @@ on my PC made the art and the 2 music loops.
 | | |
 | --- | --- |
 | Days | 4 |
-| Claude Code chats | 67 |
-| Cost at API prices (an estimate by ccusage, not a bill) | $593 in total; $30 a ticket on average over the 19 tickets with chats of their own |
+| Claude Code chats | 68 |
+| Cost at API prices (an estimate by ccusage, not a bill) | $609 in total; $31 a ticket on average over the 19 tickets with chats of their own |
 | Tickets | 21, each with its decisions and run log in [docs/tickets](docs/tickets/README.md) |
 | Commits | more than 230 |
 | Rounds I played on the phone and the PC | 31, each a checklist with its results in [docs/sessions](docs/sessions) |
 | Automated tests | 137, plus a headless play-through of the built game |
 
-The hours, read with care: the chats add up to 71.4 hours from first prompt to last message. Of these the
-model worked 29.7 hours, tools ran 11.1 hours and 22.9 hours waited for me (answers, picks,
+The hours, read with care: the chats add up to 72.3 hours from first prompt to last message. Of these the
+model worked 30.1 hours, tools ran 11.4 hours and 23.2 hours waited for me (answers, picks,
 phone rounds). Chats that ran side by side count twice, so this is more than the hours on the clock. I kept
 no count of my own time outside the chats.
 

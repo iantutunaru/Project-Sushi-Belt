@@ -94,7 +94,7 @@ embedded in it, so the five screenshots would not show on the PC; picked on
 | Visibility | Public (SB-T12-Q26) |
 | Made for kids | No |
 | Category | Gaming |
-| Thumbnail | `youtube/trailer-thumbnail.jpg` once the account's phone number is verified; until then YouTube's own first frame, the same scene (SB-T12-Q28) |
+| Thumbnail | `youtube/trailer-thumbnail.jpg`, uploaded on 2026-12-03 after YouTube had verified the account (Studio, the video, Thumbnail, Options, "Upload file"; SB-T12-Q28) |
 
 ## The YouTube channel
 
@@ -108,3 +108,24 @@ Set in YouTube Studio, Customization, on 2026-12-03 (SB-T12-Q25 to Q29).
 | Links | Play Sushi Parade: `https://iantutunaru.itch.io/sushi-parade`; Source code: `https://github.com/iantutunaru/Project-Sushi-Belt` |
 | Contact email | none |
 | Home tab | shown; a "Channel trailer" section with the trailer |
+
+## The itch.io profile
+
+`https://iantutunaru.itch.io/`, set on 2026-12-03 (SB-T12-Q31 to Q35), picked on
+`docs/design/sb-t12-profile-looks.png`. The text and the links are in Account settings, Profile; the look is
+in "Edit theme" on the profile page itself.
+
+| Field | Value |
+|---|---|
+| Display name | Ianis Tutunaru (SB-T12-Q30) |
+| Website | `https://github.com/iantutunaru` (as it was) |
+| Twitter/X, Mastodon, Bluesky, Threads | empty; there is no field for YouTube, so that link is in the text |
+| Profile | Hi, I'm Ianis, a game developer in Cyprus. I design small games and build them fast: in Unity and C#, and now in the browser with AI, where a coding agent writes the code and AI models on my own PC make the art and the music. (new paragraph) **Newest:** Sushi Parade (a link to the game's page), a one-tap sushi belt puzzle built in under a week. Its code and build notes are public on GitHub. (new paragraph) **Tech:** Unity, C#, Java, AI coding agents. (new line) **Code:** github.com/iantutunaru. **Trailers:** youtube.com/@IanisTutunaru. (both links) |
+| Theme: BG | `#f3e8d0` |
+| Theme: Text | `#1b1d2a` |
+| Theme: Link | `#b3261e` |
+| Theme: Font, Size | Lato, as they were |
+| Theme: Banner | `itch-profile-banner.png`; Size: Fixed width (it stands in for the name's heading) |
+| Theme: Background | none |
+| Theme: Layout (My projects) | Grid (was Sidebar) |
+| Theme: B. Radius, the projects' order, Hide | as they were: Sushi Parade first, none hidden |

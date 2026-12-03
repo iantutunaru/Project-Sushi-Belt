@@ -15,7 +15,8 @@ the assistant.
 | `gameplay.gif` | six seconds of level 5 for the README, with the paw, 300 px wide | the same |
 | `readme/` | the README's small copies of the five screenshots (432 px wide) and of the icon | `python tools/page_kit.py readme page` |
 | `page-text.md` | the page's title, tagline and description, and the two questions for testers | written by hand (SB-T12) |
-| `settings.md` | every field of the itch.io edit page and its value, the theme, the YouTube fields | written by hand (SB-T12) |
+| `settings.md` | every field of the itch.io edit page and its value, the theme, the YouTube fields, the itch.io profile | written by hand (SB-T12) |
 | `youtube/channel-banner.png`, `youtube/trailer-thumbnail.jpg` | the YouTube channel's banner (2560 x 1440, Q27) and the trailer's picked thumbnail frame (1280 x 720, Q28) | `python tools/channel_kit.py banners`, `thumbs`, then `pick A 1` |
+| `itch-profile-banner.png` | the banner of the user's itch.io profile, 1920 x 620, its top 180 px free for itch.io's Follow button on a phone (SB-T12-Q33) | `python tools/profile_kit.py sheet`, then `pick B` |
 
 The trailer's parts are cut at fixed seconds of one recording (`CUTS` in `tools/page_cut.py`). A new recording moves the countdown and the purchase, so its cut points are picked again on a frame strip (`tools/trailer_probe.py`) before the cut is made.
