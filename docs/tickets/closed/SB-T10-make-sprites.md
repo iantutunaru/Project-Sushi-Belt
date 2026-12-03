@@ -111,7 +111,7 @@ Rounds: at most two in a chat (ticket rule 8).
 ## Run log
 
 Chat 1, 2026-12-01, Opus 5.5 high (header matches). Worktree `.claude/worktrees/sb-t10`, branch `sb-t10-sprites`
-from `main` at `975f38d`; SB-T08 runs beside it in the main checkout (the user).
+from `main` at `3c84be9`; SB-T08 runs beside it in the main checkout (the user).
 
 **Question round 1** (SB-T10-Q1 to Q10, all as recommended); Q11 (size) and Q12 (full body) after it. SB-T08 sent
 its decor and naming decisions (SB-T08-Q3, Q14, Q16) mid-chat; its decor count (5 x 2) conflicts with SB-T10-Q8

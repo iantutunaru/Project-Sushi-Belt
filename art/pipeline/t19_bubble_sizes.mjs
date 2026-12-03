@@ -3,7 +3,7 @@
 // Freezes the level scene when the chef's bubble shows <state>, then for each option re-renders the chef view with the
 // bubble scaled by f about its tail tip and its contents by g about the bubble's centre, and screenshots to
 // <outPrefix>_<state>_<f>.png (options must differ in f). `1:1` shoots the build as it is. For t19_bubble_sheet.py,
-// give <outPrefix> as <dir>/o. The sizes are relative to the build's bubble (SB-T19-Q10's sheet was made on 4111c30's 92 x 72).
+// give <outPrefix> as <dir>/o. The sizes are relative to the build's bubble (SB-T19-Q10's sheet was made on 3610731's 92 x 72).
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

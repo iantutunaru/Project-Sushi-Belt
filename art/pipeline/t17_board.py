@@ -17,7 +17,7 @@ How the view works: an orthographic camera looks down at ELEV degrees. A ground 
 L * sin(ELEV), a height H to H * cos(ELEV). Every top face is placed so that it lands exactly where the design has it
 (`land`), and its walls drop straight down from it, showing `height * cos(ELEV)` design px below its front edge. So
 every plate is the same size everywhere and the plates' plane (the belt's top, z 0) matches the layout. 1 world unit
-= 100 design px. The shape test (Done when 2) ran on the first version of this file (git 6f37daa), whose rails' tops
+= 100 design px. The shape test (Done when 2) ran on the first version of this file (git 1a98c4b), whose rails' tops
 showed 2.6 px higher.
 """
 import math, os, re, sys

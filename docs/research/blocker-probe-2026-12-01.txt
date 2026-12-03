@@ -41,7 +41,7 @@ impatient 2, 10 s      |  51 |  45 |  11 |  35 |  63 |  11 |  52/109 | 155/180 |
 impatient 2, 20 s      |  57 |  69 |  17 |  57 |  78 |  18 |   30/72 |  68/111 |   4 |  74 s
 
 
-Second run, after SB-T14-Q3 and Q4 (Lid and Impatient removed, VIP added; the lines above reproduce at commit 45c0911):
+Second run, after SB-T14-Q3 and Q4 (Lid and Impatient removed, VIP added; the lines above reproduce at commit 5821aac):
 Blocker probe, 150 seeds a line (seed i x 7919), tapping everything 5 plays a seed.
 
 Base L8: {"id":8,"seed":0,"seats":3,"dishes":5,"customers":16,"order":[1,3],"plates":12,"stackShare":1,"beltSpots":6,"traySlots":4}

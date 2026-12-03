@@ -6,7 +6,7 @@ linked pair at 7, the frozen plate at 9); 10, 15 and 20 are Hard. The bots say e
 is; this round checks whether that matches how it feels in your hands. The game records your taps, times and fails
 by itself, so the rows ask only what it cannot see.
 
-**Where to start.** The PC is on and the preview server runs (port 4173, the build of commit `0355968` or later).
+**Where to start.** The PC is on and the preview server runs (port 4173, the build of commit `3d2e9cb` or later).
 Phone on the home Wi-Fi, Chrome. Open
 [http://192.168.10.18:4173/?round=t14r1](http://192.168.10.18:4173/?round=t14r1) (if the address changed, the PC's
 Wi-Fi address from `ipconfig`). If it opens on Home instead of level 1 with the logo: Settings, Reset progress, Clear.

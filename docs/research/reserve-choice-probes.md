@@ -17,7 +17,7 @@ rule variants SB-T07 builds.
 - Rule switches for the probes: `src/core/rules.ts` (`reserve`, `seating`, `waitingShown`) and, for stacked
   plates, `LevelDef.stackSizes`; the default is the game as built in SB-T06. The switches and the probes of
   findings 2 and 3 (`stack_probe`, `seat_probe`) left the code in SB-T07 chat 3 (SB-T07-Q14); they are in git at
-  commit `986c562`, and their raw output stays here.
+  commit `0902bcd`, and their raw output stays here.
 
 ## Findings
 

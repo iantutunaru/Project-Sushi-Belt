@@ -181,7 +181,7 @@ itch.io draft's old build among them).
   comment after its build), so `art.test.ts` failed; `python tools/build_sprites.py` left all three sheets byte for
   byte and refreshed the hash; 137 passed.
 - **itch.io draft (Q4):** made in the user's Chrome: project `sushi-parade` (id 5503853), Draft, the zip of commit
-  88d977a (`python tools/itch_zip.py game`, 4.6 MB, 20 files) played in the browser; options in the hand-over. Run game
+  658193f (`python tools/itch_zip.py game`, 4.6 MB, 20 files) played in the browser; options in the hand-over. Run game
   on the PC: level 1 with the logo.
 - **Host page:** `spikes/host/main.ts` `page=game` frames the game from the other port (headless shot); built into
   `dist-alt/`, served on 4176 for R4.
@@ -256,7 +256,7 @@ itch.io draft's old build among them).
   known; a note in the tickets index).
 - **Round t11r4's results:** all rows passed by the reply. The ad 60 in every second as shipped, 45.5 with `aa=1`;
   level 9 whole level 60.0, worst second 59. Criterion 5 completed, the criteria table out of draft.
-- **Fresh read** (checker, 145k tokens, 6.5 min, `git diff 0215739..HEAD` without the round data files): 12 findings,
+- **Fresh read** (checker, 145k tokens, 6.5 min, `git diff fd52585..HEAD` without the round data files): 12 findings,
   11 true and 1 partly. Fixed: criterion 5's "Home and the panels" figure (it was a mixed minute; now the windows it
   rests on); `load_check.mjs`'s profiles relabelled from Chrome's own source (`front_end/core/sdk/NetworkManager.ts`,
   devtools-frontend, read 2026-12-03 [V]: DevTools' Slow 4G is 562.5 ms, 1.44 Mbps, called Fast 3G before May 2024),

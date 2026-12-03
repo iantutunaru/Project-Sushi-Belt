@@ -1,7 +1,7 @@
 // SB-T14 chat 4: round 2's R4 ("the game drags when I wait for the chef to put a dish down, because he waits for a free
 // space on the belt"), the options measured on the 20-row table before the question round (the pattern of
 // tools/t14r1_fixes.probe.ts). Each option is applied by patching the core for the run, so nothing in src/ changes.
-// The sweeps ran on commit 04171b8's rule; since SB-T14-Q19 the core itself has cap4 and a 2.0 s kitchen, so `base`
+// The sweeps ran on commit 2ffbabb's rule; since SB-T14-Q19 the core itself has cap4 and a 2.0 s kitchen, so `base`
 // now measures the rule as built and the other options stack on it. Results: docs/research/chef-wait-options.md.
 //   base     the rule as built (before SB-T14-Q19: the chef puts a plate only into the spot passing the drop point);
 //   lap12    a faster belt, one lap in 12 s instead of 16 (frost 2 laps, so the thaw stays 24 s);

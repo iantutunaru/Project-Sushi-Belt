@@ -1,4 +1,4 @@
-SB-T14 chat 4, 2026-12-01: tools/chef_wait_options.probe.ts. Sweeps 1 to 3 on the rule before SB-T14-Q19 (commit 04171b8: the chef waits for the hatch spot, kitchen 1.6 s). Sweep 4 ('base') on the rule as built after SB-T14-Q19 (reach after 4 s, kitchen 2.0 s, the re-rolled seeds).
+SB-T14 chat 4, 2026-12-01: tools/chef_wait_options.probe.ts. Sweeps 1 to 3 on the rule before SB-T14-Q19 (commit 2ffbabb: the chef waits for the hatch spot, kitchen 1.6 s). Sweep 4 ('base') on the rule as built after SB-T14-Q19 (reach after 4 s, kitchen 2.0 s, the re-rolled seeds).
 
 === Sweep 1: 200 fresh runs, six options ===
 

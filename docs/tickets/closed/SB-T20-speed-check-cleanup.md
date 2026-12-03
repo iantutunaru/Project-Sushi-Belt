@@ -212,7 +212,7 @@ The numbers behind each rule are in "The overrun look" and the Facts above. Step
     before a chat's hand-over is committed.
   - **A headless chat quoted the rules** (code profile; Sonnet, in two throwaway worktrees, removed): on the commit
     before this ticket it answered NONE for a rule on waits and for a hand-over limit, and found no file listing
-    the scripts; on chat 2's commit `9bd1697` it quoted rule 9, the 6,000 characters of rule 5, `tools/README.md`
+    the scripts; on chat 2's commit `be9f15e` it quoted rule 9, the 6,000 characters of rule 5, `tools/README.md`
     and rule 3's backlog line.
   - **Fresh read** (`checker`, about 121k tokens, 4.7 minutes): 14 findings, all true (one in part), 14 fixed, none
     dropped; one touches a decision and is reported to the user. Fixed: the request's own time limit ended the

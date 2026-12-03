@@ -123,7 +123,7 @@ Rounds: at most two in a chat (ticket rule 8); both play rounds are chat 2's.
   probe), the user's request to run the game skills (`design-lenses`, `balance-check`: the paired check
   `tools/blocker_paired.probe.ts`, three backlog lines). Kept: linked pair and frozen plate, complete (rules, tests,
   `frostMelted` and `tapRefused.why` events, placeholder looks, bots, checker; sample levels 7 and 9). Removed from the
-  code: Lid, Impatient, VIP (reproducible at commits `45c0911` and `c0584ac`). Checked: `npm test` (100 pass), `npm run
+  code: Lid, Impatient, VIP (reproducible at commits `5821aac` and `73d2f0b`). Checked: `npm test` (100 pass), `npm run
   typecheck`, `npm run levels` (6 of 6 rows pass; output identical to before for the old rows), `npm run build`,
   `node tools/play_check.mjs` on the preview server for level 1, `?level=7` and `?level=9` (every screen, no errors),
   the looks on the dev server at phone size (pair board; frost with the dish readable, after a first frost hid it).

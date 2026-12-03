@@ -28,7 +28,7 @@ say so. A `NOT SENT` now and then is fine if a later `sent N` follows; mention i
 
 Reply in one line, for example: `R1 one style · R2 right · R3 first try, tidy, right · R4 even · R5 right · R6 tidy, smooth · R7 cool · R8 none`.
 
-**Automatic (done before the round).** On the preview build of commit 3d2c27e (ports 4173 and 4174): `npm test` 122
+**Automatic (done before the round).** On the preview build of commit 54e3160 (ports 4173 and 4174): `npm test` 122
 pass, `npm run typecheck` clean, `npm run levels` 0 of 20 rows need a change, `node tools/play_check.mjs` through
 every screen with no error and no placeholder, `npm run size` 1.335 MB gzip before the first tap. The look unchanged by
 dropping the hidden floor: `board_shot.mjs` and `board_diff.py` on levels 1 and 12 and the Home, Shop and decor shots,

@@ -8,7 +8,7 @@ is recorded and sent to the PC by the page itself; you only play.
 
 **Read-only:** nothing is changed on the phone or the PC except the game's own local store in the browser.
 
-**Where to start.** The PC is on and the preview server runs (port 4173, build of commit `d8968a7`). Phone on the
+**Where to start.** The PC is on and the preview server runs (port 4173, build of commit `fc6d8e6`). Phone on the
 home Wi-Fi, Chrome. Play the way you would play for yourself: no need to rush, no need to be careful. A small line
 at the bottom left of the game shows the round and `sent N` after each play; `NOT SENT` means the PC was not
 reached (tell me, the plays are kept on the phone).

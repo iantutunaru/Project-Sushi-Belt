@@ -7,7 +7,7 @@ screens not yet seen with the fix. The fix's fourth round (SB-T11-Q10), past the
 "Looked at Home only" to the offer of this round); a look only, nothing measured against a bar or changed.
 
 **Where to start.** The PC is on with this chat's server running: the game on port **4173** (the production build of
-commit ede3056). iPhone on the home Wi-Fi, in **Chrome**. The small line at the bottom left of the game reads
+commit afa6a7f). iPhone on the home Wi-Fi, in **Chrome**. The small line at the bottom left of the game reads
 `t11r5 · L1 · ...`. Read-only: nothing is bought or changed.
 
 | Row | Where | Bring back |
@@ -19,7 +19,7 @@ commit ede3056). iPhone on the home Wi-Fi, in **Chrome**. The small line at the 
 
 Reply in one line, for example: `R1 no · R2 no · R3 no · R4 none`.
 
-**Automatic (done before the round).** On the production build of commit ede3056 (`dist/`, port 4173):
+**Automatic (done before the round).** On the production build of commit afa6a7f (`dist/`, port 4173):
 - **The round's path, headless at iPhone size (390 x 844 at 3x), a scratch script with real touches, round name
   `t11dry5` (its files removed after):** a fresh profile opens level 1 (smoothing off); Pause shows **Resume**,
   **Restart** and **Home**; Home leads to the Shop, the Collection with its **Dishes** and **Decor** tabs, and Settings,
@@ -29,7 +29,7 @@ Reply in one line, for example: `R1 no · R2 no · R3 no · R4 none`.
   the Shop not having been opened. The frames file (sent every 10 s) gives the frame rate on Home and its panels, as
   one mixed figure.
 - **Round check (round-checker), run 1** (about 95k tokens, 7 min; the rows walked headless from a save like the
-  phone's: level 3, a lantern and the wave print placed): no finding. It confirmed ede3056 changes nothing a normal run
+  phone's: level 3, a lantern and the wave print placed): no finding. It confirmed afa6a7f changes nothing a normal run
   draws (a `label` read for the `?test` hook, comments), the status line `t11r5 · L1`, that the phone's load opens Home
   (round 4's pages set no level to resume) with the Pause path working too, every screen and its close button, smoothing
   off, no page error, and `shop_open` in its own events file against none in round 4's. Cannot tell: how the screens look

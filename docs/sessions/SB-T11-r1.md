@@ -34,7 +34,7 @@ free mock coin pack and buys two decorations on the 4173 site; R5 and R6 make a 
 
 Reply in one line, for example: `R1 yes · R2 easy · R3 in front · R4 Chrome a yes b yes, Safari a yes b yes · R5 a yes b yes · R6 level 2, level 2 · R7 yes · R8 none`. The frame rate and the time to your first tap come from the files the round links send.
 
-**Automatic (done before the round).** On the production build of commit `88d977a` (`dist/`, served on ports 4173 and 4178; the
+**Automatic (done before the round).** On the production build of commit `658193f` (`dist/`, served on ports 4173 and 4178; the
 commits after it change tools and docs only, and the host page, built into `dist-alt/` and served on port 4176): `npm run typecheck` clean,
 `npm test` 137 passed; `node tools/play_check.mjs` through every screen with every check true and no page error, with
 `?ab=A` and with `?ab=B` (35 events each). New checks of this chat, each shown both ways:

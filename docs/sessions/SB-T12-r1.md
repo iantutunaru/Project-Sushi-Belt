@@ -11,7 +11,7 @@ zip replaces it. One round is expected; a failed row gets a fix and a second, sh
 
 **Where to start.** The PC, in a browser where you are signed in to GitHub, YouTube and itch.io. The files are in
 `E:\Documents\Claude\Games for CV\Project Sushi Belt`: the texts and pictures in `page\`, the game's zip at
-`dist-itch\sushi-parade.zip` (4.6 MB, built from commit 1193f38). For the phone rows: the iPhone, in a browser
+`dist-itch\sushi-parade.zip` (4.6 MB, built from commit b8a89cc). For the phone rows: the iPhone, in a browser
 where you are signed in to itch.io.
 
 **What this round changes, and how each change is undone.** Every step here is yours; the assistant uploads and
@@ -21,7 +21,7 @@ publishes nothing.
 |---|---|
 | The repo is pushed and made public (its whole history: code, tickets, session notes, `metrics.md`) | GitHub, the repo's Settings, "Change repository visibility", back to Private |
 | The trailer is on YouTube | delete the video in YouTube Studio |
-| The itch.io draft gets the new zip, its texts, pictures and theme | the fields can be changed back; the old zip is rebuilt from commit 88d977a if ever wanted |
+| The itch.io draft gets the new zip, its texts, pictures and theme | the fields can be changed back; the old zip is rebuilt from commit 658193f if ever wanted |
 | The itch.io page is Public | "Visibility & access" back to Draft |
 
 Button and menu names on GitHub, YouTube and itch.io are written from memory where `page/settings.md` does not
@@ -66,7 +66,7 @@ end of `page\page-text.md`, and to a tester with an Android phone before a recru
 
 ## Automatic (done before the round)
 
-On commit 1193f38 (the game's code unchanged since SB-T11's close, be020e2):
+On commit b8a89cc (the game's code unchanged since SB-T11's close, 4b35c29):
 
 - **The zip:** `npm run zip:game`: the build, `dist-itch/sushi-parade.zip` (4,621,276 bytes, 20 files, sha256
   `a6274bac...71b0f6`), the size report (2.594 MB before the first level, 1.792 MB behind play), and

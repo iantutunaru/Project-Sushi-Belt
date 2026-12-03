@@ -11,7 +11,7 @@ the user's play round checks the pick.
 ## Method
 
 - `tools/chef_wait_options.probe.ts`, raw output `chef-wait-options-2026-12-01.txt`. Each option patches the rules
-  core for the run (nothing in `src/` changed for the sweeps; they ran on commit `04171b8`'s rule). Fresh runs: 200
+  core for the run (nothing in `src/` changed for the sweeps; they ran on commit `2ffbabb`'s rule). Fresh runs: 200
   a row, bot seeds 9001 on (the checker never uses them); tapping everything 50 runs; length the length planner (1.0 s
   a look) on the row's seed; waits over 20 runs of the length planner.
 - Wait measures: **chef waits** (the chef holds a plate while some spot is free), **nothing to send** (of those, no

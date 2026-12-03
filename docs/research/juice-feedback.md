@@ -14,7 +14,7 @@ guidance, (9) accessibility of motion. Known gaps are listed at the end.
 
 ## 1. What the game does today
 
-Read in `src/view/`, `src/screens/`, `src/scenes/LevelScene.ts` and `src/ui/kit.ts` at commit `faae8e9`. [V]
+Read in `src/view/`, `src/screens/`, `src/scenes/LevelScene.ts` and `src/ui/kit.ts` at commit `a39ccc3`. [V]
 
 | Moment (core event) | On screen today | Missing against rules section 9 |
 |---|---|---|

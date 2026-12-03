@@ -165,7 +165,7 @@ Under SB-T07-Q10 (not asked again, the user did not object when told): round 2's
 - **Chat 2, 2026-11-30** (`64cd5d42`, Fable 5.2, high effort; one helper, a web fetch on Opus, 36k tokens, for
   reference photo leads). Built before the question round, since none of it depends on an answer and the look
   question needs its sheet: stacks drawn in three looks, the event logger, the tap file and its reader, the round
-  levels (commit `d8968a7`). One question round (SB-T07-Q14 to Q20). Round 1 (timing) is written and the build is
+  levels (commit `fc6d8e6`). One question round (SB-T07-Q14 to Q20). Round 1 (timing) is written and the build is
   served, but not played when the chat ended. Checked: `npm test` (49 pass), `npm run typecheck`, `npm run build`,
   `node tools/play_check.mjs` on the preview server for the default level and a dig level, two self-test tap files
   replayed to the same end. Peak context: past the 250k quiet zone at the hand-over (estimate; `npm run usage`

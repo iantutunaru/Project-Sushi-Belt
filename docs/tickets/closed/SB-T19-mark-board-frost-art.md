@@ -232,7 +232,7 @@ Honest for the build because `bubble_frame` sizes the outline and corners by the
 built for real is today's scaled. Not caught: a frozen plate in the chef's hand (about 9 minutes of bot and idle play on
 level 9, three tries).
 
-**Into the game** (Q10, commit `506dd40`): `CHEF` 133 x 104, tail 20, the tail's tip kept 8 px into the hat;
+**Into the game** (Q10, commit `a57df88`): `CHEF` 133 x 104, tail 20, the tail's tip kept 8 px into the hat;
 `HELD_SCALE` 0.81; `CHEF_BUBBLE` in the build. A new `art.test.ts` test ties the built frame to `CHEF`: with the new
 numbers on the old sheet it fails (with the stale-sheet test), after the build 6 of 6 pass. `npm test` 124 passed,
 typecheck clean, `play_check` on 4175 all true, no placeholder, no errors. art1 689,952 to 693,832 bytes (+3.9 KB); art2
@@ -317,7 +317,7 @@ picks round.
 
 **Done:** denser frost options and the picks (Q4 mark B, Q5 board B, Q6 frost B at 0.7); the three in the game as
 sprites, the code-drawn versions removed; Done when 3, 4 (on frozen frames) and 5 met; the fresh read done and its
-true findings fixed. Commits `cd32026` to the chat's last. The preview server this chat started is stopped.
+true findings fixed. Commits `600156e` to the chat's last. The preview server this chat started is stopped.
 
 **Left, in order:**
 1. **One question round** (`grilling`), both open now:

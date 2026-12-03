@@ -24,7 +24,7 @@ publishes. The assistant publishes nothing (`AGENTS.md`, Safety).
   - `metrics.md` was last written after SB-T06 (8 chats, $69.76). `npm run usage` on 2026-12-03: 63 chats, $523.77,
     wall time 68.4 h (model 27.8, tools 10.4, user 22.5); two chats carry no ticket id (`93f5e022`, `03c2e3e6`).
   - The draft's embed options are in SB-T11 chat 1's hand-over, which the closed ticket no longer holds
-    (`git show 2d6a402:docs/tickets/SB-T11-portal-release-check.md`): in page 405 x 720, Mobile friendly,
+    (`git show a7d730e:docs/tickets/SB-T11-portal-release-check.md`): in page 405 x 720, Mobile friendly,
     orientation Portrait, Fullscreen button, no auto-start, no SharedArrayBuffer; AI disclosure Yes (Graphics,
     Sounds, Code); project id 5503853.
   - There was no `README.md` at the repo's root (written in chat 2). The app icon is `art/sprites/t10/app_icon.png` (a cut-out, no
@@ -36,7 +36,7 @@ publishes. The assistant publishes nothing (`AGENTS.md`, Safety).
 - **From SB-T11** (`closed/SB-T11-portal-release-check.md`):
   - The draft project exists: `iantutunaru.itch.io/sushi-parade`, Draft, with the embed options SB-T11's
     hand-over lists (SB-T11-Q4); SB-T12 fills it in and the user publishes it. Its secret link is never committed.
-  - **The draft holds an old build:** the zip of commit 88d977a, from before the smoothing fix (SB-T11-Q10: the game
+  - **The draft holds an old build:** the zip of commit 658193f, from before the smoothing fix (SB-T11-Q10: the game
     asks for no smoothing, and the mock ad holds 60 frames a second on the iPhone instead of 45, round t11r4). Upload
     a build of the final commit before publishing (`npm run build`, `python tools/itch_zip.py game`). The frame rate was
     measured on the local server only, never on the itch.io page.
@@ -158,7 +158,7 @@ brings the round's reply.
 git) and `page/gameplay.gif`; the cut tools (`tools/page_cut.py`, `tools/trailer_probe.py`,
 `tools/itch_trailer_boxes.py`, scene `take5` in `tools/page_video.mjs`); the checklist's R2, R4 and video line; the
 round check's second run (the checklist's "Automatic" section). The zip is still chat 2's
-(`dist-itch/sushi-parade.zip`, from commit 1193f38; the game's code is unchanged since be020e2).
+(`dist-itch/sushi-parade.zip`, from commit b8a89cc; the game's code is unchanged since 4b35c29).
 
 **Left for chat 4, in this order:**
 
@@ -171,7 +171,7 @@ round check's second run (the checklist's "Automatic" section). The zip is still
    (`python tools/trailer_probe.py <recording> art/work/page/probe r9` gives a sheet of two frames a second; finer
    steps with ffmpeg where needed).
 5. `npm run usage -- --write`, then the README's numbers line and its cost table from the new `metrics.md`.
-6. **The fresh read** (code profile): `git diff be020e2..HEAD` written to the scratch folder, to the `checker` with
+6. **The fresh read** (code profile): `git diff 4b35c29..HEAD` written to the scratch folder, to the `checker` with
    this ticket; every finding checked against the code; the read's tokens and counts into the run log.
 7. **The close** by the ticket rules: a Result section (criteria 7, 8, 9 and 11; criterion 9's link to the setup
    repo is not met as written, Q7), the index, the ticket moved to `closed/`, SB-T13 ready.
@@ -266,7 +266,7 @@ round check's second run (the checklist's "Automatic" section). The zip is still
   to 7%, reading ease 71 to 84, the average sentence 10 to 12 words (lists and tables); `tools/readme_links.py` 29
   links, none missing (3 missing on a made-up file, heading and anchor); no e-mail address or secret link in the
   tracked files (the search finds both in a test file); `npm test` 137 passed, `npm run typecheck` clean;
-  `npm run zip:game` on 1193f38 passed (sha256 `a6274bac...71b0f6`); `node tools/play_check.mjs` on the preview of that build: every check true, no page error.
+  `npm run zip:game` on b8a89cc passed (sha256 `a6274bac...71b0f6`); `node tools/play_check.mjs` on the preview of that build: every check true, no page error.
 - **Helper:** round-checker: run 1 on the round's checklist: 153k tokens, 59 tool calls, 6.6 min; 6 findings, all 6 true and fixed in this chat (the x2 detour in R6 and R7, the old save on itch.io, the history search before the push, "Interactive tutorial" dropped, 45 photos and 2 icons, the YouTube description's address); its summary is in the checklist's Automatic section.
 - **The user's verdict on the video** (sent to the phone): rejected, Q18; the round was therefore not handed over.
 - **A wait that proved nothing:** the loop meant to wait for the round check watched its record file, which was
@@ -326,7 +326,7 @@ round check's second run (the checklist's "Automatic" section). The zip is still
 
 - **The user's OK:** "you have my permission to use my Chrome to do the itch and github pages". The round's
   reply did not come first; the assistant filled the itch.io draft (R5) itself, in Chrome, and saved it as a Draft.
-- **The zip, rebuilt on c0bc42a:** `npm run zip:game`: 4.621 MB, 20 files, the play check from a nested folder
+- **The zip, rebuilt on f0058aa:** `npm run zip:game`: 4.621 MB, 20 files, the play check from a nested folder
   passed; the same 20 files byte for byte as chat 2's zip (only the zip's dates differ).
 - **The itch.io draft, filled and saved (still Draft):** the new zip uploaded and played in the browser (itch.io
   dropped the old upload itself); tagline; Pricing No payments (the draft had "$0 or donate"); Orientation
@@ -342,3 +342,13 @@ round check's second run (the checklist's "Automatic" section). The zip is still
   next customer sat down. Sound not judged (R6 stays the user's).
 - **GitHub:** still private, 10 commits not pushed. Not made public: R1's read and R3's search for the publisher's
   name (only the user knows it) come first.
+- **R3's search found the publisher's name** in two commits (30 Nov, 1 Dec), three lines of two research files
+  still there; the assistant's own search for the name's spellings found the same three. Q22 and Q23: the old
+  history saved as a bundle outside the repo (`Sushi-Belt-history-before-rewrite-2026-12-03.bundle`, 203 MB, in
+  the folder above the repo, never to be pushed), `git-filter-repo` 2.47.0 (MIT) with three replacements and a
+  catch-all, 228 commits kept. Proof: on the rewritten repo the searches of today's files, of every commit's changes,
+  of every message and of every file in every commit find nothing; on the backup the same searches find the two
+  commits and two files. The trees differ in those three lines only. The 56 commit ids quoted in 30 files were
+  mapped to the new ones from filter-repo's commit map (each a word that is the prefix of exactly one rewritten
+  commit; a second run finds none left); `npm test` 137 passed, the typecheck clean. The remote `origin` was
+  removed by the tool and added again; the user force-pushes.

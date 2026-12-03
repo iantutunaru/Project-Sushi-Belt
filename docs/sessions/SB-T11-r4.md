@@ -9,7 +9,7 @@ end turns the smoothing back on for the ad only, so the fix is measured both way
 third and last round.
 
 **Where to start.** The PC is on with this chat's server running: the game on port **4173** (the production build of
-commit 5506913). iPhone on the home Wi-Fi, in **Chrome** (links tapped in the chat open in Chrome). The small line at
+commit ab05755). iPhone on the home Wi-Fi, in **Chrome** (links tapped in the chat open in Chrome). The small line at
 the bottom left of the game reads `t11r4 · L9 · ...`. One write, yours to ignore: each win adds coins to the save of
 the 4173 test site (used only by rounds); nothing is bought.
 
@@ -29,7 +29,7 @@ second under 50; round 1 gave 59.9 with the smoothing on), the files saying "3x,
 45 again (rounds 2 and 3: 45.0, 44.8, 45.2, 46.5), the files saying "3x, smoothing on". On the look: nothing worse
 than before (round 3's R2 saw nothing worse on level 1, Home and the Shop).
 
-**Automatic (done before the round).** On the production build of commit 5506913 (`dist/`, port 4173, built this
+**Automatic (done before the round).** On the production build of commit ab05755 (`dist/`, port 4173, built this
 chat from a clean tree):
 - **Both links' states, headless at iPhone size (390 x 844 at 3x):** `node tools/ad_dry_run.mjs` on link 1's address
   with level 1 and on link 2's address (round name `t11dry4`, its files removed after), then
@@ -48,13 +48,13 @@ chat from a clean tree):
   level 9 itself (R1).
 - `node tools/play_check.mjs` on this build through every screen with real touches: every check true, 35 events, no
   page error (a suite unchanged, rerun).
-- `npm run typecheck` clean, `npm test` 137 passed (this chat, at commit 5506913).
+- `npm run typecheck` clean, `npm test` 137 passed (this chat, at commit ab05755).
 - **Round check (round-checker), run 1** (about 132k tokens, 17 min; every row walked headless): no row needs a fix.
   2 findings, both true: the message's R1 had dropped "no hurry, the clock starts at your first tap" (put back); and,
   outside this round, headless desktop Chrome stopped sending a round's events and taps after about 64 KB sent on one
   page (about 100 s in), with the status line at `NOT SENT`; the phone kept sending for 11 to 12 minutes on one page
   in rounds t17r1 and t18r2, so this round is not affected; the cause is not known (a note in the tickets index).
-  It confirmed the served build is commit 5506913's, the Fail panel at 26.0 s twice, version A's x2 under Next, the
+  It confirmed the served build is commit ab05755's, the Fail panel at 26.0 s twice, version A's x2 under Next, the
   house button after Close, every screen's buttons, and `ad_fps.py` reading the default load as smoothing OFF and the
   `aa=1` load as on. The level 9 win could not be done headless (the greedy bot lost it four times); R2's and R3's
   path was walked from a level 1 win. Cannot tell: how edges look on the phone and its frame rates (the round's own

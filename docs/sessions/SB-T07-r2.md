@@ -9,7 +9,7 @@ figure out rather than luck. Every tap is recorded and sent to the PC by the pag
 
 **Read-only:** nothing changes on the phone or the PC except the game's own local store in the browser.
 
-**Where to start.** The PC is on and the preview server runs (port 4173, build of commit `232739a`). Phone on the
+**Where to start.** The PC is on and the preview server runs (port 4173, build of commit `e598aca`). Phone on the
 home Wi-Fi, Chrome. Play the way you would play for yourself. A small line at the bottom left shows the round and
 `sent N` after each play; `NOT SENT` means the PC was not reached (tell me, the plays are kept on the phone).
 

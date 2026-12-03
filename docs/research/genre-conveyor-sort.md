@@ -53,7 +53,7 @@ hooks to mock, and portal limits; an item was followed only while a plausible an
 - Pacing: rise to a hard or super-hard level, then an easier breather. [S]
   https://www.deconstructoroffun.com/blog/2025/2/3/hybridcasual-puzzles-expanding-the-puzzle-market ; "Hard" and
   "Super Hard" labels shown in the level UI (Bus Jam, Pixel Flow store reviews). [V] A fixed "hard every N levels"
-  rule: NOT FOUND; That publisher places spikes by data. [V]
+  rule: NOT FOUND; that publisher places spikes by data. [V]
 
 ## 4. Monetisation hooks (to mirror as mocks)
 

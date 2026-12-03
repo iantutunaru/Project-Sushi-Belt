@@ -12,7 +12,7 @@ Bots only; the user's play checks them in chat 2.
 ## Method
 
 - `tools/blocker_probe.probe.ts`; raw output `blocker-probe-2026-12-01.txt` (two runs: the four blockers of section
-  4, reproducible at commit `45c0911`; then, after SB-T14-Q3 and Q4, the VIP customer in place of Lid and Impatient). 150 levels a line (seeds i x 7919, i =
+  4, reproducible at commit `5821aac`; then, after SB-T14-Q3 and Q4, the VIP customer in place of Lid and Impatient). 150 levels a line (seeds i x 7919, i =
   1 to 150), every line on the same seeds and the same base row, one blocker added. Blockers are placed by their
   own random source, so a line's plates and customers are the base's, seed for seed (`src/core/blockers.test.ts`).
 - Two base rows, both hard enough for a blocker's effect to show (with the sample rows' levers the plays tapping

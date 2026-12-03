@@ -26,7 +26,7 @@ and a little life at rest. The motion is picked by the user from a page of playi
   In short: the largest study has no juice and extreme juice both losing to medium and high; feedback tied to
   the player's success raises the feeling of competence and amplifying everything lowers it; the most frequent
   action gets the lightest touch; nothing may cover the board.
-- **What moves today:** the table in the research file's section 1, read at commit `faae8e9`. SB-T15 replaces the
+- **What moves today:** the table in the research file's section 1, read at commit `a39ccc3`. SB-T15 replaces the
   drawing code, so read the views again before building. Kept as built: the refused-tap shake, the tumble of a
   strike and a fail with their camera shakes, the lost star's flight, the coin flight and the count-up.
 - **Where effects go:** a listener on `sim.on(...)` in its own module, attached in `LevelScene`; the core does not
@@ -204,7 +204,7 @@ recommended one unless the row says otherwise.
 ### Chat 5 hand-over (2026-12-02): closed
 
 **Result.** Every Done when is met (1 to 13). The decisions are Q1 to Q31; what each chat built and measured is in the run log above.
-- **The core was not touched** (Done when 8): no file under `src/core/` changed, and `npm run levels` prints the same seeds and numbers as `ed6be97~1` on all 20 rows.
+- **The core was not touched** (Done when 8): no file under `src/core/` changed, and `npm run levels` prints the same seeds and numbers as `546fd44~1` on all 20 rows.
 - **The frame rate holds** (Done when 9, round 2, `docs/sessions/SB-T16-r2.md`):
   - The first 30 s of play average 59.7 with a worst second of 52, with the motion on and with it off.
   - Every second of play after a level's first is 58 to 61, and the win's seconds are 60, 59 and 60.

@@ -179,7 +179,7 @@ warm after 14 minutes (SB-T11); the tagline for the itch.io page and the README 
 ## Run log
 
 - **Chat 1** (2026-12-01, Opus high; opened on Fable, switched to Opus before any work). Branch `sb-t17` from `main`
-  at `13c5b01`.
+  at `1ffda1b`.
   - **Reference photos (Done when 1):** `tools/commons_search.py` over six subjects (two query rounds; grids in
     `art/work/t17/refs`, gitignored), 18 picked by `art/pipeline/t17_refs.py`: 3 kaiten belts, 3 chef islands, 4
     wooden counters, 3 lacquer trays (for the kit), 2 lantern rows, 3 noren doorways. Fetched at 1024 px into

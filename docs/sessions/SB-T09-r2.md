@@ -31,7 +31,7 @@ end); R5 may spend coins; R9 turns the ringer off (turn it back on after).
 
 Reply in one line, for example: `R1 smooth · R2 none · R3 yes · R4 yes, smooth · R5 yes · R6 yes · R7 a yes b yes c yes · R8 yes, a b c yes · R9 silent · R10 same, yes · R11 none`.
 
-**Automatic (done before the round).** On the preview build of commit `2461f6e` (port 4173, `dist/`, the build of the
+**Automatic (done before the round).** On the preview build of commit `c2aa6a2` (port 4173, `dist/`, the build of the
 commit this checklist is committed on top of; no source file changed): `npm run typecheck` clean, `npm test` 137
 passed, `node tools/play_check.mjs` through every screen with every check true and no page error,
 `node tools/sound_check.mjs` 9 of 9 (a first visit's level loop once loaded, taps and serves sounding with one buzz per
@@ -56,7 +56,7 @@ once, Sound off silencing the close, the reload opening level 9 with all three o
 again), the frozen plate from the start, the loops 60.000 s and 57.143 s, the status line, both links. It could not
 tell: anything heard on the iPhone (the seams, Safari's unlock, the ringer, a pause after the Home Screen or a lock):
 this round.
-**Second run** (rows R1, R3, R4, R5, R7, R8, R10 and commit `ce7f4d5`): 1 finding, fixed: R10 named the button
+**Second run** (rows R1, R3, R4, R5, R7, R8, R10 and commit `511b387`): 1 finding, fixed: R10 named the button
 "Continue (watch ad)", where it reads "Continue" with a video icon (`src/screens/ResultPanels.ts`), and the ad's button
 "Close". Holding: a touch on the chef leaves level 9 waiting and wakes the sound, also after three more; R3's times with
 the iced plate first (knock 0 s, ticks from 4 s, crashes 10 and 18 s, crack 12 s, tinkle 24 s, fail 26 s); the logo opens
@@ -66,7 +66,7 @@ whether touching the chef keeps the iPhone's Auto-Lock off (the phone's setting)
 
 ## Results
 
-Round played 2026-12-02 on the iPhone (iOS Chrome 158 and Safari) and the PC (Chrome), on the build of `2461f6e`. The
+Round played 2026-12-02 on the iPhone (iOS Chrome 158 and Safari) and the PC (Chrome), on the build of `c2aa6a2`. The
 user's reply, every row passing: `R1 smooth · R2 none · R3 yes · R4 yes, smooth · R5 yes · R6 yes · R7 a yes b yes c yes ·
 R8 yes, a b c yes · R9 silent · R10 same, yes · R11 none`. Files sent: one Chrome page load
 (`docs/sessions/events/2026-12-02T19-53-23_t09r2_iOS-Chrome-*`, with its frames file): level 9 twice (one left, one won at

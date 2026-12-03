@@ -28,11 +28,11 @@ phone (turn it back on in Settings at the end, or leave it), and R8 may spend co
 
 Reply in one line, for example: `R1 right · R2 yes · R3 yes · R4 yes · R5 yes · R6 yes · R7 On, yes · R8 same, yes · R9 cool, none`.
 
-**Automatic (done before the round).** On the preview build of commit `554bf06` plus the Home fix of round check 2 (port 4173, `dist/`, committed with this
+**Automatic (done before the round).** On the preview build of commit `f916de6` plus the Home fix of round check 2 (port 4173, `dist/`, committed with this
 checklist), which holds the fresh read's fixes (below): `npm run typecheck` clean, `npm test` 125 passed (once 124: the
 checker test the index notes as timing out at 5 s on a busy PC; alone 12 of 12 passed, no core file changed), `node tools/play_check.mjs` through
 every screen with the motion on and with `SB_MOTION=off` (the device's reduced motion): every check true, no error, no
-placeholder. `npm run levels` on HEAD and on `ed6be97~1` (before the ticket): the same seeds and numbers on all 20 rows
+placeholder. `npm run levels` on HEAD and on `546fd44~1` (before the ticket): the same seeds and numbers on all 20 rows
 (the unfiltered diff shows only the folder and the timings, the filtered one nothing). The link answers at
 `192.168.10.18:4173`.
 **The fresh read's fixes** (`tools/motion_fixes_check.mjs`, new: every line fails on the build before the fixes and
@@ -42,7 +42,7 @@ while a screen fades out (before Resume or Continue could be tapped then). Not s
 this round: a bought item drops in as its screen closes (R8; before, under the open screen's dim), the chef breathing
 half a breath off the first seat, the overlay closed during its fade-in.
 **Headless frame check** (`tools/frame_trace.mjs`, iPhone size, the build before the ticket against the one of
-`05f906e`, before the fixes): level 13 for 30 s at CPU 4x, Phaser's step p99 2.0 ms against 5.4 ms before, one long
+`31143d5`, before the fixes): level 13 for 30 s at CPU 4x, Phaser's step p99 2.0 ms against 5.4 ms before, one long
 frame (35 ms, the opening's shader link) against two; at 6x 2.4 against 2.4 ms, one long frame each. Level 9 played to
 the win at 4x: the step p99 3.5 against 2.1 ms, slow steps over 8 ms 11 against 5 (seven during play of 9 to 16 ms with
 no single call over 1 ms in them, under a 60 Hz frame), long frames 2 against 2: the opening (39 ms) and the frame where
@@ -58,18 +58,18 @@ the win and the view draws its flights; the "tap fast" is gone, the glitch is a 
 things (now one each; R7 and R8 keep two short answers). Holding: R2's ice at 12.0 s and 24.0 s after the first tap, the
 refused glint, the strike's flash, shake and star, the gear at the top left and the Motion row, Motion kept across a
 fresh link, the status line, the servers. It could not tell: feel, readability, heat and the phone's frame rate (this
-round). **Second run** (rows R3 to R8 and commit `554bf06`): 2 findings, both fixed. Through an empty slot's sheet the
+round). **Second run** (rows R3 to R8 and commit `f916de6`): 2 findings, both fixed. Through an empty slot's sheet the
 wall stays in view, and the bought item showed at once, vanished at the close, then fell (now the wall keeps what it
 showed until the sheet closes: the checker's probe saw the item at rest under the open sheet before, and none until it
 falls from y 49 to 109 after the close); R5's timing (the holes first full at 25.5 to 27 s). Holding: R5 then R6 in one
 play at your speed (failed at 78 s at 1.0 s a look, won at 70 s at 1.5 s), the house button on both panels, the input off
 during every scene change and on again after it, motion on and off (and on in every fade on the build before), the
-fixes check on this build and failing on `05f906e`.
+fixes check on this build and failing on `31143d5`.
 
 ## Results
 
 Round played 2026-12-02 on the iPhone (iOS Chrome 158), about 17:53 to 17:59 UTC, and on the PC (Chrome 158) at 18:00, on
-the build of `2220ea6`. Four phone page loads and one PC load sent their files
+the build of `31dc0a8`. Four phone page loads and one PC load sent their files
 (`docs/sessions/{events,frames,taps}/2026-12-02T17-5*_t16r2_*`, `2026-12-02T1[78]-*_t16r2_Chrome-*`); read with
 `tools/fps_read.py` and `tools/frame_read.py`.
 

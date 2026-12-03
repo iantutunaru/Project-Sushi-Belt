@@ -139,7 +139,7 @@ run log below.
   Peak context about 345k (the hook's readings: 331k, 339k); the context at the first project edit was not measured.
   No fresh read in this chat (chat 2's).
 - **Chat 2** (2026-12-02, Opus high): the build checked (typecheck, `npm test` 137, play_check, sound_check 9 of 9 on the
-  preview of `2461f6e`); round 2's checklist with `tools/idle_fail_times.probe.ts` for R3's times; two `round-checker`
+  preview of `c2aa6a2`); round 2's checklist with `tools/idle_fail_times.probe.ts` for R3's times; two `round-checker`
   runs (164,222 and 99,710 tokens: 6 findings then 1, all true and fixed); round 2 played, all 11 rows passed, the
   user's two notes to the backlog; SB-T12's facts (no haptics on iOS, the audio credits). The fresh read of the whole
   diff (`checker`, 132,422 tokens): **10 findings, 10 true, 10 fixed, 0 passed on, 0 dropped**: the music behind the

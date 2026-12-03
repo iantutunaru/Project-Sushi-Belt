@@ -25,7 +25,7 @@ round's taps and events to the PC; the small line at the bottom left reads `t19r
 
 Reply in one line, for example: `R1 yes · R2 right, yes · R3 right · R4 yes · R5 yes · R6 yes · R7 right · R8 none`.
 
-**Automatic (done before the round).** On the preview build of commit `506dd40` (port 4175, folder `dist-alt/`):
+**Automatic (done before the round).** On the preview build of commit `a57df88` (port 4175, folder `dist-alt/`):
 `npm test` 124 passed, `npm run typecheck` clean, `node tools/play_check.mjs` through every screen all true, no
 placeholder, no errors. The chef's bubble at B (133 x 104 design px, SB-T19-Q10): the new test that the built bubble
 is the size the code places it by fails on the old sheet and passes after the build (293 x 273 device px at 2.2);
@@ -52,7 +52,7 @@ bots'.
 
 ## Results
 
-Round played 2026-12-02 on the iPhone (iOS Chrome 158), about 15:18 to 15:21 UTC, on the build of `506dd40`. Three page
+Round played 2026-12-02 on the iPhone (iOS Chrome 158), about 15:18 to 15:21 UTC, on the build of `a57df88`. Three page
 loads sent their files (`docs/sessions/{events,frames,taps}/2026-12-02T15-1*_t19r1_*`); the taps replayed with
 `tools/tap_detail.probe.ts`, the events read with `tools/pacing_read.mjs t19r1`.
 
