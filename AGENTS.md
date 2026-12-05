@@ -11,8 +11,6 @@ fit a swipe-feed web portal. Hiring reviewers use the result by playing it on an
 the public repo. "Done" means all 15 acceptance criteria in the game brief are met within one working
 week, the itch.io page is live, and the README shows the hours and AI cost.
 
-**Chat size:** quiet zone 330k, planned 400k (SB-T20-Q4: for this project only; judged at the stage close).
-
 ## Safety
 
 This repo and its files are public. Never, without the user's OK:
