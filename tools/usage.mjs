@@ -46,7 +46,12 @@ const LABELS = {
 };
 
 const write = process.argv.includes('--write');
-const BREAK_MS = Number(process.env.USAGE_BREAK_MIN || 60) * 60000;
+const BREAK_MIN = Number(process.env.USAGE_BREAK_MIN ?? 60);
+if (!(BREAK_MIN > 0)) {
+  console.error(`USAGE_BREAK_MIN must be a number of minutes above 0, not "${process.env.USAGE_BREAK_MIN}"`);
+  process.exit(2);
+}
+const BREAK_MS = BREAK_MIN * 60000;
 
 function ccusageSessions() {
   const out = process.env.USAGE_CCUSAGE_JSON

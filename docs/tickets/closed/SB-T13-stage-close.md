@@ -100,13 +100,13 @@ split, breaks over 60 min left out). Rounds: question rounds / rounds the user p
    the first project edit): median 104k over 51 chats before SB-T20-Q4 (the same as SB-T20 measured), median
    178k (121 to 255) over the 12 chats after, measured here from `chat_times.py` and `metrics.md` (SB-T16 chat 5
    and SB-T09 chat 1 did not log it). The tickets sized after it held (T09 2 of 2, T11 3 of 3, T22 1 of 1); T12
-   overran for work the user added. The price: median $6.84 a chat before, $17.52 after (13 chats, five of them
+   overran for work the user added. The price: median $6.84 a chat before, $17.52 after (13 chats, seven of them
    partly on Fable); per k of work room about 50% more.
 3. **Decisions were reopened when the user saw the thing.** SB-T17 replaced 10 earlier decisions, and the user
    went against the recommendation on 8 picks there; SB-T15-Q22 (the dish size), SB-T12-Q18 (the cut),
    SB-T01-Q34 and SB-T03-Q15 (the style). SB-T06-Q11 and SB-T10-Q1 came from photos that arrived later.
-4. **A fresh read finds real faults every time.** No ticket before SB-T19 had one. Since then nine reads: 5 to
-   16 findings each, 85 to 100% true (SB-T19 5, 5, 5; SB-T20 14 of 14; SB-T09 10 of 10; SB-T16 12 of 16;
+4. **A fresh read finds real faults every time.** No ticket before SB-T19 had one. Since then ten reads: 5 to
+   16 findings each, 75 to 100% true (SB-T19 5, 5, 5; SB-T20 14 of 14; SB-T09 10 of 10; SB-T16 12 of 16;
    SB-T11 11 of 12; SB-T12 13 of 16 and 11 of 11; SB-T22 12 of 14). Reads of the larger chats found more per
    read (10 to 16 against 5), on larger diffs [I].
 5. **The same tools broke in the same ways.** BiRefNet cut away light interiors or the background (SB-T03,

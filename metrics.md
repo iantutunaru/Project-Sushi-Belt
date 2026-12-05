@@ -7,7 +7,7 @@ How to read it:
 
 - **Cost** is the estimate of the `ccusage` tool from token counts, in US dollars. It is not a bill.
 - **Wall time** runs from a chat's first prompt to its last message, so it includes the waits for the user's
-  answers and phone tests. A silence of more than 60 minutes between two messages is a break (a chat left open
+  answers and phone tests. A silence of more than 60 minutes (`USAGE_BREAK_MIN`) between two messages is a break (a chat left open
   overnight) and is left out; the "break min" column shows it (SB-T13-Q4). The split shows how much was the model,
   the tools and the user; wall time is their sum.
 - **Not counted:** the round that wrote the game brief (done in another project), time spent outside a chat, and
