@@ -21,7 +21,7 @@ restaurant to decorate.
 </p>
 
 <p align="center">
-  <b>20</b> levels · <b>21</b> tickets · <b>4</b> days · <b>68</b> AI chats · <b>$609</b> at API prices
+  <b>20</b> levels · <b>22</b> tickets · <b>4</b> days · <b>70</b> AI chats · <b>$638</b> at API prices
 </p>
 
 <p align="center">
@@ -55,22 +55,23 @@ I designed and directed the game, picked every look from option sheets and teste
 Claude Code wrote all the code, the tools and the documents, one ticket per chat. Image and music models running
 on my PC made the art and the 2 music loops.
 
-**The numbers.** From the first chat on 30 November to 3 December 2026, measured from the chat logs with
+**The numbers.** From the first chat on 30 November to the stage close on 5 December 2026 (the game, the page
+and the trailer were done on 3 December), measured from the chat logs with
 `tools/usage.mjs` ([metrics.md](metrics.md) has one row per chat):
 
 | | |
 | --- | --- |
 | Days | 4 |
-| Claude Code chats | 68 |
-| Cost at API prices (an estimate by ccusage, not a bill) | $609 in total; $31 a ticket on average over the 19 tickets with chats of their own |
-| Tickets | 21, each with its decisions and run log in [docs/tickets](docs/tickets/README.md) |
-| Commits | more than 230 |
+| Claude Code chats | 70 |
+| Cost at API prices (an estimate by ccusage, not a bill) | $638 in total; $29 a ticket on average over the 21 tickets with chats of their own |
+| Tickets | 22, each with its decisions and run log in [docs/tickets](docs/tickets/README.md) |
+| Commits | more than 240 |
 | Rounds I played on the phone and the PC | 31, each a checklist with its results in [docs/sessions](docs/sessions) |
 | Automated tests | 137, plus a headless play-through of the built game |
 
-The hours, read with care: the chats add up to 72.3 hours from first prompt to last message. Of these the
-model worked 30.1 hours, tools ran 11.4 hours and 23.2 hours waited for me (answers, picks,
-phone rounds). Chats that ran side by side count twice, so this is more than the hours on the clock. I kept
+The hours, read with care: the chats add up to 46.8 hours from first prompt to last message, leaving out
+18.8 hours where a chat sat silent for more than an hour (left open overnight, mostly). Of these the model
+worked 23.8 hours, tools ran 11.6 hours and 11.5 hours waited for me (answers, picks, phone rounds). Chats that ran side by side count twice, so this is more than the hours on the clock. I kept
 no count of my own time outside the chats.
 
 **How a ticket ran.**

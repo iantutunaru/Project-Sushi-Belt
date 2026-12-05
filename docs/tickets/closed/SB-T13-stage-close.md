@@ -1,6 +1,6 @@
 # SB-T13 Stage close
 
-**Model:** Opus, high effort. **Size:** 1 chat, a fresh one.
+**Model:** Opus, high effort. **Size:** 1 chat, a fresh one; ran 1.
 **Depends on:** SB-T12 (the page live, the README written), SB-T22 (the profiles and the trailer's description; SB-T12-Q38). **Settles:** Stage 1 closed: the retro, the cleanup,
 the final hours and cost, and what goes back to the project this game was made for.
 
@@ -41,7 +41,7 @@ into main on the user's OK; the user pushes).
 - Approve the retro and the cleanup.
 - Merge and push.
 
-## Retro (Stage 1, draft for the user's approval)
+## Retro (Stage 1, approved: SB-T13-Q1)
 
 Sources: `metrics.md` and `npm run usage` (cost, chats, peak context, time split), the run logs of the 21 closed
 tickets (read by three reader helpers, checked here against `metrics.md`), `tools/chat_times.py` and
@@ -49,10 +49,10 @@ tickets (read by three reader helpers, checked here against `metrics.md`), `tool
 
 ### Totals
 
-70 chats by 2026-12-05, this chat included so far; $634.84 at API prices (ccusage's estimate, not a bill), $29 a
-ticket on average. The game week ran from 2026-11-30 to 2026-12-03: 4 days.
+70 chats by 2026-12-05, this chat included up to the last `metrics.md` write; $638.24 at API prices (ccusage's
+estimate, not a bill), $29.38 a ticket on average. The game week ran from 2026-11-30 to 2026-12-03: 4 days.
 
-Hours: 46.6 h of chat time (model 23.6 h, tools 11.5 h, waits for the user 11.4 h), with 18.8 h of breaks left
+Hours: 46.8 h of chat time (model 23.8 h, tools 11.6 h, waits for the user 11.5 h), with 18.8 h of breaks left
 out (`npm run usage`, SB-T13-Q4). Before Q4 the tool summed 73.0 h: it counted every silence as work, and it ran
 a chat's wall time to its last entry of any kind. The breaks: `fe950cb9` (SB-T17 chat 1) 420 min after 19:02,
 `82b155ea` (SB-T11 chat 3) 582 min overnight after 23:45, `e72e6c64` (SB-T15 chat 2) 129 min waiting for the
@@ -87,7 +87,7 @@ split, breaks over 60 min left out). Rounds: question rounds / rounds the user p
 | SB-T11 release check | 3 (SB-T20-Q14; was 1 to 2) | 3 (357, 333, 263) | 50.46 | 3.2 | 2 / 5 phone rounds and 1 sheet | held at the new size; the dip outside play took a probe (Q6, Q8, Q10); round 4 missed the Shop, the Collection and Settings, so round 5 |
 | SB-T12 page and README | 2 (SB-T20-Q14; was 1) | 6 (352, 367, 355, 284, 350, 338) | 90.27 | 4.1 | 5 / about 8 (sheets, the video verdict, trailer drafts, r1) | Q13 chat 1 at its size before the texts; Q18 the user rejected the cut, the trailer redone; Q22, Q24 the history rewrite (GitHub kept the old commits); the channel and the profile pulled in by the user |
 | SB-T22 profiles, trailer text | 1 | 1 (365) | 17.52 | 0.6 | 1 / 0 | held |
-| SB-T13 stage close | 1 | 1 (this chat) | | | 1 / 0 | |
+| SB-T13 stage close | 1 | 1 (260 at the last `metrics.md` write) | 9.63 so far | 0.3 so far | 2 / 0 | held |
 | (planning, setup) | | 4 (258, 272; 98, 116) | 21.18 | 0.9 | | |
 
 ### Patterns
@@ -166,10 +166,10 @@ index.html`), so SB-T11's evidence stands.
 
 ### Carry copy (for the job-applications project)
 
-> Sushi Parade, the game 1 retro. Built 2026-11-30 to 2026-12-03 (4 days) in 70 Claude Code chats, $632 at API
-> prices (an estimate), 47 hours of chat time (breaks over an hour left out; 73 h counted them). 14 of the 15
-> criteria met; not met: a test with first-time players (nobody available), and the README's link to the setup
-> repo (kept private).
+> Sushi Parade, the game 1 retro. Built 2026-11-30 to 2026-12-03 (4 days) in 70 Claude Code chats, $638 at API
+> prices (an estimate), 47 hours of chat time (breaks over an hour left out; 73 h counted them). 13 of the 15
+> criteria met in full; criterion 9 met but for the README's link to the setup repo (kept private); criterion 1
+> (understood in 5 s) never tested with first-time players (nobody available).
 >
 > AI did well: decisions from measurements (the library on the phone, the fail rule by bot sweeps at my tap
 > speed, frame-rate causes named from numbers), one art style across 47 sprites from a local model, the whole
@@ -194,9 +194,53 @@ index.html`), so SB-T11's evidence stands.
 | SB-T13-Q4 | **A silence over 60 minutes between two messages is a break, not work:** `tools/usage.mjs` and `usage-split.mjs` leave it out of a chat's wall time and show it as a column; `metrics.md` and the README's hours rewritten. Not taken: one sentence in the README. |
 | SB-T13-Q5 | **`spikes/` kept as the record of the library pick** (SB-T04); `pixi.js` and `@pixi/sound` moved to devDependencies; a short `spikes/README.md`. Replaces SB-T04-Q6's "kept until the stage close". |
 | SB-T13-Q6 | **Every script in `tools/` kept**, since the tickets cite them; `art/pipeline/t17_sheet.py` stays broken with its note (now in the backlog). |
+| SB-T13-Q9 | **The motion options page kept** behind `?motion` as the record of the motion picks (SB-T16-Q18 left it to this ticket); its comment and `src/README.md` say so. Not taken: deleting `src/lab/motionLab.ts` and the switch. Found by the fresh read. |
+| SB-T13-Q10 | **`art/work/` kept** (2.3 GB, gitignored; SB-T20-Q2 left it to this ticket), so every pipeline step can run again; the user deletes it by hand when the space is needed. Found by the fresh read. |
 | SB-T13-Q7 | **The old chat scratch folders deleted** (126, 1.93 GB, none cited by a doc); this chat's kept. |
 | SB-T13-Q8 | **The index's four open notes move to the backlog** with their sizes (the checker test's time limit, the capture tools' fixed ports, headless Chrome stopping after 64 KB, `t17_sheet.py`); SB-T20's note to this ticket removed, the retro answers it. |
 
+## Result
+
+Stage 1 closed and with it the project (SB-T13-Q3). Done when 1: the skill's steps ran (retro, the round Q1 to
+Q8 and Q9, Q10, no held ticket, the cleanup, the docs, the commits). 2: the retro above with its carry copy
+(Q1). 3: the criteria read against the live page, the table above. 4: the cleanup by the user's answers (Q5 to
+Q7, Q9, Q10), `metrics.md` written by `npm run usage -- --write` (70 rows). 5: the backlog re-read, no Stage 2;
+the index's notes moved there (Q8).
+
 ## Handoff
 
+Open, all the user's:
+
+- Merge `sb-t13-stage-close` into main (asked at the end of chat 1) and push.
+- Type `/setup-promote` for SB-T13-Q2: the larger chats (quiet zone 330k, planned 400k) as agent-setup's
+  default, and one chat per pick round for a ticket with looks to pick (the retro's Lessons).
+- Carry the retro's carry copy to the job-applications project (Q1).
+- In game 2's first chat: open it with the connectors that project does not use switched off and read its first
+  request with that project's copy of `tools/chat_readin.py` (what fills the 85 to 92k, Q2).
+- `art/work/` (2.3 GB, gitignored) stays until the user deletes it by hand (Q10).
+
+**Model:** Opus, high effort.
+Start line: `/setup-promote the two changes of SB-T13-Q2 in docs/tickets/closed/SB-T13-stage-close.md`
+
 ## Run log
+
+### Chat 1 (2026-12-05, Opus 5.5 at high effort, the header's)
+
+- Facts: three `reader` helpers read the 21 closed tickets (119.5k, 133.1k, 125.5k tokens); their rows checked
+  here against `metrics.md` and `npm run usage`. `chat_times.py`, `chat_readin.py 14`, `chat_close.py 14` re-run
+  (SB-T20's note). The live page read signed out in the built-in browser; Run game showed level 1 only once the
+  hidden pane was in front.
+- The round: Q1 to Q8 answered as recommended; Q9, Q10 (from the fresh read) as recommended.
+- Q4's check: `fe950cb9` 450 to 30 wall minutes (420 break), `2a137f4c` (no gap) 42 to 42; with
+  `USAGE_BREAK_MIN=100000` `fe950cb9` is 450 again. After the fresh read: `abc`, `0`, `-5` exit 2, `60` and
+  unset exit 0 with the same totals.
+- Cleanup: 126 scratch folders removed (1.93 GB); the second dry run keeps only this chat's.
+- Checks: `npm test` 137 passed, but one failure on a cold first run (6.9 s against 2.9 s), its name not
+  captured, then four runs all passed (the backlog's checker-test row may be it [I]); `npm run typecheck` clean;
+  `npm run build`; `node tools/play_check.mjs http://localhost:4173` errors none (104 s).
+- Fresh read (`checker`, 86.4k tokens): 9 findings, 8 true, 7 fixed (the break limit's parsing; the retro's
+  counts of reads and Fable chats; the carry copy's cost and criterion 9; the long-frames note restored to the
+  backlog; `metrics.md` names the setting; AGENTS.md rewrapped), 1 passed to the user (the motion page and
+  `art/work/`: Q9, Q10), 1 dropped (finding 7, SB-T04's text still says "until the stage close": closed tickets
+  stay as written, Q5 records the replacement).
+- Peak context: 260k at the last `metrics.md` write, before the close's edits.

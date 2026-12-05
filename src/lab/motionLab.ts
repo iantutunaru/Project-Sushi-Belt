@@ -4,7 +4,7 @@
 // each variant is a stage, a Phaser scene with its camera on a crop of the real board, a real Sim on a hand-made level
 // (the kitchen at 99 s, so the chef stays still unless the stage wants him) and the variant's motion
 // (`withPatch(MOTION, patch)`). A script taps at set times and the stage starts again by itself; a tap on a stage starts
-// it again at once. Kept until the stage close (SB-T16-Q18): it is the evidence of the picks.
+// it again at once. Kept as the record of the motion picks (SB-T16-Q18, SB-T13-Q9).
 import * as Phaser from 'phaser';
 import type { LevelDef } from '../core/level';
 import type { DishId } from '../core/types';
