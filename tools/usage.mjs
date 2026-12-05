@@ -10,8 +10,11 @@
 //   turns   = prompts typed in the chat          calls = API requests (main + subagents)
 //   ctx     = average / max context per request in k tokens (cache read + cache write + input)
 //   out     = output tokens in k
-//   wall    = minutes from the first typed prompt to the last message of the main transcript (answer gaps included)
+//   wall    = minutes from the first typed prompt to the last message of the main transcript (answer gaps included),
+//             less the breaks; it is the sum of the split
 //   split   = wall split by what each gap waited on (usage-split.mjs): model / tools / user
+//   break   = minutes of gaps longer than USAGE_BREAK_MIN (default 60) between two messages: a chat left open
+//             overnight or over a pause, not counted as work (SB-T13-Q4)
 //
 // metrics.md is public, so --write puts no chat title or prompt text in it, only the ticket id found in them.
 //
@@ -43,6 +46,7 @@ const LABELS = {
 };
 
 const write = process.argv.includes('--write');
+const BREAK_MS = Number(process.env.USAGE_BREAK_MIN || 60) * 60000;
 
 function ccusageSessions() {
   const out = process.env.USAGE_CCUSAGE_JSON
@@ -78,7 +82,6 @@ async function scan(dir, sid, seen) {
     title: '',
     prompt: '',
     first: '',
-    last: '',
     turns: 0,
     calls: 0,
     ctxSum: 0,
@@ -98,7 +101,6 @@ async function scan(dir, sid, seen) {
         continue;
       }
       const t = e.type;
-      if (isMain && e.timestamp && e.timestamp > st.last) st.last = e.timestamp;
       const kind = isMain ? splitKind(e, askIds) : null;
       if (kind) st.marks.push([e.timestamp, kind]);
       if (isMain && (t === 'custom-title' || (t === 'ai-title' && !st.title)))
@@ -150,8 +152,9 @@ for (const sid of order) {
   const c = costs.get(sid);
   const st = await scan(c.dir, sid, seen);
   const first = st.first || c.first;
-  const wall = Math.max(Date.parse(st.last) - Date.parse(first), 0) || 0;
-  rows.push({ first, sid, cost: c.cost, wall, split: splitTimes(st.marks, first), st, ticket: ticketOf(sid, st) });
+  const split = splitTimes(st.marks, first, BREAK_MS);
+  const wall = split.model + split.tools + split.user;
+  rows.push({ first, sid, cost: c.cost, wall, split, st, ticket: ticketOf(sid, st) });
 }
 rows.sort((a, b) => a.first.localeCompare(b.first));
 if (!rows.length) {
@@ -161,7 +164,7 @@ if (!rows.length) {
 
 const min = (ms) => (ms / 60000).toFixed(0);
 const head = ['date', 'chat', 'ticket', 'model', '$', 'turns', 'calls', 'avg ctx k', 'max ctx k', 'out k'];
-head.push('wall min', 'model/tools/user min');
+head.push('wall min', 'model/tools/user min', 'break min');
 const lines = rows.map(({ first, sid, cost, wall, split, st, ticket }) => [
   first.slice(0, 10),
   sid.slice(0, 8),
@@ -175,6 +178,7 @@ const lines = rows.map(({ first, sid, cost, wall, split, st, ticket }) => [
   (st.out / 1e3).toFixed(0),
   min(wall),
   `${min(split.model)}/${min(split.tools)}/${min(split.user)}`,
+  min(split.break),
 ]);
 
 const sum = (f) => rows.reduce((a, r) => a + f(r), 0);
@@ -196,7 +200,8 @@ for (const r of rows.filter((r) => r.ticket.startsWith('SB-'))) {
 const totals = [
   `${rows.length} chats, $${sum((r) => r.cost).toFixed(2)}.`,
   `Wall time ${hours(sum((r) => r.wall))} h: model ${hours(sum((r) => r.split.model))} h, ` +
-    `tools ${hours(sum((r) => r.split.tools))} h, user ${hours(sum((r) => r.split.user))} h.`,
+    `tools ${hours(sum((r) => r.split.tools))} h, user ${hours(sum((r) => r.split.user))} h; ` +
+    `breaks over ${BREAK_MS / 60000} min left out: ${hours(sum((r) => r.split.break))} h.`,
 ];
 if (tickets.size) {
   const t = [...tickets.values()];

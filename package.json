@@ -21,12 +21,12 @@
     "usage": "node tools/usage.mjs"
   },
   "dependencies": {
-    "@pixi/sound": "6.0.3",
-    "phaser": "4.2.1",
-    "pixi.js": "8.23.0"
+    "phaser": "4.2.1"
   },
   "devDependencies": {
+    "@pixi/sound": "6.0.3",
     "@types/node": "24.19.4",
+    "pixi.js": "8.23.0",
     "typescript": "7.0.2",
     "vite": "8.4.0",
     "vitest": "5.1.2"
