@@ -110,7 +110,7 @@ Open, for SB-T13 (the stage close):
   text the user picked (SB-T22-Q1), so it is the user's call; recommended, since the link is why the line is there.
 
 **Start line:** **Model:** Opus, high effort.
-`Read docs/tickets/SB-T13-stage-close.md and do it.`
+`Read docs/tickets/closed/SB-T13-stage-close.md and do it.` (the path since SB-T13 closed)
 
 ## Run log
 

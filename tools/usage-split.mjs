@@ -49,14 +49,17 @@ export function splitKind(e, askIds) {
   return isTypedPrompt(e) ? 'user' : 'model';
 }
 
-/** Sums the gaps between `marks` ([timestamp, kind], file order) from timestamp `from` on, in milliseconds. */
-export function splitTimes(marks, from) {
-  const split = { model: 0, tools: 0, user: 0 };
+/**
+ * Sums the gaps between `marks` ([timestamp, kind], file order) from timestamp `from` on, in milliseconds. A gap
+ * longer than `breakMs` is a break (a chat left open overnight, SB-T13-Q4): it goes to `break`, not to the split.
+ */
+export function splitTimes(marks, from, breakMs = Infinity) {
+  const split = { model: 0, tools: 0, user: 0, break: 0 };
   let prev = NaN;
   for (const [ts, kind] of marks) {
     const t = Date.parse(ts);
     if (ts < from || !Number.isFinite(t)) continue;
-    if (Number.isFinite(prev) && t > prev) split[kind] += t - prev;
+    if (Number.isFinite(prev) && t > prev) split[t - prev > breakMs ? 'break' : kind] += t - prev;
     if (!(t < prev)) prev = t;
   }
   return split;

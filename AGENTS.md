@@ -46,9 +46,9 @@ This repo and its files are public. Never, without the user's OK:
 - **The game's code:** `index.html` and `src/`. **Read `src/README.md` first**: the module map (layers, the core's
   events, where to add a level, blocker, screen, effect or sprite). Rules core in `src/core/` (no Phaser).
 - `spikes/`: SB-T04's PixiJS and Phaser test scenes, probe and iframe host page, with the phone results in
-  `spikes/results/`; kept until the stage close (SB-T04-Q6); built with `npm run build:spikes`, out of the game's
-  build. Build setup (SB-Q14): `package.json`, `vite.config.ts`, `vitest.config.ts`, `tsconfig.json`; test servers
-  in `.claude/launch.json`.
+  `spikes/results/`; kept as the record of the library pick (SB-T13-Q5, `spikes/README.md`; PixiJS a
+  devDependency); built with `npm run build:spikes`, out of the game's build. Build setup (SB-Q14):
+  `package.json`, `vite.config.ts`, `vitest.config.ts`, `tsconfig.json`; test servers in `.claude/launch.json`.
 - **Game design:**
   - Vision: `docs/design/vision.md` (pillars; a feature that serves none is cut, the idea goes to the backlog)
   - Rules: `docs/design/rules.md`; a rule change is a decision with a new id, edited in the same commit; a measured result is recorded in the ticket that measured it

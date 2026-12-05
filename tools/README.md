@@ -144,7 +144,8 @@ every `tools/*.probe.ts` (`vitest.probe.config.ts`): a long batch, started in th
 ## Cost and chat times
 
 - `usage.mjs` (`npm run usage`; `usage-split.mjs` its time split): cost and time per chat, written into
-  `metrics.md`.
+  `metrics.md`; a silence over 60 minutes is a break, left out of the time (`USAGE_BREAK_MIN` changes it,
+  SB-T13-Q4).
 - SB-T20's, all read-only, from the chats' transcripts in `~/.claude/projects/` (`chat_log.py` finds this
   checkout's folder there and stops with an error when there is none); they sort chats by the transcript file's
   change time, so a chat the app touched later can show up among the "last N":
