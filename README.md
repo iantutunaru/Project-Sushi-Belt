@@ -67,6 +67,7 @@ and the trailer were done on 3 December), measured from the chat logs with
 | Tickets | 22, each with its decisions and run log in [docs/tickets](docs/tickets/README.md) |
 | Commits | more than 240 |
 | Rounds I played on the phone and the PC | 31, each a checklist with its results in [docs/sessions](docs/sessions) |
+| People who played it besides me | 5, family and friends |
 | Automated tests | 137, plus a headless play-through of the built game |
 
 The hours, read with care: the chats add up to 46.8 hours from first prompt to last message, leaving out
@@ -169,8 +170,6 @@ and coins spent, guarded by retries per fail.
 
 ## Not tested yet
 
-- **No first-time player has been watched.** Level 1 teaches without text, but only I have played it. Friends
-  and family get the link with 2 questions.
 - **No Android phone.** Every phone number here is from one iPhone 13.
 - **Haptics have never been felt on a device.** iPhone browsers cannot vibrate; where a browser can, a served
   dish buzzes once and the countdown's start buzzes twice.
